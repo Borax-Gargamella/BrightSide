@@ -1,0 +1,95 @@
+name: Task
+description: A unit of work ready for an agent or a team member. Opened by the PMs.
+title: "[RF_XXX_n] <short title> – <layer>"
+labels: ["feature"]
+body:
+  - type: input
+    id: epic
+    attributes:
+      label: Epic
+      description: Parent epic (also link it as a sub-issue).
+      placeholder: "#12"
+    validations:
+      required: true
+  - type: input
+    id: requirements
+    attributes:
+      label: Requirements
+      description: RF and RNF IDs covered, exactly as in docs/spec/requirements.md.
+      placeholder: RF_GCO_1, RNF_US_1
+    validations:
+      required: true
+  - type: input
+    id: use_case
+    attributes:
+      label: Use case
+      description: Use case ID, if any.
+      placeholder: UC_GCO_1
+  - type: textarea
+    id: specification
+    attributes:
+      label: Specification
+      description: Only the files to read, with the relevant excerpt of the class diagram if useful.
+      placeholder: |
+        - docs/spec/use-cases/UC_GCO_1.md
+        - docs/spec/models/seq_UC_GCO_1.puml
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: Files to create or modify and the signatures to implement (3–5 files at most).
+    validations:
+      required: true
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Acceptance criteria or test frames
+      description: Verifiable criteria, or the test frame IDs from docs/spec/test/cp_<UC>.md.
+    validations:
+      required: true
+  - type: textarea
+    id: do_not_touch
+    attributes:
+      label: Do not touch
+      description: Files and areas that are out of scope.
+    validations:
+      required: true
+  - type: dropdown
+    id: difficulty
+    attributes:
+      label: Difficulty
+      options:
+        - "agent:basic"
+        - "agent:advanced"
+        - "human"
+    validations:
+      required: true
+  - type: input
+    id: story_points
+    attributes:
+      label: Story points
+      description: Proposed by the PMs, confirmed with planning poker.
+    validations:
+      required: true
+  - type: input
+    id: sprint
+    attributes:
+      label: Sprint
+      placeholder: Sprint 1
+    validations:
+      required: true
+  - type: input
+    id: depends_on
+    attributes:
+      label: Depends on
+      placeholder: "#10, #11"
+  - type: input
+    id: reviewer
+    attributes:
+      label: Reviewer
+      description: A team member who does not work on this issue.
+      placeholder: "@username"
+    validations:
+      required: true

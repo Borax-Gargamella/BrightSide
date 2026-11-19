@@ -1,0 +1,43 @@
+name: Bug
+description: Something does not behave as specified. A bug always starts from a failing test.
+title: "[Bug] <short title>"
+labels: ["bug"]
+body:
+  - type: input
+    id: failing_test
+    attributes:
+      label: Failing test
+      description: Name of the failing test, or the test you wrote to reproduce the bug.
+      placeholder: test_tc_gr_4_3_missing_vat_number
+    validations:
+      required: true
+  - type: input
+    id: spec
+    attributes:
+      label: Specification
+      description: Use case, requirement or test frame that defines the correct behaviour.
+      placeholder: UC_GR_4, TC_GR_4_3
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+      description: Taken from the specification.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps or input to reproduce
+  - type: input
+    id: found_in
+    attributes:
+      label: Found in
+      description: Pull request, commit or CI run where it appeared.

@@ -1,0 +1,24 @@
+# Checkstyle for the backend (Python). Used by `ruff check` and `ruff format`,
+# in the editor (Ruff extension) and in CI.
+
+target-version = "py312"
+line-length = 100
+
+[lint]
+select = [
+  "E", "W",  # pycodestyle
+  "F",       # pyflakes: unused imports and variables, undefined names
+  "I",       # import sorting
+  "N",       # pep8-naming
+  "B",       # bugbear: likely bugs
+  "UP",      # pyupgrade
+  "SIM",     # simplifications
+  "D",       # docstrings
+]
+ignore = ["D100", "D104", "D105", "D107"]
+
+[lint.pydocstyle]
+convention = "google"
+
+[lint.per-file-ignores]
+"tests/**" = ["D"]

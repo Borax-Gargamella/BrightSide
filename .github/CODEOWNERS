@@ -1,0 +1,23 @@
+# Who must approve changes to which paths. The last matching rule wins.
+# Team members' entries are added when they join the repository.
+
+# Agent configuration, CI and repository rules: PMs only
+/AGENTS.md          @Borax-Gargamella @domyz21
+/CLAUDE.md          @Borax-Gargamella @domyz21
+/.agents/          @Borax-Gargamella @domyz21
+/MAP.md             @Borax-Gargamella @domyz21
+/roles/             @Borax-Gargamella @domyz21
+/.claude/           @Borax-Gargamella @domyz21
+/.github/           @Borax-Gargamella @domyz21
+
+# Specification and deliverables: PMs
+/docs/              @Borax-Gargamella @domyz21
+
+# Dependencies: PMs check every new library
+**/requirements*.txt  @Borax-Gargamella @domyz21
+**/pubspec.yaml       @Borax-Gargamella @domyz21
+/src/backend/ruff.toml @Borax-Gargamella @domyz21
+
+# Shared backend classes: skeleton owners (to be added)
+# /src/backend/models/  @<owner>
+# /src/backend/dao/     @<owner>

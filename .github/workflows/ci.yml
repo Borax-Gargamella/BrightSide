@@ -1,0 +1,248 @@
+# Continuous integration for BrightSide.
+# The repository is private, so Actions minutes and artifact storage are limited.
+# Every job always runs (required checks never stay pending), but its steps are skipped when:
+# - the project does not exist yet (before the skeletons);
+# - the pull request is a draft;
+# - nothing changed in that part of the code (src/<part>/ or the workflow itself).
+
+name: CI
+
+on:
+  pull_request:
+    branches: [development, main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [development]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: backend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/backend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Decide whether to run
+        id: exists
+        working-directory: .
+        run: |
+          skip() { echo "ok=false" >> "$GITHUB_OUTPUT"; echo "::notice::$1"; exit 0; }
+          [ -f src/backend/requirements.txt ] || skip "No backend project yet, skipping."
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            [ "${{ github.event.pull_request.draft }}" = "true" ] && skip "Draft pull request: CI runs when it is marked ready for review."
+            changed=$(git diff --name-only "origin/${{ github.base_ref }}"...HEAD)
+          else
+            changed=$(git diff --name-only HEAD~1 HEAD)
+          fi
+          echo "$changed" | grep -q -E '^(src/backend/|\.github/workflows/)' || skip "No changes in src/backend/, skipping."
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-python@v5
+        if: steps.exists.outputs.ok == 'true'
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: src/backend/requirements*.txt
+
+      - name: Install dependencies (build)
+        if: steps.exists.outputs.ok == 'true'
+        run: |
+          pip install -r requirements.txt
+          if [ -f requirements-dev.txt ]; then pip install -r requirements-dev.txt; fi
+          pip install ruff pytest pytest-cov pytest-mock
+
+      - name: Checkstyle (ruff lint)
+        if: steps.exists.outputs.ok == 'true'
+        run: ruff check . --output-format=github
+
+      - name: Checkstyle (ruff format)
+        if: steps.exists.outputs.ok == 'true'
+        run: ruff format --check .
+
+      - name: Unit tests with coverage (Cobertura XML)
+        if: steps.exists.outputs.ok == 'true'
+        run: |
+          pytest --cov=. --cov-report=xml:coverage.xml --cov-report=term
+          coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: steps.exists.outputs.ok == 'true' && always()
+        with:
+          name: backend-coverage
+          path: src/backend/coverage.xml
+          if-no-files-found: ignore
+          retention-days: 7
+
+  app:
+    name: app
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/app
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Decide whether to run
+        id: exists
+        working-directory: .
+        run: |
+          skip() { echo "ok=false" >> "$GITHUB_OUTPUT"; echo "::notice::$1"; exit 0; }
+          [ -f src/app/pubspec.yaml ] || skip "No app project yet, skipping."
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            [ "${{ github.event.pull_request.draft }}" = "true" ] && skip "Draft pull request: CI runs when it is marked ready for review."
+            changed=$(git diff --name-only "origin/${{ github.base_ref }}"...HEAD)
+          else
+            changed=$(git diff --name-only HEAD~1 HEAD)
+          fi
+          echo "$changed" | grep -q -E '^(src/app/|\.github/workflows/)' || skip "No changes in src/app/, skipping."
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v4
+        if: steps.exists.outputs.ok == 'true'
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        if: steps.exists.outputs.ok == 'true'
+        with:
+          channel: stable
+          cache: true
+
+      - name: Get packages
+        if: steps.exists.outputs.ok == 'true'
+        run: flutter pub get
+
+      - name: Generate mocks (Mockito)
+        if: steps.exists.outputs.ok == 'true'
+        run: |
+          if grep -q "build_runner" pubspec.yaml; then dart run build_runner build --delete-conflicting-outputs; fi
+
+      - name: Checkstyle (flutter analyze)
+        if: steps.exists.outputs.ok == 'true'
+        run: flutter analyze
+
+      - name: Checkstyle (dart format)
+        if: steps.exists.outputs.ok == 'true'
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      - name: Unit tests with coverage
+        if: steps.exists.outputs.ok == 'true'
+        run: |
+          flutter test --coverage
+          pip install lcov_cobertura
+          lcov_cobertura coverage/lcov.info --output coverage/cobertura.xml
+
+      - name: Build APK
+        if: steps.exists.outputs.ok == 'true'
+        run: flutter build apk --debug
+
+      - uses: actions/upload-artifact@v4
+        if: steps.exists.outputs.ok == 'true' && always()
+        with:
+          name: app-coverage
+          path: src/app/coverage/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  webapp:
+    name: webapp
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/webapp
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Decide whether to run
+        id: exists
+        working-directory: .
+        run: |
+          skip() { echo "ok=false" >> "$GITHUB_OUTPUT"; echo "::notice::$1"; exit 0; }
+          [ -f src/webapp/pubspec.yaml ] || skip "No web app project yet, skipping."
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            [ "${{ github.event.pull_request.draft }}" = "true" ] && skip "Draft pull request: CI runs when it is marked ready for review."
+            changed=$(git diff --name-only "origin/${{ github.base_ref }}"...HEAD)
+          else
+            changed=$(git diff --name-only HEAD~1 HEAD)
+          fi
+          echo "$changed" | grep -q -E '^(src/webapp/|\.github/workflows/)' || skip "No changes in src/webapp/, skipping."
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+
+      - uses: subosito/flutter-action@v2
+        if: steps.exists.outputs.ok == 'true'
+        with:
+          channel: stable
+          cache: true
+
+      - name: Get packages
+        if: steps.exists.outputs.ok == 'true'
+        run: flutter pub get
+
+      - name: Generate mocks (Mockito)
+        if: steps.exists.outputs.ok == 'true'
+        run: |
+          if grep -q "build_runner" pubspec.yaml; then dart run build_runner build --delete-conflicting-outputs; fi
+
+      - name: Checkstyle (flutter analyze)
+        if: steps.exists.outputs.ok == 'true'
+        run: flutter analyze
+
+      - name: Checkstyle (dart format)
+        if: steps.exists.outputs.ok == 'true'
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      - name: Unit tests with coverage
+        if: steps.exists.outputs.ok == 'true'
+        run: |
+          flutter test --coverage
+          pip install lcov_cobertura
+          lcov_cobertura coverage/lcov.info --output coverage/cobertura.xml
+
+      - name: Build web
+        if: steps.exists.outputs.ok == 'true'
+        run: flutter build web
+
+      - uses: actions/upload-artifact@v4
+        if: steps.exists.outputs.ok == 'true' && always()
+        with:
+          name: webapp-coverage
+          path: src/webapp/coverage/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  checks:
+    name: checks
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Warn on edited tests and dependency files
+        run: |
+          base="origin/${{ github.base_ref }}"
+          changed=$(git diff --name-status "$base"...HEAD)
+          echo "$changed"
+          echo "$changed" | awk '$1 ~ /^M/ && ($2 ~ /(^|\/)tests?\// || $2 ~ /_test\.(py|dart)$/ || $2 ~ /(^|\/)test_[^\/]*\.py$/) {print $2}' | while read -r f; do
+            echo "::warning file=$f::Existing test modified. Explain why in the pull request."
+          done
+          echo "$changed" | awk '$2 ~ /(requirements[^\/]*\.txt|pubspec\.yaml|pyproject\.toml)$/ {print $2}' | while read -r f; do
+            echo "::warning file=$f::Dependency file changed. A PM must check the new dependency."
+          done
