@@ -39,6 +39,11 @@ Local start-up commands are in `README.md` and will be completed when the skelet
 - Class, attribute and method names come from the class diagram in `docs/spec/models/`.
 - Branch: `feature/<issue number>-<short-description>`, e.g. `feature/42-create-campaign-service`.
 - Commit: `#<issue number>: <imperative summary>`, e.g. `#42: add CampaignService.create`.
+  Lowercase after the colon, no final period, about 72 characters at most.
+  One change per commit; stage only the issue's files by name (never `git add .`).
+- Pull request: towards `development`, with the template filled in and `Closes #<issue number>`.
+  Title `[<requirement ID>] <short title> – <layer>`, e.g. `[RF_GCO_1] create campaign – backend`:
+  with Squash and merge it becomes the commit message on `development`.
 - Test names carry the test case ID: `test_tc_gr_4_3_<short>` (pytest) or `'TC_GR_4_3 <short>'` (Dart).
 
 ## Always
@@ -58,7 +63,7 @@ Local start-up commands are in `README.md` and will be completed when the skelet
 
 - A controller that calls a DAO directly.
 - Editing an existing test to make it pass, skipping tests, or removing assertions.
-- Pushing to `main` or `development`.
+- Pushing or opening pull requests. The agent stops at the commit; the human reads the diff, then pushes and opens the pull request.
 - Keys, passwords or personal data in code. Use `.env` (never committed); list variable names in `.env.example`.
 - Files outside the issue's scope.
 

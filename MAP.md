@@ -86,6 +86,7 @@ Code shared between app and web app (models, API client, login, map) goes where 
 |---|---|---|
 | Branch | `feature/<issue>-<short>` | `feature/42-create-campaign-service` |
 | Commit | `#<issue>: <summary>` | `#42: add CampaignService.create` |
+| Pull request title | `[<requirement ID>] <short title> – <layer>` | `[RF_GCO_1] create campaign – backend` |
 | Test case ID | `TC_<UC>_<k>` | `TC_GR_4_3` |
 | pytest test | `test_tc_<uc>_<k>_<short>` | `test_tc_gr_4_3_missing_vat_number` |
 | Dart test | `'TC_<UC>_<k> <short>'` | `'TC_GR_4_3 missing VAT number'` |
