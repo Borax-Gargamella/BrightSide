@@ -85,6 +85,7 @@ Code shared between app and web app (models, API client, login, map) goes where 
 | Item | Pattern | Example |
 |---|---|---|
 | Branch | `feature/<issue>-<short>` | `feature/42-create-campaign-service` |
+| Set-up branch (PMs, no issue) | `setup/<short>` | `setup/agent-conventions` |
 | Commit | `#<issue>: <summary>` | `#42: add CampaignService.create` |
 | Pull request title | `[<requirement ID>] <short title> – <layer>` | `[RF_GCO_1] create campaign – backend` |
 | Test case ID | `TC_<UC>_<k>` | `TC_GR_4_3` |

@@ -44,6 +44,8 @@ Local start-up commands are in `README.md` and will be completed when the skelet
 - Pull request: towards `development`, with the template filled in and `Closes #<issue number>`.
   Title `[<requirement ID>] <short title> – <layer>`, e.g. `[RF_GCO_1] create campaign – backend`:
   with Squash and merge it becomes the commit message on `development`.
+- Set-up pull requests agreed with the PMs (repository, CI, skeletons) may have no issue and no requirement:
+  branch `setup/<short-description>`, commits and title as a plain imperative summary, no `Closes` line.
 - Test names carry the test case ID: `test_tc_gr_4_3_<short>` (pytest) or `'TC_GR_4_3 <short>'` (Dart).
 
 ## Always
