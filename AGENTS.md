@@ -46,6 +46,7 @@ Local start-up commands are in `README.md` and will be completed when the skelet
   with Squash and merge it becomes the commit message on `development`.
 - Set-up pull requests agreed with the PMs (repository, CI, skeletons) may have no issue and no requirement:
   branch `setup/<short-description>`, commits and title as a plain imperative summary, no `Closes` line.
+  For set-up work, wherever this file or `roles/` says "the issue", read "the file list and plan agreed with the PMs".
 - Test names carry the test case ID: `test_tc_gr_4_3_<short>` (pytest) or `'TC_GR_4_3 <short>'` (Dart).
 
 ## Always
