@@ -31,6 +31,7 @@ Local start-up commands are in `README.md` and will be completed when the skelet
 ## Architecture
 
 - Backend layers: `controllers → services → dao → models`. Each layer imports only the one below it.
+- The SDD names the layers differently. Its `Gestione<Subsystem>Controller` (the RAD control objects, with the application logic) are the classes in `src/backend/services/`, and its `Gestione<Subsystem>DAO` are those in `src/backend/dao/`. "Controllers use the DAOs" in the SDD therefore means services use DAOs. The `src/backend/controllers/` folder holds only the Flask HTTP endpoints, which the SDD does not model: they call services and never a DAO.
 - `external/` wraps third-party services (PVGIS, maps, e-mail, LLM). Only services call it.
 - Clients never touch the database or third-party APIs directly: they call the REST API.
 
@@ -64,7 +65,7 @@ Local start-up commands are in `README.md` and will be completed when the skelet
 
 ## Never
 
-- A controller that calls a DAO directly.
+- A Flask controller (`src/backend/controllers/`) that calls a DAO directly.
 - Editing an existing test to make it pass, skipping tests, or removing assertions.
 - Pushing or opening pull requests. The agent stops at the commit; the human reads the diff, then pushes and opens the pull request.
 - Keys, passwords or personal data in code. Use `.env` (never committed); list variable names in `.env.example`.
