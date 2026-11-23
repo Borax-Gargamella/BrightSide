@@ -1,5 +1,5 @@
 # Who must approve changes to which paths. The last matching rule wins.
-# Team members' entries are added when they join the repository.
+# Only the PMs are listed: team members are not code owners.
 
 # Agent configuration, CI and repository rules: PMs only
 /AGENTS.md          @Borax-Gargamella @domyz21
@@ -18,6 +18,5 @@
 **/pubspec.yaml       @Borax-Gargamella @domyz21
 /src/backend/ruff.toml @Borax-Gargamella @domyz21
 
-# Shared backend classes: skeleton owners (to be added)
-# /src/backend/models/  @<owner>
-# /src/backend/dao/     @<owner>
+# Everything else, including the development code in src/, has no code owner:
+# the branch ruleset requires one approval from anyone but the author.
