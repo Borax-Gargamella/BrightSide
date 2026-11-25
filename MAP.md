@@ -52,7 +52,7 @@ To change a role, edit `roles/<name>.md` only. Wrappers never contain instructio
 
 | Path | What goes there | Language |
 |---|---|---|
-| `docs/conventions.md`
+| `docs/conventions.md` | Shared names and prototypes: backend folders, names in Python and Dart, REST API, errors, Flutter, allowed libraries, test data | English |
 | `docs/spec/requirements.md` | Functional and non-functional requirements (RF, RNF) with ID, priority and text, copied from the RAD | Italian |
 | `docs/spec/use-cases/` | One file per use case, named after its ID: `UC_GR_4.md` | Italian |
 | `docs/spec/models/` | PlantUML diagrams: `class.puml`, one sequence diagram per file `seq_<UC>.puml`, statecharts `sc_<name>.puml`, activity diagrams `ad_<name>.puml` | Italian |
