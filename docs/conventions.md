@@ -245,7 +245,9 @@ Fixed (SDD 3.1, 3.2.2, 3.3):
 
 ### 3.4 Access token
 
-> TODO (PMs): token type (JWT?), header (`Authorization: Bearer <token>`?), lifetime, and what logout (`RF_GU_4`) does with the token.
+Fixed (issue #6): the client sends the token in the header `Authorization: Bearer <token>`. `ApiClient` in `brightside_core` (5.1) adds it to every request once `token` is set, and `Session` keeps the token and the role on the device.
+
+> TODO (PMs): token type (JWT?), lifetime, and what logout (`RF_GU_4`) does with the token on the backend.
 
 ---
 
@@ -278,6 +280,13 @@ Services raise a subclass of `BrightSideError` (`errors.py`), which has `status`
 | any other exception | 500 | `INTERNAL_ERROR` | "Errore di sistema, riprovare più tardi"; logged with the stack trace, which never reaches the response |
 
 The exceptions are the error outcomes of the sequence diagrams (2.5). A use case passes its own message when the RAD gives one (4.2).
+
+On the clients, `ApiClient` (5.1) turns every error body into `ApiException(code, message, fields)`. Two codes come from the client itself, not from the backend:
+
+| Case | `code` | Message |
+|---|---|---|
+| No response from the server (no connection, or no answer within 30 s, `RNF_PE_1`) | `NETWORK_ERROR` | "Impossibile contattare il server, riprovare più tardi" |
+| Error response without a valid error body | `INTERNAL_ERROR` | "Errore di sistema, riprovare più tardi" |
 
 > TODO (PMs): confirm the default messages of `InvalidDataError`, `InconsistentDatesError` and `UngroundedAnswerError` (the RAD gives no wording), and the exceptions still needed for 401, 403, 404 and 409 (login, roles, duplicate VAT number, offer already submitted).
 
@@ -321,7 +330,15 @@ Success messages: "Campagna creata con successo" (UC_GCO_1), "Scheda energetica 
 
 Data models, the API client, login and the map are shared (SDD 3.1, 3.3.3.1).
 
-> TODO (skeleton owners, `MAP.md`): where the shared code goes (for example a local Dart package under `src/`). Update `MAP.md` at the same time.
+Fixed (issue #6): the shared code is the local Flutter package `brightside_core` in `src/shared/`. The app and the web app depend on it with `brightside_core: {path: ../shared}` and import `package:brightside_core/brightside_core.dart`.
+
+| File | Content |
+|---|---|
+| `lib/api/api_client.dart` | `ApiClient({required String baseUrl, http.Client? client})`: `get(path)`, `post(path, body)`, `put(path, body)`, `delete(path)`, all returning the decoded JSON; `token` for the `Authorization` header (3.4) |
+| `lib/api/api_exception.dart` | `ApiException(code, message, fields)` (4.1) |
+| `lib/auth/session.dart` | `Session`: `token`, `role`, `isLoggedIn`, `save()`, `load()`, `logout()`, kept with `shared_preferences` |
+
+> TODO (skeleton owners): data models and the map widget, when they are written. CI has no job for `src/shared/` yet: run its lint and tests locally (`src/shared/README.md`).
 
 ### 5.2 Screens
 
@@ -352,11 +369,12 @@ A PM approves every new library (`AGENTS.md`). `CODEOWNERS` requires a review fr
 | Backend | Python 3.12, Flask, Flask-SQLAlchemy (ORM), Flask-Migrate (migrations), Flask-Cors, psycopg2-binary (PostgreSQL driver), python-dotenv (loads `.env` for `flask run`) | `ci.yml`, SDD, issue #4 |
 | Backend dev | ruff, pytest, pytest-cov, pytest-mock | `ci.yml` |
 | Database | PostgreSQL (Neon), pgvector | SDD |
-| Flutter | Flutter stable, `flutter_map`, `flutter_test`, `mockito`, `build_runner` (mock generation) | `ci.yml`, SDD |
+| Flutter | Flutter stable, `flutter_map`, `http` (HTTP client), `shared_preferences` (session on the device) | SDD, issue #6 |
+| Flutter dev | `flutter_test`, `flutter_lints`, `mockito`, `build_runner` (mock generation) | `ci.yml`, issue #6 |
 
 Versions are pinned in `src/backend/requirements.txt` and `requirements-dev.txt`.
 
-> TODO (PMs): token library, password hashing, the `pgvector` Python package, the Dart HTTP client, the state management library.
+> TODO (PMs): token library, password hashing, the `pgvector` Python package, the state management library.
 
 ---
 
