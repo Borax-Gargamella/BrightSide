@@ -1,0 +1,128 @@
+import pytest
+
+from app import create_app
+from config import TestConfig
+from errors import (
+    BrightSideError,
+    DatabaseConnectionError,
+    DataPersistenceError,
+    InconsistentDatesError,
+    InvalidDataError,
+    UngroundedAnswerError,
+)
+
+EXPECTED = [
+    (BrightSideError, 500, "INTERNAL_ERROR", "Errore di sistema, riprovare più tardi"),
+    (InvalidDataError, 400, "INVALID_DATA", "Dati non validi, controllare i campi evidenziati"),
+    (InconsistentDatesError, 400, "INCONSISTENT_DATES", "Le date inserite non sono coerenti"),
+    (DataPersistenceError, 500, "DATA_PERSISTENCE_ERROR", "Errore di sistema, riprovare più tardi"),
+    (
+        UngroundedAnswerError,
+        502,
+        "UNGROUNDED_ANSWER",
+        "Informazione non disponibile, contattare gli uffici competenti",
+    ),
+    (
+        DatabaseConnectionError,
+        503,
+        "DATABASE_CONNECTION_ERROR",
+        "Impossibile connettersi al database, riprovare più tardi",
+    ),
+]
+
+
+@pytest.fixture
+def error_app():
+    app = create_app(TestConfig)
+
+    for error_class, *_ in EXPECTED:
+
+        def raise_error(error_class=error_class):
+            raise error_class()
+
+        app.add_url_rule(
+            f"/raise/{error_class.__name__}", endpoint=error_class.__name__, view_func=raise_error
+        )
+
+    @app.route("/raise/with-fields")
+    def raise_with_fields():
+        raise InvalidDataError("Compilare il nome", fields=["name", "opening_date"])
+
+    @app.route("/raise/unexpected")
+    def raise_unexpected():
+        raise RuntimeError("secret internal detail")
+
+    @app.route("/only-get", methods=["GET"])
+    def only_get():
+        return "ok"
+
+    return app
+
+
+@pytest.fixture
+def error_client(error_app):
+    return error_app.test_client()
+
+
+@pytest.mark.parametrize(
+    ("error_class", "status", "code", "message"),
+    EXPECTED,
+    ids=[row[0].__name__ for row in EXPECTED],
+)
+def test_brightside_error_returns_status_and_json_body(
+    error_client, error_class, status, code, message
+):
+    response = error_client.get(f"/raise/{error_class.__name__}")
+
+    assert response.status_code == status
+    assert response.is_json
+    assert response.get_json() == {"error": {"code": code, "message": message, "fields": []}}
+
+
+def test_brightside_error_keeps_custom_message_and_fields(error_client):
+    response = error_client.get("/raise/with-fields")
+
+    assert response.status_code == 400
+    assert response.get_json() == {
+        "error": {
+            "code": "INVALID_DATA",
+            "message": "Compilare il nome",
+            "fields": ["name", "opening_date"],
+        }
+    }
+
+
+def test_unknown_url_returns_404_not_found(error_client):
+    response = error_client.get("/does-not-exist")
+
+    assert response.status_code == 404
+    assert response.get_json() == {
+        "error": {"code": "NOT_FOUND", "message": "Risorsa non trovata", "fields": []}
+    }
+
+
+def test_wrong_method_returns_405_method_not_allowed(error_client):
+    response = error_client.post("/only-get")
+
+    assert response.status_code == 405
+    assert response.get_json()["error"]["code"] == "METHOD_NOT_ALLOWED"
+    assert response.get_json()["error"]["message"] == "Metodo non consentito"
+    assert "GET" in response.headers["Allow"]
+
+
+def test_unexpected_exception_returns_500_without_stack_trace(error_client, caplog):
+    response = error_client.get("/raise/unexpected")
+
+    assert response.status_code == 500
+    assert response.get_json() == {
+        "error": {
+            "code": "INTERNAL_ERROR",
+            "message": "Errore di sistema, riprovare più tardi",
+            "fields": [],
+        }
+    }
+    body = response.get_data(as_text=True)
+    assert "Traceback" not in body
+    assert "secret internal detail" not in body
+    assert "RuntimeError" not in body
+    assert any(record.exc_info for record in caplog.records)

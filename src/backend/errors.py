@@ -1,0 +1,130 @@
+"""Application exceptions and the handlers that turn them into JSON errors.
+
+Format and table: `docs/conventions.md` section 4.1.
+"""
+
+from flask import Flask, Response, jsonify
+from werkzeug.exceptions import HTTPException
+
+SYSTEM_ERROR_MESSAGE = "Errore di sistema, riprovare più tardi"
+
+HTTP_ERROR_MESSAGES = {
+    400: "Richiesta non valida",
+    401: "Autenticazione richiesta",
+    403: "Operazione non consentita",
+    404: "Risorsa non trovata",
+    405: "Metodo non consentito",
+    409: "Conflitto con lo stato attuale della risorsa",
+    413: "Richiesta troppo grande",
+    415: "Formato della richiesta non supportato",
+    429: "Troppe richieste, riprovare più tardi",
+}
+
+
+class BrightSideError(Exception):
+    """Base class of every error that the backend reports to the clients.
+
+    Attributes:
+        status: HTTP status code of the response.
+        code: Stable English code that the clients can test.
+        message: Italian text shown to the user.
+        fields: Names of the invalid request fields; empty when the error is not about fields.
+    """
+
+    status = 500
+    code = "INTERNAL_ERROR"
+    message = SYSTEM_ERROR_MESSAGE
+
+    def __init__(self, message: str | None = None, fields: list[str] | None = None) -> None:
+        """Create the error, optionally overriding the default message.
+
+        Args:
+            message: Italian text for the user; the class default when None.
+            fields: Names of the invalid request fields.
+        """
+        if message is not None:
+            self.message = message
+        self.fields = list(fields) if fields else []
+        super().__init__(self.message)
+
+    def to_dict(self) -> dict:
+        """Return the JSON body of the error response."""
+        return {"error": {"code": self.code, "message": self.message, "fields": self.fields}}
+
+
+class InvalidDataError(BrightSideError):
+    """Missing or invalid data in a request."""
+
+    status = 400
+    code = "INVALID_DATA"
+    message = "Dati non validi, controllare i campi evidenziati"
+
+
+class InconsistentDatesError(BrightSideError):
+    """Dates that are valid one by one but inconsistent with each other."""
+
+    status = 400
+    code = "INCONSISTENT_DATES"
+    message = "Le date inserite non sono coerenti"
+
+
+class DataPersistenceError(BrightSideError):
+    """Data that could not be saved."""
+
+    status = 500
+    code = "DATA_PERSISTENCE_ERROR"
+    message = SYSTEM_ERROR_MESSAGE
+
+
+class UngroundedAnswerError(BrightSideError):
+    """Assistant answer not supported by the knowledge base contents."""
+
+    status = 502
+    code = "UNGROUNDED_ANSWER"
+    message = "Informazione non disponibile, contattare gli uffici competenti"
+
+
+class DatabaseConnectionError(BrightSideError):
+    """Database that cannot be reached."""
+
+    status = 503
+    code = "DATABASE_CONNECTION_ERROR"
+    message = "Impossibile connettersi al database, riprovare più tardi"
+
+
+def _error_response(status: int, code: str, message: str) -> Response:
+    """Build a JSON error response, in the shared format, for an error that is not about fields."""
+    response = jsonify({"error": {"code": code, "message": message, "fields": []}})
+    response.status_code = status
+    return response
+
+
+def register_error_handlers(app: Flask) -> None:
+    """Register the handlers that turn every exception into a JSON error.
+
+    Args:
+        app: The application to register the handlers on.
+    """
+
+    @app.errorhandler(BrightSideError)
+    def handle_brightside_error(error: BrightSideError) -> Response:
+        response = jsonify(error.to_dict())
+        response.status_code = error.status
+        return response
+
+    @app.errorhandler(HTTPException)
+    def handle_http_exception(error: HTTPException) -> Response:
+        status = error.code or 500
+        name = (error.name or "HTTP error").upper().replace("'", "")
+        code = name.replace(" ", "_").replace("-", "_")
+        default = SYSTEM_ERROR_MESSAGE if status >= 500 else HTTP_ERROR_MESSAGES[400]
+        response = _error_response(status, code, HTTP_ERROR_MESSAGES.get(status, default))
+        valid_methods = getattr(error, "valid_methods", None)
+        if valid_methods:
+            response.headers["Allow"] = ", ".join(valid_methods)
+        return response
+
+    @app.errorhandler(Exception)
+    def handle_unexpected_error(error: Exception) -> Response:
+        app.logger.exception("Unexpected error: %s", error)
+        return _error_response(500, "INTERNAL_ERROR", SYSTEM_ERROR_MESSAGE)
