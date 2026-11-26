@@ -29,6 +29,8 @@ Layers: `controllers → services → dao → models`. Each layer imports only t
 
 `dao/` and `models/` belong to the skeleton owner: ask before changing them (`AGENTS.md`).
 
+Skeleton files at the root of `src/backend/` (issue #4): `app.py` (`create_app(config)`, the application factory), `config.py` (`Config`, `TestConfig`), `extensions.py` (`db`, `migrate`), `errors.py` (section 4). `create_app` registers every Flask `Blueprint` defined at module level in a module of `controllers/`, so a new endpoint module needs no other wiring. Endpoint modules are named `<area>_api.py` (`controllers/health_api.py`).
+
 ### 1.1 Subsystems and their components (SDD 3.2, 3.2.2)
 
 | ID | Subsystem | Name in code | Controller → `services/` | DAO | GUI |
@@ -75,7 +77,7 @@ What each DAO holds (SDD 3.2.2):
 
 > TODO (PMs): the RAD defines `MapServiceClient` and `LlmClient` (as boundary objects), but nothing for PVGIS and e-mail: confirm `PvgisClient` and `EmailClient`. Choose Brevo or Mailjet. Decide how an interface and its implementation are named (for example `LlmClient` and `GeminiLlmClient`).
 
-Keys come from `.env` and are listed in `.env.example`: `DATABASE_URL`, `SECRET_KEY`, `LLM_API_KEY`, `EMAIL_API_KEY`.
+Keys come from `.env` and are listed in `.env.example`: `DATABASE_URL`, `SECRET_KEY`, `LLM_API_KEY`, `EMAIL_API_KEY`. `CORS_ORIGINS` lists the allowed origins, comma-separated; empty or `*` allows every origin and is for development only.
 
 ---
 
@@ -253,7 +255,31 @@ Fixed: every failure is shown to the user with an error message (`RNF_AF_3`, `RN
 
 ### 4.1 JSON format
 
-> TODO (PMs): one JSON format for every error (code, message, invalid fields). UC_GCO_1, UC_GR_4 and UC_GI_2 highlight the invalid fields, so the format must be able to list them.
+Fixed (issue #4). Every error response has this body, whatever the HTTP code:
+
+```json
+{"error": {"code": "INVALID_DATA", "message": "Dati non validi, controllare i campi evidenziati", "fields": ["name", "opening_date"]}}
+```
+
+- `code`: an English `UPPER_CASE` code, stable, that the clients can test.
+- `message`: the Italian text shown to the user.
+- `fields`: the names of the invalid request fields (JSON keys), so that the forms can highlight them (UC_GCO_1, UC_GR_4, UC_GI_2). An empty list when the error is not about fields.
+
+Services raise a subclass of `BrightSideError` (`errors.py`), which has `status`, `code`, `message` and `fields`. The message and the fields can be passed when raising; otherwise the defaults below apply. `register_error_handlers(app)` turns each exception into the body above.
+
+| Exception | HTTP | `code` | Default message |
+|---|---|---|---|
+| `InvalidDataError` | 400 | `INVALID_DATA` | "Dati non validi, controllare i campi evidenziati" |
+| `InconsistentDatesError` | 400 | `INCONSISTENT_DATES` | "Le date inserite non sono coerenti" |
+| `DataPersistenceError` | 500 | `DATA_PERSISTENCE_ERROR` | "Errore di sistema, riprovare più tardi" |
+| `UngroundedAnswerError` | 502 | `UNGROUNDED_ANSWER` | "Informazione non disponibile, contattare gli uffici competenti" |
+| `DatabaseConnectionError` | 503 | `DATABASE_CONNECTION_ERROR` | "Impossibile connettersi al database, riprovare più tardi" |
+| HTTP error from Flask (unknown URL, wrong method, ...) | its own | `NOT_FOUND`, `METHOD_NOT_ALLOWED`, ... (Werkzeug name in `UPPER_CASE`) | Italian text per code, in `errors.py` |
+| any other exception | 500 | `INTERNAL_ERROR` | "Errore di sistema, riprovare più tardi"; logged with the stack trace, which never reaches the response |
+
+The exceptions are the error outcomes of the sequence diagrams (2.5). A use case passes its own message when the RAD gives one (4.2).
+
+> TODO (PMs): confirm the default messages of `InvalidDataError`, `InconsistentDatesError` and `UngroundedAnswerError` (the RAD gives no wording), and the exceptions still needed for 401, 403, 404 and 409 (login, roles, duplicate VAT number, offer already submitted).
 
 ### 4.2 HTTP codes and messages from the use cases (RAD 3.4.2)
 
@@ -323,12 +349,14 @@ A PM approves every new library (`AGENTS.md`). `CODEOWNERS` requires a review fr
 
 | Part | Allowed now | Source |
 |---|---|---|
-| Backend | Python 3.12, Flask | `ci.yml`, SDD |
+| Backend | Python 3.12, Flask, Flask-SQLAlchemy (ORM), Flask-Migrate (migrations), Flask-Cors, psycopg2-binary (PostgreSQL driver), python-dotenv (loads `.env` for `flask run`) | `ci.yml`, SDD, issue #4 |
 | Backend dev | ruff, pytest, pytest-cov, pytest-mock | `ci.yml` |
 | Database | PostgreSQL (Neon), pgvector | SDD |
 | Flutter | Flutter stable, `flutter_map`, `flutter_test`, `mockito`, `build_runner` (mock generation) | `ci.yml`, SDD |
 
-> TODO (PMs): PostgreSQL ORM or driver, token library, password hashing, the `pgvector` Python package, the Dart HTTP client, the state management library.
+Versions are pinned in `src/backend/requirements.txt` and `requirements-dev.txt`.
+
+> TODO (PMs): token library, password hashing, the `pgvector` Python package, the Dart HTTP client, the state management library.
 
 ---
 
