@@ -26,10 +26,31 @@ See [`MAP.md`](MAP.md) for what goes where. AI agents start from [`AGENTS.md`](A
 
 ## Local set-up
 
-To be completed with the skeletons.
+### Run the backend locally
 
-- Backend: Python version, virtual environment, `pip install -r requirements.txt`, `.env` from `.env.example`, start command.
-- App and web app: Flutter version, `flutter pub get`, run commands.
+Requires Python 3.12 (the version used by CI). From the repository root:
+
+```sh
+cd src/backend
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements-dev.txt
+cp ../../.env.example .env       # then fill in DATABASE_URL and SECRET_KEY
+flask --app app run
+```
+
+`flask` reads `.env` from the current folder. Check that the backend is up at <http://127.0.0.1:5000/api/health>: it answers `{"status": "ok", "database": "ok"}`, or `"unreachable"` when the database cannot be reached.
+
+Lint and tests, from `src/backend`:
+
+```sh
+ruff check . && ruff format --check .
+pytest --cov=.
+```
+
+### App and web app
+
+To be completed with the skeletons: Flutter version, `flutter pub get`, run commands.
 
 ## Contributing
 
