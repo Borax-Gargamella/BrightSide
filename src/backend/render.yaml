@@ -1,0 +1,24 @@
+# Render Blueprint for the BrightSide backend (issue #10, RNF_IN_2).
+# In Render: New > Blueprint, repository BrightSide, Blueprint path `src/backend/render.yaml`.
+# Secret values are set in the Render dashboard, never in this file (sync: false).
+services:
+  - type: web
+    name: brightside-backend
+    runtime: python
+    plan: free
+    region: frankfurt # same area as the Neon database (eu-central-1)
+    branch: development
+    rootDir: src/backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn "app:create_app()"
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.10" # same minor version as CI
+      - key: DATABASE_URL
+        sync: false # Neon connection string of the "development" database, scheme postgresql+psycopg2://
+      - key: SECRET_KEY
+        generateValue: true
+      - key: CORS_ORIGINS
+        sync: false # URL of the web app static site, once published
