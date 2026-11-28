@@ -1,4 +1,4 @@
 # Specification
 
 Text version of the RAD and SDD, read by AI agents. **In Italian**, IDs exactly as in the official documents.
-It must match the delivered documents: a change here goes through a pull request approved by a PM. See `MAP.md`.
+It must match the delivered documents: a change here goes through a pull request that lists it with its reason, and the reviewer checks it. See `MAP.md`.

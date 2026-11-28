@@ -20,12 +20,14 @@ Both talk only to a Flask REST backend backed by PostgreSQL (Neon, with pgvector
 
 ## Stack and commands
 
-| Part | Lint | Tests |
+| Part | Lint and format | Tests |
 |---|---|---|
-| Backend (`src/backend/`) | `ruff check src/backend` | `pytest src/backend --cov` |
-| App (`src/app/`) | `flutter analyze` | `flutter test --coverage` |
-| Web app (`src/webapp/`) | `flutter analyze` | `flutter test --coverage` |
-| Shared package (`src/shared/`) | `flutter analyze` | `flutter test --coverage` |
+| Backend (`src/backend/`) | `ruff check .` and `ruff format --check .` | `pytest --cov` |
+| App (`src/app/`) | `flutter analyze` and `dart format --output=none --set-exit-if-changed lib test` | `flutter test --coverage` |
+| Web app (`src/webapp/`) | same as the app | `flutter test --coverage` |
+| Shared package (`src/shared/`) | same as the app | `flutter test --coverage` |
+
+Run each command from the part's folder. CI runs the same ones (`.github/workflows/ci.yml`).
 
 Local start-up commands are in `README.md` and will be completed when the skeletons exist.
 

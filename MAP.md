@@ -1,6 +1,6 @@
 # Repository map
 
-Where everything goes. Before creating a file or a folder, find its place here. If it has none, ask a PM instead of inventing one.
+Where everything goes. Before creating a file or a folder, find its place here. If it has none, add its row here in the same pull request and list it there.
 
 ## Root
 
@@ -8,7 +8,7 @@ Where everything goes. Before creating a file or a folder, find its place here. 
 |---|---|---|
 | `AGENTS.md` | Shared instructions for every AI agent. Single source | PMs |
 | `CLAUDE.md` | One line, `@AGENTS.md`, so Claude Code loads the shared instructions | PMs |
-| `MAP.md` | This file | PMs |
+| `MAP.md` | This file | Whoever adds a file or folder, in the same pull request |
 | `README.md` | Project overview and local set-up | PMs, set-up steps by skeleton owners |
 | `LICENSE` | MIT licence (`RNF_LE_1`) | PMs |
 | `.gitignore` | Ignored files (build output, `.env`, IDE files) | Anyone, via PR |
@@ -60,7 +60,7 @@ To change a role, edit `roles/<name>.md` only. Wrappers never contain instructio
 | `docs/spec/test/` | Category partition and test frames per use case: `cp_<UC>.md` | Italian |
 | `docs/deliverables/` | Final approved documents, PDF only | Italian |
 
-`docs/spec/` must match the official documents. A change to a model goes in the same PR as the code that needs it, and a PM approves it.
+`docs/spec/` must match the official documents. A change to a model goes in the same PR as the code that needs it, listed in the PR with its reason, and the reviewer checks it.
 
 Not in this repository: drafts, Word files, management working documents, personal data of any kind.
 
