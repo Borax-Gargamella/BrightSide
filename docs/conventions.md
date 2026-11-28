@@ -64,7 +64,7 @@ What each DAO holds (SDD 3.2.2):
 - In code, a sequence-diagram call on an entity (`Campaign.save(...)`) is a DAO call, because services reach data only through DAO interfaces (SDD 3.2.2).
 - The RAD models objects for six use cases only (UC_GI_1, UC_GCI_15, UC_GCO_1, UC_GR_4, UC_AI_1, UC_GI_2). Any other control class needs approval before it is created (`AGENTS.md`).
 
-> TODO (team members): `MAP.md` says "one DAO per entity", but the SDD has one DAO per subsystem. Choose between `dao/municipality_dao.py` with `MunicipalityDao` (SDD) and `dao/campaign_dao.py` with `CampaignDao` (`MAP.md`), and decide how an interface and its PostgreSQL implementation are named.
+Decided (issue #5): one DAO per subsystem, as in the SDD. Each subsystem has `dao/<code>_dao_interface.py` with the abstract class `<Name>DAOInterface` (Persistence Interface) and `dao/<code>_dao.py` with `<Name>DAO(<Name>DAOInterface)` (Persistence), for example `dao/municipality_dao.py` with `MunicipalityDAO`. A DAO holds the SQLAlchemy session (`db.session` by default). The interfaces start empty: each feature issue adds its methods. Writes go inside `with transaction():` (`dao/base.py`), which commits, rolls back on error and raises `DataPersistenceError` for database errors.
 
 ### 1.2 External service connectors (`external/`)
 
@@ -103,20 +103,20 @@ The tables below use the Python spelling. Dart uses the same words in `lowerCame
 
 ### 2.2 Entities and attributes (RAD 3.4.3.4)
 
-Every entity has the primary key `id`. Foreign keys are named `<entity>_id` (`campaign_id`).
+Every entity has the primary key `id`. Foreign keys are named `<entity>_id` (`campaign_id`). Models are in `src/backend/models/`, one module per entity (issue #5).
 
 | Entity | Attributes (type) |
 |---|---|
-| `Credentials` | `username` (str), `password_hash` (str, salted hash only) |
-| `Installer` | `company_name`, `vat_number`, `certified_email`, `contact_person`, `operating_area` (str) |
+| `Credentials` | `username` (str, unique), `password_hash` (str, salted hash only), `role` (Role), `active` (bool, default true) |
+| `Installer` | `company_name`, `vat_number` (unique), `certified_email`, `contact_person`, `operating_area` (str) |
 | `Region` | `name`, `email` (str) |
 | `Municipality` | `name`, `province`, `email` (str) |
-| `Citizen` | `first_name`, `last_name`, `email`, `isee_band` (str) |
-| `Property` | `address`, `roof_type`, `roof_orientation` (str); `available_area`, `contracted_power`, `annual_consumption` (float) |
+| `Citizen` | `first_name`, `last_name`, `email` (str, unique); `isee_band` (IseeBand, optional) |
+| `Property` | `address`, `roof_type`, `roof_orientation` (str); `available_area`, `contracted_power`, `annual_consumption`, `latitude`, `longitude` (float). Everything but `address` is optional until the citizen fills it in |
 | `EnergySheet` | `generation_date` (date); `system_size` (float); `battery_benefit`, `incentives`, `rec_zone` (str) |
 | `Campaign` | `name` (str); `opening_date`, `closing_date` (date); `min_enrollments` (int); `status` (CampaignStatus) |
 | `Package` | `name`, `description` (str) |
-| `Lot` | `member_count` (int); `total_power_kwp`, `latitude`, `longitude` (float) |
+| `Lot` | `name` (str); `member_count` (int); `total_power_kwp`, `latitude`, `longitude` (float); `status` (LotStatus); `offers_closing_date` (date) |
 | `Offer` | `price_per_kwp` (float); `warranty_years`, `installation_days` (int); `status` (OfferStatus) |
 | `Enrollment` | `enrollment_date` (date); `status` (EnrollmentStatus) |
 | `OfficeContact` | `office`, `email`, `phone` (str) |
@@ -126,16 +126,37 @@ Every entity has the primary key `id`. Foreign keys are named `<entity>_id` (`ca
 | `KnowledgeBaseContent` | `title`, `topic`, `text` (str) |
 | `StaticFaq` | `question`, `answer` (str) |
 
+`KnowledgeBaseContent` also has `embedding`: a pgvector `vector(768)` on PostgreSQL and a JSON list on SQLite (`models/types.py`, `VectorEmbedding`).
+
+Associations (issue #5). The RAD has no class diagram yet, so they come from the entity descriptions (RAD 3.4.3.1) and the scenarios:
+
+| Association | In the database |
+|---|---|
+| `Credentials` 1–1 `Region`, `Municipality`, `Installer`, `Citizen` | `credentials_id` (unique) on each profile. The admin has credentials only |
+| `Region` registers and manages `Municipality`; `Region` registers `Installer` | `municipality.region_id`, `installer.region_id` |
+| `Municipality` groups `Citizen` | `citizen.municipality_id` |
+| `Citizen` owns `Property`; an `EnergySheet` belongs to a `Property` and a `Citizen` | `property.citizen_id`, `energy_sheet.property_id`, `energy_sheet.citizen_id` |
+| `Municipality` publishes `Campaign`; `Campaign` contains `Lot` | `campaign.municipality_id`, `lot.campaign_id` |
+| `Campaign` admits `Package`; `Lot` requires `Package` | tables `campaign_package`, `lot_package` |
+| `Installer` submits `Offer` for a `Lot` | `offer.installer_id`, `offer.lot_id`, one offer per installer and lot |
+| `Citizen` joins `Campaign` with a `Package` and an `EnergySheet` | `enrollment.citizen_id`, `campaign_id`, `package_id`, `energy_sheet_id` (optional), `lot_id` (optional, set when lots are formed) |
+| `Conversation` contains `Question`; `Question` has one `Answer`; `Answer` cites `KnowledgeBaseContent` | `question.conversation_id`, `answer.question_id` (unique), table `answer_content` |
+
+> TODO (team members): confirm the associations above when `docs/spec/models/class.puml` is added, and whether `Conversation` must be linked to the citizen (`RNF_LE_5`).
+
 Enum members are in English. The label the user sees is in Italian.
 
 | Enum | Members → label shown to the user |
 |---|---|
 | `CampaignStatus` | `SCHEDULED` "Programmata", `OPEN` "Aperta", `CANCELLED` "Annullata", `CLOSED` "Chiusa" (statechart of `Campaign`) |
-| `OfferStatus` | `SUBMITTED` "Presentata" (UC_GI_2); TODO (team members): other values |
-| `EnrollmentStatus` | TODO (team members): values |
+| `Role` | `CITIZEN` "Cittadino", `MUNICIPALITY` "Comune", `INSTALLER` "Installatore", `REGION` "Regione", `ADMIN` "Amministratore" (SDD 3.2.2) |
+| `IseeBand` | `LOW` "fino a 9.530 €", `LOWER_MIDDLE` "da 9.530 a 20.000 €", `UPPER_MIDDLE` "da 20.000 a 40.000 €", `HIGH` "oltre 40.000 €"; null when the citizen prefers not to say (RF_GCI_12). Thresholds proposed in issue #5, TODO (team members): confirm |
+| `LotStatus` | `OPEN` "Offerte aperte", `CLOSED` "Offerte chiuse" (UC_GI_2) |
+| `OfferStatus` | `SUBMITTED` "Presentata", `WITHDRAWN` "Ritirata" (UC_GI_2); TODO (team members): other values |
+| `EnrollmentStatus` | `ACTIVE` "Attiva", `WITHDRAWN` "Ritirata" (proposed in issue #5); TODO (team members): confirm |
 | `QuestionCategory` | `IN_SCOPE`, `OUT_OF_SCOPE`, `PERSONAL_ESTIMATE` (entity `Question`) |
 
-> TODO (team members), RAD inconsistencies to fix before the models are written: `Credentials` has no role, yet the backend checks the role; `Offer` has a single `price_per_kwp`, while UC_GI_2 asks for one price per package; there is no admin entity.
+> TODO (team members), RAD inconsistencies: `Offer` has a single `price_per_kwp`, while UC_GI_2 asks for one price per package. Issue #5 added `Credentials.role` and `active`; the admin is a `Credentials` row with role `ADMIN` and no profile. Update the RAD.
 
 ### 2.3 Control objects → classes in `services/` (RAD 3.4.3.3)
 
@@ -374,7 +395,7 @@ Every new library is listed in the pull request with what it is for (`AGENTS.md`
 
 | Part | Allowed now | Source |
 |---|---|---|
-| Backend | Python 3.12, Flask, Flask-SQLAlchemy (ORM), Flask-Migrate (migrations), Flask-Cors, psycopg2-binary (PostgreSQL driver), python-dotenv (loads `.env` for `flask run`), gunicorn (WSGI server that starts the backend on Render) | `ci.yml`, SDD, issues #4 and #10 |
+| Backend | Python 3.12, Flask, Flask-SQLAlchemy (ORM), Flask-Migrate (migrations), Flask-Cors, psycopg2-binary (PostgreSQL driver), python-dotenv (loads `.env` for `flask run`), pgvector (vector column, installs numpy), password hashing with `werkzeug.security` (installed with Flask), gunicorn (WSGI server that starts the backend on Render) | `ci.yml`, SDD, issues #4, #5 and #10 |
 | Backend dev | ruff, pytest, pytest-cov, pytest-mock | `ci.yml` |
 | Database | PostgreSQL (Neon), pgvector | SDD |
 | Flutter | Flutter stable, `flutter_map`, `http` (HTTP client), `shared_preferences` (session on the device) | SDD, issue #6 |
@@ -383,7 +404,7 @@ Every new library is listed in the pull request with what it is for (`AGENTS.md`
 
 Versions are pinned in `src/backend/requirements.txt` and `requirements-dev.txt`.
 
-> TODO (team members): token library, password hashing, the `pgvector` Python package, the state management library.
+> TODO (team members): token library, the state management library.
 
 ---
 
@@ -391,13 +412,32 @@ Versions are pinned in `src/backend/requirements.txt` and `requirements-dev.txt`
 
 No personal data in the repository (`MAP.md`). Only test data are sent to the LLM (SDD 3.3.3.2). The names come from the RAD scenarios (3.4.1) and are fictional. The values are data the user sees, so they stay in Italian.
 
+The data are in `src/backend/seed.py` and are loaded with `flask --app app seed`, after `flask --app app db upgrade`. The command empties every table first, so it can be run again at any time. Values marked "issue #5" were invented where the RAD gives none.
+
+**Test accounts.** Every account has the password `BrightSide2026`, fictional and for development only. The username is the e-mail.
+
+| Role | Username | Profile |
+|---|---|---|
+| Admin | `admin@example.com` | none |
+| Region | `regione.campania@example.com` | Regione Campania, operator "Paolo" (SC_GR_4) |
+| Municipality | `comune.cicciano@example.com` | Comune di Cicciano, NA, contact "Giuseppe" (SC_GCO_1) |
+| Municipality | `comune.ottaviano@example.com` | Comune di Ottaviano, NA (SC_GI_1) |
+| Installer | `solesud@example.com` | SoleSud S.r.l., contact "Vincenzo", VAT number `01234567890`, PEC `solesud@pec.example.com`, area "Campania" (SC_GR_4, SC_GI_1) |
+| Installer | `vesuviana@example.com` | Fotovoltaica Vesuviana S.r.l., contact "Roberto", VAT number `09876543210`, area "Napoli" (SC_GI_2) |
+| Citizen | `giulia@example.com` | Giulia Esposito, Cicciano, ISEE band `LOWER_MIDDLE` (SC_GCI_15) |
+
+**Other data.**
+
 | Item | Data |
 |---|---|
-| One account per role | citizen "Giulia" (SC_GCI_15); municipality: Comune di Cicciano, contact "Giuseppe" (SC_GCO_1); installer: SoleSud S.r.l., Salerno, contact "Vincenzo" (SC_GR_4, SC_GI_1); region: Regione Campania, operator "Paolo" (SC_GR_4); admin: TODO (team members) |
-| Municipalities | Cicciano (SC_GCO_1); Ottaviano (campaign "Ottaviano Solare 2027", SC_GI_1). TODO (team members): provinces, e-mails |
-| Open campaign | "Cicciano Solare": at least 50 enrollments, packages "Solo impianto" and "Impianto + batteria" (SC_GCO_1). TODO (team members): dates |
-| Property | Giulia's home: annual consumption 3,200 kWh (SC_GCI_15). TODO (team members): address, roof type and orientation, available area, contracted power |
-| Energy sheet | generated from Giulia's home (SC_GCI_15). TODO (team members): values |
-| Lot | "Lotto 2" of "Ottaviano Solare 2027": 12 homes, 54 kWp, both packages, offers close on 20/03/2027 (SC_GI_2). TODO (team members): coordinates |
+| Packages | "Solo impianto", "Impianto + batteria" (SC_GCO_1) |
+| Campaign "Cicciano Solare" | Cicciano, open from 01/11/2026 to 31/01/2027, at least 50 enrollments, both packages (SC_GCO_1; dates issue #5) |
+| Campaign "Ottaviano Solare 2027" | Ottaviano, open from 15/11/2026 to 31/03/2027, at least 30 enrollments, both packages (SC_GI_1; dates and threshold issue #5) |
+| Lots of "Ottaviano Solare 2027" | "Lotto 1": 8 homes, 36 kWp, "Solo impianto" (issue #5). "Lotto 2": 12 homes, 54 kWp, both packages (SC_GI_2). Offers close on 20/03/2027 for both |
+| Offer | SoleSud on "Lotto 1": 1,450 €/kWp, 10 years of warranty, 45 days (issue #5). "Lotto 2" has no offer, for SC_GI_2 |
+| Property | Giulia's home, Via Roma 10, Cicciano: pitched roof facing south, 30 m², 3 kW, 3,200 kWh per year (SC_GCI_15; other values issue #5) |
+| Energy sheet | from Giulia's home, 20/11/2026, 2.5 kWp, REC zone "CER Cicciano" (issue #5) |
+| Enrollment | Giulia in "Cicciano Solare" with "Impianto + batteria" and her energy sheet (SC_GCI_15) |
+| Assistant | 2 office contacts, 2 static FAQs, 1 knowledge base content without embedding (issue #17 adds the embeddings). No conversations |
 
-> TODO (team members): usernames and passwords for the test accounts (never real ones), VAT numbers and PEC addresses, and where the seed data live and how they are loaded.
+> TODO (team members): confirm the values marked "issue #5".
