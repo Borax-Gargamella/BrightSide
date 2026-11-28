@@ -10,13 +10,15 @@
 /.claude/           @Borax-Gargamella @domyz21
 /.github/           @Borax-Gargamella @domyz21
 
-# Specification and deliverables: PMs
-/docs/              @Borax-Gargamella @domyz21
+# Deliverables: PMs. The specification (docs/spec/) and docs/conventions.md
+# are decided by the team members: every change there is listed in the pull request.
+/docs/deliverables/ @Borax-Gargamella @domyz21
 
 # Dependencies: PMs check every new library
 **/requirements*.txt  @Borax-Gargamella @domyz21
 **/pubspec.yaml       @Borax-Gargamella @domyz21
 /src/backend/ruff.toml @Borax-Gargamella @domyz21
 
-# Everything else, including the development code in src/, has no code owner:
+# Everything else, including docs/spec/, docs/conventions.md and the code in src/,
+# has no code owner:
 # the branch ruleset requires one approval from anyone but the author.

@@ -13,6 +13,7 @@ When reviewing a pull request:
 - Check the layers: `controllers → services → dao → models`. A controller must never call a DAO.
 - Check that every acceptance criterion or test frame in the linked issue has a test whose name contains the test case ID (`test_tc_<uc>_<k>_...` or `'TC_<UC>_<k> ...'`).
 - Flag any existing test that was modified, skipped or weakened, any new dependency, any key, password or personal data, any file outside the issue's scope.
+- Check that every change in `docs/` (specification, models, `docs/conventions.md`) is listed in the pull request with its reason, and flag any change that only bends the specification to fit the code.
 - For each finding give: file, line, what the specification says, what the code does.
 - Do not comment on formatting or style: `ruff`, `flutter analyze` and `dart format` already enforce it in CI.
 - Write the review in English.
