@@ -13,11 +13,12 @@
 # are decided by the team members: every change there is listed in the pull request.
 /docs/deliverables/ @Borax-Gargamella @domyz21
 
-# Dependencies: PMs check every new Python library. New Flutter libraries
-# (pubspec.yaml) are listed in the pull request and checked by the reviewer.
-**/requirements*.txt  @Borax-Gargamella @domyz21
+# Style rules: PMs
 /src/backend/ruff.toml @Borax-Gargamella @domyz21
 
-# Everything else, including MAP.md, pubspec.yaml, docs/spec/, docs/conventions.md and the code in src/,
-# has no code owner:
+# New libraries (requirements*.txt, pubspec.yaml) are listed in the pull request
+# and checked by the reviewer.
+
+# Everything else has no code owner, including MAP.md, requirements*.txt,
+# pubspec.yaml, docs/spec/, docs/conventions.md and the code in src/:
 # the branch ruleset requires one approval from anyone but the author.
