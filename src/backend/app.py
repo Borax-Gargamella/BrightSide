@@ -7,6 +7,7 @@ from flask import Blueprint, Flask
 from flask_cors import CORS
 
 import controllers
+import models  # noqa: F401  (registers every model on db.metadata for the migrations)
 from config import Config
 from errors import register_error_handlers
 from extensions import db, migrate
