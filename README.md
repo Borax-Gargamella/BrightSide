@@ -36,10 +36,15 @@ python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
 cp ../../.env.example .env       # then fill in DATABASE_URL and SECRET_KEY
+flask --app app db upgrade       # create or update the tables
+flask --app app seed             # optional: empty the database and load the test data
 flask --app app run
 ```
 
-`flask` reads `.env` from the current folder. Check that the backend is up at <http://127.0.0.1:5000/api/health>: it answers `{"status": "ok", "database": "ok"}`, or `"unreachable"` when the database cannot be reached.
+On Windows, if `pip` is not found, use `python -m pip`. `DATABASE_URL` can be the Neon URL (`postgresql://...`, the backend switches it to the psycopg2 driver) or `sqlite:///dev.db` for a quick try.
+The test accounts loaded by `seed` are listed in `docs/conventions.md` section 7.
+
+`flask` reads `.env` from the current folder. After changing a model, generate a migration with `flask --app app db migrate -m "<summary>"`, check it by hand and commit it in `migrations/versions/`. Check that the backend is up at <http://127.0.0.1:5000/api/health>: it answers `{"status": "ok", "database": "ok"}`, or `"unreachable"` when the database cannot be reached.
 
 Lint and tests, from `src/backend`:
 

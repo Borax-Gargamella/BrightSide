@@ -71,8 +71,10 @@ Not in this repository: drafts, Word files, management working documents, person
 | `src/backend/` | Flask REST API (Python). Lint rules in `src/backend/ruff.toml` |
 | `src/backend/controllers/` | HTTP endpoints. Parse the request, call a service, return the response. No business logic, no DAO calls |
 | `src/backend/services/` | Business logic. One service per area, methods named as in the class diagram |
-| `src/backend/dao/` | Database access. One DAO per entity. Owned by the skeleton owner |
-| `src/backend/models/` | Entities from the class diagram. Owned by the skeleton owner |
+| `src/backend/dao/` | Database access. One DAO per subsystem (`<code>_dao.py`) and its interface (`<code>_dao_interface.py`), SDD 3.2.2. Owned by the skeleton owner |
+| `src/backend/models/` | Entities from the class diagram, one module per entity. Owned by the skeleton owner |
+| `src/backend/migrations/` | Alembic migrations (Flask-Migrate), one file per change in `versions/`. Ask before adding one |
+| `src/backend/seed.py` | Test data and the `flask --app app seed` command |
 | `src/backend/external/` | Clients for third-party services: PVGIS, maps, e-mail, LLM. Each behind an interface so it can be mocked and replaced |
 | `src/backend/tests/` | pytest tests, mirroring the package structure |
 | `src/app/` | Flutter project: Android app for citizens |
