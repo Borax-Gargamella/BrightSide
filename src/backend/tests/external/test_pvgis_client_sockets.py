@@ -10,7 +10,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from errors import ExternalServiceError
+from errors import ExternalServiceError, InvalidDataError
 from external import pvgis_client
 
 TOTAL = 1.0
@@ -79,6 +79,21 @@ class TricklingPvcalc(BaseHTTPRequestHandler):
         pass
 
 
+class RejectingPvcalc(BaseHTTPRequestHandler):
+    """Answers HTTP 400 with headers that announce a body, then never sends it."""
+
+    def do_GET(self):  # noqa: N802 (name required by BaseHTTPRequestHandler)
+        self.send_response(400)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", "1000000")
+        self.end_headers()
+        self.wfile.flush()
+        time.sleep(READ + 2)
+
+    def log_message(self, *args):
+        pass
+
+
 @pytest.fixture
 def local_pvcalc(monkeypatch):
     servers = []
@@ -130,3 +145,15 @@ def test_dns_stall_answers_at_the_deadline_and_refuses_calls_when_slots_are_full
 
     monkeypatch.setattr(socket, "getaddrinfo", real_getaddrinfo)
     assert wait_for_free_slots(slots, 2, TOTAL + READ + 2) == 2
+
+
+def test_http_400_with_a_stalled_body_is_a_location_error_at_once(slots, local_pvcalc):
+    local_pvcalc(RejectingPvcalc)
+
+    started = time.monotonic()
+    with pytest.raises(InvalidDataError) as error:
+        pvgis_client.PvgisClient().annual_yield_per_kwp(40.958, 14.540, 30.0, 0.0)
+
+    assert time.monotonic() - started < 0.5
+    assert error.value.fields == ["latitude", "longitude"]
+    assert wait_for_free_slots(slots, 2, 1) == 2

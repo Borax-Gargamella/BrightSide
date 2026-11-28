@@ -419,3 +419,19 @@ def test_deeply_nested_body_raises_external_service_error(mocker):
         call_pvgis()
 
     assert_pvgis_unavailable(error.value)
+
+
+@pytest.mark.parametrize(
+    ("status_code", "expected"),
+    [(400, InvalidDataError), (500, ExternalServiceError), (302, ExternalServiceError)],
+)
+def test_error_status_is_decided_before_reading_the_body(mocker, status_code, expected):
+    response = mocker.Mock(status_code=status_code)
+    response.iter_content.side_effect = requests.exceptions.ChunkedEncodingError("broken body")
+    mocker.patch("external.pvgis_client.requests.get", return_value=response)
+
+    with pytest.raises(expected):
+        call_pvgis()
+
+    response.iter_content.assert_not_called()
+    response.close.assert_called_once()

@@ -136,7 +136,9 @@ def _download(get, params: dict, started: float) -> _Reply:
         started: `time.monotonic()` when the call started.
 
     Returns:
-        The status code and the body.
+        The status code and the body. The body is read only for a 2xx answer: any other
+        status is decided by its code alone, so a slow or broken error body cannot turn an
+        HTTP 400 (location not covered) into a service failure.
 
     Raises:
         requests.RequestException: The request failed, the download went past
@@ -151,6 +153,8 @@ def _download(get, params: dict, started: float) -> _Reply:
         allow_redirects=False,
     )
     try:
+        if not 200 <= response.status_code < 300:
+            return _Reply(response.status_code, b"")
         chunks = []
         size = 0
         # One byte per read: a larger read blocks until it is full, so a server that sends
