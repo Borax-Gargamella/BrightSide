@@ -42,7 +42,9 @@ Rules for the text:
 - Plain Italian, no jargon; a technical term is explained the first time it appears (`RNF_US_4`).
 - No installer, brand or product names and no personalised numbers such as kWp, payback times or amounts for a family (`RNF_AF_5`). General rules set by law (e.g. a tax deduction rate or an ISEE threshold) are allowed, always with their source.
 - For any personalised estimate, refer the citizen to the energy sheet ("scheda energetica").
-- The text ends with a `Fonti:` list: public body or law, title, link.
+- The text ends with a `Fonti:` list. Two kinds of source are allowed:
+  - for facts about energy, incentives, laws and public services: public body or law, title, link;
+  - for how the app works (`procedure` and `campi` contents): the BrightSide RAD, with the requirement or scenario IDs (e.g. `RF_GCI_1`, `SC_GCI_1`), and no link, because the RAD is not public.
 - `procedure` contents describe the app's steps; `campi` contents describe one form field each: meaning, expected format, where to find the value.
 - Keep a content under about 1,500 characters when possible: longer texts are split by paragraph when indexed.
 
@@ -68,5 +70,5 @@ A list of public offices:
   fonte: https://...
 ```
 
-`ente`, `ufficio` and `telefono` are required; `email` and `pec` are optional, but at least one of them must be present.
+`ente`, `ufficio`, `email` and `telefono` are required (they become `OfficeContact.office`, `email`, `phone`); `pec` is optional.
 Only public office details taken from the official website (`fonte`), never personal data.
