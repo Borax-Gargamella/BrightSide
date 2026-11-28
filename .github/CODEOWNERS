@@ -13,12 +13,10 @@
 # are decided by the team members: every change there is listed in the pull request.
 /docs/deliverables/ @Borax-Gargamella @domyz21
 
-# Style rules: PMs
-/src/backend/ruff.toml @Borax-Gargamella @domyz21
-
 # New libraries (requirements*.txt, pubspec.yaml) are listed in the pull request
 # and checked by the reviewer.
 
 # Everything else has no code owner, including MAP.md, requirements*.txt,
-# pubspec.yaml, docs/spec/, docs/conventions.md and the code in src/:
+# pubspec.yaml, the style rules (ruff.toml, analysis_options.yaml), docs/spec/,
+# docs/conventions.md and the code in src/:
 # the branch ruleset requires one approval from anyone but the author.
