@@ -150,4 +150,294 @@ Enum members are in English. The label the user sees is in Italian.
 |---|---|
 | `CampaignStatus` | `SCHEDULED` "Programmata", `OPEN` "Aperta", `CANCELLED` "Annullata", `CLOSED` "Chiusa" (statechart of `Campaign`) |
 | `Role` | `CITIZEN` "Cittadino", `MUNICIPALITY` "Comune", `INSTALLER` "Installatore", `REGION` "Regione", `ADMIN` "Amministratore" (SDD 3.2.2) |
-| `IseeBand` | `LOW` "fino a 9.530 €", `LOWER_MIDDLE` "da 9.530 a 20.000 €", `UPPER_MIDDLE` "da 20.000 a 40.000 €", `HIGH` "oltre 40.000 €
+| `IseeBand` | `LOW` "fino a 9.530 €", `LOWER_MIDDLE` "da 9.530 a 20.000 €", `UPPER_MIDDLE` "da 20.000 a 40.000 €", `HIGH` "oltre 40.000 €"; null when the citizen prefers not to say (RF_GCI_12). Thresholds proposed in issue #5, TODO (team members): confirm |
+| `LotStatus` | `OPEN` "Offerte aperte", `CLOSED` "Offerte chiuse" (UC_GI_2) |
+| `OfferStatus` | `SUBMITTED` "Presentata", `WITHDRAWN` "Ritirata" (UC_GI_2); TODO (team members): other values |
+| `EnrollmentStatus` | `ACTIVE` "Attiva", `WITHDRAWN` "Ritirata" (proposed in issue #5); TODO (team members): confirm |
+| `QuestionCategory` | `IN_SCOPE`, `OUT_OF_SCOPE`, `PERSONAL_ESTIMATE` (entity `Question`) |
+
+> TODO (team members), RAD inconsistencies: `Offer` has a single `price_per_kwp`, while UC_GI_2 asks for one price per package. Issue #5 added `Credentials.role` and `active`; the admin is a `Credentials` row with role `ADMIN` and no profile. Update the RAD.
+
+### 2.3 Control objects → classes in `services/` (RAD 3.4.3.3)
+
+| Class | Module | Role |
+|---|---|---|
+| `CredentialsManager` | `services/user/credentials_manager.py` | generates credentials and hashes passwords with a salt, for admin, region and citizen flows |
+| `EnergySheetGenerationService` | `services/citizen/energy_sheet_generation_service.py` | UC_GCI_15 |
+| `CampaignCreationService` | `services/municipality/campaign_creation_service.py` | UC_GCO_1 |
+| `CampaignValidator` | `services/municipality/campaign_validator.py` | UC_GCO_1 |
+| `InstallerRegistrationService` | `services/region/installer_registration_service.py` | UC_GR_4 |
+| `InstallerDataValidator` | `services/region/installer_data_validator.py` | UC_GR_4: required fields, PEC format, duplicate VAT number |
+| `CampaignLotViewService` | `services/installer/campaign_lot_view_service.py` | UC_GI_1 |
+| `OfferSubmissionService` | `services/installer/offer_submission_service.py` | UC_GI_2 |
+| `OfferValidator` | `services/installer/offer_validator.py` | UC_GI_2 |
+| `AssistantSupportService` | `services/assistant/assistant_support_service.py` | UC_AI_1 |
+| `QuestionValidator` | `services/assistant/question_validator.py` | UC_AI_1 |
+| `QuestionClassifier` | `services/assistant/question_classifier.py` | UC_AI_1 |
+| `ContentRetriever` | `services/assistant/content_retriever.py` | UC_AI_1 |
+| `AnswerGenerator` | `services/assistant/answer_generator.py` | UC_AI_1 |
+
+Suffixes: a `Service` coordinates a use case; a `Validator`, `Classifier`, `Retriever`, `Generator` or `Manager` does one task for a service.
+
+### 2.4 Boundary objects → Flutter views (RAD 3.4.3.2)
+
+| View | Client · subsystem | Use case |
+|---|---|---|
+| `MyPropertiesView` | app · citizen | UC_GCI_15 |
+| `EnergySheetGenerationView` | app · citizen | UC_GCI_15 |
+| `AssistantAccessButton` | app · assistant; on every screen and as a help icon next to form fields | UC_AI_1 |
+| `AssistantConversationView` | app · assistant | UC_AI_1 |
+| `StaticFaqView` | app · assistant | UC_AI_1 |
+| `MunicipalityDashboardView` | webapp · municipality | UC_GCO_1 |
+| `CampaignCreationFormView` | webapp · municipality | UC_GCO_1 |
+| `InstallerManagementView` | webapp · region | UC_GR_4 |
+| `InstallerRegistrationFormView` | webapp · region | UC_GR_4 |
+| `RegistrationOutcomeView` | webapp · region | UC_GR_4 |
+| `InstallerCampaignsView` | webapp · installer | UC_GI_1 |
+| `LotDetailsView` | webapp · installer | UC_GI_1 |
+| `OfferSubmissionFormView` | webapp · installer | UC_GI_2 |
+| `OfferSummaryView` | webapp · installer | UC_GI_2 |
+
+### 2.5 Methods from the sequence diagrams (RAD 3.4.4.1)
+
+Services and DAOs are Python (snake_case); views are Dart (lowerCamelCase).
+
+**SD_GCO_1, Campaign Creation**
+
+| Owner | Method |
+|---|---|
+| `MunicipalityDashboardView` | `selectNewCampaign()`, `showConfirmation()` |
+| `CampaignCreationService` | `start_campaign_creation()`, `create_campaign(campaign_data)`, `determine_initial_status(opening_date)` |
+| `CampaignValidator` | `validate_campaign_data(campaign_data)`: required fields filled in, `min_enrollments > 0`, `opening_date >= today`, `closing_date >= opening_date` |
+| `CampaignCreationFormView` | `showForm(packages)`, `enterDataAndConfirm(name, openingDate, closingDate, minEnrollments, packages)`, `highlightDatesAndShowWarning()`, `highlightFieldsAndShowError()`, `showSystemError(message)`, `showMessage(message)`, `selectCancel()`, `closeFormAndReturnToDashboard()` |
+| municipality DAO | `get_available_packages()`, `save_campaign(campaign_data, status, municipality)` |
+| region DAO | `get_authenticated_municipality()` |
+
+**SD_GCI_15, Energy Sheet Generation**
+
+| Owner | Method |
+|---|---|
+| `MyPropertiesView` | `selectProperty(propertyId)`, `showIncompleteDataWarning()`, `redirectToUserArea()` |
+| `EnergySheetGenerationService` | `start_sheet_generation(property_id)`, `generate_energy_sheet(property_data)`, `check_data_completeness(property_data)` (address, roof type and orientation, available area, contracted power, annual consumption), `cancel_generation()` |
+| `EnergySheetGenerationView` | `showDataSummary(propertyData)`, `confirmGeneration()`, `showError(message)`, `showMessage(message)`, `showConfirmation()`, `selectCancel()` |
+| citizen DAO | `get_property_data(property_id)`, `get_authenticated_citizen()`, `save_energy_sheet(property_data, property, citizen)` |
+
+**SD_AI_1, AI Assistant Support Request**
+
+| Owner | Method |
+|---|---|
+| `AssistantAccessButton` | `openAssistant(screen, field)` |
+| `AssistantSupportService` | `start_conversation(screen, field)`, `handle_question(text)`, `close_conversation()` |
+| `QuestionValidator` | `validate(question)` |
+| `QuestionClassifier` | `classify(question, screen, field)` |
+| `ContentRetriever` | `retrieve(question, screen, field)` |
+| `AnswerGenerator` | `generate(question, contents)`, `check_groundedness(generated_text, contents)` |
+| `LlmClient` | `complete(question, contents)` |
+| `AssistantConversationView` | `showAiNotice()`, `send(text)`, `showInvalidQuestionWarning(result)`, `showOutOfScope(contacts)`, `showEnergySheetReferral()`, `showAnswer(answer)`, `showInformationUnavailable(contacts)`, `close()` |
+| `StaticFaqView` | `showFaqs(faqs)` |
+| assistant DAO | `add_to_conversation(conversation, item)`, `get_office_contacts()`, `search_contents(question, screen, field)`, `list_static_faqs()` |
+
+Error outcomes in the sequence diagrams become Python exceptions: `InconsistentDatesError`, `InvalidDataError`, `DatabaseConnectionError`, `DataPersistenceError`, `UngroundedAnswerError`.
+
+> TODO (team members): method names for UC_GI_1, UC_GR_4 and UC_GI_2. These use cases have no sequence diagram.
+
+---
+
+## 3. REST API
+
+Fixed (SDD 3.1, 3.2.2, 3.3):
+- One REST API serves both the app and the web app, over HTTPS only.
+- The client sends its access token with every request. The backend checks the token and the role (citizen, municipality, installer, region, admin) and keeps no sessions.
+- The token is signed with `SECRET_KEY` (`.env.example`).
+- Every response arrives within 30 s (`RNF_PE_1`). The assistant answers within 10 s in 90% of cases (`RNF_PE_4`).
+- Paths and JSON keys are in English.
+
+### 3.1 Prefix per subsystem
+
+> TODO (team members): one prefix per subsystem, for example from the names in 1.1 (`/user`, `/admin`, `/citizen`, `/municipality`, `/region`, `/installer`, `/assistant`), and a version segment if any (`/api/v1`).
+
+### 3.2 JSON format
+
+> TODO (team members): key style (`snake_case` as in Python or `camelCase` as in Dart) and the shape of success responses.
+
+### 3.3 Dates
+
+> TODO (team members): the format of dates and date-times, and the time zone.
+
+### 3.4 Access token
+
+Fixed (issue #6): the client sends the token in the header `Authorization: Bearer <token>`. `ApiClient` in `brightside_core` (5.1) adds it to every request once `token` is set, and `Session` keeps the token and the role on the device.
+
+> TODO (team members): token type (JWT?), lifetime, and what logout (`RF_GU_4`) does with the token on the backend.
+
+---
+
+## 4. Errors
+
+Fixed: every failure is shown to the user with an error message (`RNF_AF_3`, `RNF_US_1`). Messages are in Italian because the user reads them (`AGENTS.md`). Error codes and JSON keys are in English.
+
+### 4.1 JSON format
+
+Fixed (issue #4). Every error response has this body, whatever the HTTP code:
+
+```json
+{"error": {"code": "INVALID_DATA", "message": "Dati non validi, controllare i campi evidenziati", "fields": ["name", "opening_date"]}}
+```
+
+- `code`: an English `UPPER_CASE` code, stable, that the clients can test.
+- `message`: the Italian text shown to the user.
+- `fields`: the names of the invalid request fields (JSON keys), so that the forms can highlight them (UC_GCO_1, UC_GR_4, UC_GI_2). An empty list when the error is not about fields.
+
+Services raise a subclass of `BrightSideError` (`errors.py`), which has `status`, `code`, `message` and `fields`. The message and the fields can be passed when raising; otherwise the defaults below apply. `register_error_handlers(app)` turns each exception into the body above.
+
+| Exception | HTTP | `code` | Default message |
+|---|---|---|---|
+| `InvalidDataError` | 400 | `INVALID_DATA` | "Dati non validi, controllare i campi evidenziati" |
+| `InconsistentDatesError` | 400 | `INCONSISTENT_DATES` | "Le date inserite non sono coerenti" |
+| `DataPersistenceError` | 500 | `DATA_PERSISTENCE_ERROR` | "Errore di sistema, riprovare più tardi" |
+| `UngroundedAnswerError` | 502 | `UNGROUNDED_ANSWER` | "Informazione non disponibile, contattare gli uffici competenti" |
+| `DatabaseConnectionError` | 503 | `DATABASE_CONNECTION_ERROR` | "Impossibile connettersi al database, riprovare più tardi" |
+| HTTP error from Flask (unknown URL, wrong method, ...) | its own | `NOT_FOUND`, `METHOD_NOT_ALLOWED`, ... (Werkzeug name in `UPPER_CASE`) | Italian text per code, in `errors.py` |
+| any other exception | 500 | `INTERNAL_ERROR` | "Errore di sistema, riprovare più tardi"; logged with the stack trace, which never reaches the response |
+
+The exceptions are the error outcomes of the sequence diagrams (2.5). A use case passes its own message when the RAD gives one (4.2).
+
+On the clients, `ApiClient` (5.1) turns every error body into `ApiException(code, message, fields)`. Two codes come from the client itself, not from the backend:
+
+| Case | `code` | Message |
+|---|---|---|
+| No response from the server (no connection, or no answer within 30 s, `RNF_PE_1`) | `NETWORK_ERROR` | "Impossibile contattare il server, riprovare più tardi" |
+| Error response without a valid error body | `INTERNAL_ERROR` | "Errore di sistema, riprovare più tardi" |
+
+> TODO (team members): confirm the default messages of `InvalidDataError`, `InconsistentDatesError` and `UngroundedAnswerError` (the RAD gives no wording), and the exceptions still needed for 401, 403, 404 and 409 (login, roles, duplicate VAT number, offer already submitted).
+
+### 4.2 HTTP codes and messages from the use cases (RAD 3.4.2)
+
+Text in quotes is the exact wording in the RAD. "TODO wording" means the RAD describes the message but gives no text.
+
+| Use case · flow | Case | HTTP | Message (Italian) |
+|---|---|---|---|
+| UC_GI_1 · 1.a2 | Geographic filter invalid or outside the operating area | TODO | TODO wording (a warning that asks to change or remove the filter) |
+| UC_GI_1 · 2.a1 | No active campaign | TODO | TODO wording |
+| UC_GI_1 · 4.a1 | Campaign without lots | TODO | TODO wording |
+| UC_GI_1 · 2.b1 | Database error | TODO | "Impossibile connettersi al database, riprovare più tardi" |
+| UC_GI_1 · 4.b1 | Map service error | TODO | "Impossibile connettersi al Servizio Mappe, riprovare più tardi" |
+| UC_GCI_15 · 2.a1 | Incomplete property data | TODO | TODO wording (lists the missing data) |
+| UC_GCI_15 · 4.b1 | Persistence error | TODO | "Errore di sistema, riprovare più tardi" (SD_GCI_15) |
+| UC_GCO_1 · 4.a2 | Inconsistent dates | TODO | TODO wording |
+| UC_GCO_1 · 4.b2 | Missing fields, or minimum enrollments ≤ 0 | TODO | TODO wording |
+| UC_GCO_1 · 5.a2 | Database error | TODO | TODO (team members): choose "Impossibile salvare la campagna a causa di un errore di sistema. Riprovare più tardi" (use case) or "Impossibile salvare la campagna. Riprovare più tardi" (sequence diagram) |
+| UC_GR_4 · 4.a2 | VAT number already registered | TODO | "Attenzione: Partita IVA già registrata nel sistema" |
+| UC_GR_4 · 4.b2 | Missing fields or invalid format (PEC without "@") | TODO | TODO wording |
+| UC_GR_4 · 4.c1 | Database error | TODO | "Impossibile connettersi al database, riprovare più tardi" |
+| UC_AI_1 · 4.a1 | Invalid question (empty, over 1,000 characters, offensive, or trying to change the assistant's behaviour) | TODO | TODO wording |
+| UC_AI_1 · 4.b1 | Out of scope | TODO | TODO wording (lists the topics covered) |
+| UC_AI_1 · 4.c1 | No relevant content | TODO | TODO wording (with office contacts) |
+| UC_AI_1 · 4.d1 | LLM unavailable or no answer after 10 s | TODO | TODO wording (followed by the static FAQ) |
+| UC_GI_2 · 2.a1 | Offer already submitted | TODO | "Hai già presentato un'offerta per questo lotto. Puoi modificarla o ritirarla fino alla chiusura" |
+| UC_GI_2 · 4.a2 | Fields empty, not numeric, or ≤ 0 | TODO | TODO wording |
+| UC_GI_2 · 2.b1, 4.b1 | Offer deadline passed | TODO | "Il termine per la presentazione delle offerte è scaduto" |
+| UC_GI_2 · 7.a1 | Save error | TODO | "Impossibile salvare l'offerta, riprovare più tardi" |
+
+Success messages: "Campagna creata con successo" (UC_GCO_1), "Scheda energetica salvata con successo" (UC_GCI_15), "Azienda registrata con successo" (UC_GR_4), "Offerta presentata con successo" (UC_GI_2), "Dati dell'immobile salvati con successo" and "Dati dell'immobile aggiornati con successo" (SC_GCI_1).
+
+---
+
+## 5. Flutter
+
+`src/app/` is the citizens' Android app. `src/webapp/` is the web app for municipalities, installers, regions and admins (`MAP.md`).
+
+### 5.1 Code shared between the app and the web app
+
+Data models, the API client, login and the map are shared (SDD 3.1, 3.3.3.1).
+
+Fixed (issue #6): the shared code is the local Flutter package `brightside_core` in `src/shared/`. The app and the web app depend on it with `brightside_core: {path: ../shared}` and import `package:brightside_core/brightside_core.dart`.
+
+| File | Content |
+|---|---|
+| `lib/api/api_client.dart` | `ApiClient({required String baseUrl, http.Client? client})`: `get(path)`, `post(path, body)`, `put(path, body)`, `delete(path)`, all returning the decoded JSON; `token` for the `Authorization` header (3.4) |
+| `lib/api/api_exception.dart` | `ApiException(code, message, fields)` (4.1) |
+| `lib/auth/session.dart` | `Session`: `token`, `role`, `isLoggedIn`, `save()`, `load()`, `logout()`, kept with `shared_preferences` |
+
+> TODO (skeleton owners): data models and the map widget, when they are written. CI checks the package in the `shared` job (5.5).
+
+### 5.2 Screens
+
+There is one view per RAD boundary object, named as in 2.4 and placed in its subsystem's folder (1.1).
+
+> TODO (skeleton owners): folder layout inside `lib/` (for example `lib/municipality/campaign_creation_form_view.dart`).
+
+### 5.3 `<Name>GUI` components
+
+Each SDD GUI component is the Flutter code of one subsystem, under the subsystem's code name: `UserGUI` → `user`, `AdminGUI` → `admin`, `CitizenGUI` → `citizen`, `MunicipalityGUI` → `municipality`, `RegionGUI` → `region`, `InstallerGUI` → `installer`, `AssistantGUI` → `assistant`. The app contains `user`, `citizen` and `assistant`; the web app contains `user`, `admin`, `municipality`, `region` and `installer` (SDD 3.3.1).
+
+> TODO (skeleton owners): whether a component is only a folder, or also a class or library that exposes the subsystem's views.
+
+### 5.4 Loading and errors (`RNF_US_1`)
+
+Fixed: every action gets visual feedback (`RNF_US_1`). Forms highlight invalid fields and keep the valid ones (UC_GCO_1, UC_GR_4, UC_GI_2). Messages are the ones in section 4. The assistant shows the AI notice when it opens (`RNF_LE_4`). Maps show the OpenStreetMap attribution.
+
+> TODO (skeleton owners): shared widgets for loading, errors and confirmations, and the state management library.
+
+### 5.5 Style rules (Checkstyle)
+
+CI runs the style check on every part (`ci.yml`): `ruff check` and `ruff format` on the backend, with the rules in `src/backend/ruff.toml`; `flutter analyze` and `dart format` on `src/app/`, `src/webapp/` and `src/shared/`.
+
+Each Flutter project keeps the `analysis_options.yaml` created by `flutter create` (`flutter_lints`).
+
+> TODO (team members): shared, stricter `analysis_options.yaml` for every Flutter project, and fix the code that breaks it.
+
+---
+
+## 6. Allowed libraries
+
+Every new library is listed in the pull request with what it is for (`AGENTS.md`), and the reviewer checks it against this table. A library that is not in the table is added here in the same pull request. CI warns when `requirements*.txt` or `pubspec.yaml` change.
+
+| Part | Allowed now | Source |
+|---|---|---|
+| Backend | Python 3.12, Flask, Flask-SQLAlchemy (ORM), Flask-Migrate (migrations), Flask-Cors, psycopg2-binary (PostgreSQL driver), python-dotenv (loads `.env` for `flask run`), pgvector (vector column, installs numpy), password hashing with `werkzeug.security` (installed with Flask) | `ci.yml`, SDD, issues #4 and #5 |
+| Backend dev | ruff, pytest, pytest-cov, pytest-mock | `ci.yml` |
+| Database | PostgreSQL (Neon), pgvector | SDD |
+| Flutter | Flutter stable, `flutter_map`, `http` (HTTP client), `shared_preferences` (session on the device) | SDD, issue #6 |
+| Flutter dev | `flutter_test`, `flutter_lints`, `mockito`, `build_runner` (mock generation) | `ci.yml`, issue #6 |
+| CI only | `lcov_cobertura` (turns the Flutter coverage report into Cobertura XML, installed by the Flutter jobs) | `ci.yml` |
+
+Versions are pinned in `src/backend/requirements.txt` and `requirements-dev.txt`.
+
+> TODO (team members): token library, the state management library.
+
+---
+
+## 7. Test data
+
+No personal data in the repository (`MAP.md`). Only test data are sent to the LLM (SDD 3.3.3.2). The names come from the RAD scenarios (3.4.1) and are fictional. The values are data the user sees, so they stay in Italian.
+
+The data are in `src/backend/seed.py` and are loaded with `flask --app app seed`, after `flask --app app db upgrade`. The command empties every table first, so it can be run again at any time. Values marked "issue #5" were invented where the RAD gives none.
+
+**Test accounts.** Every account has the password `BrightSide2026`, fictional and for development only. The username is the e-mail.
+
+| Role | Username | Profile |
+|---|---|---|
+| Admin | `admin@example.com` | none |
+| Region | `regione.campania@example.com` | Regione Campania, operator "Paolo" (SC_GR_4) |
+| Municipality | `comune.cicciano@example.com` | Comune di Cicciano, NA, contact "Giuseppe" (SC_GCO_1) |
+| Municipality | `comune.ottaviano@example.com` | Comune di Ottaviano, NA (SC_GI_1) |
+| Installer | `solesud@example.com` | SoleSud S.r.l., contact "Vincenzo", VAT number `01234567890`, PEC `solesud@pec.example.com`, area "Campania" (SC_GR_4, SC_GI_1) |
+| Installer | `vesuviana@example.com` | Fotovoltaica Vesuviana S.r.l., contact "Roberto", VAT number `09876543210`, area "Napoli" (SC_GI_2) |
+| Citizen | `giulia@example.com` | Giulia Esposito, Cicciano, ISEE band `LOWER_MIDDLE` (SC_GCI_15) |
+
+**Other data.**
+
+| Item | Data |
+|---|---|
+| Packages | "Solo impianto", "Impianto + batteria" (SC_GCO_1) |
+| Campaign "Cicciano Solare" | Cicciano, open from 01/11/2026 to 31/01/2027, at least 50 enrollments, both packages (SC_GCO_1; dates issue #5) |
+| Campaign "Ottaviano Solare 2027" | Ottaviano, open from 15/11/2026 to 31/03/2027, at least 30 enrollments, both packages (SC_GI_1; dates and threshold issue #5) |
+| Lots of "Ottaviano Solare 2027" | "Lotto 1": 8 homes, 36 kWp, "Solo impianto" (issue #5). "Lotto 2": 12 homes, 54 kWp, both packages (SC_GI_2). Offers close on 20/03/2027 for both |
+| Offer | SoleSud on "Lotto 1": 1,450 €/kWp, 10 years of warranty, 45 days (issue #5). "Lotto 2" has no offer, for SC_GI_2 |
+| Property | Giulia's home, Via Roma 10, Cicciano: pitched roof facing south, 30 m², 3 kW, 3,200 kWh per year (SC_GCI_15; other values issue #5) |
+| Energy sheet | from Giulia's home, 20/11/2026, 2.5 kWp, REC zone "CER Cicciano" (issue #5) |
+| Enrollment | Giulia in "Cicciano Solare" with "Impianto + batteria" and her energy sheet (SC_GCI_15) |
+| Assistant | 2 office contacts, 2 static FAQs, 1 knowledge base content without embedding (issue #17 adds the embeddings). No conversations |
+
+> TODO (team members): confirm the values marked "issue #5".
