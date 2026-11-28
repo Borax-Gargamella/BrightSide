@@ -112,7 +112,8 @@ TOTAL_TIMEOUT_SECONDS = 20
 The call runs in its own thread, as for PVGIS (conventions 1.2), and the caller stops waiting
 after this limit. The thread reads the body one byte per read and closes the download once
 the limit has passed, so a server that sends a byte every few seconds cannot keep it alive.
-With `MAX_WAIT_SECONDS` the answer stays inside the 30 s of `RNF_PE_1`.
+With `MAX_WAIT_SECONDS` before it, the answer comes within 5 + 20 = 25 s, inside the 30 s of
+`RNF_PE_1`.
 """
 
 MAX_CALLS_IN_FLIGHT = 4
@@ -137,16 +138,23 @@ MIN_INTERVAL_SECONDS = 1.0
 """Seconds between the start of two Nominatim requests (usage policy, conventions 1.2)."""
 
 MAX_WAIT_SECONDS = 5.0
-"""Longest wait before the request starts; beyond it the call fails at once.
+"""Longest wait before the request starts; beyond it the call is refused.
 
-A caller waits for its turn (`ADMISSION_WAIT_SECONDS`) and then for its rate slot, at most
-`MIN_INTERVAL_SECONDS` after the previous request.
+A caller waits, in order, for its turn (at most `ADMISSION_WAIT_SECONDS`), for its rate slot
+(at most `MIN_INTERVAL_SECONDS`: the turn passes on only once the previous request has
+started) and for its thread to start the request (whatever is left of the 5 s). A caller
+refused at any of these steps sends nothing and gives back its slot and its rate booking.
 
-With `TOTAL_TIMEOUT_SECONDS` it keeps the backend's answer inside the 30 s of `RNF_PE_1`.
+With `TOTAL_TIMEOUT_SECONDS` after it, the backend answers within 5 + 20 = 25 s, inside the
+30 s of `RNF_PE_1`.
 """
 
-ADMISSION_WAIT_SECONDS = MAX_WAIT_SECONDS - MIN_INTERVAL_SECONDS
-"""Longest wait for the turn to book a rate slot and start the request."""
+ADMISSION_WAIT_SECONDS = MAX_WAIT_SECONDS - 2 * MIN_INTERVAL_SECONDS
+"""Longest wait for the turn to book a rate slot and start the request.
+
+It leaves `MIN_INTERVAL_SECONDS` for the rate slot and at least as much for the thread to
+start the request, within `MAX_WAIT_SECONDS`.
+"""
 
 MAX_RESPONSE_BYTES = 100_000
 """Largest Nominatim body read; an answer with `limit=1` is about 1 KB."""
@@ -183,6 +191,7 @@ class _RateLimiter:
         self._sleep = sleep
         self._lock = threading.Lock()
         self._next_free = -math.inf
+        self._last_booking: tuple[float, float] | None = None
 
     def wait_for_slot(self) -> bool:
         """Wait until the caller may send a request.
@@ -196,10 +205,25 @@ class _RateLimiter:
             start = max(now, self._next_free)
             if start - now > self._max_wait:
                 return False
+            self._last_booking = (self._next_free, start + self._interval)
             self._next_free = start + self._interval
         if start > now:
             self._sleep(start - now)
         return True
+
+    def cancel_booking(self) -> None:
+        """Give back the slot booked by the last `wait_for_slot`, whose request never started.
+
+        The slot goes back only if nothing has moved the next free slot since that booking.
+        The caller holds `_admission`, so no other caller can have booked meanwhile.
+        """
+        with self._lock:
+            if self._last_booking is None:
+                return
+            previous, booked = self._last_booking
+            self._last_booking = None
+            if self._next_free == booked:
+                self._next_free = previous
 
     def record_start(self) -> None:
         """Move the next free slot to `interval` seconds after now, when a request starts.
@@ -208,6 +232,7 @@ class _RateLimiter:
         starts a little later pushes the next one back by the same amount.
         """
         with self._lock:
+            self._last_booking = None  # the booked request started: nothing to give back
             self._next_free = max(self._next_free, self._clock() + self._interval)
 
 
@@ -215,7 +240,8 @@ _rate_limiter = _RateLimiter(MIN_INTERVAL_SECONDS, MAX_WAIT_SECONDS)
 """One limiter for the whole process: the Nominatim limit is per application."""
 
 _admission = threading.Lock()
-"""Held from booking a rate slot until the call's thread has started its request.
+"""Held from booking a rate slot until the call's thread has started its request, or the call
+is refused and its booking given back.
 
 Only one caller at a time books a slot and starts its request, so requests start in the order
 of their slots and at least `MIN_INTERVAL_SECONDS` apart: a caller cannot book an earlier slot
@@ -273,17 +299,50 @@ class _Call:
 
     The slot goes back exactly once: when the thread ends, or earlier when the caller
     abandons the call at the deadline and a place for abandoned calls is free. In that case
-    the thread gives the abandoned place back instead, when it ends.
+    the thread gives the abandoned place back instead, when it ends. A call cancelled before
+    its request starts never sends it, and its thread gives the slot back when it ends.
     """
 
-    def __init__(self, slots: threading.BoundedSemaphore) -> None:
+    def __init__(self, slots: threading.BoundedSemaphore, start_deadline: float = math.inf) -> None:
         """Create the call, which owns one of `slots`."""
         self.result: Future = Future()
         self.request_started = threading.Event()
         self._slots = slots
+        self._start_deadline = start_deadline
         self._abandoned_place: threading.BoundedSemaphore | None = None
         self._finished = False
+        self._began = False
+        self._cancelled = False
         self._lock = threading.Lock()
+
+    def begin(self) -> bool:
+        """Called by the thread right before the request: may it send it?
+
+        Returns:
+            True, after setting `request_started`, unless the caller has cancelled the call
+            or the start deadline (`time.monotonic()`) has passed: then the call is
+            cancelled and its request is never sent.
+        """
+        with self._lock:
+            if self._cancelled or time.monotonic() > self._start_deadline:
+                self._cancelled = True
+                return False
+            self._began = True
+        self.request_started.set()
+        return True
+
+    def cancel(self) -> bool:
+        """Called by the caller when the request has not started in time.
+
+        Returns:
+            True when the call is cancelled and its request will never be sent; False when
+            the request has started meanwhile, so the call goes on as usual.
+        """
+        with self._lock:
+            if self._began:
+                return False
+            self._cancelled = True
+            return True
 
     def finish(self) -> None:
         """Called by the thread when the request is over, whatever happened."""
@@ -315,9 +374,11 @@ class _ResponseTooLargeError(requests.RequestException):
     """Nominatim body larger than `MAX_RESPONSE_BYTES`."""
 
 
-def _download(
-    get, params: dict, headers: dict, started: float, request_started: threading.Event
-) -> _Reply:
+class _CancelledCallError(Exception):
+    """The caller gave up before the request started: nothing was sent."""
+
+
+def _download(get, params: dict, headers: dict, started: float) -> _Reply:
     """Send the Nominatim request and read the whole body, within the total deadline.
 
     Args:
@@ -325,7 +386,6 @@ def _download(
         params: Query parameters of the search.
         headers: Request headers (User-Agent, Accept-Language).
         started: `_now()` when the call started.
-        request_started: Set right before `get` is called.
 
     Returns:
         The status code and the body. The body is read only for a 2xx answer: any other
@@ -335,7 +395,6 @@ def _download(
         requests.RequestException: The request failed, the download went past
             `TOTAL_TIMEOUT_SECONDS` (`requests.Timeout`), or the body is too large.
     """
-    request_started.set()
     response = get(
         SEARCH_URL,
         params=params,
@@ -375,8 +434,9 @@ def _start_call(params: dict, headers: dict) -> _Call:
 
     In order: a slot of `MAX_CALLS_IN_FLIGHT` (or an immediate refusal), the turn to book a
     rate slot (`ADMISSION_WAIT_SECONDS`), the rate slot itself (`_rate_limiter`), and the
-    thread, which starts the request before the turn passes to the next caller. A refused call
-    gives back what it took and books nothing.
+    thread, which starts the request before the turn passes to the next caller, within
+    `MAX_WAIT_SECONDS` in all. A refused call sends nothing and gives back its slot and its
+    rate booking.
 
     Args:
         params: Query parameters of the search.
@@ -388,9 +448,11 @@ def _start_call(params: dict, headers: dict) -> _Call:
 
     Raises:
         ExternalServiceError: Every slot is taken, the turn or the rate slot would come
-            after `MAX_WAIT_SECONDS`, or the thread cannot start.
+            too late, the thread cannot start, or the request does not start within
+            `MAX_WAIT_SECONDS`.
     """
     _install_redaction()  # urllib3 loggers created since the last call
+    deadline = time.monotonic() + MAX_WAIT_SECONDS
     slots = _calls_in_flight
     if not slots.acquire(blocking=False):
         raise _refuse(f"{MAX_CALLS_IN_FLIGHT} calls still running")
@@ -401,13 +463,19 @@ def _start_call(params: dict, headers: dict) -> _Call:
         try:
             if not _rate_limiter.wait_for_slot():
                 raise _refuse("next rate slot too far away")
-            call = _Call(slots)
+            if time.monotonic() > deadline:  # the sleep overran the budget
+                _rate_limiter.cancel_booking()
+                raise _refuse("rate slot came too late")
+            call = _Call(slots, start_deadline=deadline)
             get = requests.get
             started = _now()
 
             def run() -> None:
                 try:
-                    reply = _download(get, params, headers, started, call.request_started)
+                    # Checked right before the request: a cancelled call never sends it.
+                    if not call.begin():
+                        raise _CancelledCallError
+                    reply = _download(get, params, headers, started)
                     call.result.set_result(reply)
                 except BaseException as error:  # handed to the caller through the future
                     call.result.set_exception(error)
@@ -418,10 +486,16 @@ def _start_call(params: dict, headers: dict) -> _Call:
             try:
                 threading.Thread(target=run, name="maps-call", daemon=True).start()
             except RuntimeError:
+                _rate_limiter.cancel_booking()
                 raise _refuse("could not start a thread") from None
-            handed_to_thread = True
+            handed_to_thread = True  # from here the thread gives the slot back (finish)
             # The next caller books its slot only after this request has started.
-            call.request_started.wait(timeout=MIN_INTERVAL_SECONDS)
+            remaining = max(0.0, deadline - time.monotonic())
+            call.request_started.wait(timeout=remaining)
+            # cancel() is False only when the request has begun, within the deadline.
+            if call.cancel():
+                _rate_limiter.cancel_booking()
+                raise _refuse("request did not start in time")
             _rate_limiter.record_start()
         finally:
             _admission.release()
