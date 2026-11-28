@@ -1,0 +1,196 @@
+"""Map service client against real local sockets: requests and urllib3 are not mocked.
+
+The limits are scaled down (1 s in total, 2 s per read) so that the tests stay fast.
+"""
+
+import json
+import socket
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+import pytest
+
+from errors import ExternalServiceError
+from external import map_service_client
+
+TOTAL = 1.0
+READ = 2.0
+PROXY_VARIABLES = ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy")
+
+
+@pytest.fixture(autouse=True)
+def fast_limits(monkeypatch):
+    monkeypatch.setattr(map_service_client, "TOTAL_TIMEOUT_SECONDS", TOTAL)
+    monkeypatch.setattr(map_service_client, "TIMEOUT_SECONDS", READ)
+    monkeypatch.setattr(map_service_client, "_rate_limiter", map_service_client._RateLimiter(0, 5))
+    # requests honours the proxy variables: the calls must stay on 127.0.0.1.
+    for name in PROXY_VARIABLES:
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("NO_PROXY", "*")
+
+
+@pytest.fixture
+def slots(monkeypatch):
+    semaphore = threading.BoundedSemaphore(2)
+    monkeypatch.setattr(map_service_client, "_calls_in_flight", semaphore)
+    monkeypatch.setattr(map_service_client, "MAX_CALLS_IN_FLIGHT", 2)
+    return semaphore
+
+
+def free_slots(semaphore):
+    taken = 0
+    while semaphore.acquire(blocking=False):
+        taken += 1
+    for _ in range(taken):
+        semaphore.release()
+    return taken
+
+
+def wait_for_free_slots(semaphore, expected, limit):
+    deadline = time.monotonic() + limit
+    while free_slots(semaphore) < expected and time.monotonic() < deadline:
+        time.sleep(0.05)
+    return free_slots(semaphore)
+
+
+class SilentNominatim(BaseHTTPRequestHandler):
+    """Accepts the request and never answers."""
+
+    def do_GET(self):  # noqa: N802 (name required by BaseHTTPRequestHandler)
+        time.sleep(READ + 2)
+
+    def log_message(self, *args):
+        pass
+
+
+class TricklingBodyNominatim(BaseHTTPRequestHandler):
+    """Sends the headers, then one byte every 0.2 s: each read is within its own timeout."""
+
+    def do_GET(self):  # noqa: N802 (name required by BaseHTTPRequestHandler)
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.end_headers()
+        try:
+            for _ in range(100):
+                self.wfile.write(b" ")
+                self.wfile.flush()
+                time.sleep(0.2)
+        except OSError:
+            pass  # the client closed the download
+
+    def log_message(self, *args):
+        pass
+
+
+class TricklingHeadersNominatim(BaseHTTPRequestHandler):
+    """Sends the status line and headers one byte every 0.2 s, and never ends them."""
+
+    def do_GET(self):  # noqa: N802 (name required by BaseHTTPRequestHandler)
+        try:
+            for byte in b"HTTP/1.1 200 OK\r\nX-Slow: " + b"a" * 100:
+                self.wfile.write(bytes([byte]))
+                self.wfile.flush()
+                time.sleep(0.2)
+        except OSError:
+            pass
+
+    def log_message(self, *args):
+        pass
+
+
+class FoundNominatim(BaseHTTPRequestHandler):
+    """Answers like Nominatim with one match, and records the User-Agent it received."""
+
+    user_agents = []
+
+    def do_GET(self):  # noqa: N802 (name required by BaseHTTPRequestHandler)
+        type(self).user_agents.append(self.headers.get("User-Agent"))
+        body = json.dumps([{"lat": "40.9584", "lon": "14.5402"}]).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *args):
+        pass
+
+
+@pytest.fixture
+def local_nominatim(monkeypatch):
+    servers = []
+
+    def start(handler):
+        server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        servers.append(server)
+        monkeypatch.setattr(
+            map_service_client, "SEARCH_URL", f"http://127.0.0.1:{server.server_port}/search"
+        )
+
+    yield start
+    for server in servers:
+        server.shutdown()
+        server.server_close()
+
+
+def timed_failure():
+    started = time.monotonic()
+    with pytest.raises(ExternalServiceError):
+        map_service_client.MapServiceClient().geocode("Via Roma 10", "Cicciano")
+    return time.monotonic() - started
+
+
+def test_silent_server_answers_at_the_deadline_and_frees_the_slot(slots, local_nominatim):
+    local_nominatim(SilentNominatim)
+
+    assert timed_failure() < TOTAL + 0.5
+    # The thread ends at the read timeout and gives its slot back.
+    assert wait_for_free_slots(slots, 2, READ + 2) == 2
+
+
+def test_trickling_body_is_cut_at_the_deadline_and_frees_the_slot(slots, local_nominatim):
+    local_nominatim(TricklingBodyNominatim)
+
+    assert timed_failure() < TOTAL + 0.5
+    # The thread stops reading soon after the deadline, although bytes keep coming.
+    assert wait_for_free_slots(slots, 2, TOTAL + 1) == 2
+
+
+def test_trickling_headers_answer_at_the_deadline(slots, local_nominatim):
+    local_nominatim(TricklingHeadersNominatim)
+
+    assert timed_failure() < TOTAL + 0.5
+
+
+def test_dns_stall_answers_at_the_deadline_and_refuses_calls_when_slots_are_full(
+    slots, monkeypatch
+):
+    real_getaddrinfo = socket.getaddrinfo
+
+    def stalled_getaddrinfo(*args, **kwargs):
+        time.sleep(TOTAL + 1.5)
+        return real_getaddrinfo("127.0.0.1", *args[1:], **kwargs)
+
+    monkeypatch.setattr(socket, "getaddrinfo", stalled_getaddrinfo)
+    monkeypatch.setattr(map_service_client, "SEARCH_URL", "http://nominatim.invalid/search")
+
+    assert timed_failure() < TOTAL + 0.5
+    assert timed_failure() < TOTAL + 0.5
+    assert timed_failure() < 0.3  # both slots held by stalled lookups: refused at once
+
+    monkeypatch.setattr(socket, "getaddrinfo", real_getaddrinfo)
+    assert wait_for_free_slots(slots, 2, TOTAL + READ + 2) == 2
+
+
+def test_real_answer_is_parsed_and_the_user_agent_is_sent(slots, local_nominatim):
+    local_nominatim(FoundNominatim)
+
+    result = map_service_client.MapServiceClient("BrightSide-socket-test").geocode(
+        "Via Roma 10", "Cicciano"
+    )
+
+    assert result == (pytest.approx(40.9584), pytest.approx(14.5402))
+    assert FoundNominatim.user_agents == ["BrightSide-socket-test"]
+    assert wait_for_free_slots(slots, 2, 1) == 2
