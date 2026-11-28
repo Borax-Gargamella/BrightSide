@@ -1,3 +1,4 @@
+import json
 import logging
 import math
 import threading
@@ -17,12 +18,11 @@ from external.pvgis_client import (
 UNAVAILABLE = "Il servizio di calcolo non risponde, riprovare più tardi"
 
 
-def mock_response(mocker, status_code, body=None, json_error=None):
-    response = mocker.Mock(status_code=status_code, text=str(body))
-    if json_error is not None:
-        response.json.side_effect = json_error
-    else:
-        response.json.return_value = body
+def mock_response(mocker, status_code, body=None, raw=None):
+    """Streamed response: `raw` bytes as they are, otherwise `body` encoded as JSON."""
+    response = mocker.Mock(status_code=status_code)
+    content = raw if raw is not None else json.dumps(body).encode()
+    response.iter_content.return_value = [content]
     return response
 
 
@@ -144,9 +144,7 @@ def test_response_without_e_y_raises_external_service_error(mocker, body):
 
 
 def test_body_that_is_not_json_raises_external_service_error(mocker):
-    response = mock_response(
-        mocker, 200, json_error=requests.JSONDecodeError("Expecting value", "<html>", 0)
-    )
+    response = mock_response(mocker, 200, raw=b"<html>PVGIS maintenance</html>")
     mocker.patch("external.pvgis_client.requests.get", return_value=response)
 
     with pytest.raises(ExternalServiceError) as error:
@@ -303,3 +301,59 @@ def test_new_call_fails_at_once_when_all_slots_are_stuck(mocker):
     assert slots.acquire(timeout=2), "the stuck call should give its slot back when it ends"
     slots.release()
     assert call_pvgis() == 1393.19
+
+
+def trickling_response(mocker, stop):
+    """Streamed response that sends one byte every 50 ms, each read within its own timeout."""
+    response = mocker.Mock(status_code=200)
+
+    def chunks(chunk_size):
+        while not stop.is_set():
+            time.sleep(0.05)
+            yield b" "
+
+    response.iter_content.side_effect = chunks
+    return response
+
+
+def test_trickling_download_is_closed_at_the_deadline_and_frees_its_slot(mocker):
+    stop = threading.Event()
+    response = trickling_response(mocker, stop)
+    mocker.patch("external.pvgis_client.requests.get", return_value=response)
+    mocker.patch("external.pvgis_client.TOTAL_TIMEOUT_SECONDS", 0.3)
+    slots = threading.BoundedSemaphore(1)
+    mocker.patch("external.pvgis_client._calls_in_flight", slots)
+    try:
+        with pytest.raises(ExternalServiceError) as error:
+            call_pvgis()
+        assert_pvgis_unavailable(error.value)
+
+        # The thread stops reading soon after the deadline, closes the download and gives
+        # its slot back, although the server would go on sending bytes.
+        assert slots.acquire(timeout=1), "the trickling call should give its slot back"
+        slots.release()
+        response.close.assert_called_once()
+    finally:
+        stop.set()
+
+
+def test_body_larger_than_the_limit_raises_external_service_error(mocker):
+    response = mocker.Mock(status_code=200)
+    response.iter_content.return_value = [b"x" * 600, b"x" * 600]
+    mocker.patch("external.pvgis_client.requests.get", return_value=response)
+    mocker.patch("external.pvgis_client.MAX_RESPONSE_BYTES", 1000)
+
+    with pytest.raises(ExternalServiceError) as error:
+        call_pvgis()
+
+    assert_pvgis_unavailable(error.value)
+    response.close.assert_called_once()
+
+
+def test_download_is_closed_after_a_normal_answer(mocker):
+    body = {"outputs": {"totals": {"fixed": {"E_y": 1393.19}}}}
+    response = mock_response(mocker, 200, body)
+    mocker.patch("external.pvgis_client.requests.get", return_value=response)
+
+    assert call_pvgis() == 1393.19
+    response.close.assert_called_once()

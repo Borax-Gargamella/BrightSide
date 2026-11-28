@@ -24,7 +24,7 @@ def pvcalc_body():
 @pytest.fixture
 def requests_get(mocker, pvcalc_body):
     response = mocker.Mock(status_code=200)
-    response.json.return_value = pvcalc_body
+    response.iter_content.return_value = [json.dumps(pvcalc_body).encode()]
     return mocker.patch("external.pvgis_client.requests.get", return_value=response)
 
 
@@ -45,6 +45,7 @@ def test_annual_yield_per_kwp_calls_pvcalc_with_one_kwp_and_14_percent_loss(requ
     requests_get.assert_called_once()
     args, kwargs = requests_get.call_args
     assert args == (PVCALC_URL,)
+    assert kwargs["stream"] is True
     assert kwargs["params"] == {
         "lat": 40.958,
         "lon": 14.540,

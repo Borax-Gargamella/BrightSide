@@ -3,11 +3,14 @@
 PVGIS API: https://re.jrc.ec.europa.eu/api/v5_3/PVcalc
 """
 
+import json
 import logging
 import math
 import re
 import threading
+import time
 from concurrent.futures import Future
+from typing import NamedTuple
 
 import requests
 
@@ -76,9 +79,13 @@ CONNECT_TIMEOUT_SECONDS = 5
 READ_TIMEOUT_SECONDS = 15
 """Seconds to wait for each read from PVGIS.
 
-`requests` applies these two limits to each step, not to the whole call: they only make sure
-that a call abandoned after `TOTAL_TIMEOUT_SECONDS` also ends in the background.
+`requests` applies these two limits to each step, not to the whole call. The download is
+therefore read in chunks, and the thread closes it once `TOTAL_TIMEOUT_SECONDS` have passed:
+a server that sends a byte every few seconds cannot keep the thread and its slot forever.
 """
+
+MAX_RESPONSE_BYTES = 1_000_000
+"""Largest PVGIS body read; a normal `PVcalc` answer is about 5 KB."""
 
 MAX_CALLS_IN_FLIGHT = 8
 """PVGIS calls that may still be running at once, abandoned ones included.
@@ -92,14 +99,64 @@ _calls_in_flight = threading.BoundedSemaphore(MAX_CALLS_IN_FLIGHT)
 """Free slots for PVGIS calls; a thread gives its slot back when its call ends."""
 
 
+class _Reply(NamedTuple):
+    """Status code and whole body of a PVGIS answer, read by the call's thread."""
+
+    status_code: int
+    body: bytes
+
+
+class _ResponseTooLargeError(requests.RequestException):
+    """PVGIS body larger than `MAX_RESPONSE_BYTES`."""
+
+
+def _download(get, params: dict, started: float) -> _Reply:
+    """Send the PVGIS request and read the whole body, within the total deadline.
+
+    Args:
+        get: `requests.get`, read when the call starts so that tests can replace it.
+        params: Query parameters of the `PVcalc` request.
+        started: `time.monotonic()` when the call started.
+
+    Returns:
+        The status code and the body.
+
+    Raises:
+        requests.RequestException: The request failed, the download went past
+            `TOTAL_TIMEOUT_SECONDS` (`requests.Timeout`), or the body is too large.
+    """
+    response = get(
+        PVCALC_URL,
+        params=params,
+        timeout=(CONNECT_TIMEOUT_SECONDS, READ_TIMEOUT_SECONDS),
+        stream=True,
+    )
+    try:
+        chunks = []
+        size = 0
+        for chunk in response.iter_content(chunk_size=8192):
+            if time.monotonic() - started > TOTAL_TIMEOUT_SECONDS:
+                raise requests.Timeout("PVGIS download went past the total deadline")
+            size += len(chunk)
+            if size > MAX_RESPONSE_BYTES:
+                raise _ResponseTooLargeError("PVGIS body larger than MAX_RESPONSE_BYTES")
+            chunks.append(chunk)
+        return _Reply(response.status_code, b"".join(chunks))
+    finally:
+        response.close()
+
+
 def _start_call(params: dict) -> Future:
     """Start a PVGIS request in its own daemon thread and return its future result.
+
+    The thread ends at the latest one read after `TOTAL_TIMEOUT_SECONDS`, or when the DNS
+    lookup gives up, and then gives its slot back.
 
     Args:
         params: Query parameters of the `PVcalc` request.
 
     Returns:
-        The future response, or the exception raised by `requests`.
+        The future `_Reply`, or the exception raised by `requests`.
 
     Raises:
         ExternalServiceError: `MAX_CALLS_IN_FLIGHT` calls are still running.
@@ -109,16 +166,11 @@ def _start_call(params: dict) -> Future:
         raise ExternalServiceError(SERVICE_NAME, UNAVAILABLE_MESSAGE)
     result: Future = Future()
     get = requests.get
+    started = time.monotonic()
 
     def run() -> None:
         try:
-            result.set_result(
-                get(
-                    PVCALC_URL,
-                    params=params,
-                    timeout=(CONNECT_TIMEOUT_SECONDS, READ_TIMEOUT_SECONDS),
-                )
-            )
+            result.set_result(_download(get, params, started))
         except BaseException as error:  # handed to the caller through the future
             result.set_exception(error)
         finally:
@@ -269,7 +321,7 @@ class PvgisClient(PvgisClientInterface):
         # of a citizen's home (RNF_LE_5).
         call = _start_call(params)
         try:
-            response = call.result(timeout=TOTAL_TIMEOUT_SECONDS)
+            reply = call.result(timeout=TOTAL_TIMEOUT_SECONDS)
         except TimeoutError as error:
             logger.warning("PVGIS did not answer within %s s", TOTAL_TIMEOUT_SECONDS)
             raise ExternalServiceError(SERVICE_NAME, UNAVAILABLE_MESSAGE) from error
@@ -277,15 +329,15 @@ class PvgisClient(PvgisClientInterface):
             logger.warning("PVGIS request failed: %s", type(error).__name__)
             raise ExternalServiceError(SERVICE_NAME, UNAVAILABLE_MESSAGE) from error
 
-        if response.status_code == 400:
+        if reply.status_code == 400:
             logger.info("PVGIS rejected the location (HTTP 400)")
             raise InvalidDataError(OUT_OF_COVERAGE_MESSAGE, fields=["latitude", "longitude"])
-        if not 200 <= response.status_code < 300:
-            logger.warning("PVGIS answered HTTP %s", response.status_code)
+        if not 200 <= reply.status_code < 300:
+            logger.warning("PVGIS answered HTTP %s", reply.status_code)
             raise ExternalServiceError(SERVICE_NAME, UNAVAILABLE_MESSAGE)
 
         try:
-            annual_yield = response.json()["outputs"]["totals"]["fixed"]["E_y"]
+            annual_yield = json.loads(reply.body)["outputs"]["totals"]["fixed"]["E_y"]
         except (ValueError, KeyError, TypeError) as error:
             logger.warning("PVGIS response without E_y: %s", type(error).__name__)
             raise ExternalServiceError(SERVICE_NAME, UNAVAILABLE_MESSAGE) from error
