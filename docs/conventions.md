@@ -70,7 +70,7 @@ Decided (issue #5): one DAO per subsystem, as in the SDD. Each subsystem has `da
 
 | Service | Connector | Notes |
 |---|---|---|
-| Map service (OpenStreetMap) | `MapServiceClient` | the backend does the geocoding, at most one request per second, and saves the coordinates after the first search; the clients only download tiles (SDD 3.3) |
+| Map service (OpenStreetMap) | `MapServiceClient` | the backend does the geocoding, at most one request per second, and saves the coordinates after the first search; the clients only download tiles (SDD 3.3). Nominatim search API, no key; the User-Agent comes from `MAPS_USER_AGENT` (issue #11) |
 | LLM (Gemini) | `LlmClient` | no data that identifies the citizen (`RNF_LE_5`); static FAQ fallback after 10 s (`RNF_AF_7`) |
 | PVGIS | `PvgisClient` | backend only: PVGIS does not accept calls from a browser (SDD 3.3). `PVcalc` of API v5.3, no key; the whole call is abandoned after 20 s (issue #19) |
 | E-mail API | `EmailClient` | notifications only; credentials are sent by PEC (SDD 3.3) |
@@ -89,9 +89,16 @@ Decided (issue #19), PVGIS:
 
 - Errors: coordinates outside −90…90 and −180…180, or rejected by PVGIS with HTTP 400 (for example at sea), raise `InvalidDataError` on `latitude` and `longitude`. A status other than 2xx is decided by its code alone, before the body is read, so a slow or broken error body cannot hide a 400. A tilt outside 0…90 or an azimuth outside −180…180 is a programming error (`ValueError`). Redirects are not followed, because they would send the coordinates to another address: a 3xx, any other failure, and an `E_y` that is not a finite number ≥ 0 raise `ExternalServiceError("pvgis")`.
 
+Decided (issue #11), map service:
+- `MapServiceClientInterface.geocode(address, municipality) -> tuple[float, float]` returns the latitude and longitude of the first match of the Nominatim search (`https://nominatim.openstreetmap.org/search`, `q="<address>, <municipality>"`, `format=json`, `countrycodes=it`, `limit=1`). The callers save the coordinates (SDD 3.3).
+- The User-Agent is `MAPS_USER_AGENT` (`.env.example`), `BrightSide/0.1` when it is empty: the Nominatim usage policy asks for one that names the application.
+- At most one request per second for the whole process: a caller books the next free slot and waits for it. A caller that would wait more than 5 s fails at once with `ExternalServiceError`. With several backend processes the limit applies to each one.
+- Timeout 10 s for the connection and for each read (issue #11). As for PVGIS, the call runs in its own thread and the client stops waiting after 20 s in total, DNS lookup and slow headers included; with the 5 s above, the answer stays inside the 30 s of `RNF_PE_1` (3). The thread reads the body one byte per read and closes the download once the 20 s have passed (bodies over 100 KB are refused). At most 4 calls may still be running, abandoned ones included; beyond that a new call fails at once with `ExternalServiceError`.
+- Errors: an empty address or municipality, or one longer than 200 characters, raises `InvalidDataError` on `address` or `municipality` without calling Nominatim. No match raises `InvalidDataError("Indirizzo non trovato")` on `address` (UC_GI_1). A status other than 2xx (redirects are not followed, as for PVGIS), a timeout, any other failure, and a body that is not a list of results with valid coordinates raise `ExternalServiceError("maps")` with the message "Impossibile connettersi al Servizio Mappe, riprovare più tardi" (4.2, UC_GI_1 4.b1).
+
 > TODO (team members): the RAD defines `MapServiceClient` and `LlmClient` (as boundary objects), but nothing for e-mail: confirm `EmailClient`. Choose Brevo or Mailjet.
 
-Keys come from `.env` and are listed in `.env.example`: `DATABASE_URL`, `SECRET_KEY`, `LLM_API_KEY`, `EMAIL_API_KEY`. `CORS_ORIGINS` lists the allowed origins, comma-separated; empty or `*` allows every origin and is for development only.
+Keys and settings come from `.env` and are listed in `.env.example`: `DATABASE_URL`, `SECRET_KEY`, `LLM_API_KEY`, `EMAIL_API_KEY`, `MAPS_USER_AGENT`. `CORS_ORIGINS` lists the allowed origins, comma-separated; empty or `*` allows every origin and is for development only.
 
 ---
 
@@ -311,7 +318,7 @@ Services raise a subclass of `BrightSideError` (`errors.py`), which has `status`
 | `DataPersistenceError` | 500 | `DATA_PERSISTENCE_ERROR` | "Errore di sistema, riprovare più tardi" |
 | `UngroundedAnswerError` | 502 | `UNGROUNDED_ANSWER` | "Informazione non disponibile, contattare gli uffici competenti" |
 | `DatabaseConnectionError` | 503 | `DATABASE_CONNECTION_ERROR` | "Impossibile connettersi al database, riprovare più tardi" |
-| `ExternalServiceError(service, message=None)` | 503 | `EXTERNAL_SERVICE_ERROR` | "Servizio esterno non disponibile, riprovare più tardi". `service` names the connector (`"pvgis"`, `"maps"`, ...) for the logs and is not sent to the client. Each connector passes its own message: PVGIS "Il servizio di calcolo non risponde, riprovare più tardi" (issue #19) |
+| `ExternalServiceError(service, message=None)` | 503 | `EXTERNAL_SERVICE_ERROR` | "Servizio esterno non disponibile, riprovare più tardi". `service` names the connector (`"pvgis"`, `"maps"`, ...) for the logs and is not sent to the client. Each connector passes its own message: PVGIS "Il servizio di calcolo non risponde, riprovare più tardi" (issue #19), maps "Impossibile connettersi al Servizio Mappe, riprovare più tardi" (RAD, UC_GI_1 4.b1) |
 | HTTP error from Flask (unknown URL, wrong method, ...) | its own | `NOT_FOUND`, `METHOD_NOT_ALLOWED`, ... (Werkzeug name in `UPPER_CASE`) | Italian text per code, in `errors.py` |
 | any other exception | 500 | `INTERNAL_ERROR` | "Errore di sistema, riprovare più tardi"; logged with the stack trace, which never reaches the response |
 
@@ -373,8 +380,9 @@ Fixed (issue #6): the shared code is the local Flutter package `brightside_core`
 | `lib/api/api_client.dart` | `ApiClient({required String baseUrl, http.Client? client})`: `get(path)`, `post(path, body)`, `put(path, body)`, `delete(path)`, all returning the decoded JSON; `token` for the `Authorization` header (3.4) |
 | `lib/api/api_exception.dart` | `ApiException(code, message, fields)` (4.1) |
 | `lib/auth/session.dart` | `Session`: `token`, `role`, `isLoggedIn`, `save()`, `load()`, `logout()`, kept with `shared_preferences` |
+| `lib/widgets/map_widget.dart` | `MapWidget({required List<MapPoint> points, LatLng? center, double zoom = 11, http.Client? client})` and `MapPoint(latitude, longitude, label)` (issue #11; `client` downloads the tiles and is for the tests, as in `ApiClient`): OpenStreetMap tiles with `flutter_map`, the attribution "© OpenStreetMap contributors" always visible (5.4), one marker per point with its label as tooltip, centred on `center`, or on the mean of the points, or on Italy, and the message "Impossibile connettersi al Servizio Mappe, riprovare più tardi" when a tile cannot be loaded (an HTTP error counts even with an image body), until a tile loads again. `center`, `zoom` and the default centre set only the initial view. `LatLng` (`latlong2`) is exported by `brightside_core` |
 
-> TODO (skeleton owners): data models and the map widget, when they are written. CI checks the package in the `shared` job (5.5).
+> TODO (skeleton owners): data models, when they are written. CI checks the package in the `shared` job (5.5).
 
 ### 5.2 Screens
 
@@ -413,7 +421,7 @@ Every new library is listed in the pull request with what it is for (`AGENTS.md`
 | Backend | Python 3.12, Flask, Flask-SQLAlchemy (ORM), Flask-Migrate (migrations), Flask-Cors, psycopg2-binary (PostgreSQL driver), python-dotenv (loads `.env` for `flask run`), pgvector (vector column, installs numpy), password hashing with `werkzeug.security` (installed with Flask), `requests` (HTTP client of the `external/` connectors) | `ci.yml`, SDD, issues #4, #5 and #19 |
 | Backend dev | ruff, pytest, pytest-cov, pytest-mock | `ci.yml` |
 | Database | PostgreSQL (Neon), pgvector | SDD |
-| Flutter | Flutter stable, `flutter_map`, `http` (HTTP client), `shared_preferences` (session on the device) | SDD, issue #6 |
+| Flutter | Flutter stable, `flutter_map` (map), `latlong2` (coordinates used by `flutter_map`), `http` (HTTP client), `shared_preferences` (session on the device) | SDD, issues #6 and #11 |
 | Flutter dev | `flutter_test`, `flutter_lints`, `mockito`, `build_runner` (mock generation) | `ci.yml`, issue #6 |
 | CI only | `lcov_cobertura` (turns the Flutter coverage report into Cobertura XML, installed by the Flutter jobs) | `ci.yml` |
 
