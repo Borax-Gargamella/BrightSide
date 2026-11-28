@@ -1,5 +1,6 @@
 import logging
 import math
+import threading
 import time
 
 import pytest
@@ -245,3 +246,60 @@ def test_call_slower_than_the_total_deadline_raises_external_service_error(mocke
 
     assert time.monotonic() - started < 0.4
     assert_pvgis_unavailable(error.value)
+
+
+def stuck_then_fast(mocker, release):
+    """requests.get stand-in: the first call hangs (like a DNS stall) until `release` is set."""
+    body = {"outputs": {"totals": {"fixed": {"E_y": 1393.19}}}}
+    calls = []
+
+    def get(*args, **kwargs):
+        calls.append(args)
+        if len(calls) == 1:
+            release.wait(5)
+        return mock_response(mocker, 200, body)
+
+    return get, calls
+
+
+def test_stuck_call_does_not_delay_the_next_one(mocker):
+    release = threading.Event()
+    get, calls = stuck_then_fast(mocker, release)
+    mocker.patch("external.pvgis_client.requests.get", side_effect=get)
+    mocker.patch("external.pvgis_client.TOTAL_TIMEOUT_SECONDS", 1.0)
+    try:
+        with pytest.raises(ExternalServiceError):
+            call_pvgis()
+
+        started = time.monotonic()
+        assert call_pvgis() == 1393.19
+        assert time.monotonic() - started < 0.5
+        assert len(calls) == 2
+    finally:
+        release.set()
+
+
+def test_new_call_fails_at_once_when_all_slots_are_stuck(mocker):
+    release = threading.Event()
+    get, calls = stuck_then_fast(mocker, release)
+    mocker.patch("external.pvgis_client.requests.get", side_effect=get)
+    mocker.patch("external.pvgis_client.TOTAL_TIMEOUT_SECONDS", 1.0)
+    mocker.patch("external.pvgis_client.MAX_CALLS_IN_FLIGHT", 1)
+    slots = threading.BoundedSemaphore(1)
+    mocker.patch("external.pvgis_client._calls_in_flight", slots)
+    try:
+        with pytest.raises(ExternalServiceError):
+            call_pvgis()
+
+        started = time.monotonic()
+        with pytest.raises(ExternalServiceError) as error:
+            call_pvgis()
+        assert time.monotonic() - started < 0.5
+        assert_pvgis_unavailable(error.value)
+        assert len(calls) == 1
+    finally:
+        release.set()
+
+    assert slots.acquire(timeout=2), "the stuck call should give its slot back when it ends"
+    slots.release()
+    assert call_pvgis() == 1393.19

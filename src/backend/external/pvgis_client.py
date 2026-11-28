@@ -6,7 +6,8 @@ PVGIS API: https://re.jrc.ec.europa.eu/api/v5_3/PVcalc
 import logging
 import math
 import re
-from concurrent.futures import ThreadPoolExecutor
+import threading
+from concurrent.futures import Future
 
 import requests
 
@@ -79,8 +80,53 @@ READ_TIMEOUT_SECONDS = 15
 that a call abandoned after `TOTAL_TIMEOUT_SECONDS` also ends in the background.
 """
 
-_executor = ThreadPoolExecutor(max_workers=4, thread_name_prefix="pvgis")
-"""Threads that run the PVGIS calls, so that the caller can stop waiting at the deadline."""
+MAX_CALLS_IN_FLIGHT = 8
+"""PVGIS calls that may still be running at once, abandoned ones included.
+
+Each call runs in its own thread, so a call stuck in the DNS lookup never delays the others.
+When this many are still running, PVGIS is clearly unreachable: a new call fails at once
+instead of starting another thread, so threads cannot pile up during an outage.
+"""
+
+_calls_in_flight = threading.BoundedSemaphore(MAX_CALLS_IN_FLIGHT)
+"""Free slots for PVGIS calls; a thread gives its slot back when its call ends."""
+
+
+def _start_call(params: dict) -> Future:
+    """Start a PVGIS request in its own daemon thread and return its future result.
+
+    Args:
+        params: Query parameters of the `PVcalc` request.
+
+    Returns:
+        The future response, or the exception raised by `requests`.
+
+    Raises:
+        ExternalServiceError: `MAX_CALLS_IN_FLIGHT` calls are still running.
+    """
+    if not _calls_in_flight.acquire(blocking=False):
+        logger.warning("PVGIS: %s calls still running, new call refused", MAX_CALLS_IN_FLIGHT)
+        raise ExternalServiceError(SERVICE_NAME, UNAVAILABLE_MESSAGE)
+    result: Future = Future()
+    get = requests.get
+
+    def run() -> None:
+        try:
+            result.set_result(
+                get(
+                    PVCALC_URL,
+                    params=params,
+                    timeout=(CONNECT_TIMEOUT_SECONDS, READ_TIMEOUT_SECONDS),
+                )
+            )
+        except BaseException as error:  # handed to the caller through the future
+            result.set_exception(error)
+        finally:
+            _calls_in_flight.release()
+
+    threading.Thread(target=run, name="pvgis-call", daemon=True).start()
+    return result
+
 
 UNAVAILABLE_MESSAGE = "Il servizio di calcolo non risponde, riprovare più tardi"
 """Message shown when PVGIS fails, times out or answers without a result."""
@@ -197,8 +243,8 @@ class PvgisClient(PvgisClientInterface):
             ValueError: The tilt is outside 0..90 or the azimuth outside -180..180. They come
                 from `tilt_from_roof_type` and `orientation_to_azimuth`, so this is a
                 programming error, not a user error.
-            ExternalServiceError: PVGIS cannot be reached or does not answer within
-                `TOTAL_TIMEOUT_SECONDS`, returns
+            ExternalServiceError: PVGIS cannot be reached, does not answer within
+                `TOTAL_TIMEOUT_SECONDS` or has `MAX_CALLS_IN_FLIGHT` calls still running, returns
                 another HTTP error, or returns no `E_y` that is a finite number >= 0.
         """
         if not (
@@ -221,16 +267,10 @@ class PvgisClient(PvgisClientInterface):
         }
         # The logs never get the URL, the parameters or the body: they can hold the location
         # of a citizen's home (RNF_LE_5).
-        call = _executor.submit(
-            requests.get,
-            PVCALC_URL,
-            params=params,
-            timeout=(CONNECT_TIMEOUT_SECONDS, READ_TIMEOUT_SECONDS),
-        )
+        call = _start_call(params)
         try:
             response = call.result(timeout=TOTAL_TIMEOUT_SECONDS)
         except TimeoutError as error:
-            call.cancel()
             logger.warning("PVGIS did not answer within %s s", TOTAL_TIMEOUT_SECONDS)
             raise ExternalServiceError(SERVICE_NAME, UNAVAILABLE_MESSAGE) from error
         except requests.RequestException as error:

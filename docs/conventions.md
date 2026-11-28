@@ -79,7 +79,7 @@ Decided (issue #19): as for the DAOs (1.1), each connector has `external/<name>_
 
 Decided (issue #19), PVGIS:
 - `PvgisClientInterface.annual_yield_per_kwp(latitude, longitude, tilt, azimuth) -> float` returns `outputs.totals.fixed.E_y` of `PVcalc` (kWh per kWp per year), asked with `peakpower=1` and `loss=14`.
-- `requests` limits each step (connect, each read), not the whole call, and nothing limits the DNS lookup. The call therefore runs in a worker thread, and the client stops waiting after 20 s in total, inside the 30 s of `RNF_PE_1` (3). The step limits (5 s to connect, 15 s per read) make sure that an abandoned call also ends in the background.
+- `requests` limits each step (connect, each read), not the whole call, and nothing limits the DNS lookup. The call therefore runs in its own thread, and the client stops waiting after 20 s in total, inside the 30 s of `RNF_PE_1` (3). Calls are never queued, so one stuck in the DNS lookup cannot delay the others; at most 8 may still be running, abandoned ones included, and beyond that a new call fails at once with `ExternalServiceError`. The step limits (5 s to connect, 15 s per read) make sure that an abandoned call also ends in the background.
 - Module functions in `external/pvgis_client.py` turn the `Property` fields (2.2) into PVGIS angles. They ignore case, spaces and hyphens, and raise `InvalidDataError` on the field for a missing or unknown value.
 
 | Function | Values (degrees) |
