@@ -188,6 +188,8 @@ Suffixes: a `Service` coordinates a use case; a `Validator`, `Classifier`, `Retr
 | `AssistantAccessButton` | app · assistant; on every screen and as a help icon next to form fields | UC_AI_1 |
 | `AssistantConversationView` | app · assistant | UC_AI_1 |
 | `StaticFaqView` | app · assistant | UC_AI_1 |
+| `CampaignsView` | app · citizen; "Campagne" tab of the home shell | none (issue #7, not in the RAD) |
+| `ProfileView` | app · user; "Profilo" tab of the home shell | none (issue #7, not in the RAD) |
 | `MunicipalityDashboardView` | webapp · municipality | UC_GCO_1 |
 | `CampaignCreationFormView` | webapp · municipality | UC_GCO_1 |
 | `InstallerManagementView` | webapp · region | UC_GR_4 |
@@ -197,6 +199,8 @@ Suffixes: a `Service` coordinates a use case; a `Validator`, `Classifier`, `Retr
 | `LotDetailsView` | webapp · installer | UC_GI_1 |
 | `OfferSubmissionFormView` | webapp · installer | UC_GI_2 |
 | `OfferSummaryView` | webapp · installer | UC_GI_2 |
+
+Approved by the PMs (issue #7): `CampaignsView` and `ProfileView` are the pages of the app's "Campagne" and "Profilo" tabs, which the RAD does not model as boundary objects. The RAD needs updating.
 
 ### 2.5 Methods from the sequence diagrams (RAD 3.4.4.1)
 
