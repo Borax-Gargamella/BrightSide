@@ -392,7 +392,16 @@ Each SDD GUI component is the Flutter code of one subsystem, under the subsystem
 
 Fixed: every action gets visual feedback (`RNF_US_1`). Forms highlight invalid fields and keep the valid ones (UC_GCO_1, UC_GR_4, UC_GI_2). Messages are the ones in section 4. The assistant shows the AI notice when it opens (`RNF_LE_4`). Maps show the OpenStreetMap attribution.
 
-> TODO (skeleton owners): shared widgets for loading, errors and confirmations, and the state management library.
+Fixed (issue #9): the shared widgets are in `src/shared/lib/widgets/` and exported by `brightside_core`. Their identifiers are in Italian, as written in the issue.
+
+| Widget or function | Use |
+|---|---|
+| `StatoCaricamento()` | centred progress indicator while a request runs |
+| `MessaggioErrore({required String messaggio, VoidCallback? riprova})` | error that replaces the content of a screen; a "Riprova" button when `riprova` is given |
+| `mostraEsito(BuildContext context, String messaggio, {bool errore = false})` | outcome of an action in a SnackBar, with the error colours of the theme when `errore` is true |
+| `erroriCampi(ApiException eccezione)` → `Map<String, String>` | for each field in `ApiException.fields`, the message to show as `errorText` of its `TextFormField` |
+
+> TODO (skeleton owners): the state management library.
 
 ### 5.5 Style rules (Checkstyle)
 
@@ -413,7 +422,7 @@ Every new library is listed in the pull request with what it is for (`AGENTS.md`
 | Backend | Python 3.12, Flask, Flask-SQLAlchemy (ORM), Flask-Migrate (migrations), Flask-Cors, psycopg2-binary (PostgreSQL driver), python-dotenv (loads `.env` for `flask run`), pgvector (vector column, installs numpy), password hashing with `werkzeug.security` (installed with Flask), `requests` (HTTP client of the `external/` connectors) | `ci.yml`, SDD, issues #4, #5 and #19 |
 | Backend dev | ruff, pytest, pytest-cov, pytest-mock | `ci.yml` |
 | Database | PostgreSQL (Neon), pgvector | SDD |
-| Flutter | Flutter stable, `flutter_map`, `http` (HTTP client), `shared_preferences` (session on the device) | SDD, issue #6 |
+| Flutter | Flutter stable, `material_ui` (Material widgets: `package:flutter/material.dart` is deprecated since Flutter 3.47), `flutter_map`, `http` (HTTP client), `shared_preferences` (session on the device) | SDD, issues #6 and #9 |
 | Flutter dev | `flutter_test`, `flutter_lints`, `mockito`, `build_runner` (mock generation) | `ci.yml`, issue #6 |
 | CI only | `lcov_cobertura` (turns the Flutter coverage report into Cobertura XML, installed by the Flutter jobs) | `ci.yml` |
 
