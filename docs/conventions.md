@@ -188,6 +188,7 @@ Suffixes: a `Service` coordinates a use case; a `Validator`, `Classifier`, `Retr
 | `AssistantAccessButton` | app · assistant; on every screen and as a help icon next to form fields | UC_AI_1 |
 | `AssistantConversationView` | app · assistant | UC_AI_1 |
 | `StaticFaqView` | app · assistant | UC_AI_1 |
+| `HomeView` | app · citizen; "Home" tab of the home shell | none (issue #7, not in the RAD) |
 | `CampaignsView` | app · citizen; "Campagne" tab of the home shell | none (issue #7, not in the RAD) |
 | `ProfileView` | app · user; "Profilo" tab of the home shell | none (issue #7, not in the RAD) |
 | `MunicipalityDashboardView` | webapp · municipality | UC_GCO_1 |
@@ -200,7 +201,7 @@ Suffixes: a `Service` coordinates a use case; a `Validator`, `Classifier`, `Retr
 | `OfferSubmissionFormView` | webapp · installer | UC_GI_2 |
 | `OfferSummaryView` | webapp · installer | UC_GI_2 |
 
-Approved by the PMs (issue #7): `CampaignsView` and `ProfileView` are the pages of the app's "Campagne" and "Profilo" tabs, which the RAD does not model as boundary objects. The RAD needs updating.
+Approved by the PMs (issue #7): `HomeView`, `CampaignsView` and `ProfileView` are the pages of the app's "Home", "Campagne" and "Profilo" tabs, which the RAD does not model as boundary objects. The tabs follow the PMs' UI spec: "Home", "Immobili" (`MyPropertiesView`), "Campagne", "Profilo". The RAD needs updating.
 
 ### 2.5 Methods from the sequence diagrams (RAD 3.4.4.1)
 
@@ -369,7 +370,7 @@ Fixed (issue #6): the shared code is the local Flutter package `brightside_core`
 
 There is one view per RAD boundary object, named as in 2.4 and placed in its subsystem's folder (1.1).
 
-Fixed for the app (issue #7): one folder per subsystem inside `lib/`, one file per view named after the view in snake case, for example `lib/citizen/my_properties_view.dart` (`MyPropertiesView`) and `lib/assistant/assistant_access_button.dart` (`AssistantAccessButton`). App-wide files stay in `lib/`: `main.dart`, `theme.dart` (colours of the logo), `routes.dart` (route names) and `home_shell.dart` (bottom navigation). Screens pushed on top of the home shell show `AssistantAccessButton` too (UC_AI_1).
+Fixed for the app (issue #7): one folder per subsystem inside `lib/`, one file per view named after the view in snake case, for example `lib/citizen/my_properties_view.dart` (`MyPropertiesView`) and `lib/assistant/assistant_access_button.dart` (`AssistantAccessButton`). App-wide files stay in `lib/`: `main.dart`, `theme.dart` (colours and shapes of the PMs' UI spec), `coming_soon.dart` (the "In arrivo" message of buttons whose feature is not ready), `routes.dart` (route names) and `home_shell.dart` (bottom navigation). Widgets shared by the views of one subsystem stay in its folder, for example `lib/citizen/empty_state_card.dart`. Images are in `assets/images/`: `brightside_logo.png` is the logo of the launcher icon. Screens pushed on top of the home shell show `AssistantAccessButton` too (UC_AI_1).
 
 > TODO (skeleton owners): folder layout inside the web app's `lib/` (for example `lib/municipality/campaign_creation_form_view.dart`).
 
