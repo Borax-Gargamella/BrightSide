@@ -338,7 +338,7 @@ Fixed (issue #6): the shared code is the local Flutter package `brightside_core`
 | `lib/api/api_exception.dart` | `ApiException(code, message, fields)` (4.1) |
 | `lib/auth/session.dart` | `Session`: `token`, `role`, `isLoggedIn`, `save()`, `load()`, `logout()`, kept with `shared_preferences` |
 
-> TODO (skeleton owners): data models and the map widget, when they are written. CI has no job for `src/shared/` yet: run its lint and tests locally (`src/shared/README.md`).
+> TODO (skeleton owners): data models and the map widget, when they are written. CI checks the package in the `shared` job (5.5).
 
 ### 5.2 Screens
 
