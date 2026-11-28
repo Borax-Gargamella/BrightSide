@@ -2,7 +2,7 @@
 
 Flutter project for the citizens' Android app, created with `flutter create --platforms=android`.
 Minimum Android version: 12 (API 31). It depends on the shared package `brightside_core` (`../shared`).
-Lint: `flutter analyze` and `dart format`. Tests: `flutter test --coverage`, mocks with `mockito`.
+Lint: `flutter analyze` and `dart format`. Tests: `flutter test --coverage`.
 
 Run from this folder:
 
