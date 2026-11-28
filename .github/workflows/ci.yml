@@ -139,6 +139,11 @@ jobs:
         if: steps.exists.outputs.ok == 'true'
         run: dart format --output=none --set-exit-if-changed lib test
 
+      - uses: actions/setup-python@v5
+        if: steps.exists.outputs.ok == 'true'
+        with:
+          python-version: "3.12"
+
       - name: Unit tests with coverage
         if: steps.exists.outputs.ok == 'true'
         run: |
@@ -207,6 +212,11 @@ jobs:
         if: steps.exists.outputs.ok == 'true'
         run: dart format --output=none --set-exit-if-changed lib test
 
+      - uses: actions/setup-python@v5
+        if: steps.exists.outputs.ok == 'true'
+        with:
+          python-version: "3.12"
+
       - name: Unit tests with coverage
         if: steps.exists.outputs.ok == 'true'
         run: |
@@ -274,6 +284,11 @@ jobs:
       - name: Checkstyle (dart format)
         if: steps.exists.outputs.ok == 'true'
         run: dart format --output=none --set-exit-if-changed lib test
+
+      - uses: actions/setup-python@v5
+        if: steps.exists.outputs.ok == 'true'
+        with:
+          python-version: "3.12"
 
       - name: Unit tests with coverage
         if: steps.exists.outputs.ok == 'true'
