@@ -1,0 +1,220 @@
+import logging
+import math
+
+import pytest
+import requests
+
+from errors import ExternalServiceError, InvalidDataError
+from external.pvgis_client import CONNECT_TIMEOUT_SECONDS, READ_TIMEOUT_SECONDS, PvgisClient
+
+UNAVAILABLE = "Il servizio di calcolo non risponde, riprovare più tardi"
+
+
+def mock_response(mocker, status_code, body=None, json_error=None):
+    response = mocker.Mock(status_code=status_code, text=str(body))
+    if json_error is not None:
+        response.json.side_effect = json_error
+    else:
+        response.json.return_value = body
+    return response
+
+
+def call_pvgis():
+    return PvgisClient().annual_yield_per_kwp(40.958, 14.540, 30.0, 0.0)
+
+
+def assert_pvgis_unavailable(error):
+    assert error.service == "pvgis"
+    assert error.status == 503
+    assert error.code == "EXTERNAL_SERVICE_ERROR"
+    assert error.message == UNAVAILABLE
+
+
+def test_request_uses_5_seconds_to_connect_and_15_per_read(mocker):
+    body = {"outputs": {"totals": {"fixed": {"E_y": 1393.19}}}}
+    get = mocker.patch(
+        "external.pvgis_client.requests.get", return_value=mock_response(mocker, 200, body)
+    )
+
+    call_pvgis()
+
+    assert (CONNECT_TIMEOUT_SECONDS, READ_TIMEOUT_SECONDS) == (5, 15)
+    assert get.call_args.kwargs["timeout"] == (5, 15)
+
+
+def test_timeout_raises_external_service_error(mocker):
+    mocker.patch(
+        "external.pvgis_client.requests.get", side_effect=requests.Timeout("read timed out")
+    )
+
+    with pytest.raises(ExternalServiceError) as error:
+        call_pvgis()
+
+    assert_pvgis_unavailable(error.value)
+
+
+def test_connection_error_raises_external_service_error(mocker):
+    mocker.patch(
+        "external.pvgis_client.requests.get",
+        side_effect=requests.ConnectionError("name resolution failed"),
+    )
+
+    with pytest.raises(ExternalServiceError) as error:
+        call_pvgis()
+
+    assert_pvgis_unavailable(error.value)
+
+
+@pytest.mark.parametrize("status_code", [500, 502, 503, 404, 429])
+def test_http_error_raises_external_service_error(mocker, status_code):
+    mocker.patch(
+        "external.pvgis_client.requests.get",
+        return_value=mock_response(mocker, status_code, {"message": "Internal error"}),
+    )
+
+    with pytest.raises(ExternalServiceError) as error:
+        call_pvgis()
+
+    assert_pvgis_unavailable(error.value)
+
+
+def test_http_400_raises_invalid_data_error_on_the_coordinates(mocker):
+    body = {"message": "Location over the sea. Please, select another location", "status": 400}
+    mocker.patch(
+        "external.pvgis_client.requests.get", return_value=mock_response(mocker, 400, body)
+    )
+
+    with pytest.raises(InvalidDataError) as error:
+        call_pvgis()
+
+    assert error.value.status == 400
+    assert error.value.fields == ["latitude", "longitude"]
+    assert error.value.message == (
+        "Posizione non coperta dal servizio di calcolo, controllare l'indirizzo dell'immobile"
+    )
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"outputs": {"totals": {"fixed": {"E_d": 3.82}}}},
+        {"outputs": {"totals": {}}},
+        {"inputs": {}},
+        {"outputs": {"totals": {"fixed": {"E_y": None}}}},
+        {"outputs": {"totals": {"fixed": {"E_y": "n/a"}}}},
+        {"outputs": {"totals": {"fixed": {"E_y": "1393.19"}}}},
+        {"outputs": {"totals": {"fixed": {"E_y": True}}}},
+        {"outputs": {"totals": {"fixed": {"E_y": math.nan}}}},
+        {"outputs": {"totals": {"fixed": {"E_y": math.inf}}}},
+        {"outputs": {"totals": {"fixed": {"E_y": -1.0}}}},
+        {"outputs": {"totals": {"fixed": {"E_y": 10**400}}}},
+        [],
+    ],
+    ids=[
+        "no-e-y",
+        "no-fixed",
+        "no-outputs",
+        "e-y-null",
+        "e-y-text",
+        "e-y-numeric-text",
+        "e-y-bool",
+        "e-y-nan",
+        "e-y-infinite",
+        "e-y-negative",
+        "e-y-huge",
+        "not-an-object",
+    ],
+)
+def test_response_without_e_y_raises_external_service_error(mocker, body):
+    mocker.patch(
+        "external.pvgis_client.requests.get", return_value=mock_response(mocker, 200, body)
+    )
+
+    with pytest.raises(ExternalServiceError) as error:
+        call_pvgis()
+
+    assert_pvgis_unavailable(error.value)
+
+
+def test_body_that_is_not_json_raises_external_service_error(mocker):
+    response = mock_response(
+        mocker, 200, json_error=requests.JSONDecodeError("Expecting value", "<html>", 0)
+    )
+    mocker.patch("external.pvgis_client.requests.get", return_value=response)
+
+    with pytest.raises(ExternalServiceError) as error:
+        call_pvgis()
+
+    assert_pvgis_unavailable(error.value)
+
+
+def test_integer_e_y_is_returned_as_float(mocker):
+    body = {"outputs": {"totals": {"fixed": {"E_y": 1393}}}}
+    mocker.patch(
+        "external.pvgis_client.requests.get", return_value=mock_response(mocker, 200, body)
+    )
+
+    result = call_pvgis()
+
+    assert result == 1393.0
+    assert isinstance(result, float)
+
+
+@pytest.mark.parametrize(
+    ("latitude", "longitude"),
+    [(90.5, 14.54), (-91.0, 14.54), (40.958, 180.5), (math.nan, 14.54), (40.958, None), (True, 1)],
+)
+def test_invalid_coordinates_raise_invalid_data_error_without_calling_pvgis(
+    mocker, latitude, longitude
+):
+    get = mocker.patch("external.pvgis_client.requests.get")
+
+    with pytest.raises(InvalidDataError) as error:
+        PvgisClient().annual_yield_per_kwp(latitude, longitude, 30.0, 0.0)
+
+    assert error.value.fields == ["latitude", "longitude"]
+    get.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("tilt", "azimuth"),
+    [(-1.0, 0.0), (90.5, 0.0), (math.nan, 0.0), (30.0, -180.5), (30.0, 181.0), (30.0, None)],
+)
+def test_tilt_or_azimuth_out_of_range_is_a_programming_error(mocker, tilt, azimuth):
+    get = mocker.patch("external.pvgis_client.requests.get")
+
+    with pytest.raises(ValueError):
+        PvgisClient().annual_yield_per_kwp(40.958, 14.540, tilt, azimuth)
+
+    get.assert_not_called()
+
+
+@pytest.mark.parametrize(("tilt", "azimuth"), [(0.0, -180.0), (90.0, 180.0), (0, 0)])
+def test_tilt_and_azimuth_limits_are_accepted(mocker, tilt, azimuth):
+    body = {"outputs": {"totals": {"fixed": {"E_y": 820.61}}}}
+    mocker.patch(
+        "external.pvgis_client.requests.get", return_value=mock_response(mocker, 200, body)
+    )
+
+    assert PvgisClient().annual_yield_per_kwp(40.958, 14.540, tilt, azimuth) == 820.61
+
+
+def test_logs_never_contain_the_coordinates(mocker, caplog):
+    url = "https://re.jrc.ec.europa.eu/api/v5_3/PVcalc?lat=40.958&lon=14.54"
+    mocker.patch(
+        "external.pvgis_client.requests.get",
+        side_effect=[
+            requests.ConnectionError(f"Max retries exceeded with url: {url}"),
+            mock_response(mocker, 400, {"message": "lat=40.958 lon=14.54 over the sea"}),
+        ],
+    )
+    caplog.set_level(logging.DEBUG, logger="external.pvgis_client")
+
+    with pytest.raises(ExternalServiceError):
+        call_pvgis()
+    with pytest.raises(InvalidDataError):
+        call_pvgis()
+
+    assert caplog.records
+    assert "40.958" not in caplog.text
+    assert "14.54" not in caplog.text

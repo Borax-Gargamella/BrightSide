@@ -6,6 +6,7 @@ from errors import (
     BrightSideError,
     DatabaseConnectionError,
     DataPersistenceError,
+    ExternalServiceError,
     InconsistentDatesError,
     InvalidDataError,
     UngroundedAnswerError,
@@ -126,3 +127,46 @@ def test_unexpected_exception_returns_500_without_stack_trace(error_client, capl
     assert "secret internal detail" not in body
     assert "RuntimeError" not in body
     assert any(record.exc_info for record in caplog.records)
+
+
+def test_external_service_error_returns_503_without_the_service_name():
+    app = create_app(TestConfig)
+
+    @app.route("/raise/external")
+    def raise_external():
+        raise ExternalServiceError(
+            "pvgis", "Il servizio di calcolo non risponde, riprovare più tardi"
+        )
+
+    response = app.test_client().get("/raise/external")
+
+    assert response.status_code == 503
+    assert response.get_json() == {
+        "error": {
+            "code": "EXTERNAL_SERVICE_ERROR",
+            "message": "Il servizio di calcolo non risponde, riprovare più tardi",
+            "fields": [],
+        }
+    }
+    assert "pvgis" not in response.get_data(as_text=True)
+
+
+def test_external_service_error_keeps_the_service_and_the_default_message():
+    error = ExternalServiceError("maps")
+
+    assert error.service == "maps"
+    assert error.message == "Servizio esterno non disponibile, riprovare più tardi"
+    assert error.fields == []
+
+
+def test_external_service_error_keeps_service_and_message_when_copied():
+    import copy
+    import pickle
+
+    error = ExternalServiceError(
+        "pvgis", "Il servizio di calcolo non risponde, riprovare più tardi"
+    )
+
+    for clone in (copy.copy(error), pickle.loads(pickle.dumps(error))):
+        assert clone.service == "pvgis"
+        assert clone.message == "Il servizio di calcolo non risponde, riprovare più tardi"

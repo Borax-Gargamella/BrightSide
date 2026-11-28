@@ -21,4 +21,10 @@ class PvgisClientInterface(ABC):
 
         Returns:
             The production in kWh per kWp per year.
+
+        Raises:
+            InvalidDataError: The coordinates are invalid or outside the PVGIS coverage
+                (fields `latitude` and `longitude`).
+            ExternalServiceError: PVGIS fails, does not answer in time, or returns no
+                usable result.
         """

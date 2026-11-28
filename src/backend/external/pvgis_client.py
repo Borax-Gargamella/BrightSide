@@ -3,12 +3,38 @@
 PVGIS API: https://re.jrc.ec.europa.eu/api/v5_3/PVcalc
 """
 
+import logging
+import math
+
 import requests
 
-from errors import InvalidDataError
+from errors import ExternalServiceError, InvalidDataError
 from external.pvgis_client_interface import PvgisClientInterface
 
+logger = logging.getLogger(__name__)
+
 PVCALC_URL = "https://re.jrc.ec.europa.eu/api/v5_3/PVcalc"
+
+SERVICE_NAME = "pvgis"
+"""Value of `ExternalServiceError.service` for this connector."""
+
+CONNECT_TIMEOUT_SECONDS = 5
+"""Seconds to wait for the connection to PVGIS."""
+
+READ_TIMEOUT_SECONDS = 15
+"""Seconds to wait for each read from PVGIS.
+
+`requests` has no limit on the whole call: with 5 s to connect, a normal call ends within
+the 20 s of issue #19, inside the 30 s of `RNF_PE_1` (conventions 1.2).
+"""
+
+UNAVAILABLE_MESSAGE = "Il servizio di calcolo non risponde, riprovare più tardi"
+"""Message shown when PVGIS fails, times out or answers without a result."""
+
+OUT_OF_COVERAGE_MESSAGE = (
+    "Posizione non coperta dal servizio di calcolo, controllare l'indirizzo dell'immobile"
+)
+"""Message for invalid coordinates, or coordinates PVGIS rejects (HTTP 400). TODO wording, 4.1."""
 
 PEAK_POWER_KWP = 1
 """PVGIS is asked for 1 kWp, so that the result is a yield per kWp."""
@@ -83,6 +109,17 @@ def tilt_from_roof_type(roof_type: str | None) -> float:
     return TILT_BY_ROOF_TYPE[key]
 
 
+def _is_number_in_range(value: object, low: float, high: float) -> bool:
+    """Return True when the value is a finite number (not a bool) between low and high."""
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        return False
+    try:
+        number = float(value)
+    except OverflowError:
+        return False
+    return math.isfinite(number) and low <= number <= high
+
+
 class PvgisClient(PvgisClientInterface):
     """PVGIS connector that calls the `PVcalc` API."""
 
@@ -99,7 +136,25 @@ class PvgisClient(PvgisClientInterface):
 
         Returns:
             The production in kWh per kWp per year (`outputs.totals.fixed.E_y`).
+
+        Raises:
+            InvalidDataError: The coordinates are outside -90..90 and -180..180, or PVGIS
+                rejects them (HTTP 400), for example a point at sea or outside its coverage.
+            ValueError: The tilt is outside 0..90 or the azimuth outside -180..180. They come
+                from `tilt_from_roof_type` and `orientation_to_azimuth`, so this is a
+                programming error, not a user error.
+            ExternalServiceError: PVGIS cannot be reached or does not answer in time, returns
+                another HTTP error, or returns no `E_y` that is a finite number >= 0.
         """
+        if not (
+            _is_number_in_range(latitude, -90, 90) and _is_number_in_range(longitude, -180, 180)
+        ):
+            raise InvalidDataError(OUT_OF_COVERAGE_MESSAGE, fields=["latitude", "longitude"])
+        if not _is_number_in_range(tilt, 0, 90):
+            raise ValueError(f"PVGIS tilt must be between 0 and 90 degrees, got {tilt!r}")
+        if not _is_number_in_range(azimuth, -180, 180):
+            raise ValueError(f"PVGIS azimuth must be between -180 and 180 degrees, got {azimuth!r}")
+
         params = {
             "lat": latitude,
             "lon": longitude,
@@ -109,5 +164,31 @@ class PvgisClient(PvgisClientInterface):
             "aspect": azimuth,
             "outputformat": "json",
         }
-        response = requests.get(PVCALC_URL, params=params)
-        return float(response.json()["outputs"]["totals"]["fixed"]["E_y"])
+        # The logs never get the URL, the parameters or the body: they can hold the location
+        # of a citizen's home (RNF_LE_5).
+        try:
+            response = requests.get(
+                PVCALC_URL,
+                params=params,
+                timeout=(CONNECT_TIMEOUT_SECONDS, READ_TIMEOUT_SECONDS),
+            )
+        except requests.RequestException as error:
+            logger.warning("PVGIS request failed: %s", type(error).__name__)
+            raise ExternalServiceError(SERVICE_NAME, UNAVAILABLE_MESSAGE) from error
+
+        if response.status_code == 400:
+            logger.info("PVGIS rejected the location (HTTP 400)")
+            raise InvalidDataError(OUT_OF_COVERAGE_MESSAGE, fields=["latitude", "longitude"])
+        if not 200 <= response.status_code < 300:
+            logger.warning("PVGIS answered HTTP %s", response.status_code)
+            raise ExternalServiceError(SERVICE_NAME, UNAVAILABLE_MESSAGE)
+
+        try:
+            annual_yield = response.json()["outputs"]["totals"]["fixed"]["E_y"]
+        except (ValueError, KeyError, TypeError) as error:
+            logger.warning("PVGIS response without E_y: %s", type(error).__name__)
+            raise ExternalServiceError(SERVICE_NAME, UNAVAILABLE_MESSAGE) from error
+        if not _is_number_in_range(annual_yield, 0, math.inf):
+            logger.warning("PVGIS response with an E_y that is not a finite number >= 0")
+            raise ExternalServiceError(SERVICE_NAME, UNAVAILABLE_MESSAGE)
+        return float(annual_yield)
