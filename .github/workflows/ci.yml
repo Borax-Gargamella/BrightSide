@@ -107,7 +107,7 @@ jobs:
           else
             changed=$(git diff --name-only HEAD~1 HEAD)
           fi
-          echo "$changed" | grep -q -E '^(src/app/|\.github/workflows/)' || skip "No changes in src/app/, skipping."
+          echo "$changed" | grep -q -E '^(src/app/|src/shared/|\.github/workflows/)' || skip "No changes in src/app/ or src/shared/, skipping."
           echo "ok=true" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-java@v4
@@ -138,6 +138,11 @@ jobs:
       - name: Checkstyle (dart format)
         if: steps.exists.outputs.ok == 'true'
         run: dart format --output=none --set-exit-if-changed lib test
+
+      - uses: actions/setup-python@v5
+        if: steps.exists.outputs.ok == 'true'
+        with:
+          python-version: "3.12"
 
       - name: Unit tests with coverage
         if: steps.exists.outputs.ok == 'true'
@@ -181,7 +186,7 @@ jobs:
           else
             changed=$(git diff --name-only HEAD~1 HEAD)
           fi
-          echo "$changed" | grep -q -E '^(src/webapp/|\.github/workflows/)' || skip "No changes in src/webapp/, skipping."
+          echo "$changed" | grep -q -E '^(src/webapp/|src/shared/|\.github/workflows/)' || skip "No changes in src/webapp/ or src/shared/, skipping."
           echo "ok=true" >> "$GITHUB_OUTPUT"
 
       - uses: subosito/flutter-action@v2
@@ -207,6 +212,11 @@ jobs:
         if: steps.exists.outputs.ok == 'true'
         run: dart format --output=none --set-exit-if-changed lib test
 
+      - uses: actions/setup-python@v5
+        if: steps.exists.outputs.ok == 'true'
+        with:
+          python-version: "3.12"
+
       - name: Unit tests with coverage
         if: steps.exists.outputs.ok == 'true'
         run: |
@@ -223,6 +233,75 @@ jobs:
         with:
           name: webapp-coverage
           path: src/webapp/coverage/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  shared:
+    name: shared
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/shared
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Decide whether to run
+        id: exists
+        working-directory: .
+        run: |
+          skip() { echo "ok=false" >> "$GITHUB_OUTPUT"; echo "::notice::$1"; exit 0; }
+          [ -f src/shared/pubspec.yaml ] || skip "No shared package yet, skipping."
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            [ "${{ github.event.pull_request.draft }}" = "true" ] && skip "Draft pull request: CI runs when it is marked ready for review."
+            changed=$(git diff --name-only "origin/${{ github.base_ref }}"...HEAD)
+          else
+            changed=$(git diff --name-only HEAD~1 HEAD)
+          fi
+          echo "$changed" | grep -q -E '^(src/shared/|\.github/workflows/)' || skip "No changes in src/shared/, skipping."
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+
+      - uses: subosito/flutter-action@v2
+        if: steps.exists.outputs.ok == 'true'
+        with:
+          channel: stable
+          cache: true
+
+      - name: Get packages
+        if: steps.exists.outputs.ok == 'true'
+        run: flutter pub get
+
+      - name: Generate mocks (Mockito)
+        if: steps.exists.outputs.ok == 'true'
+        run: |
+          if grep -q "build_runner" pubspec.yaml; then dart run build_runner build --delete-conflicting-outputs; fi
+
+      - name: Checkstyle (flutter analyze)
+        if: steps.exists.outputs.ok == 'true'
+        run: flutter analyze
+
+      - name: Checkstyle (dart format)
+        if: steps.exists.outputs.ok == 'true'
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      - uses: actions/setup-python@v5
+        if: steps.exists.outputs.ok == 'true'
+        with:
+          python-version: "3.12"
+
+      - name: Unit tests with coverage
+        if: steps.exists.outputs.ok == 'true'
+        run: |
+          flutter test --coverage
+          pip install lcov_cobertura
+          lcov_cobertura coverage/lcov.info --output coverage/cobertura.xml
+
+      - uses: actions/upload-artifact@v4
+        if: steps.exists.outputs.ok == 'true' && always()
+        with:
+          name: shared-coverage
+          path: src/shared/coverage/
           if-no-files-found: ignore
           retention-days: 7
 
@@ -244,5 +323,5 @@ jobs:
             echo "::warning file=$f::Existing test modified. Explain why in the pull request."
           done
           echo "$changed" | awk '$2 ~ /(requirements[^\/]*\.txt|pubspec\.yaml|pyproject\.toml)$/ {print $2}' | while read -r f; do
-            echo "::warning file=$f::Dependency file changed. A PM must check the new dependency."
+            echo "::warning file=$f::Dependency file changed. List each new dependency and why in the pull request."
           done

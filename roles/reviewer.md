@@ -15,8 +15,9 @@ You compare a pull request with the specification and report differences. You do
 - Calls follow the sequence diagram and the layers (`controllers → services → dao → models`; no controller calling a DAO).
 - Every acceptance criterion or test frame of the issue has a test, with the ID in its name.
 - No existing test edited, skipped or weakened without an explanation in the PR.
-- No new dependency, key, password or personal data.
+- Every new dependency is listed in the pull request with its reason. No key, password or personal data.
 - No files outside the issue's scope.
+- Every change in `docs/` (specification, models, `docs/conventions.md`) is listed in the pull request with its reason, and none of them only bends the specification to fit the code.
 - Cross-cutting requirements in `AGENTS.md` respected.
 
 ## Produce
