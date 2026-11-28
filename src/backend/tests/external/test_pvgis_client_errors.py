@@ -1,11 +1,17 @@
 import logging
 import math
+import time
 
 import pytest
 import requests
 
 from errors import ExternalServiceError, InvalidDataError
-from external.pvgis_client import CONNECT_TIMEOUT_SECONDS, READ_TIMEOUT_SECONDS, PvgisClient
+from external.pvgis_client import (
+    CONNECT_TIMEOUT_SECONDS,
+    READ_TIMEOUT_SECONDS,
+    TOTAL_TIMEOUT_SECONDS,
+    PvgisClient,
+)
 
 UNAVAILABLE = "Il servizio di calcolo non risponde, riprovare più tardi"
 
@@ -218,3 +224,24 @@ def test_logs_never_contain_the_coordinates(mocker, caplog):
     assert caplog.records
     assert "40.958" not in caplog.text
     assert "14.54" not in caplog.text
+
+
+def test_whole_call_is_limited_to_20_seconds():
+    assert TOTAL_TIMEOUT_SECONDS == 20
+    assert TOTAL_TIMEOUT_SECONDS < 30  # RNF_PE_1: every response within 30 s
+
+
+def test_call_slower_than_the_total_deadline_raises_external_service_error(mocker):
+    def slow_pvgis(*args, **kwargs):
+        time.sleep(0.5)  # each step within its own timeout, the whole call too slow
+        return mock_response(mocker, 200, {"outputs": {"totals": {"fixed": {"E_y": 1.0}}}})
+
+    mocker.patch("external.pvgis_client.requests.get", side_effect=slow_pvgis)
+    mocker.patch("external.pvgis_client.TOTAL_TIMEOUT_SECONDS", 0.05)
+
+    started = time.monotonic()
+    with pytest.raises(ExternalServiceError) as error:
+        call_pvgis()
+
+    assert time.monotonic() - started < 0.4
+    assert_pvgis_unavailable(error.value)

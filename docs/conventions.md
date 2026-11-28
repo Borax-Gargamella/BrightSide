@@ -72,14 +72,14 @@ Decided (issue #5): one DAO per subsystem, as in the SDD. Each subsystem has `da
 |---|---|---|
 | Map service (OpenStreetMap) | `MapServiceClient` | the backend does the geocoding, at most one request per second, and saves the coordinates after the first search; the clients only download tiles (SDD 3.3) |
 | LLM (Gemini) | `LlmClient` | no data that identifies the citizen (`RNF_LE_5`); static FAQ fallback after 10 s (`RNF_AF_7`) |
-| PVGIS | `PvgisClient` | backend only: PVGIS does not accept calls from a browser (SDD 3.3). `PVcalc` of API v5.3, no key; timeouts 5 s to connect and 15 s per read (issue #19) |
+| PVGIS | `PvgisClient` | backend only: PVGIS does not accept calls from a browser (SDD 3.3). `PVcalc` of API v5.3, no key; the whole call is abandoned after 20 s (issue #19) |
 | E-mail API | `EmailClient` | notifications only; credentials are sent by PEC (SDD 3.3) |
 
 Decided (issue #19): as for the DAOs (1.1), each connector has `external/<name>_client_interface.py` with the abstract class `<Name>ClientInterface` and `external/<name>_client.py` with `<Name>Client(<Name>ClientInterface)`, for example `external/pvgis_client.py` with `PvgisClient`. Services depend on the interface, so tests can pass a mock and the provider can be replaced (`RNF_IN_4`). Connectors call HTTP APIs with `requests` (6) and turn every failure of the service (timeout, HTTP error, unexpected response) into `ExternalServiceError` (4.1). They never log request URLs or parameters, which can hold a citizen's location (`RNF_LE_5`).
 
 Decided (issue #19), PVGIS:
 - `PvgisClientInterface.annual_yield_per_kwp(latitude, longitude, tilt, azimuth) -> float` returns `outputs.totals.fixed.E_y` of `PVcalc` (kWh per kWp per year), asked with `peakpower=1` and `loss=14`.
-- `requests` has no limit on the whole call: 5 s to connect plus 15 s per read keep a normal call under 20 s, inside the 30 s of `RNF_PE_1` (3).
+- `requests` limits each step (connect, each read), not the whole call, and nothing limits the DNS lookup. The call therefore runs in a worker thread, and the client stops waiting after 20 s in total, inside the 30 s of `RNF_PE_1` (3). The step limits (5 s to connect, 15 s per read) make sure that an abandoned call also ends in the background.
 - Module functions in `external/pvgis_client.py` turn the `Property` fields (2.2) into PVGIS angles. They ignore case, spaces and hyphens, and raise `InvalidDataError` on the field for a missing or unknown value.
 
 | Function | Values (degrees) |

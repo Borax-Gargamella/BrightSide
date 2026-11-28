@@ -5,6 +5,7 @@ PVGIS API: https://re.jrc.ec.europa.eu/api/v5_3/PVcalc
 
 import logging
 import math
+from concurrent.futures import ThreadPoolExecutor
 
 import requests
 
@@ -18,15 +19,24 @@ PVCALC_URL = "https://re.jrc.ec.europa.eu/api/v5_3/PVcalc"
 SERVICE_NAME = "pvgis"
 """Value of `ExternalServiceError.service` for this connector."""
 
+TOTAL_TIMEOUT_SECONDS = 20
+"""Seconds after which the whole PVGIS call is abandoned (issue #19), DNS lookup included.
+
+It keeps the backend's answer inside the 30 s of `RNF_PE_1` (conventions 1.2).
+"""
+
 CONNECT_TIMEOUT_SECONDS = 5
 """Seconds to wait for the connection to PVGIS."""
 
 READ_TIMEOUT_SECONDS = 15
 """Seconds to wait for each read from PVGIS.
 
-`requests` has no limit on the whole call: with 5 s to connect, a normal call ends within
-the 20 s of issue #19, inside the 30 s of `RNF_PE_1` (conventions 1.2).
+`requests` applies these two limits to each step, not to the whole call: they only make sure
+that a call abandoned after `TOTAL_TIMEOUT_SECONDS` also ends in the background.
 """
+
+_executor = ThreadPoolExecutor(max_workers=4, thread_name_prefix="pvgis")
+"""Threads that run the PVGIS calls, so that the caller can stop waiting at the deadline."""
 
 UNAVAILABLE_MESSAGE = "Il servizio di calcolo non risponde, riprovare più tardi"
 """Message shown when PVGIS fails, times out or answers without a result."""
@@ -143,7 +153,8 @@ class PvgisClient(PvgisClientInterface):
             ValueError: The tilt is outside 0..90 or the azimuth outside -180..180. They come
                 from `tilt_from_roof_type` and `orientation_to_azimuth`, so this is a
                 programming error, not a user error.
-            ExternalServiceError: PVGIS cannot be reached or does not answer in time, returns
+            ExternalServiceError: PVGIS cannot be reached or does not answer within
+                `TOTAL_TIMEOUT_SECONDS`, returns
                 another HTTP error, or returns no `E_y` that is a finite number >= 0.
         """
         if not (
@@ -166,12 +177,18 @@ class PvgisClient(PvgisClientInterface):
         }
         # The logs never get the URL, the parameters or the body: they can hold the location
         # of a citizen's home (RNF_LE_5).
+        call = _executor.submit(
+            requests.get,
+            PVCALC_URL,
+            params=params,
+            timeout=(CONNECT_TIMEOUT_SECONDS, READ_TIMEOUT_SECONDS),
+        )
         try:
-            response = requests.get(
-                PVCALC_URL,
-                params=params,
-                timeout=(CONNECT_TIMEOUT_SECONDS, READ_TIMEOUT_SECONDS),
-            )
+            response = call.result(timeout=TOTAL_TIMEOUT_SECONDS)
+        except TimeoutError as error:
+            call.cancel()
+            logger.warning("PVGIS did not answer within %s s", TOTAL_TIMEOUT_SECONDS)
+            raise ExternalServiceError(SERVICE_NAME, UNAVAILABLE_MESSAGE) from error
         except requests.RequestException as error:
             logger.warning("PVGIS request failed: %s", type(error).__name__)
             raise ExternalServiceError(SERVICE_NAME, UNAVAILABLE_MESSAGE) from error
