@@ -4,11 +4,9 @@ This file is cited by every issue. It fixes the names and prototypes that more t
 
 Sources: the RAD, the SDD and the repository files (`AGENTS.md`, `MAP.md`, `CODEOWNERS`, `ci.yml`, `ruff.toml`, `.env.example`). Each rule names its source. Nothing here is invented: where information is still missing, the file says `TODO` and who must decide. Fill each TODO when it is decided, and keep this file up to date.
 
-**Who decides.** The team members decide this file. Every change goes through a pull request that lists it, with its reason, under "Changes outside the code" (`AGENTS.md`), and the reviewer checks it. The `TODO (PMs)` markers were written before this rule: the team members who need the answer decide them now, except the one on `AGENTS.md`, which only the PMs can change.
+**Who decides.** The team members decide this file. Every change goes through a pull request that lists it, with its reason, under "Changes outside the code" (`AGENTS.md`), and the reviewer checks it. The `TODO (PMs)` markers were written before this rule: the team members who need the answer decide them now.
 
 **Language.** Everything is in English, including code, names, comments and documentation. The only exception is the text the user sees in the app and the web app (messages, labels, buttons), which is in Italian. The RAD and the SDD are being translated into English, and the names below are the English names the translation must use.
-
-> TODO (PMs): `AGENTS.md` and `MAP.md` still say that `docs/spec/` is in Italian. Update them when the translation is done.
 
 Requirement, use case and test IDs stay exactly as in the documents (`RF_GCO_1`, `UC_GR_4`, `TC_GR_4_3`), as `AGENTS.md` requires.
 

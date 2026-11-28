@@ -8,14 +8,14 @@ BrightSide helps families plan a rooftop solar system and join municipal group-p
 Clients: an Android app for citizens (Flutter) and a web app for municipalities, installers, regions and admins (Flutter Web).
 Both talk only to a Flask REST backend backed by PostgreSQL (Neon, with pgvector for the assistant's knowledge base).
 
-- Specification (Italian, from the RAD and SDD): `docs/spec/`. It is the source of truth.
+- Specification (English translation of the RAD and SDD): `docs/spec/`. It is the source of truth.
 - Where every file goes: `MAP.md`. Check it before creating a file or folder.
 - Role prompts (planning, implementing, testing, reviewing): `roles/`.
 
 ## Language
 
 - Code, identifiers, comments, commit messages, branch names, issues and pull requests: **English**.
-- `docs/spec/` stays in Italian. Keep requirement and use case IDs exactly as written there (`RF_GCO_1`, `UC_GR_4`).
+- `docs/spec/` is in English too, translated from the RAD and SDD with the names in `docs/conventions.md` (section 2). Keep requirement and use case IDs exactly as written there (`RF_GCO_1`, `UC_GR_4`).
 - User-facing text in the app and web app: Italian.
 
 ## Stack and commands
