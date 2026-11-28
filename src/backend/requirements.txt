@@ -6,3 +6,4 @@ Flask-Cors==6.0.5
 psycopg2-binary==2.9.13
 python-dotenv==1.2.4
 pgvector==0.4.2
+requests==2.34.2
