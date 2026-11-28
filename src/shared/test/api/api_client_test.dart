@@ -213,6 +213,41 @@ void main() {
         );
       },
     );
+
+    const malformedFields = {
+      'without fields': {'code': 'INVALID_DATA', 'message': 'Dati non validi'},
+      'with fields that is not a list': {
+        'code': 'INVALID_DATA',
+        'message': 'Dati non validi',
+        'fields': 'name',
+      },
+      'with a field that is not a string': {
+        'code': 'INVALID_DATA',
+        'message': 'Dati non validi',
+        'fields': ['name', 42],
+      },
+    };
+
+    for (final MapEntry(key: description, value: error)
+        in malformedFields.entries) {
+      test('an error body $description becomes INTERNAL_ERROR', () async {
+        whenGet((_) async => jsonResponse({'error': error}, 400));
+
+        await expectLater(
+          apiClient.get('/api/anything'),
+          throwsA(
+            isA<ApiException>()
+                .having((e) => e.code, 'code', 'INTERNAL_ERROR')
+                .having(
+                  (e) => e.message,
+                  'message',
+                  'Errore di sistema, riprovare più tardi',
+                )
+                .having((e) => e.fields, 'fields', isEmpty),
+          ),
+        );
+      });
+    }
   });
 
   group('network failure', () {

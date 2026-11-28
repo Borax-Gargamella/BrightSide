@@ -117,11 +117,15 @@ class ApiClient {
         error['message'] is! String) {
       return const ApiException(internalErrorCode, systemErrorMessage);
     }
+    // docs/conventions.md section 4.1: `fields` is required, a list of strings.
     final fields = error['fields'];
+    if (fields is! List || fields.any((field) => field is! String)) {
+      return const ApiException(internalErrorCode, systemErrorMessage);
+    }
     return ApiException(
       error['code'] as String,
       error['message'] as String,
-      fields is List ? fields.whereType<String>().toList() : const [],
+      List<String>.unmodifiable(fields),
     );
   }
 }
