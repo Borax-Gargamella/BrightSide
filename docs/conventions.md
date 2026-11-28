@@ -379,6 +379,7 @@ Every new library is listed in the pull request with what it is for (`AGENTS.md`
 | Database | PostgreSQL (Neon), pgvector | SDD |
 | Flutter | Flutter stable, `flutter_map`, `http` (HTTP client), `shared_preferences` (session on the device) | SDD, issue #6 |
 | Flutter dev | `flutter_test`, `flutter_lints`, `mockito`, `build_runner` (mock generation) | `ci.yml`, issue #6 |
+| CI only | `lcov_cobertura` (turns the Flutter coverage report into Cobertura XML, installed by the Flutter jobs) | `ci.yml` |
 
 Versions are pinned in `src/backend/requirements.txt` and `requirements-dev.txt`.
 
