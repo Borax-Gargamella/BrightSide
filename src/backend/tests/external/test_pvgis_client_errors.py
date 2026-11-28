@@ -72,7 +72,7 @@ def test_connection_error_raises_external_service_error(mocker):
     assert_pvgis_unavailable(error.value)
 
 
-@pytest.mark.parametrize("status_code", [500, 502, 503, 404, 429])
+@pytest.mark.parametrize("status_code", [500, 502, 503, 404, 429, 301, 302, 307])
 def test_http_error_raises_external_service_error(mocker, status_code):
     mocker.patch(
         "external.pvgis_client.requests.get",

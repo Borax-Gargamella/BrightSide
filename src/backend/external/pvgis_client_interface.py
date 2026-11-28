@@ -25,6 +25,9 @@ class PvgisClientInterface(ABC):
         Raises:
             InvalidDataError: The coordinates are invalid or outside the PVGIS coverage
                 (fields `latitude` and `longitude`).
-            ExternalServiceError: PVGIS fails, does not answer in time, or returns no
-                usable result.
+            ValueError: The tilt is outside 0..90 or the azimuth outside -180..180: a
+                programming error, since callers get them from `tilt_from_roof_type` and
+                `orientation_to_azimuth`.
+            ExternalServiceError: PVGIS fails, does not answer in time, redirects, or returns
+                no usable result.
         """

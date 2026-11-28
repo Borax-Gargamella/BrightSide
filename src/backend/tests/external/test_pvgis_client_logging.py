@@ -5,6 +5,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
 
+from errors import ExternalServiceError
 from external import pvgis_client
 from external.pvgis_client import URLLIB3_LOGGERS, RedactPvcalcQuery
 
@@ -122,5 +123,40 @@ def test_real_request_at_debug_level_logs_no_coordinates(monkeypatch, caplog):
     assert result == 1393.19
     urllib3_records = [r for r in caplog.records if r.name.startswith("urllib3")]
     assert any("PVcalc?<redacted>" in r.getMessage() for r in urllib3_records)
+    assert "40.958" not in caplog.text
+    assert "14.54" not in caplog.text
+
+
+class RedirectingPvcalc(BaseHTTPRequestHandler):
+    requested_paths: list[str] = []
+
+    def do_GET(self):  # noqa: N802 (name required by BaseHTTPRequestHandler)
+        type(self).requested_paths.append(self.path)
+        self.send_response(302)
+        self.send_header("Location", f"/elsewhere{self.path[self.path.index('?') :]}")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def log_message(self, *args):
+        pass
+
+
+def test_redirect_is_not_followed_and_logs_no_coordinates(monkeypatch, caplog):
+    RedirectingPvcalc.requested_paths = []
+    server = HTTPServer(("127.0.0.1", 0), RedirectingPvcalc)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    monkeypatch.setattr(
+        pvgis_client, "PVCALC_URL", f"http://127.0.0.1:{server.server_port}/api/v5_3/PVcalc"
+    )
+    caplog.set_level(logging.DEBUG)
+    try:
+        with pytest.raises(ExternalServiceError):
+            pvgis_client.PvgisClient().annual_yield_per_kwp(40.958, 14.540, 30.0, 0.0)
+    finally:
+        server.shutdown()
+        server.server_close()
+
+    assert len(RedirectingPvcalc.requested_paths) == 1
+    assert RedirectingPvcalc.requested_paths[0].startswith("/api/v5_3/PVcalc?")
     assert "40.958" not in caplog.text
     assert "14.54" not in caplog.text

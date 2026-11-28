@@ -130,6 +130,8 @@ def _download(get, params: dict, started: float) -> _Reply:
         params=params,
         timeout=(CONNECT_TIMEOUT_SECONDS, READ_TIMEOUT_SECONDS),
         stream=True,
+        # A redirect would send the coordinates to another address: a 3xx is a failure.
+        allow_redirects=False,
     )
     try:
         chunks = []
@@ -296,8 +298,9 @@ class PvgisClient(PvgisClientInterface):
                 from `tilt_from_roof_type` and `orientation_to_azimuth`, so this is a
                 programming error, not a user error.
             ExternalServiceError: PVGIS cannot be reached, does not answer within
-                `TOTAL_TIMEOUT_SECONDS` or has `MAX_CALLS_IN_FLIGHT` calls still running, returns
-                another HTTP error, or returns no `E_y` that is a finite number >= 0.
+                `TOTAL_TIMEOUT_SECONDS` or has `MAX_CALLS_IN_FLIGHT` calls still running, answers
+                with a redirect or another HTTP error, or returns no `E_y` that is a finite
+                number >= 0.
         """
         if not (
             _is_number_in_range(latitude, -90, 90) and _is_number_in_range(longitude, -180, 180)

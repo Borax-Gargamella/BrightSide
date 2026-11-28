@@ -46,6 +46,7 @@ def test_annual_yield_per_kwp_calls_pvcalc_with_one_kwp_and_14_percent_loss(requ
     args, kwargs = requests_get.call_args
     assert args == (PVCALC_URL,)
     assert kwargs["stream"] is True
+    assert kwargs["allow_redirects"] is False
     assert kwargs["params"] == {
         "lat": 40.958,
         "lon": 14.540,

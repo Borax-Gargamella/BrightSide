@@ -87,7 +87,7 @@ Decided (issue #19), PVGIS:
 | `orientation_to_azimuth(roof_orientation)` | sud 0, sud-est −45, est −90, nord-est −135, nord 180, nord-ovest 135, ovest 90, sud-ovest 45 |
 | `tilt_from_roof_type(roof_type)` | a falda 30, piano 10, a shed 30 |
 
-- Errors: coordinates outside −90…90 and −180…180, or rejected by PVGIS with HTTP 400 (for example at sea), raise `InvalidDataError` on `latitude` and `longitude`. A tilt outside 0…90 or an azimuth outside −180…180 is a programming error (`ValueError`). Any other failure, and an `E_y` that is not a finite number ≥ 0, raises `ExternalServiceError("pvgis")`.
+- Errors: coordinates outside −90…90 and −180…180, or rejected by PVGIS with HTTP 400 (for example at sea), raise `InvalidDataError` on `latitude` and `longitude`. A tilt outside 0…90 or an azimuth outside −180…180 is a programming error (`ValueError`). Redirects are not followed, because they would send the coordinates to another address: a 3xx, any other failure, and an `E_y` that is not a finite number ≥ 0 raise `ExternalServiceError("pvgis")`.
 
 > TODO (team members): the RAD defines `MapServiceClient` and `LlmClient` (as boundary objects), but nothing for e-mail: confirm `EmailClient`. Choose Brevo or Mailjet.
 
