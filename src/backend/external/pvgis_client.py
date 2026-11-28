@@ -96,7 +96,7 @@ READ_TIMEOUT_SECONDS = 15
 """Seconds to wait for each read from PVGIS.
 
 `requests` applies these two limits to each step, not to the whole call. The download is
-therefore read in chunks, and the thread closes it once `TOTAL_TIMEOUT_SECONDS` have passed:
+therefore read one byte per read, and the thread closes it once `TOTAL_TIMEOUT_SECONDS` have passed:
 a server that sends a byte every few seconds cannot keep the thread and its slot forever.
 """
 
@@ -152,7 +152,10 @@ def _download(get, params: dict, started: float) -> _Reply:
     try:
         chunks = []
         size = 0
-        for chunk in response.iter_content(chunk_size=8192):
+        # One byte per read: a larger read blocks until it is full, so a server that sends
+        # a byte every few seconds would never let the deadline below be checked. Reads of
+        # one byte return as soon as anything arrives; a 5 KB answer costs nothing.
+        for chunk in response.iter_content(chunk_size=1):
             if time.monotonic() - started > TOTAL_TIMEOUT_SECONDS:
                 raise requests.Timeout("PVGIS download went past the total deadline")
             size += len(chunk)
