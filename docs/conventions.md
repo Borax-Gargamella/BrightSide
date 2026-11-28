@@ -72,10 +72,24 @@ Decided (issue #5): one DAO per subsystem, as in the SDD. Each subsystem has `da
 |---|---|---|
 | Map service (OpenStreetMap) | `MapServiceClient` | the backend does the geocoding, at most one request per second, and saves the coordinates after the first search; the clients only download tiles (SDD 3.3) |
 | LLM (Gemini) | `LlmClient` | no data that identifies the citizen (`RNF_LE_5`); static FAQ fallback after 10 s (`RNF_AF_7`) |
-| PVGIS | `PvgisClient` | backend only: PVGIS does not accept calls from a browser (SDD 3.3) |
+| PVGIS | `PvgisClient` | backend only: PVGIS does not accept calls from a browser (SDD 3.3). `PVcalc` of API v5.3, no key; the whole call is abandoned after 20 s (issue #19) |
 | E-mail API | `EmailClient` | notifications only; credentials are sent by PEC (SDD 3.3) |
 
-> TODO (team members): the RAD defines `MapServiceClient` and `LlmClient` (as boundary objects), but nothing for PVGIS and e-mail: confirm `PvgisClient` and `EmailClient`. Choose Brevo or Mailjet. Decide how an interface and its implementation are named (for example `LlmClient` and `GeminiLlmClient`).
+Decided (issue #19): as for the DAOs (1.1), each connector has `external/<name>_client_interface.py` with the abstract class `<Name>ClientInterface` and `external/<name>_client.py` with `<Name>Client(<Name>ClientInterface)`, for example `external/pvgis_client.py` with `PvgisClient`. Services depend on the interface, so tests can pass a mock and the provider can be replaced (`RNF_IN_4`). Connectors call HTTP APIs with `requests` (6) and turn every failure of the service (timeout, HTTP error, unexpected response) into `ExternalServiceError` (4.1). They never log request URLs or parameters, which can hold a citizen's location (`RNF_LE_5`). urllib3, the library under `requests`, logs every request URL at DEBUG level: a connector whose URLs hold personal data adds a filter to the urllib3 loggers that redacts them, as `external/pvgis_client.py` does for the `PVcalc` query (at import, and again before every call for loggers created later). For the same reason a connector raises `ExternalServiceError` `from None` when the original exception (a `requests` error) can mention the URL, so that a logged traceback cannot show it.
+
+Decided (issue #19), PVGIS:
+- `PvgisClientInterface.annual_yield_per_kwp(latitude, longitude, tilt, azimuth) -> float` returns `outputs.totals.fixed.E_y` of `PVcalc` (kWh per kWp per year), asked with `peakpower=1` and `loss=14`.
+- `requests` limits each step (connect, each read), not the whole call, and nothing limits the DNS lookup. The call therefore runs in its own thread, and the client stops waiting after 20 s in total, inside the 30 s of `RNF_PE_1` (3). Calls are never queued, so one stuck in the DNS lookup cannot delay the others; at most 8 may still be running, abandoned ones included, and beyond that a new call fails at once with `ExternalServiceError`. The thread reads the body one byte per read (a larger read blocks until it is full, so the deadline would never be checked) and closes the download once the 20 s have passed (bodies over 1 MB are refused too), so a server that sends a byte every few seconds cannot keep the thread alive; with the step limits (5 s to connect, 15 s per read), an abandoned call ends at the latest one read after the deadline, or when the DNS lookup gives up.
+- Module functions in `external/pvgis_client.py` turn the `Property` fields (2.2) into PVGIS angles. They ignore case, spaces and hyphens, and raise `InvalidDataError` on the field for a missing or unknown value.
+
+| Function | Values (degrees) |
+|---|---|
+| `orientation_to_azimuth(roof_orientation)` | sud 0, sud-est −45, est −90, nord-est −135, nord 180, nord-ovest 135, ovest 90, sud-ovest 45 |
+| `tilt_from_roof_type(roof_type)` | a falda 30, piano 10, a shed 30 |
+
+- Errors: coordinates outside −90…90 and −180…180, or rejected by PVGIS with HTTP 400 (for example at sea), raise `InvalidDataError` on `latitude` and `longitude`. A status other than 2xx is decided by its code alone, before the body is read, so a slow or broken error body cannot hide a 400. A tilt outside 0…90 or an azimuth outside −180…180 is a programming error (`ValueError`). Redirects are not followed, because they would send the coordinates to another address: a 3xx, any other failure, and an `E_y` that is not a finite number ≥ 0 raise `ExternalServiceError("pvgis")`.
+
+> TODO (team members): the RAD defines `MapServiceClient` and `LlmClient` (as boundary objects), but nothing for e-mail: confirm `EmailClient`. Choose Brevo or Mailjet.
 
 Keys come from `.env` and are listed in `.env.example`: `DATABASE_URL`, `SECRET_KEY`, `LLM_API_KEY`, `EMAIL_API_KEY`. `CORS_ORIGINS` lists the allowed origins, comma-separated; empty or `*` allows every origin and is for development only.
 
@@ -237,7 +251,7 @@ Services and DAOs are Python (snake_case); views are Dart (lowerCamelCase).
 | `StaticFaqView` | `showFaqs(faqs)` |
 | assistant DAO | `add_to_conversation(conversation, item)`, `get_office_contacts()`, `search_contents(question, screen, field)`, `list_static_faqs()` |
 
-Error outcomes in the sequence diagrams become Python exceptions: `InconsistentDatesError`, `InvalidDataError`, `DatabaseConnectionError`, `DataPersistenceError`, `UngroundedAnswerError`.
+Error outcomes in the sequence diagrams become Python exceptions: `InconsistentDatesError`, `InvalidDataError`, `DatabaseConnectionError`, `DataPersistenceError`, `UngroundedAnswerError`. Failures of third-party services become `ExternalServiceError` (1.2).
 
 > TODO (team members): method names for UC_GI_1, UC_GR_4 and UC_GI_2. These use cases have no sequence diagram.
 
@@ -297,6 +311,7 @@ Services raise a subclass of `BrightSideError` (`errors.py`), which has `status`
 | `DataPersistenceError` | 500 | `DATA_PERSISTENCE_ERROR` | "Errore di sistema, riprovare più tardi" |
 | `UngroundedAnswerError` | 502 | `UNGROUNDED_ANSWER` | "Informazione non disponibile, contattare gli uffici competenti" |
 | `DatabaseConnectionError` | 503 | `DATABASE_CONNECTION_ERROR` | "Impossibile connettersi al database, riprovare più tardi" |
+| `ExternalServiceError(service, message=None)` | 503 | `EXTERNAL_SERVICE_ERROR` | "Servizio esterno non disponibile, riprovare più tardi". `service` names the connector (`"pvgis"`, `"maps"`, ...) for the logs and is not sent to the client. Each connector passes its own message: PVGIS "Il servizio di calcolo non risponde, riprovare più tardi" (issue #19) |
 | HTTP error from Flask (unknown URL, wrong method, ...) | its own | `NOT_FOUND`, `METHOD_NOT_ALLOWED`, ... (Werkzeug name in `UPPER_CASE`) | Italian text per code, in `errors.py` |
 | any other exception | 500 | `INTERNAL_ERROR` | "Errore di sistema, riprovare più tardi"; logged with the stack trace, which never reaches the response |
 
@@ -309,7 +324,7 @@ On the clients, `ApiClient` (5.1) turns every error body into `ApiException(code
 | No response from the server (no connection, or no answer within 30 s, `RNF_PE_1`) | `NETWORK_ERROR` | "Impossibile contattare il server, riprovare più tardi" |
 | Error response without a valid error body | `INTERNAL_ERROR` | "Errore di sistema, riprovare più tardi" |
 
-> TODO (team members): confirm the default messages of `InvalidDataError`, `InconsistentDatesError` and `UngroundedAnswerError` (the RAD gives no wording), and the exceptions still needed for 401, 403, 404 and 409 (login, roles, duplicate VAT number, offer already submitted).
+> TODO (team members): confirm the default messages of `InvalidDataError`, `InconsistentDatesError`, `UngroundedAnswerError` and `ExternalServiceError` (the RAD gives no wording), and the PVGIS message for coordinates outside its coverage (`InvalidDataError` on `latitude` and `longitude`, issue #19: "Posizione non coperta dal servizio di calcolo, controllare l'indirizzo dell'immobile") and for unknown roof values ("Orientamento del tetto non valido", "Tipologia del tetto non valida"), and the exceptions still needed for 401, 403, 404 and 409 (login, roles, duplicate VAT number, offer already submitted).
 
 ### 4.2 HTTP codes and messages from the use cases (RAD 3.4.2)
 
@@ -395,7 +410,7 @@ Every new library is listed in the pull request with what it is for (`AGENTS.md`
 
 | Part | Allowed now | Source |
 |---|---|---|
-| Backend | Python 3.12, Flask, Flask-SQLAlchemy (ORM), Flask-Migrate (migrations), Flask-Cors, psycopg2-binary (PostgreSQL driver), python-dotenv (loads `.env` for `flask run`), pgvector (vector column, installs numpy), password hashing with `werkzeug.security` (installed with Flask) | `ci.yml`, SDD, issues #4 and #5 |
+| Backend | Python 3.12, Flask, Flask-SQLAlchemy (ORM), Flask-Migrate (migrations), Flask-Cors, psycopg2-binary (PostgreSQL driver), python-dotenv (loads `.env` for `flask run`), pgvector (vector column, installs numpy), password hashing with `werkzeug.security` (installed with Flask), `requests` (HTTP client of the `external/` connectors) | `ci.yml`, SDD, issues #4, #5 and #19 |
 | Backend dev | ruff, pytest, pytest-cov, pytest-mock | `ci.yml` |
 | Database | PostgreSQL (Neon), pgvector | SDD |
 | Flutter | Flutter stable, `flutter_map`, `http` (HTTP client), `shared_preferences` (session on the device) | SDD, issue #6 |

@@ -92,6 +92,33 @@ class DatabaseConnectionError(BrightSideError):
     message = "Impossibile connettersi al database, riprovare più tardi"
 
 
+class ExternalServiceError(BrightSideError):
+    """Third-party service (PVGIS, maps, e-mail, LLM) that failed, timed out or answered badly.
+
+    Attributes:
+        service: Name of the connector, for example "pvgis". It is for the logs and is not
+            sent to the client.
+    """
+
+    status = 503
+    code = "EXTERNAL_SERVICE_ERROR"
+    message = "Servizio esterno non disponibile, riprovare più tardi"
+
+    def __init__(self, service: str, message: str | None = None) -> None:
+        """Create the error for a connector, optionally overriding the default message.
+
+        Args:
+            service: Name of the connector, for example "pvgis".
+            message: Italian text for the user; the class default when None.
+        """
+        self.service = service
+        super().__init__(message)
+
+    def __reduce__(self) -> tuple:
+        """Rebuild the error with its service and message when copied or pickled."""
+        return (type(self), (self.service, self.message))
+
+
 def _error_response(status: int, code: str, message: str) -> Response:
     """Build a JSON error response, in the shared format, for an error that is not about fields."""
     response = jsonify({"error": {"code": code, "message": message, "fields": []}})
