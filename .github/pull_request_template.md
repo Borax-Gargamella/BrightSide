@@ -25,7 +25,7 @@ Files in `docs/spec/` you relied on:
 
 - Changes in `docs/` (specification, models, `docs/conventions.md`), one line per change, and why:
 - Existing tests changed (and why):
-- New dependencies (and why):
+- New dependencies (`requirements.txt`, `pubspec.yaml`), one line per library, and why:
 
 ## Checklist
 

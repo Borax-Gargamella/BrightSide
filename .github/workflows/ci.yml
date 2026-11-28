@@ -308,5 +308,5 @@ jobs:
             echo "::warning file=$f::Existing test modified. Explain why in the pull request."
           done
           echo "$changed" | awk '$2 ~ /(requirements[^\/]*\.txt|pubspec\.yaml|pyproject\.toml)$/ {print $2}' | while read -r f; do
-            echo "::warning file=$f::Dependency file changed. A PM must check the new dependency."
+            echo "::warning file=$f::Dependency file changed. List each new dependency and why in the pull request."
           done

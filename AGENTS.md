@@ -56,6 +56,7 @@ Local start-up commands are in `README.md` and will be completed when the skelet
 - Work on the issue's branch, only on the files listed in the issue.
 - Respect the cross-cutting requirements: `RNF_US_1` (visual feedback for every action), `RNF_US_2`, `RNF_US_3`, `RNF_US_4`, `RNF_AF_5`, `RNF_PE_1`, `RNF_LE_5`. Text in `docs/spec/requirements.md`.
 - Run lint and tests before saying you are done.
+- When you add a library (`requirements.txt` or `pubspec.yaml`, dev dependencies included), list each one in the pull request under "New dependencies", with what it is for and why an allowed library (`docs/conventions.md` §6) is not enough.
 - When you change anything in `docs/` (specification, models, `docs/conventions.md`), list every change and its reason in the pull request, under "Changes outside the code". No PM approves these files: the list is what the reviewer checks.
 
 ## Ask first
