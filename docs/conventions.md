@@ -365,7 +365,9 @@ Fixed (issue #6): the shared code is the local Flutter package `brightside_core`
 
 There is one view per RAD boundary object, named as in 2.4 and placed in its subsystem's folder (1.1).
 
-> TODO (skeleton owners): folder layout inside `lib/` (for example `lib/municipality/campaign_creation_form_view.dart`).
+Fixed for the app (issue #7): one folder per subsystem inside `lib/`, one file per view named after the view in snake case, for example `lib/citizen/my_properties_view.dart` (`MyPropertiesView`) and `lib/assistant/assistant_access_button.dart` (`AssistantAccessButton`). App-wide files stay in `lib/`: `main.dart`, `theme.dart` (colours of the logo), `routes.dart` (route names) and `home_shell.dart` (bottom navigation). Screens pushed on top of the home shell show `AssistantAccessButton` too (UC_AI_1).
+
+> TODO (skeleton owners): folder layout inside the web app's `lib/` (for example `lib/municipality/campaign_creation_form_view.dart`).
 
 ### 5.3 `<Name>GUI` components
 
@@ -398,11 +400,13 @@ Every new library is listed in the pull request with what it is for (`AGENTS.md`
 | Backend | Python 3.12, Flask, Flask-SQLAlchemy (ORM), Flask-Migrate (migrations), Flask-Cors, psycopg2-binary (PostgreSQL driver), python-dotenv (loads `.env` for `flask run`), pgvector (vector column, installs numpy), password hashing with `werkzeug.security` (installed with Flask) | `ci.yml`, SDD, issues #4 and #5 |
 | Backend dev | ruff, pytest, pytest-cov, pytest-mock | `ci.yml` |
 | Database | PostgreSQL (Neon), pgvector | SDD |
-| Flutter | Flutter stable, `flutter_map`, `http` (HTTP client), `shared_preferences` (session on the device) | SDD, issue #6 |
+| Flutter | Flutter stable, `material_ui` (Material widgets: `package:flutter/material.dart` is deprecated since Flutter 3.47), `flutter_map`, `http` (HTTP client), `shared_preferences` (session on the device) | SDD, issues #6 and #7 |
 | Flutter dev | `flutter_test`, `flutter_lints`, `mockito`, `build_runner` (mock generation) | `ci.yml`, issue #6 |
 | CI only | `lcov_cobertura` (turns the Flutter coverage report into Cobertura XML, installed by the Flutter jobs) | `ci.yml` |
 
 Versions are pinned in `src/backend/requirements.txt` and `requirements-dev.txt`.
+
+Every Flutter project (`src/app`, `src/shared`, and `src/webapp` when it exists) declares in its `pubspec.yaml`, under `environment`, `sdk: ^3.14.0` and `flutter: ">=3.47.0"`. Flutter 3.47 is the first version with `material_ui` and the one that deprecates `package:flutter/material.dart`, so `flutter pub get` stops with a clear message on an older Flutter. The shared package does not use `material_ui`, but it carries the same minimum so that all projects build with the same Flutter. The team uses Flutter 3.50.1 (Dart 3.14) and CI the latest stable.
 
 > TODO (team members): token library, the state management library.
 
