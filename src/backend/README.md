@@ -12,7 +12,7 @@ The settings are in [`render.yaml`](render.yaml):
 | Setting | Value |
 |---|---|
 | Root directory | `src/backend` |
-| Build command | `pip install -r requirements.txt` |
+| Build command | `pip install -r requirements.txt && flask --app app db upgrade` (applies the migrations at every deploy) |
 | Start command | `gunicorn "app:create_app()"` (Gunicorn listens on the `PORT` given by Render) |
 | Health check | `/api/health` |
 | Python | 3.12 (`PYTHON_VERSION`) |
@@ -29,8 +29,9 @@ Environment variables are set in the Render dashboard, never in the repository:
 The service `brightside-backend` was created on 27/11/2026 with the same settings, on the free plan.
 To recreate it from the file: in Render choose **New > Blueprint**, select the repository, set the Blueprint path to `src/backend/render.yaml`, then fill in the variables marked as secret.
 
-The free plan has no Shell and no pre-deploy command. When the migrations exist (#5), they run in the build:
-set the Build Command to `pip install -r requirements.txt && flask --app app db upgrade`. Test data (`flask --app app seed`) is loaded once from a PC whose `.env` points to the same database.
+The free plan has no Shell and no pre-deploy command, so the migrations run in the build command.
+Test data (`flask --app app seed`) are loaded from a PC whose `.env` points to the same database; the command empties every table first.
+On 28/11/2026 the `development` database on Neon was migrated to revision `0002` and seeded.
 
 The free instance sleeps after 15 minutes without requests: the first request after a pause can take about a minute.
 

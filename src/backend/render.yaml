@@ -9,7 +9,8 @@ services:
     region: frankfurt # same area as the Neon database (eu-central-1)
     branch: development
     rootDir: src/backend
-    buildCommand: pip install -r requirements.txt
+    # Migrations run in the build: the free plan has no Shell or pre-deploy command.
+    buildCommand: pip install -r requirements.txt && flask --app app db upgrade
     startCommand: gunicorn "app:create_app()"
     healthCheckPath: /api/health
     autoDeploy: true
