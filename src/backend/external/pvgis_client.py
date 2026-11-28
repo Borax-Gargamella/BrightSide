@@ -5,6 +5,7 @@ PVGIS API: https://re.jrc.ec.europa.eu/api/v5_3/PVcalc
 
 import logging
 import math
+import re
 from concurrent.futures import ThreadPoolExecutor
 
 import requests
@@ -13,6 +14,49 @@ from errors import ExternalServiceError, InvalidDataError
 from external.pvgis_client_interface import PvgisClientInterface
 
 logger = logging.getLogger(__name__)
+
+URLLIB3_LOGGERS = (
+    "urllib3",
+    "urllib3.connection",
+    "urllib3.connectionpool",
+    "urllib3.contrib.pyopenssl",
+    "urllib3.http2.connection",
+    "urllib3.poolmanager",
+    "urllib3.response",
+    "urllib3.util.retry",
+)
+"""Loggers of urllib3, the library under `requests`, that get the redaction filter."""
+
+_PVCALC_QUERY = re.compile(r"(/PVcalc)\?[^\s\"']*")
+
+
+class RedactPvcalcQuery(logging.Filter):
+    """Remove the query string of PVcalc URLs from log records.
+
+    urllib3 logs every request URL at DEBUG level, and retries and redirects at higher
+    levels. The PVcalc query holds the coordinates of a citizen's home (`RNF_LE_5`), so it
+    becomes `<redacted>` before any handler sees the record.
+    """
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        """Redact the record in place; never drop it.
+
+        Args:
+            record: The log record about to be handled.
+
+        Returns:
+            Always True, so the record is still logged.
+        """
+        message = record.getMessage()
+        redacted = _PVCALC_QUERY.sub(r"\1?<redacted>", message)
+        if redacted != message:
+            record.msg = redacted
+            record.args = None
+        return True
+
+
+for _name in URLLIB3_LOGGERS:
+    logging.getLogger(_name).addFilter(RedactPvcalcQuery())
 
 PVCALC_URL = "https://re.jrc.ec.europa.eu/api/v5_3/PVcalc"
 
