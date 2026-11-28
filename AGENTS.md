@@ -8,23 +8,26 @@ BrightSide helps families plan a rooftop solar system and join municipal group-p
 Clients: an Android app for citizens (Flutter) and a web app for municipalities, installers, regions and admins (Flutter Web).
 Both talk only to a Flask REST backend backed by PostgreSQL (Neon, with pgvector for the assistant's knowledge base).
 
-- Specification (Italian, from the RAD and SDD): `docs/spec/`. It is the source of truth.
+- Specification (English translation of the RAD and SDD): `docs/spec/`. It is the source of truth.
 - Where every file goes: `MAP.md`. Check it before creating a file or folder.
 - Role prompts (planning, implementing, testing, reviewing): `roles/`.
 
 ## Language
 
 - Code, identifiers, comments, commit messages, branch names, issues and pull requests: **English**.
-- `docs/spec/` stays in Italian. Keep requirement and use case IDs exactly as written there (`RF_GCO_1`, `UC_GR_4`).
+- `docs/spec/` is in English too, translated from the RAD and SDD with the names in `docs/conventions.md` (section 2). Keep requirement and use case IDs exactly as written there (`RF_GCO_1`, `UC_GR_4`).
 - User-facing text in the app and web app: Italian.
 
 ## Stack and commands
 
-| Part | Lint | Tests |
+| Part | Lint and format | Tests |
 |---|---|---|
-| Backend (`src/backend/`) | `ruff check src/backend` | `pytest src/backend --cov` |
-| App (`src/app/`) | `flutter analyze` | `flutter test --coverage` |
-| Web app (`src/webapp/`) | `flutter analyze` | `flutter test --coverage` |
+| Backend (`src/backend/`) | `ruff check .` and `ruff format --check .` | `pytest --cov` |
+| App (`src/app/`) | `flutter analyze` and `dart format --output=none --set-exit-if-changed lib test` | `flutter test --coverage` |
+| Web app (`src/webapp/`) | same as the app | `flutter test --coverage` |
+| Shared package (`src/shared/`) | same as the app | `flutter test --coverage` |
+
+Run each command from the part's folder. CI runs the same ones (`.github/workflows/ci.yml`).
 
 Local start-up commands are in `README.md` and will be completed when the skeletons exist.
 
@@ -55,6 +58,8 @@ Local start-up commands are in `README.md` and will be completed when the skelet
 - Work on the issue's branch, only on the files listed in the issue.
 - Respect the cross-cutting requirements: `RNF_US_1` (visual feedback for every action), `RNF_US_2`, `RNF_US_3`, `RNF_US_4`, `RNF_AF_5`, `RNF_PE_1`, `RNF_LE_5`. Text in `docs/spec/requirements.md`.
 - Run lint and tests before saying you are done.
+- When you add a library (`requirements.txt` or `pubspec.yaml`, dev dependencies included), list each one in the pull request under "New dependencies", with what it is for and why an allowed library (`docs/conventions.md` §6) is not enough.
+- When you change anything in `docs/` (specification, models, `docs/conventions.md`), list every change and its reason in the pull request, under "Changes outside the code". No PM approves these files: the list is what the reviewer checks.
 
 ## Ask first
 
