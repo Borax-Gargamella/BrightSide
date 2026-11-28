@@ -347,35 +347,9 @@ Fixed: every action gets visual feedback (`RNF_US_1`). Forms highlight invalid f
 
 CI runs the style check on every part (`ci.yml`): `ruff check` and `ruff format` on the backend, with the rules in `src/backend/ruff.toml`; `flutter analyze` and `dart format` on `src/app/`, `src/webapp/` and `src/shared/`.
 
-Every Flutter project has the same `analysis_options.yaml`, written when the project is created, in place of the one from `flutter create`:
+Each Flutter project keeps the `analysis_options.yaml` created by `flutter create` (`flutter_lints`).
 
-```yaml
-# Dart style check ("Checkstyle"), run with `flutter analyze`.
-include: package:flutter_lints/flutter.yaml
-
-analyzer:
-  language:
-    strict-casts: true
-    strict-inference: true
-    strict-raw-types: true
-
-linter:
-  rules:
-    # Style
-    always_declare_return_types: true
-    always_put_required_named_parameters_first: true
-    prefer_single_quotes: true
-
-    # Documentation
-    public_member_api_docs: true
-
-    # Best practices
-    prefer_const_constructors: true
-    prefer_const_declarations: true
-    prefer_const_literals_to_create_immutables: true
-```
-
-A project may add rules or exclude generated folders (`build/`, platform folders). Removing a rule is a change to this section, listed in the pull request.
+> TODO (team members): shared, stricter `analysis_options.yaml` for every Flutter project, and fix the code that breaks it.
 
 ---
 
