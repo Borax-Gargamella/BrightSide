@@ -166,3 +166,19 @@ def test_redirect_is_not_followed_and_logs_no_coordinates(monkeypatch, caplog):
     assert RedirectingPvcalc.requested_paths[0].startswith("/api/v5_3/PVcalc?")
     assert "40.958" not in caplog.text
     assert "14.54" not in caplog.text
+
+
+def test_urllib3_logger_created_after_import_is_redacted_from_the_next_call(mocker, caplog):
+    late = logging.getLogger("urllib3.module_imported_later")
+    late.filters.clear()
+    body = json.dumps({"outputs": {"totals": {"fixed": {"E_y": 1393.19}}}}).encode()
+    response = mocker.Mock(status_code=200)
+    response.iter_content.return_value = [body]
+    mocker.patch("external.pvgis_client.requests.get", return_value=response)
+    caplog.set_level(logging.DEBUG)
+
+    pvgis_client.PvgisClient().annual_yield_per_kwp(40.958, 14.540, 30.0, 0.0)
+    late.debug("GET %s", f"/api/v5_3/PVcalc?{QUERY}")
+
+    assert "PVcalc?<redacted>" in caplog.text
+    assert "40.958" not in caplog.text

@@ -31,7 +31,8 @@ URLLIB3_LOGGERS = (
 )
 """Loggers of urllib3, the library under `requests`, that get the redaction filter.
 
-Any other urllib3 logger that exists when this module is imported gets it too.
+Any other urllib3 logger gets it too: the filter is installed when this module is imported
+and checked again before every call, so a logger created later is covered from the next call.
 """
 
 _PVCALC_QUERY = re.compile(r"(/PVcalc)\?[^\s\"']*")
@@ -182,6 +183,7 @@ def _start_call(params: dict) -> Future:
     Raises:
         ExternalServiceError: `MAX_CALLS_IN_FLIGHT` calls are still running.
     """
+    _install_redaction()  # urllib3 loggers created since the last call
     slots = _calls_in_flight
     if not slots.acquire(blocking=False):
         logger.warning("PVGIS: %s calls still running, new call refused", MAX_CALLS_IN_FLIGHT)
