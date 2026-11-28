@@ -5,13 +5,15 @@ publish_to: none
 
 environment:
   sdk: ^3.14.0
-  flutter: ">=1.17.0"
+  # material_ui needs Flutter 3.47 or later: docs/conventions.md section 6.
+  flutter: ">=3.47.0"
 
 # Allowed libraries: docs/conventions.md section 6.
 dependencies:
   flutter:
     sdk: flutter
   http: ^1.6.0
+  material_ui: ^1.11.1
   shared_preferences: ^2.5.6
 
 dev_dependencies:
