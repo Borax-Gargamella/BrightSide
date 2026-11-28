@@ -1,6 +1,6 @@
 # Repository map
 
-Where everything goes. Before creating a file or a folder, find its place here. If it has none, ask a PM instead of inventing one.
+Where everything goes. Before creating a file or a folder, find its place here. If it has none, add its row here in the same pull request and list it there.
 
 ## Root
 
@@ -8,7 +8,7 @@ Where everything goes. Before creating a file or a folder, find its place here. 
 |---|---|---|
 | `AGENTS.md` | Shared instructions for every AI agent. Single source | PMs |
 | `CLAUDE.md` | One line, `@AGENTS.md`, so Claude Code loads the shared instructions | PMs |
-| `MAP.md` | This file | PMs |
+| `MAP.md` | This file | Whoever adds a file or folder, in the same pull request |
 | `README.md` | Project overview and local set-up | PMs, set-up steps by skeleton owners |
 | `LICENSE` | MIT licence (`RNF_LE_1`) | PMs |
 | `.gitignore` | Ignored files (build output, `.env`, IDE files) | Anyone, via PR |
@@ -53,14 +53,14 @@ To change a role, edit `roles/<name>.md` only. Wrappers never contain instructio
 | Path | What goes there | Language |
 |---|---|---|
 | `docs/conventions.md` | Shared names and prototypes: backend folders, names in Python and Dart, REST API, errors, Flutter, allowed libraries, test data | English |
-| `docs/spec/requirements.md` | Functional and non-functional requirements (RF, RNF) with ID, priority and text, copied from the RAD | Italian |
-| `docs/spec/use-cases/` | One file per use case, named after its ID: `UC_GR_4.md` | Italian |
-| `docs/spec/models/` | PlantUML diagrams: `class.puml`, one sequence diagram per file `seq_<UC>.puml`, statecharts `sc_<name>.puml`, activity diagrams `ad_<name>.puml` | Italian |
-| `docs/spec/sdd/` | Design: `component.puml`, `deployment.puml`, subsystem interfaces | Italian |
-| `docs/spec/test/` | Category partition and test frames per use case: `cp_<UC>.md` | Italian |
+| `docs/spec/requirements.md` | Functional and non-functional requirements (RF, RNF) with ID, priority and text, translated from the RAD | English |
+| `docs/spec/use-cases/` | One file per use case, named after its ID: `UC_GR_4.md` | English |
+| `docs/spec/models/` | PlantUML diagrams: `class.puml`, one sequence diagram per file `seq_<UC>.puml`, statecharts `sc_<name>.puml`, activity diagrams `ad_<name>.puml` | English |
+| `docs/spec/sdd/` | Design: `component.puml`, `deployment.puml`, subsystem interfaces | English |
+| `docs/spec/test/` | Category partition and test frames per use case: `cp_<UC>.md` | English |
 | `docs/deliverables/` | Final approved documents, PDF only | Italian |
 
-`docs/spec/` must match the official documents. A change to a model goes in the same PR as the code that needs it, and a PM approves it.
+`docs/spec/` must match the official documents. A change to a model goes in the same PR as the code that needs it, listed in the PR with its reason, and the reviewer checks it.
 
 Not in this repository: drafts, Word files, management working documents, personal data of any kind.
 
