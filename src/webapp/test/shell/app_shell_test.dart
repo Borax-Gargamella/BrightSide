@@ -40,29 +40,29 @@ void main() {
   testWidgets('municipality menu shows Dashboard and Nuova campagna', (
     tester,
   ) async {
-    await pumpWebApp(tester, 'municipality');
+    await pumpWebApp(tester, 'MUNICIPALITY');
     expectMenu(['Dashboard', 'Nuova campagna']);
   });
 
   testWidgets('region menu shows Gestione Comuni and Gestione Installatori', (
     tester,
   ) async {
-    await pumpWebApp(tester, 'region');
+    await pumpWebApp(tester, 'REGION');
     expectMenu(['Gestione Comuni', 'Gestione Installatori']);
   });
 
   testWidgets('installer menu shows Campagne', (tester) async {
-    await pumpWebApp(tester, 'installer');
+    await pumpWebApp(tester, 'INSTALLER');
     expectMenu(['Campagne']);
   });
 
   testWidgets('admin menu shows Regione', (tester) async {
-    await pumpWebApp(tester, 'admin');
+    await pumpWebApp(tester, 'ADMIN');
     expectMenu(['Regione']);
   });
 
   testWidgets('the first page of the role opens at start', (tester) async {
-    await pumpWebApp(tester, 'municipality');
+    await pumpWebApp(tester, 'MUNICIPALITY');
     // Title in the menu and on the page.
     expect(find.text('Dashboard'), findsNWidgets(2));
     expect(find.byType(AppShell, skipOffstage: false), findsOneWidget);
@@ -71,7 +71,7 @@ void main() {
   testWidgets('tapping a menu item opens an empty page with its title', (
     tester,
   ) async {
-    await pumpWebApp(tester, 'municipality');
+    await pumpWebApp(tester, 'MUNICIPALITY');
     await tester.tap(find.widgetWithText(ListTile, 'Nuova campagna'));
     await tester.pumpAndSettle();
 
@@ -88,8 +88,15 @@ void main() {
   });
 
   testWidgets('citizen role has no web app pages', (tester) async {
-    await pumpWebApp(tester, 'citizen');
+    await pumpWebApp(tester, 'CITIZEN');
     expectMenu([]);
     expect(find.text(AppShell.noPagesMessage), findsOneWidget);
+  });
+
+  testWidgets('role names are case sensitive, as in the Role enum', (
+    tester,
+  ) async {
+    await pumpWebApp(tester, 'municipality');
+    expectMenu([]);
   });
 }

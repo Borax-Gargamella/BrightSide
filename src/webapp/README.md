@@ -23,13 +23,13 @@ flutter build web              # production build in build/web
 | `lib/routes.dart` | `AppRoute`, the routes and the menu items of each role (`Routes.forRole`) |
 | `lib/shell/` | `AppShell` (side menu and page area) and `EmptyPage` |
 
-Menu items per role (`Session.role`):
+Menu items per role (`Session.role`, values of the `Role` enum in `docs/conventions.md`):
 
 | Role | Items |
 |---|---|
-| `municipality` | Dashboard, Nuova campagna |
-| `region` | Gestione Comuni, Gestione Installatori |
-| `installer` | Campagne |
-| `admin` | Regione |
+| `MUNICIPALITY` | Dashboard, Nuova campagna |
+| `REGION` | Gestione Comuni, Gestione Installatori |
+| `INSTALLER` | Campagne |
+| `ADMIN` | Regione |
 
 The views of each subsystem go in `lib/<subsystem>/` (`municipality`, `region`, `installer`, `admin`, `user`), as in `docs/conventions.md` 5.3.

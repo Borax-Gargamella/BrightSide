@@ -53,12 +53,13 @@ abstract final class Routes {
   /// Admin: the Region.
   static const region = AppRoute('/admin/region', 'Regione');
 
-  /// Menu items of each role, keyed by the value of [Session.role].
+  /// Menu items of each role, keyed by the value of [Session.role]: the
+  /// names of the `Role` enum in docs/conventions.md (SDD 3.2.2).
   static const Map<String, List<AppRoute>> _byRole = {
-    'municipality': [municipalityDashboard, newCampaign],
-    'region': [municipalities, installers],
-    'installer': [installerCampaigns],
-    'admin': [region],
+    'MUNICIPALITY': [municipalityDashboard, newCampaign],
+    'REGION': [municipalities, installers],
+    'INSTALLER': [installerCampaigns],
+    'ADMIN': [region],
   };
 
   /// Menu items for [role]; empty when the role has no web app pages.
