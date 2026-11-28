@@ -164,24 +164,34 @@ def test_trickling_headers_answer_at_the_deadline(slots, local_nominatim):
     assert timed_failure() < TOTAL + 0.5
 
 
-def test_dns_stall_answers_at_the_deadline_and_refuses_calls_when_slots_are_full(
+def test_dns_stall_frees_slots_at_the_deadline_until_abandoned_threads_are_too_many(
     slots, monkeypatch
 ):
+    places = threading.BoundedSemaphore(1)
+    monkeypatch.setattr(map_service_client, "_abandoned_calls", places)
+    release_dns = threading.Event()
     real_getaddrinfo = socket.getaddrinfo
 
     def stalled_getaddrinfo(*args, **kwargs):
-        time.sleep(TOTAL + 1.5)
+        release_dns.wait(10)
         return real_getaddrinfo("127.0.0.1", *args[1:], **kwargs)
 
     monkeypatch.setattr(socket, "getaddrinfo", stalled_getaddrinfo)
     monkeypatch.setattr(map_service_client, "SEARCH_URL", "http://nominatim.invalid/search")
 
+    # Abandoned at the deadline: its slot comes back, its thread takes the abandoned place.
+    assert timed_failure() < TOTAL + 0.5
+    assert free_slots(slots) == 2
+    assert free_slots(places) == 0
+    # No abandoned place left: these two keep their slots until their threads end.
     assert timed_failure() < TOTAL + 0.5
     assert timed_failure() < TOTAL + 0.5
-    assert timed_failure() < 0.3  # both slots held by stalled lookups: refused at once
+    assert free_slots(slots) == 0
+    assert timed_failure() < 0.3  # every slot taken: refused at once
 
-    monkeypatch.setattr(socket, "getaddrinfo", real_getaddrinfo)
-    assert wait_for_free_slots(slots, 2, TOTAL + READ + 2) == 2
+    release_dns.set()
+    assert wait_for_free_slots(slots, 2, READ + 3) == 2
+    assert wait_for_free_slots(places, 1, READ + 3) == 1
 
 
 def test_real_answer_is_parsed_and_the_user_agent_is_sent(slots, local_nominatim):
