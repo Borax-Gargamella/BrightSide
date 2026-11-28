@@ -3,10 +3,10 @@
 /// The next issues add their screens here, so that every navigation call
 /// uses a constant instead of a string.
 abstract final class Routes {
-  /// Home: the shell with the bottom navigation, on its first tab.
+  /// Home: the shell with the bottom navigation, on its "Home" tab.
   static const String home = '/';
 
-  /// "I miei immobili" tab (UC_GCI_15).
+  /// "Immobili" tab, the "I miei immobili" section (UC_GCI_15).
   static const String myProperties = '/my-properties';
 
   /// "Campagne" tab.

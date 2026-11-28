@@ -1,56 +1,81 @@
+import 'package:brightside_app/home_shell.dart';
 import 'package:brightside_app/main.dart';
 import 'package:brightside_app/routes.dart';
 import 'package:brightside_app/theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Tab labels, in display order (UI spec, bottom navigation).
+const List<String> tabLabels = <String>[
+  'Home',
+  'Immobili',
+  'Campagne',
+  'Profilo',
+];
+
+/// App bar title of each tab's page.
+const Map<String, String> pageTitles = <String, String>{
+  'Home': 'Home',
+  'Immobili': 'Gestione Immobile',
+  'Campagne': 'Campagne',
+  'Profilo': 'Profilo',
+};
+
 /// Title shown in the app bar.
 Finder appBarTitle(String title) =>
     find.descendant(of: find.byType(AppBar), matching: find.text(title));
 
+/// Label of a tab in the bottom navigation.
+Finder tab(String label) => find.descendant(
+  of: find.byKey(HomeShell.tabBarKey),
+  matching: find.text(label),
+);
+
+/// "Assistente" button, found by its tooltip.
+Finder assistantButton() => find.byTooltip('Assistente');
+
+/// Checks that only [label] is marked as the selected tab.
+void expectSelectedTab(WidgetTester tester, String label) {
+  for (final String other in tabLabels) {
+    expect(
+      tester.getSemantics(tab(other)),
+      isSemantics(isButton: true, isSelected: other == label),
+      reason: 'tab $other',
+    );
+  }
+}
+
 void main() {
-  testWidgets('shows the three tabs and the assistant button', (
+  testWidgets('shows the four tabs and the assistant button', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const BrightSideApp());
 
-    final Finder navigation = find.byType(NavigationBar);
-    for (final String label in <String>[
-      'I miei immobili',
-      'Campagne',
-      'Profilo',
-    ]) {
-      expect(
-        find.descendant(of: navigation, matching: find.text(label)),
-        findsOneWidget,
-      );
+    for (final String label in tabLabels) {
+      expect(tab(label), findsOneWidget);
     }
-    expect(find.widgetWithText(FloatingActionButton, 'Assistente'), findsOne);
-    expect(appBarTitle('I miei immobili'), findsOneWidget);
+    expect(assistantButton(), findsOneWidget);
+    expect(appBarTitle('Home'), findsOneWidget);
+    expectSelectedTab(tester, 'Home');
   });
 
   testWidgets('tapping a tab opens its page and keeps the assistant button', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const BrightSideApp());
-    final Finder navigation = find.byType(NavigationBar);
 
     for (final String label in <String>[
+      'Immobili',
       'Campagne',
       'Profilo',
-      'I miei immobili',
+      'Home',
     ]) {
-      await tester.tap(
-        find.descendant(of: navigation, matching: find.text(label)),
-      );
+      await tester.tap(tab(label));
       await tester.pumpAndSettle();
 
-      expect(appBarTitle(label), findsOneWidget);
-      expect(
-        tester.widget<NavigationBar>(navigation).selectedIndex,
-        <String>['I miei immobili', 'Campagne', 'Profilo'].indexOf(label),
-      );
-      expect(find.widgetWithText(FloatingActionButton, 'Assistente'), findsOne);
+      expect(appBarTitle(pageTitles[label]!), findsOneWidget);
+      expectSelectedTab(tester, label);
+      expect(assistantButton(), findsOneWidget);
     }
   });
 
@@ -59,17 +84,37 @@ void main() {
   ) async {
     await tester.pumpWidget(const BrightSideApp());
 
-    await tester.tap(find.widgetWithText(FloatingActionButton, 'Assistente'));
+    await tester.tap(assistantButton());
     await tester.pump();
 
     expect(find.widgetWithText(SnackBar, 'In arrivo'), findsOneWidget);
+  });
+
+  testWidgets('the empty pages show their card and button', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const BrightSideApp());
+
+    final Map<String, String> buttons = <String, String>{
+      'Immobili': '+ Aggiungi il tuo primo immobile',
+      'Campagne': 'Prepara la tua scheda energetica',
+    };
+    for (final MapEntry<String, String> entry in buttons.entries) {
+      await tester.tap(tab(entry.key));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.widgetWithText(FilledButton, entry.value));
+      await tester.pump();
+
+      expect(find.widgetWithText(SnackBar, 'In arrivo'), findsOneWidget);
+    }
   });
 
   testWidgets('each tab route opens the shell on its tab', (
     WidgetTester tester,
   ) async {
     final Map<String, String> titles = <String, String>{
-      Routes.myProperties: 'I miei immobili',
+      Routes.myProperties: 'Gestione Immobile',
       Routes.campaigns: 'Campagne',
       Routes.profile: 'Profilo',
     };
@@ -81,17 +126,18 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(appBarTitle(entry.value), findsOneWidget);
-      expect(find.widgetWithText(FloatingActionButton, 'Assistente'), findsOne);
+      expect(assistantButton(), findsOneWidget);
 
       navigator.pop();
       await tester.pumpAndSettle();
     }
   });
 
-  test('the theme uses the colours of the logo', () {
+  test('the theme uses the colours of the UI spec', () {
     final ThemeData theme = buildBrightSideTheme();
 
     expect(theme.colorScheme.primary, brightSideAmber);
     expect(theme.colorScheme.secondary, brightSideBlack);
+    expect(theme.scaffoldBackgroundColor, Colors.white);
   });
 }
