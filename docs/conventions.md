@@ -4,13 +4,13 @@ This file is cited by every issue. It fixes the names and prototypes that more t
 
 Sources: the RAD, the SDD and the repository files (`AGENTS.md`, `MAP.md`, `CODEOWNERS`, `ci.yml`, `ruff.toml`, `.env.example`). Each rule names its source. Nothing here is invented: where information is still missing, the file says `TODO` and who must decide. Fill each TODO when it is decided, and keep this file up to date.
 
-**Who decides.** The team members decide this file. Every change goes through a pull request that lists it, with its reason, under "Changes outside the code" (`AGENTS.md`), and the reviewer checks it. The `TODO (PMs)` markers were written before this rule: the team members who need the answer decide them now.
+**Who decides.** The team members decide this file. Every change goes through a pull request that lists it, with its reason, under "Changes outside the code" (`AGENTS.md`), and the reviewer checks it.
 
 **Language.** Everything is in English, including code, names, comments and documentation. The only exception is the text the user sees in the app and the web app (messages, labels, buttons), which is in Italian. The RAD and the SDD are being translated into English, and the names below are the English names the translation must use.
 
 Requirement, use case and test IDs stay exactly as in the documents (`RF_GCO_1`, `UC_GR_4`, `TC_GR_4_3`), as `AGENTS.md` requires.
 
-> TODO (PMs): confirm that the translation keeps the IDs unchanged, including the subsystem abbreviations (GU, GA, GCI, GCO, GR, GI, GAI).
+> TODO (team members): confirm that the translation keeps the IDs unchanged, including the subsystem abbreviations (GU, GA, GCI, GCO, GR, GI, GAI).
 
 ---
 
@@ -64,7 +64,7 @@ What each DAO holds (SDD 3.2.2):
 - In code, a sequence-diagram call on an entity (`Campaign.save(...)`) is a DAO call, because services reach data only through DAO interfaces (SDD 3.2.2).
 - The RAD models objects for six use cases only (UC_GI_1, UC_GCI_15, UC_GCO_1, UC_GR_4, UC_AI_1, UC_GI_2). Any other control class needs approval before it is created (`AGENTS.md`).
 
-> TODO (PMs): `MAP.md` says "one DAO per entity", but the SDD has one DAO per subsystem. Choose between `dao/municipality_dao.py` with `MunicipalityDao` (SDD) and `dao/campaign_dao.py` with `CampaignDao` (`MAP.md`), and decide how an interface and its PostgreSQL implementation are named.
+> TODO (team members): `MAP.md` says "one DAO per entity", but the SDD has one DAO per subsystem. Choose between `dao/municipality_dao.py` with `MunicipalityDao` (SDD) and `dao/campaign_dao.py` with `CampaignDao` (`MAP.md`), and decide how an interface and its PostgreSQL implementation are named.
 
 ### 1.2 External service connectors (`external/`)
 
@@ -75,7 +75,7 @@ What each DAO holds (SDD 3.2.2):
 | PVGIS | `PvgisClient` | backend only: PVGIS does not accept calls from a browser (SDD 3.3) |
 | E-mail API | `EmailClient` | notifications only; credentials are sent by PEC (SDD 3.3) |
 
-> TODO (PMs): the RAD defines `MapServiceClient` and `LlmClient` (as boundary objects), but nothing for PVGIS and e-mail: confirm `PvgisClient` and `EmailClient`. Choose Brevo or Mailjet. Decide how an interface and its implementation are named (for example `LlmClient` and `GeminiLlmClient`).
+> TODO (team members): the RAD defines `MapServiceClient` and `LlmClient` (as boundary objects), but nothing for PVGIS and e-mail: confirm `PvgisClient` and `EmailClient`. Choose Brevo or Mailjet. Decide how an interface and its implementation are named (for example `LlmClient` and `GeminiLlmClient`).
 
 Keys come from `.env` and are listed in `.env.example`: `DATABASE_URL`, `SECRET_KEY`, `LLM_API_KEY`, `EMAIL_API_KEY`. `CORS_ORIGINS` lists the allowed origins, comma-separated; empty or `*` allows every origin and is for development only.
 
@@ -131,11 +131,11 @@ Enum members are in English. The label the user sees is in Italian.
 | Enum | Members → label shown to the user |
 |---|---|
 | `CampaignStatus` | `SCHEDULED` "Programmata", `OPEN` "Aperta", `CANCELLED` "Annullata", `CLOSED` "Chiusa" (statechart of `Campaign`) |
-| `OfferStatus` | `SUBMITTED` "Presentata" (UC_GI_2); TODO (PMs): other values |
-| `EnrollmentStatus` | TODO (PMs): values |
+| `OfferStatus` | `SUBMITTED` "Presentata" (UC_GI_2); TODO (team members): other values |
+| `EnrollmentStatus` | TODO (team members): values |
 | `QuestionCategory` | `IN_SCOPE`, `OUT_OF_SCOPE`, `PERSONAL_ESTIMATE` (entity `Question`) |
 
-> TODO (PMs), RAD inconsistencies to fix before the models are written: `Credentials` has no role, yet the backend checks the role; `Offer` has a single `price_per_kwp`, while UC_GI_2 asks for one price per package; there is no admin entity.
+> TODO (team members), RAD inconsistencies to fix before the models are written: `Credentials` has no role, yet the backend checks the role; `Offer` has a single `price_per_kwp`, while UC_GI_2 asks for one price per package; there is no admin entity.
 
 ### 2.3 Control objects → classes in `services/` (RAD 3.4.3.3)
 
@@ -218,7 +218,7 @@ Services and DAOs are Python (snake_case); views are Dart (lowerCamelCase).
 
 Error outcomes in the sequence diagrams become Python exceptions: `InconsistentDatesError`, `InvalidDataError`, `DatabaseConnectionError`, `DataPersistenceError`, `UngroundedAnswerError`.
 
-> TODO (PMs): method names for UC_GI_1, UC_GR_4 and UC_GI_2. These use cases have no sequence diagram.
+> TODO (team members): method names for UC_GI_1, UC_GR_4 and UC_GI_2. These use cases have no sequence diagram.
 
 ---
 
@@ -233,21 +233,21 @@ Fixed (SDD 3.1, 3.2.2, 3.3):
 
 ### 3.1 Prefix per subsystem
 
-> TODO (PMs): one prefix per subsystem, for example from the names in 1.1 (`/user`, `/admin`, `/citizen`, `/municipality`, `/region`, `/installer`, `/assistant`), and a version segment if any (`/api/v1`).
+> TODO (team members): one prefix per subsystem, for example from the names in 1.1 (`/user`, `/admin`, `/citizen`, `/municipality`, `/region`, `/installer`, `/assistant`), and a version segment if any (`/api/v1`).
 
 ### 3.2 JSON format
 
-> TODO (PMs): key style (`snake_case` as in Python or `camelCase` as in Dart) and the shape of success responses.
+> TODO (team members): key style (`snake_case` as in Python or `camelCase` as in Dart) and the shape of success responses.
 
 ### 3.3 Dates
 
-> TODO (PMs): the format of dates and date-times, and the time zone.
+> TODO (team members): the format of dates and date-times, and the time zone.
 
 ### 3.4 Access token
 
 Fixed (issue #6): the client sends the token in the header `Authorization: Bearer <token>`. `ApiClient` in `brightside_core` (5.1) adds it to every request once `token` is set, and `Session` keeps the token and the role on the device.
 
-> TODO (PMs): token type (JWT?), lifetime, and what logout (`RF_GU_4`) does with the token on the backend.
+> TODO (team members): token type (JWT?), lifetime, and what logout (`RF_GU_4`) does with the token on the backend.
 
 ---
 
@@ -288,7 +288,7 @@ On the clients, `ApiClient` (5.1) turns every error body into `ApiException(code
 | No response from the server (no connection, or no answer within 30 s, `RNF_PE_1`) | `NETWORK_ERROR` | "Impossibile contattare il server, riprovare più tardi" |
 | Error response without a valid error body | `INTERNAL_ERROR` | "Errore di sistema, riprovare più tardi" |
 
-> TODO (PMs): confirm the default messages of `InvalidDataError`, `InconsistentDatesError` and `UngroundedAnswerError` (the RAD gives no wording), and the exceptions still needed for 401, 403, 404 and 409 (login, roles, duplicate VAT number, offer already submitted).
+> TODO (team members): confirm the default messages of `InvalidDataError`, `InconsistentDatesError` and `UngroundedAnswerError` (the RAD gives no wording), and the exceptions still needed for 401, 403, 404 and 409 (login, roles, duplicate VAT number, offer already submitted).
 
 ### 4.2 HTTP codes and messages from the use cases (RAD 3.4.2)
 
@@ -305,7 +305,7 @@ Text in quotes is the exact wording in the RAD. "TODO wording" means the RAD des
 | UC_GCI_15 · 4.b1 | Persistence error | TODO | "Errore di sistema, riprovare più tardi" (SD_GCI_15) |
 | UC_GCO_1 · 4.a2 | Inconsistent dates | TODO | TODO wording |
 | UC_GCO_1 · 4.b2 | Missing fields, or minimum enrollments ≤ 0 | TODO | TODO wording |
-| UC_GCO_1 · 5.a2 | Database error | TODO | TODO (PMs): choose "Impossibile salvare la campagna a causa di un errore di sistema. Riprovare più tardi" (use case) or "Impossibile salvare la campagna. Riprovare più tardi" (sequence diagram) |
+| UC_GCO_1 · 5.a2 | Database error | TODO | TODO (team members): choose "Impossibile salvare la campagna a causa di un errore di sistema. Riprovare più tardi" (use case) or "Impossibile salvare la campagna. Riprovare più tardi" (sequence diagram) |
 | UC_GR_4 · 4.a2 | VAT number already registered | TODO | "Attenzione: Partita IVA già registrata nel sistema" |
 | UC_GR_4 · 4.b2 | Missing fields or invalid format (PEC without "@") | TODO | TODO wording |
 | UC_GR_4 · 4.c1 | Database error | TODO | "Impossibile connettersi al database, riprovare più tardi" |
@@ -382,7 +382,7 @@ Every new library is listed in the pull request with what it is for (`AGENTS.md`
 
 Versions are pinned in `src/backend/requirements.txt` and `requirements-dev.txt`.
 
-> TODO (PMs): token library, password hashing, the `pgvector` Python package, the state management library.
+> TODO (team members): token library, password hashing, the `pgvector` Python package, the state management library.
 
 ---
 
@@ -392,11 +392,11 @@ No personal data in the repository (`MAP.md`). Only test data are sent to the LL
 
 | Item | Data |
 |---|---|
-| One account per role | citizen "Giulia" (SC_GCI_15); municipality: Comune di Cicciano, contact "Giuseppe" (SC_GCO_1); installer: SoleSud S.r.l., Salerno, contact "Vincenzo" (SC_GR_4, SC_GI_1); region: Regione Campania, operator "Paolo" (SC_GR_4); admin: TODO (PMs) |
-| Municipalities | Cicciano (SC_GCO_1); Ottaviano (campaign "Ottaviano Solare 2027", SC_GI_1). TODO (PMs): provinces, e-mails |
-| Open campaign | "Cicciano Solare": at least 50 enrollments, packages "Solo impianto" and "Impianto + batteria" (SC_GCO_1). TODO (PMs): dates |
-| Property | Giulia's home: annual consumption 3,200 kWh (SC_GCI_15). TODO (PMs): address, roof type and orientation, available area, contracted power |
-| Energy sheet | generated from Giulia's home (SC_GCI_15). TODO (PMs): values |
-| Lot | "Lotto 2" of "Ottaviano Solare 2027": 12 homes, 54 kWp, both packages, offers close on 20/03/2027 (SC_GI_2). TODO (PMs): coordinates |
+| One account per role | citizen "Giulia" (SC_GCI_15); municipality: Comune di Cicciano, contact "Giuseppe" (SC_GCO_1); installer: SoleSud S.r.l., Salerno, contact "Vincenzo" (SC_GR_4, SC_GI_1); region: Regione Campania, operator "Paolo" (SC_GR_4); admin: TODO (team members) |
+| Municipalities | Cicciano (SC_GCO_1); Ottaviano (campaign "Ottaviano Solare 2027", SC_GI_1). TODO (team members): provinces, e-mails |
+| Open campaign | "Cicciano Solare": at least 50 enrollments, packages "Solo impianto" and "Impianto + batteria" (SC_GCO_1). TODO (team members): dates |
+| Property | Giulia's home: annual consumption 3,200 kWh (SC_GCI_15). TODO (team members): address, roof type and orientation, available area, contracted power |
+| Energy sheet | generated from Giulia's home (SC_GCI_15). TODO (team members): values |
+| Lot | "Lotto 2" of "Ottaviano Solare 2027": 12 homes, 54 kWp, both packages, offers close on 20/03/2027 (SC_GI_2). TODO (team members): coordinates |
 
-> TODO (PMs): usernames and passwords for the test accounts (never real ones), VAT numbers and PEC addresses, and where the seed data live and how they are loaded.
+> TODO (team members): usernames and passwords for the test accounts (never real ones), VAT numbers and PEC addresses, and where the seed data live and how they are loaded.
