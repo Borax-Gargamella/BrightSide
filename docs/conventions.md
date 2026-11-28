@@ -4,6 +4,8 @@ This file is cited by every issue. It fixes the names and prototypes that more t
 
 Sources: the RAD, the SDD and the repository files (`AGENTS.md`, `MAP.md`, `CODEOWNERS`, `ci.yml`, `ruff.toml`, `.env.example`). Each rule names its source. Nothing here is invented: where information is still missing, the file says `TODO` and who must decide. Fill each TODO when it is decided, and keep this file up to date.
 
+**Who decides.** The team members decide this file. Every change goes through a pull request that lists it, with its reason, under "Changes outside the code" (`AGENTS.md`), and the reviewer checks it. The `TODO (PMs)` markers were written before this rule: the team members who need the answer decide them now, except the one on `AGENTS.md`, which only the PMs can change.
+
 **Language.** Everything is in English, including code, names, comments and documentation. The only exception is the text the user sees in the app and the web app (messages, labels, buttons), which is in Italian. The RAD and the SDD are being translated into English, and the names below are the English names the translation must use.
 
 > TODO (PMs): `AGENTS.md` and `MAP.md` still say that `docs/spec/` is in Italian. Update them when the translation is done.
@@ -83,9 +85,9 @@ Keys come from `.env` and are listed in `.env.example`: `DATABASE_URL`, `SECRET_
 
 ## 2. Names
 
-Names come from the RAD class diagram and sequence diagrams (`AGENTS.md`, SDD 3.2.2), and from `docs/spec/models/class.puml` once it exists. If a name you need is missing, ask a PM and add it here before you use it.
+Names come from the RAD class diagram and sequence diagrams (`AGENTS.md`, SDD 3.2.2), and from `docs/spec/models/class.puml` once it exists. If a name you need is missing, add it here in the same pull request, before you use it, and list it in the pull request.
 
-> The names in this section are the proposed English names for the RAD translation. They become fixed when a PM approves them.
+> The names in this section are the proposed English names for the RAD translation. They become fixed when the pull request that adds them is approved.
 
 ### 2.1 How to write them
 
@@ -341,11 +343,45 @@ Fixed: every action gets visual feedback (`RNF_US_1`). Forms highlight invalid f
 
 > TODO (skeleton owners): shared widgets for loading, errors and confirmations, and the state management library.
 
+### 5.5 Style rules (Checkstyle)
+
+CI runs the style check on every part (`ci.yml`): `ruff check` and `ruff format` on the backend, with the rules in `src/backend/ruff.toml`; `flutter analyze` and `dart format` on `src/app/`, `src/webapp/` and `src/shared/`.
+
+Every Flutter project has the same `analysis_options.yaml`, written when the project is created, in place of the one from `flutter create`:
+
+```yaml
+# Dart style check ("Checkstyle"), run with `flutter analyze`.
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+
+linter:
+  rules:
+    # Style
+    always_declare_return_types: true
+    always_put_required_named_parameters_first: true
+    prefer_single_quotes: true
+
+    # Documentation
+    public_member_api_docs: true
+
+    # Best practices
+    prefer_const_constructors: true
+    prefer_const_declarations: true
+    prefer_const_literals_to_create_immutables: true
+```
+
+A project may add rules or exclude generated folders (`build/`, platform folders). Removing a rule is a change to this section, listed in the pull request.
+
 ---
 
 ## 6. Allowed libraries
 
-A PM approves every new library (`AGENTS.md`). `CODEOWNERS` requires a review from `@Borax-Gargamella` or `@domyz21` on `requirements*.txt` and `pubspec.yaml`, and CI warns when these files change.
+Every new library is listed in the pull request with what it is for (`AGENTS.md`), and the reviewer checks it against this table. A library that is not in the table is added here in the same pull request. CI warns when `requirements*.txt` or `pubspec.yaml` change.
 
 | Part | Allowed now | Source |
 |---|---|---|
