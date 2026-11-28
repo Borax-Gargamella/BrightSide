@@ -11,6 +11,7 @@ import models  # noqa: F401  (registers every model on db.metadata for the migra
 from config import Config
 from errors import register_error_handlers
 from extensions import db, migrate
+from seed import register_seed_command
 
 
 def create_app(config: type[Config] = Config) -> Flask:
@@ -31,6 +32,7 @@ def create_app(config: type[Config] = Config) -> Flask:
 
     register_error_handlers(app)
     _register_blueprints(app)
+    register_seed_command(app)
     return app
 
 
