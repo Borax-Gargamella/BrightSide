@@ -26,7 +26,7 @@ enum HomeTab {
   /// Title of the tab's page in the app bar.
   final String title;
 
-  /// Outline icon of the tab.
+  /// Outline icon of the tab, the same in the light and the dark theme.
   final IconData icon;
 }
 
@@ -43,6 +43,9 @@ class HomeShell extends StatefulWidget {
 
   /// Key of the bottom navigation, used by the tests.
   static const Key tabBarKey = ValueKey<String>('bottom-tab-bar');
+
+  /// Key of the small logo in the app bar of the dark theme.
+  static const Key appBarLogoKey = ValueKey<String>('app-bar-logo');
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -61,7 +64,7 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(_tab.title)),
+      appBar: AppBar(title: _AppBarTitle(_tab.title)),
       body: IndexedStack(index: _tab.index, children: _pages),
       floatingActionButton: const AssistantAccessButton(),
       bottomNavigationBar: _BottomTabBar(
@@ -73,8 +76,38 @@ class _HomeShellState extends State<HomeShell> {
   }
 }
 
-/// Bottom navigation of the UI spec ("bottom-tab-bar"): four equal tabs, the
-/// selected one inside an amber rounded rectangle with its label.
+/// Title of the app bar. The dark UI spec puts the logo before it.
+class _AppBarTitle extends StatelessWidget {
+  const _AppBarTitle(this.title);
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!isBrightSideDark(context)) {
+      return Text(title);
+    }
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Image.asset(
+          brightSideLogoDarkAsset,
+          key: HomeShell.appBarLogoKey,
+          width: 28,
+          height: 28,
+          excludeFromSemantics: true,
+        ),
+        const SizedBox(width: 10),
+        Flexible(child: Text(title, overflow: TextOverflow.ellipsis)),
+      ],
+    );
+  }
+}
+
+/// Bottom navigation of the UI spec ("bottom-tab-bar"): four equal tabs.
+///
+/// Light theme: the selected tab sits inside an amber rounded rectangle.
+/// Dark theme: the selected tab has an amber icon and label.
 class _BottomTabBar extends StatelessWidget {
   const _BottomTabBar({
     super.key,
@@ -87,10 +120,11 @@ class _BottomTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final BrightSideColors colors = BrightSideColors.of(context);
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: brightSideNavBackground,
-        border: Border(top: BorderSide(color: brightSideNavBorder)),
+      decoration: BoxDecoration(
+        color: colors.navBackground,
+        border: Border(top: BorderSide(color: colors.navBorder)),
       ),
       child: SafeArea(
         top: false,
@@ -129,6 +163,16 @@ class _TabButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool dark = isBrightSideDark(context);
+    final BrightSideColors colors = BrightSideColors.of(context);
+    final Color foreground = selected
+        ? colors.tabSelected
+        : colors.tabUnselected;
+    final Color pill = selected && !dark ? brightSideAmber : Colors.transparent;
+    final FontWeight weight = selected
+        ? FontWeight.w600
+        : (dark ? FontWeight.w400 : FontWeight.w500);
+
     // One semantics node per tab: label, "button" and "selected" together.
     return MergeSemantics(
       child: Semantics(
@@ -136,7 +180,7 @@ class _TabButton extends StatelessWidget {
         selected: selected,
         child: Center(
           child: Material(
-            color: selected ? brightSideAmber : Colors.transparent,
+            color: pill,
             borderRadius: _radius,
             child: InkWell(
               borderRadius: _radius,
@@ -147,21 +191,16 @@ class _TabButton extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
-                    Icon(
-                      tab.icon,
-                      size: 20,
-                      color: selected ? brightSideBlack : brightSideIcon,
-                    ),
+                    Icon(tab.icon, size: 20, color: foreground),
                     const SizedBox(height: 4),
                     Text(
                       tab.label,
                       style: TextStyle(
-                        color: brightSideBlack,
+                        // The light spec keeps every label black.
+                        color: dark ? foreground : brightSideBlack,
                         fontSize: 11,
                         height: 14 / 11,
-                        fontWeight: selected
-                            ? FontWeight.w600
-                            : FontWeight.w500,
+                        fontWeight: weight,
                       ),
                     ),
                   ],

@@ -17,6 +17,9 @@ class BrightSideApp extends StatelessWidget {
     return MaterialApp(
       title: 'BrightSide',
       theme: buildBrightSideTheme(),
+      // Dark UI spec; the app follows the system setting.
+      darkTheme: buildBrightSideDarkTheme(),
+      themeMode: ThemeMode.system,
       initialRoute: Routes.home,
       routes: <String, WidgetBuilder>{
         Routes.home: (_) => const HomeShell(),

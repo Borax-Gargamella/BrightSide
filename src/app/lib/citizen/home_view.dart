@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
 
-/// "Home" tab of the home shell (UI spec, page 5).
+/// "Home" tab of the home shell (UI spec, page 5; dark UI spec, page 7).
 ///
 /// Shows only the welcome banner for now: the summary of the main property
 /// and of the user's enrolment need the login and the properties issues.
@@ -14,24 +14,26 @@ class HomeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool dark = isBrightSideDark(context);
+    final BrightSideColors colors = BrightSideColors.of(context);
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-      children: const <Widget>[
+      children: <Widget>[
         Text(
           'Benvenuto in',
           style: TextStyle(
-            color: brightSideTextSecondary,
+            color: colors.textSecondary,
             fontSize: 15,
             height: 20 / 15,
           ),
         ),
-        SizedBox(height: 2),
+        const SizedBox(height: 2),
         Text(
           'BrightSide',
           style: TextStyle(
-            color: brightSideBlack,
-            fontSize: 24,
-            height: 30 / 24,
+            color: colors.textPrimary,
+            fontSize: dark ? 26 : 24,
+            height: dark ? 32 / 26 : 30 / 24,
             fontWeight: FontWeight.w700,
           ),
         ),

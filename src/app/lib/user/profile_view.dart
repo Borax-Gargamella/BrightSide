@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../coming_soon.dart';
 import '../theme.dart';
 
-/// "Profilo" section (UI spec, page 6).
+/// "Profilo" section (UI spec, page 6; dark UI spec, page 8).
 ///
 /// Shows only the "Modifica dati personali" row for now: the user's data,
 /// the economic situation and logout (issue #12) arrive later.
@@ -18,6 +18,8 @@ class ProfileView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool dark = isBrightSideDark(context);
+    final BrightSideColors colors = BrightSideColors.of(context);
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
       children: <Widget>[
@@ -25,25 +27,27 @@ class ProfileView extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: () => showComingSoon(context),
-            child: const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               child: Row(
                 children: <Widget>[
                   SizedBox.square(
-                    dimension: 36,
+                    dimension: dark ? 38 : 36,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: brightSideIconBox,
-                        borderRadius: BorderRadius.all(Radius.circular(10)),
+                        color: colors.iconBox,
+                        borderRadius: const BorderRadius.all(
+                          Radius.circular(10),
+                        ),
                       ),
                       child: Icon(
                         Icons.person_outline,
                         size: 18,
-                        color: brightSideIcon,
+                        color: colors.accentIcon,
                       ),
                     ),
                   ),
-                  SizedBox(width: 12),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -51,17 +55,19 @@ class ProfileView extends StatelessWidget {
                         Text(
                           editPersonalDataLabel,
                           style: TextStyle(
-                            color: brightSideBlack,
+                            color: colors.textPrimary,
                             fontSize: 14,
                             height: 18 / 14,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: dark
+                                ? FontWeight.w600
+                                : FontWeight.w700,
                           ),
                         ),
-                        SizedBox(height: 2),
+                        const SizedBox(height: 2),
                         Text(
                           'Nome, cognome, recapiti...',
                           style: TextStyle(
-                            color: brightSideTextSecondary,
+                            color: colors.textSecondary,
                             fontSize: 12,
                             height: 16 / 12,
                           ),
@@ -69,11 +75,7 @@ class ProfileView extends StatelessWidget {
                       ],
                     ),
                   ),
-                  Icon(
-                    Icons.chevron_right,
-                    size: 18,
-                    color: brightSidePlaceholder,
-                  ),
+                  Icon(Icons.chevron_right, size: 18, color: colors.muted),
                 ],
               ),
             ),
