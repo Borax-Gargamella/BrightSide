@@ -29,7 +29,10 @@ URLLIB3_LOGGERS = (
     "urllib3.response",
     "urllib3.util.retry",
 )
-"""Loggers of urllib3, the library under `requests`, that get the redaction filter."""
+"""Loggers of urllib3, the library under `requests`, that get the redaction filter.
+
+Any other urllib3 logger that exists when this module is imported gets it too.
+"""
 
 _PVCALC_QUERY = re.compile(r"(/PVcalc)\?[^\s\"']*")
 
@@ -59,8 +62,21 @@ class RedactPvcalcQuery(logging.Filter):
         return True
 
 
-for _name in URLLIB3_LOGGERS:
-    logging.getLogger(_name).addFilter(RedactPvcalcQuery())
+def _install_redaction() -> None:
+    """Add `RedactPvcalcQuery` to every urllib3 logger that does not have it yet."""
+    existing = [
+        name
+        # A copy: other threads may create loggers meanwhile.
+        for name, item in list(logging.Logger.manager.loggerDict.items())
+        if (name == "urllib3" or name.startswith("urllib3.")) and isinstance(item, logging.Logger)
+    ]
+    for name in {*URLLIB3_LOGGERS, *existing}:
+        urllib3_logger = logging.getLogger(name)
+        if not any(isinstance(item, RedactPvcalcQuery) for item in urllib3_logger.filters):
+            urllib3_logger.addFilter(RedactPvcalcQuery())
+
+
+_install_redaction()
 
 PVCALC_URL = "https://re.jrc.ec.europa.eu/api/v5_3/PVcalc"
 
@@ -163,7 +179,8 @@ def _start_call(params: dict) -> Future:
     Raises:
         ExternalServiceError: `MAX_CALLS_IN_FLIGHT` calls are still running.
     """
-    if not _calls_in_flight.acquire(blocking=False):
+    slots = _calls_in_flight
+    if not slots.acquire(blocking=False):
         logger.warning("PVGIS: %s calls still running, new call refused", MAX_CALLS_IN_FLIGHT)
         raise ExternalServiceError(SERVICE_NAME, UNAVAILABLE_MESSAGE)
     result: Future = Future()
@@ -176,9 +193,14 @@ def _start_call(params: dict) -> Future:
         except BaseException as error:  # handed to the caller through the future
             result.set_exception(error)
         finally:
-            _calls_in_flight.release()
+            slots.release()
 
-    threading.Thread(target=run, name="pvgis-call", daemon=True).start()
+    try:
+        threading.Thread(target=run, name="pvgis-call", daemon=True).start()
+    except RuntimeError:
+        slots.release()
+        logger.warning("PVGIS: could not start a thread for the call")
+        raise ExternalServiceError(SERVICE_NAME, UNAVAILABLE_MESSAGE) from None
     return result
 
 
@@ -321,16 +343,17 @@ class PvgisClient(PvgisClientInterface):
             "outputformat": "json",
         }
         # The logs never get the URL, the parameters or the body: they can hold the location
-        # of a citizen's home (RNF_LE_5).
+        # of a citizen's home (RNF_LE_5). For the same reason the errors are raised
+        # `from None`: the message of a requests exception contains the URL.
         call = _start_call(params)
         try:
             reply = call.result(timeout=TOTAL_TIMEOUT_SECONDS)
-        except TimeoutError as error:
+        except TimeoutError:
             logger.warning("PVGIS did not answer within %s s", TOTAL_TIMEOUT_SECONDS)
-            raise ExternalServiceError(SERVICE_NAME, UNAVAILABLE_MESSAGE) from error
-        except requests.RequestException as error:
+            raise ExternalServiceError(SERVICE_NAME, UNAVAILABLE_MESSAGE) from None
+        except Exception as error:  # any failure of the call's thread, requests or not
             logger.warning("PVGIS request failed: %s", type(error).__name__)
-            raise ExternalServiceError(SERVICE_NAME, UNAVAILABLE_MESSAGE) from error
+            raise ExternalServiceError(SERVICE_NAME, UNAVAILABLE_MESSAGE) from None
 
         if reply.status_code == 400:
             logger.info("PVGIS rejected the location (HTTP 400)")
@@ -341,9 +364,9 @@ class PvgisClient(PvgisClientInterface):
 
         try:
             annual_yield = json.loads(reply.body)["outputs"]["totals"]["fixed"]["E_y"]
-        except (ValueError, KeyError, TypeError) as error:
+        except (ValueError, KeyError, TypeError, RecursionError) as error:
             logger.warning("PVGIS response without E_y: %s", type(error).__name__)
-            raise ExternalServiceError(SERVICE_NAME, UNAVAILABLE_MESSAGE) from error
+            raise ExternalServiceError(SERVICE_NAME, UNAVAILABLE_MESSAGE) from None
         if not _is_number_in_range(annual_yield, 0, math.inf):
             logger.warning("PVGIS response with an E_y that is not a finite number >= 0")
             raise ExternalServiceError(SERVICE_NAME, UNAVAILABLE_MESSAGE)

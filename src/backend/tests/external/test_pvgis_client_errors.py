@@ -3,6 +3,7 @@ import logging
 import math
 import threading
 import time
+import traceback
 
 import pytest
 import requests
@@ -357,3 +358,64 @@ def test_download_is_closed_after_a_normal_answer(mocker):
 
     assert call_pvgis() == 1393.19
     response.close.assert_called_once()
+
+
+def test_thread_that_cannot_start_gives_its_slot_back(mocker):
+    slots = threading.BoundedSemaphore(1)
+    mocker.patch("external.pvgis_client._calls_in_flight", slots)
+    mocker.patch(
+        "external.pvgis_client.threading.Thread.start",
+        side_effect=RuntimeError("can't start new thread"),
+    )
+
+    with pytest.raises(ExternalServiceError) as error:
+        call_pvgis()
+
+    assert_pvgis_unavailable(error.value)
+    assert slots.acquire(blocking=False), "the slot should be free again"
+
+
+def test_errors_do_not_carry_the_url_of_the_failed_request(mocker):
+    url = "https://re.jrc.ec.europa.eu/api/v5_3/PVcalc?lat=40.958&lon=14.54"
+    mocker.patch(
+        "external.pvgis_client.requests.get",
+        side_effect=requests.ConnectionError(f"Max retries exceeded with url: {url}"),
+    )
+
+    with pytest.raises(ExternalServiceError) as error:
+        call_pvgis()
+
+    # What a logged traceback would show of the exceptions (not of the source lines).
+    shown = traceback.TracebackException.from_exception(error.value)
+    assert shown.__cause__ is None
+    assert shown.__context__ is None or shown.__suppress_context__
+    printed = "".join(shown.format_exception_only())
+    assert "40.958" not in printed
+    assert "14.54" not in printed
+
+
+@pytest.mark.parametrize(
+    "failure",
+    [ValueError("bad"), OSError("socket"), UnicodeError("idna")],
+    ids=["value-error", "os-error", "unicode-error"],
+)
+def test_unexpected_failure_of_the_call_raises_external_service_error(mocker, failure):
+    mocker.patch("external.pvgis_client.requests.get", side_effect=failure)
+
+    with pytest.raises(ExternalServiceError) as error:
+        call_pvgis()
+
+    assert_pvgis_unavailable(error.value)
+
+
+def test_deeply_nested_body_raises_external_service_error(mocker):
+    depth = 100_000
+    mocker.patch(
+        "external.pvgis_client.requests.get",
+        return_value=mock_response(mocker, 200, raw=b"[" * depth + b"]" * depth),
+    )
+
+    with pytest.raises(ExternalServiceError) as error:
+        call_pvgis()
+
+    assert_pvgis_unavailable(error.value)

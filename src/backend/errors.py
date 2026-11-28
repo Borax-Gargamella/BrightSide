@@ -113,7 +113,10 @@ class ExternalServiceError(BrightSideError):
         """
         self.service = service
         super().__init__(message)
-        self.args = (service, self.message)
+
+    def __reduce__(self) -> tuple:
+        """Rebuild the error with its service and message when copied or pickled."""
+        return (type(self), (self.service, self.message))
 
 
 def _error_response(status: int, code: str, message: str) -> Response:

@@ -170,3 +170,12 @@ def test_external_service_error_keeps_service_and_message_when_copied():
     for clone in (copy.copy(error), pickle.loads(pickle.dumps(error))):
         assert clone.service == "pvgis"
         assert clone.message == "Il servizio di calcolo non risponde, riprovare più tardi"
+
+
+def test_external_service_error_prints_its_message():
+    error = ExternalServiceError(
+        "pvgis", "Il servizio di calcolo non risponde, riprovare più tardi"
+    )
+
+    assert str(error) == "Il servizio di calcolo non risponde, riprovare più tardi"
+    assert error.args == ("Il servizio di calcolo non risponde, riprovare più tardi",)

@@ -79,18 +79,24 @@ def test_filter_never_drops_a_record():
     assert record.getMessage() == "GET /PVcalc?<redacted>"
 
 
-def test_every_urllib3_logger_has_the_filter():
-    names = [
+def test_every_urllib3_logger_has_the_filter_once():
+    names = {
         name
         for name, item in logging.Logger.manager.loggerDict.items()
         if name.split(".")[0] == "urllib3" and isinstance(item, logging.Logger)
-    ]
+    }
 
-    assert names, "urllib3 should have created its loggers"
-    assert set(names) <= set(URLLIB3_LOGGERS), "new urllib3 logger: add it to URLLIB3_LOGGERS"
-    for name in URLLIB3_LOGGERS:
+    assert "urllib3.connectionpool" in names, "urllib3 should have created its loggers"
+    for name in names | set(URLLIB3_LOGGERS):
         filters = logging.getLogger(name).filters
-        assert any(isinstance(item, RedactPvcalcQuery) for item in filters), name
+        assert sum(isinstance(item, RedactPvcalcQuery) for item in filters) == 1, name
+
+
+def test_installing_the_filter_again_adds_no_duplicate():
+    pvgis_client._install_redaction()
+
+    filters = logging.getLogger("urllib3.connectionpool").filters
+    assert sum(isinstance(item, RedactPvcalcQuery) for item in filters) == 1
 
 
 class FakePvcalc(BaseHTTPRequestHandler):
