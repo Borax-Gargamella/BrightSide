@@ -436,7 +436,7 @@ Every new library is listed in the pull request with what it is for (`AGENTS.md`
 
 | Part | Allowed now | Source |
 |---|---|---|
-| Backend | Python 3.12, Flask, Flask-SQLAlchemy (ORM), Flask-Migrate (migrations), Flask-Cors, psycopg2-binary (PostgreSQL driver), python-dotenv (loads `.env` for `flask run`), pgvector (vector column, installs numpy), password hashing with `werkzeug.security` (installed with Flask), `requests` (HTTP client of the `external/` connectors) | `ci.yml`, SDD, issues #4, #5 and #19 |
+| Backend | Python 3.12, Flask, Flask-SQLAlchemy (ORM), Flask-Migrate (migrations), Flask-Cors, psycopg2-binary (PostgreSQL driver), python-dotenv (loads `.env` for `flask run`), pgvector (vector column, installs numpy), password hashing with `werkzeug.security` (installed with Flask), `requests` (HTTP client of the `external/` connectors), gunicorn (WSGI server that starts the backend on Render) | `ci.yml`, SDD, issues #4, #5, #10 and #19 |
 | Backend dev | ruff, pytest, pytest-cov, pytest-mock | `ci.yml` |
 | Database | PostgreSQL (Neon), pgvector | SDD |
 | Flutter | Flutter stable, `material_ui` (Material widgets: `package:flutter/material.dart` is deprecated since Flutter 3.47), `flutter_map` (map), `latlong2` (coordinates used by `flutter_map`), `http` (HTTP client), `shared_preferences` (session on the device) | SDD, issues #6, #7, #8, #9 and #11 |
