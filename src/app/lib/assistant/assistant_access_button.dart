@@ -5,11 +5,11 @@ import '../theme.dart';
 
 /// "Assistente" button shown on every screen (UC_AI_1, RAD 3.4.3.2).
 ///
-/// Light theme: a white circle with a black ring and the BrightSide logo
-/// (UI spec, "fab-assistant"). Dark theme: the same button with inverted
-/// contrast, a white ring around the page colour and the logo with the
-/// white ribbon. For now it only tells the user that the assistant is
-/// coming: the conversation view arrives with the assistant issues.
+/// A circle with a ring and the BrightSide logo (UI spec, "fab-assistant"):
+/// white with a black ring in the light theme, the page colour with a white
+/// ring and the white-ribbon logo in the dark one. For now it only tells the
+/// user that the assistant is coming: the conversation view arrives with the
+/// assistant issues.
 class AssistantAccessButton extends StatelessWidget {
   const AssistantAccessButton({super.key});
 
@@ -23,9 +23,7 @@ class AssistantAccessButton extends StatelessWidget {
       tooltip: label,
       onPressed: () => showComingSoon(context),
       child: Image.asset(
-        isBrightSideDark(context)
-            ? brightSideLogoDarkAsset
-            : brightSideLogoAsset,
+        BrightSideColors.of(context).logoAsset,
         width: 42,
         height: 42,
         excludeFromSemantics: true,

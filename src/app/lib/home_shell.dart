@@ -44,9 +44,6 @@ class HomeShell extends StatefulWidget {
   /// Key of the bottom navigation, used by the tests.
   static const Key tabBarKey = ValueKey<String>('bottom-tab-bar');
 
-  /// Key of the small logo in the app bar of the dark theme.
-  static const Key appBarLogoKey = ValueKey<String>('app-bar-logo');
-
   @override
   State<HomeShell> createState() => _HomeShellState();
 }
@@ -64,7 +61,7 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: _AppBarTitle(_tab.title)),
+      appBar: AppBar(title: Text(_tab.title)),
       body: IndexedStack(index: _tab.index, children: _pages),
       floatingActionButton: const AssistantAccessButton(),
       bottomNavigationBar: _BottomTabBar(
@@ -76,38 +73,9 @@ class _HomeShellState extends State<HomeShell> {
   }
 }
 
-/// Title of the app bar. The dark UI spec puts the logo before it.
-class _AppBarTitle extends StatelessWidget {
-  const _AppBarTitle(this.title);
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    if (!isBrightSideDark(context)) {
-      return Text(title);
-    }
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        Image.asset(
-          brightSideLogoDarkAsset,
-          key: HomeShell.appBarLogoKey,
-          width: 28,
-          height: 28,
-          excludeFromSemantics: true,
-        ),
-        const SizedBox(width: 10),
-        Flexible(child: Text(title, overflow: TextOverflow.ellipsis)),
-      ],
-    );
-  }
-}
-
 /// Bottom navigation of the UI spec ("bottom-tab-bar"): four equal tabs.
 ///
-/// Light theme: the selected tab sits inside an amber rounded rectangle.
-/// Dark theme: the selected tab has an amber icon and label.
+/// The selected tab sits inside an amber rounded rectangle, in both themes.
 class _BottomTabBar extends StatelessWidget {
   const _BottomTabBar({
     super.key,
@@ -163,15 +131,11 @@ class _TabButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool dark = isBrightSideDark(context);
     final BrightSideColors colors = BrightSideColors.of(context);
-    final Color foreground = selected
+    final Color icon = selected ? colors.tabSelected : colors.tabUnselected;
+    final Color label = selected
         ? colors.tabSelected
-        : colors.tabUnselected;
-    final Color pill = selected && !dark ? brightSideAmber : Colors.transparent;
-    final FontWeight weight = selected
-        ? FontWeight.w600
-        : (dark ? FontWeight.w400 : FontWeight.w500);
+        : colors.tabLabelUnselected;
 
     // One semantics node per tab: label, "button" and "selected" together.
     return MergeSemantics(
@@ -180,7 +144,7 @@ class _TabButton extends StatelessWidget {
         selected: selected,
         child: Center(
           child: Material(
-            color: pill,
+            color: selected ? colors.tabPill : Colors.transparent,
             borderRadius: _radius,
             child: InkWell(
               borderRadius: _radius,
@@ -191,16 +155,17 @@ class _TabButton extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
-                    Icon(tab.icon, size: 20, color: foreground),
+                    Icon(tab.icon, size: 20, color: icon),
                     const SizedBox(height: 4),
                     Text(
                       tab.label,
                       style: TextStyle(
-                        // The light spec keeps every label black.
-                        color: dark ? foreground : brightSideBlack,
+                        color: label,
                         fontSize: 11,
                         height: 14 / 11,
-                        fontWeight: weight,
+                        fontWeight: selected
+                            ? FontWeight.w600
+                            : FontWeight.w500,
                       ),
                     ),
                   ],

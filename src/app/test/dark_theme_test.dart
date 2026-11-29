@@ -1,3 +1,4 @@
+import 'package:brightside_app/citizen/empty_state_card.dart';
 import 'package:brightside_app/home_shell.dart';
 import 'package:brightside_app/main.dart';
 import 'package:brightside_app/theme.dart';
@@ -14,10 +15,32 @@ Finder tab(String label) => find.descendant(
 TextStyle tabLabelStyle(WidgetTester tester, String label) =>
     tester.widget<Text>(tab(label)).style!;
 
+/// Colour of the rounded rectangle around a tab.
+Color? tabPillColor(WidgetTester tester, String label) => tester
+    .widget<Material>(
+      find.ancestor(of: tab(label), matching: find.byType(Material)).first,
+    )
+    .color;
+
 /// Sets the phone to dark mode for the current test.
 void useDarkMode(WidgetTester tester) {
   tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
   addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+}
+
+/// Sizes of the main parts of the shell, with the "Immobili" tab open.
+Future<List<Size>> shellSizes(WidgetTester tester) async {
+  await tester.pumpWidget(const BrightSideApp());
+  await tester.tap(tab('Immobili'));
+  await tester.pumpAndSettle();
+  return <Size>[
+    tester.getSize(find.byType(AppBar)),
+    tester.getSize(find.byKey(HomeShell.tabBarKey)),
+    tester.getSize(find.byTooltip('Assistente')),
+    tester.getSize(find.byType(EmptyStateCard)),
+    tester.getSize(find.byType(Card)),
+    tester.getSize(find.byType(FilledButton)),
+  ];
 }
 
 void main() {
@@ -38,6 +61,29 @@ void main() {
     );
   });
 
+  test('the dark theme has the same shapes as the light one', () {
+    final ThemeData light = buildBrightSideTheme();
+    final ThemeData dark = buildBrightSideDarkTheme();
+
+    expect(dark.appBarTheme.toolbarHeight, light.appBarTheme.toolbarHeight);
+    expect(
+      dark.appBarTheme.titleTextStyle!.fontSize,
+      light.appBarTheme.titleTextStyle!.fontSize,
+    );
+    expect(
+      dark.floatingActionButtonTheme.elevation,
+      light.floatingActionButtonTheme.elevation,
+    );
+    expect(
+      dark.filledButtonTheme.style!.shape!.resolve(<WidgetState>{}),
+      light.filledButtonTheme.style!.shape!.resolve(<WidgetState>{}),
+    );
+    expect(
+      dark.filledButtonTheme.style!.minimumSize!.resolve(<WidgetState>{}),
+      light.filledButtonTheme.style!.minimumSize!.resolve(<WidgetState>{}),
+    );
+  });
+
   testWidgets('the app follows the system dark mode', (
     WidgetTester tester,
   ) async {
@@ -46,16 +92,20 @@ void main() {
 
     final BuildContext context = tester.element(find.byType(HomeShell));
     expect(Theme.of(context).brightness, Brightness.dark);
-    expect(find.byKey(HomeShell.appBarLogoKey), findsOneWidget);
   });
 
-  testWidgets('the light app bar has no logo', (WidgetTester tester) async {
-    await tester.pumpWidget(const BrightSideApp());
+  testWidgets('dark mode keeps the layout of the light theme', (
+    WidgetTester tester,
+  ) async {
+    final List<Size> light = await shellSizes(tester);
 
-    expect(find.byKey(HomeShell.appBarLogoKey), findsNothing);
+    useDarkMode(tester);
+    final List<Size> dark = await shellSizes(tester);
+
+    expect(dark, light);
   });
 
-  testWidgets('in dark mode the selected tab is amber, the others grey', (
+  testWidgets('in dark mode the selected tab is in the amber rectangle', (
     WidgetTester tester,
   ) async {
     useDarkMode(tester);
@@ -64,8 +114,14 @@ void main() {
     await tester.tap(tab('Campagne'));
     await tester.pumpAndSettle();
 
-    expect(tabLabelStyle(tester, 'Campagne').color, brightSideDarkAmber);
+    expect(tabPillColor(tester, 'Campagne'), brightSideDarkAmber);
+    expect(tabLabelStyle(tester, 'Campagne').color, brightSideDarkBackground);
     for (final String other in <String>['Home', 'Immobili', 'Profilo']) {
+      expect(
+        tabPillColor(tester, other),
+        Colors.transparent,
+        reason: 'tab $other',
+      );
       expect(
         tabLabelStyle(tester, other).color,
         brightSideDarkMuted,

@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../coming_soon.dart';
 import '../theme.dart';
 
-/// "Profilo" section (UI spec, page 6; dark UI spec, page 8).
+/// "Profilo" section (UI spec, page 6).
 ///
 /// Shows only the "Modifica dati personali" row for now: the user's data,
 /// the economic situation and logout (issue #12) arrive later.
@@ -18,7 +18,6 @@ class ProfileView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool dark = isBrightSideDark(context);
     final BrightSideColors colors = BrightSideColors.of(context);
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
@@ -32,7 +31,7 @@ class ProfileView extends StatelessWidget {
               child: Row(
                 children: <Widget>[
                   SizedBox.square(
-                    dimension: dark ? 38 : 36,
+                    dimension: 36,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         color: colors.iconBox,
@@ -58,9 +57,7 @@ class ProfileView extends StatelessWidget {
                             color: colors.textPrimary,
                             fontSize: 14,
                             height: 18 / 14,
-                            fontWeight: dark
-                                ? FontWeight.w600
-                                : FontWeight.w700,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                         const SizedBox(height: 2),
