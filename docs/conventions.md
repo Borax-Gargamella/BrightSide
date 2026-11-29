@@ -409,7 +409,16 @@ Each SDD GUI component is the Flutter code of one subsystem, under the subsystem
 
 Fixed: every action gets visual feedback (`RNF_US_1`). Forms highlight invalid fields and keep the valid ones (UC_GCO_1, UC_GR_4, UC_GI_2). Messages are the ones in section 4. The assistant shows the AI notice when it opens (`RNF_LE_4`). Maps show the OpenStreetMap attribution.
 
-> TODO (skeleton owners): shared widgets for loading, errors and confirmations, and the state management library.
+Fixed (issue #9): the shared widgets are in `src/shared/lib/widgets/` and exported by `brightside_core`. Their identifiers are in English; the text they show ("Riprova", "Caricamento in corso") is in Italian.
+
+| Widget or function | Use |
+|---|---|
+| `LoadingIndicator()` | centred progress indicator while a request runs |
+| `ErrorMessage({required String message, VoidCallback? onRetry})` | error that replaces the content of a screen; a "Riprova" button when `onRetry` is given |
+| `showOutcome(BuildContext context, String message, {bool isError = false})` | outcome of an action in a SnackBar, with the error colours of the theme when `isError` is true |
+| `fieldErrors(ApiException exception)` → `Map<String, String>` | for each field in `ApiException.fields`, the message to show as `errorText` of its `TextFormField` |
+
+> TODO (skeleton owners): the state management library.
 
 ### 5.5 Style rules (Checkstyle)
 
@@ -430,13 +439,13 @@ Every new library is listed in the pull request with what it is for (`AGENTS.md`
 | Backend | Python 3.12, Flask, Flask-SQLAlchemy (ORM), Flask-Migrate (migrations), Flask-Cors, psycopg2-binary (PostgreSQL driver), python-dotenv (loads `.env` for `flask run`), pgvector (vector column, installs numpy), password hashing with `werkzeug.security` (installed with Flask), `requests` (HTTP client of the `external/` connectors) | `ci.yml`, SDD, issues #4, #5 and #19 |
 | Backend dev | ruff, pytest, pytest-cov, pytest-mock | `ci.yml` |
 | Database | PostgreSQL (Neon), pgvector | SDD |
-| Flutter | Flutter stable, `material_ui` (Material widgets: `package:flutter/material.dart` is deprecated since Flutter 3.47), `flutter_map` (map), `latlong2` (coordinates used by `flutter_map`), `http` (HTTP client), `shared_preferences` (session on the device) | SDD, issues #6, #7 and #11 |
+| Flutter | Flutter stable, `material_ui` (Material widgets: `package:flutter/material.dart` is deprecated since Flutter 3.47), `flutter_map` (map), `latlong2` (coordinates used by `flutter_map`), `http` (HTTP client), `shared_preferences` (session on the device) | SDD, issues #6, #7, #9 and #11 |
 | Flutter dev | `flutter_test`, `flutter_lints`, `mockito`, `build_runner` (mock generation) | `ci.yml`, issue #6 |
 | CI only | `lcov_cobertura` (turns the Flutter coverage report into Cobertura XML, installed by the Flutter jobs) | `ci.yml` |
 
 Versions are pinned in `src/backend/requirements.txt` and `requirements-dev.txt`.
 
-Every Flutter project (`src/app`, `src/shared`, and `src/webapp` when it exists) declares in its `pubspec.yaml`, under `environment`, `sdk: ^3.14.0` and `flutter: ">=3.47.0"`. Flutter 3.47 is the first version with `material_ui` and the one that deprecates `package:flutter/material.dart`, so `flutter pub get` stops with a clear message on an older Flutter. The shared package does not use `material_ui`, but it carries the same minimum so that all projects build with the same Flutter. The team uses Flutter 3.50.1 (Dart 3.14) and CI the latest stable.
+Every Flutter project (`src/app`, `src/shared`, and `src/webapp` when it exists) declares in its `pubspec.yaml`, under `environment`, `sdk: ^3.14.0` and `flutter: ">=3.47.0"`. Flutter 3.47 is the first version with `material_ui` and the one that deprecates `package:flutter/material.dart`, so `flutter pub get` stops with a clear message on an older Flutter. The shared package uses `material_ui` too, for its widgets (issue #9). The team uses Flutter 3.50.1 (Dart 3.14) and CI the latest stable.
 
 > TODO (team members): token library, the state management library.
 
