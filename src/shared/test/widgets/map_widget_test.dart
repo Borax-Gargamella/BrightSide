@@ -277,4 +277,70 @@ void main() {
       expect(find.text(MapWidget.attribution), findsOneWidget);
     });
   });
+
+  testWidgets(
+    'a tile that fails after a loaded one in the same frame keeps the message',
+    (tester) async {
+      // A loaded tile schedules the reset of the message for the end of the frame; another
+      // tile fails before that callback runs. The newer failure must win.
+      var replay = false;
+      late TileLayer layer;
+      late void Function(void Function()) rebuild;
+      final loaded = TileImage(
+        vsync: tester,
+        coordinates: const TileCoordinates(0, 0, 0),
+        imageProvider: MemoryImage(tilePng),
+        onLoadComplete: (_) {},
+        onLoadError: (_, _, _) {},
+        tileDisplay: const TileDisplay.instantaneous(),
+        errorImage: null,
+        cancelLoading: Completer<void>(),
+      );
+      addTearDown(loaded.dispose);
+
+      await tester.pumpWidget(
+        host(
+          Stack(
+            children: [
+              MapWidget(points: const [cicciano], client: silentTiles()),
+              StatefulBuilder(
+                builder: (context, setState) {
+                  rebuild = setState;
+                  if (replay) {
+                    replay = false;
+                    // Same frame: first the loaded tile is built, then a tile fails.
+                    layer.tileBuilder!(context, const SizedBox(), loaded);
+                    layer.errorTileCallback!(loaded, 'tile failed', null);
+                  }
+                  return const SizedBox();
+                },
+              ),
+            ],
+          ),
+        ),
+      );
+      layer = tester.widget<TileLayer>(find.byType(TileLayer));
+      final message = find.text(MapWidget.unavailableMessage);
+
+      layer.errorTileCallback!(loaded, 'first failure', null);
+      await tester.pump();
+      expect(message, findsOneWidget);
+
+      // The tile loads after the first failure, and the second failure comes after it.
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 5)),
+      );
+      loaded
+        ..loadError = false
+        ..loadFinishedAt = DateTime.now();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 5)),
+      );
+      rebuild(() => replay = true);
+      await tester.pump();
+      await tester.pump();
+
+      expect(message, findsOneWidget);
+    },
+  );
 }

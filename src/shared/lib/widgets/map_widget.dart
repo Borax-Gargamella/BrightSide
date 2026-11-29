@@ -135,7 +135,14 @@ class _MapWidgetState extends State<MapWidget> {
         !tile.loadError &&
         loadedAt != null &&
         loadedAt.isAfter(failedAt)) {
-      _setStateSafely(() => _tilesFailed = false);
+      _setStateSafely(() {
+        // During a build the change waits for the end of the frame, and another tile
+        // may fail meanwhile: only a load newer than the latest failure hides the message.
+        final latestFailure = _failedAt;
+        if (latestFailure == null || loadedAt.isAfter(latestFailure)) {
+          _tilesFailed = false;
+        }
+      });
     }
     return tileWidget;
   }
