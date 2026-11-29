@@ -4,7 +4,7 @@ library;
 
 import '../api/api_exception.dart';
 
-/// Returns, for each invalid field of [eccezione], the message to show under
+/// Returns, for each invalid field of [exception], the message to show under
 /// it.
 ///
 /// The keys are the JSON keys in `ApiException.fields`
@@ -13,8 +13,8 @@ import '../api/api_exception.dart';
 /// A form uses it as the `errorText` of each `TextFormField`:
 ///
 /// ```dart
-/// TextFormField(decoration: InputDecoration(errorText: errori['name']))
+/// TextFormField(decoration: InputDecoration(errorText: errors['name']))
 /// ```
-Map<String, String> erroriCampi(ApiException eccezione) {
-  return {for (final campo in eccezione.fields) campo: eccezione.message};
+Map<String, String> fieldErrors(ApiException exception) {
+  return {for (final field in exception.fields) field: exception.message};
 }

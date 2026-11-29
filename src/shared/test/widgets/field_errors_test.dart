@@ -3,34 +3,31 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  const messaggio = 'Dati non validi, controllare i campi evidenziati';
+  const message = 'Dati non validi, controllare i campi evidenziati';
 
   test('maps every invalid field to the error message', () {
-    const eccezione = ApiException('INVALID_DATA', messaggio, [
+    const exception = ApiException('INVALID_DATA', message, [
       'name',
       'opening_date',
     ]);
 
-    expect(erroriCampi(eccezione), {
-      'name': messaggio,
-      'opening_date': messaggio,
-    });
+    expect(fieldErrors(exception), {'name': message, 'opening_date': message});
   });
 
   test('is empty when the error is not about fields', () {
-    const eccezione = ApiException(
+    const exception = ApiException(
       'DATABASE_CONNECTION_ERROR',
       'Impossibile connettersi al database, riprovare più tardi',
     );
 
-    expect(erroriCampi(eccezione), isEmpty);
+    expect(fieldErrors(exception), isEmpty);
   });
 
   testWidgets('shows the error under the invalid TextFormField only', (
     tester,
   ) async {
-    const eccezione = ApiException('INVALID_DATA', messaggio, ['name']);
-    final errori = erroriCampi(eccezione);
+    const exception = ApiException('INVALID_DATA', message, ['name']);
+    final errors = fieldErrors(exception);
 
     await tester.pumpWidget(
       MaterialApp(
@@ -38,10 +35,10 @@ void main() {
           body: Column(
             children: [
               TextFormField(
-                decoration: InputDecoration(errorText: errori['name']),
+                decoration: InputDecoration(errorText: errors['name']),
               ),
               TextFormField(
-                decoration: InputDecoration(errorText: errori['closing_date']),
+                decoration: InputDecoration(errorText: errors['closing_date']),
               ),
             ],
           ),
@@ -49,6 +46,6 @@ void main() {
       ),
     );
 
-    expect(find.text(messaggio), findsOneWidget);
+    expect(find.text(message), findsOneWidget);
   });
 }

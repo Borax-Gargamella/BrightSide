@@ -7,7 +7,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      const MaterialApp(home: Scaffold(body: StatoCaricamento())),
+      const MaterialApp(home: Scaffold(body: LoadingIndicator())),
     );
 
     expect(find.byType(CircularProgressIndicator), findsOneWidget);

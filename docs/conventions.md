@@ -409,14 +409,14 @@ Each SDD GUI component is the Flutter code of one subsystem, under the subsystem
 
 Fixed: every action gets visual feedback (`RNF_US_1`). Forms highlight invalid fields and keep the valid ones (UC_GCO_1, UC_GR_4, UC_GI_2). Messages are the ones in section 4. The assistant shows the AI notice when it opens (`RNF_LE_4`). Maps show the OpenStreetMap attribution.
 
-Fixed (issue #9): the shared widgets are in `src/shared/lib/widgets/` and exported by `brightside_core`. Their identifiers are in Italian, as written in the issue.
+Fixed (issue #9): the shared widgets are in `src/shared/lib/widgets/` and exported by `brightside_core`. Their identifiers are in English; the text they show ("Riprova", "Caricamento in corso") is in Italian.
 
 | Widget or function | Use |
 |---|---|
-| `StatoCaricamento()` | centred progress indicator while a request runs |
-| `MessaggioErrore({required String messaggio, VoidCallback? riprova})` | error that replaces the content of a screen; a "Riprova" button when `riprova` is given |
-| `mostraEsito(BuildContext context, String messaggio, {bool errore = false})` | outcome of an action in a SnackBar, with the error colours of the theme when `errore` is true |
-| `erroriCampi(ApiException eccezione)` → `Map<String, String>` | for each field in `ApiException.fields`, the message to show as `errorText` of its `TextFormField` |
+| `LoadingIndicator()` | centred progress indicator while a request runs |
+| `ErrorMessage({required String message, VoidCallback? onRetry})` | error that replaces the content of a screen; a "Riprova" button when `onRetry` is given |
+| `showOutcome(BuildContext context, String message, {bool isError = false})` | outcome of an action in a SnackBar, with the error colours of the theme when `isError` is true |
+| `fieldErrors(ApiException exception)` → `Map<String, String>` | for each field in `ApiException.fields`, the message to show as `errorText` of its `TextFormField` |
 
 > TODO (skeleton owners): the state management library.
 

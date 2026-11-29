@@ -4,17 +4,17 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 /// Centred progress indicator that tells the user an action is running.
-class StatoCaricamento extends StatelessWidget {
+class LoadingIndicator extends StatelessWidget {
   /// Creates the loading indicator.
-  const StatoCaricamento({super.key});
+  const LoadingIndicator({super.key});
 
   /// Label read by screen readers.
-  static const etichetta = 'Caricamento in corso';
+  static const semanticsLabel = 'Caricamento in corso';
 
   @override
   Widget build(BuildContext context) {
     return const Center(
-      child: CircularProgressIndicator(semanticsLabel: etichetta),
+      child: CircularProgressIndicator(semanticsLabel: semanticsLabel),
     );
   }
 }

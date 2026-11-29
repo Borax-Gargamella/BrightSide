@@ -4,39 +4,39 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-/// Shows [messaggio] with an error icon and, when [riprova] is given, a button
+/// Shows [message] with an error icon and, when [onRetry] is given, a button
 /// to repeat the action.
-class MessaggioErrore extends StatelessWidget {
+class ErrorMessage extends StatelessWidget {
   /// Creates the error message.
-  const MessaggioErrore({super.key, required this.messaggio, this.riprova});
+  const ErrorMessage({super.key, required this.message, this.onRetry});
 
   /// Label of the retry button.
-  static const etichettaRiprova = 'Riprova';
+  static const retryLabel = 'Riprova';
 
   /// Italian text shown to the user, usually `ApiException.message`.
-  final String messaggio;
+  final String message;
 
   /// Called when the user presses the retry button; no button when null.
-  final VoidCallback? riprova;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
-    final colori = Theme.of(context).colorScheme;
+    final colors = Theme.of(context).colorScheme;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.error_outline, color: colori.error, size: 48),
+            Icon(Icons.error_outline, color: colors.error, size: 48),
             const SizedBox(height: 12),
-            Text(messaggio, textAlign: TextAlign.center),
-            if (riprova != null) ...[
+            Text(message, textAlign: TextAlign.center),
+            if (onRetry != null) ...[
               const SizedBox(height: 12),
               FilledButton.icon(
-                onPressed: riprova,
+                onPressed: onRetry,
                 icon: const Icon(Icons.refresh),
-                label: const Text(etichettaRiprova),
+                label: const Text(retryLabel),
               ),
             ],
           ],
