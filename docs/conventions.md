@@ -202,6 +202,9 @@ Suffixes: a `Service` coordinates a use case; a `Validator`, `Classifier`, `Retr
 | `AssistantAccessButton` | app · assistant; on every screen and as a help icon next to form fields | UC_AI_1 |
 | `AssistantConversationView` | app · assistant | UC_AI_1 |
 | `StaticFaqView` | app · assistant | UC_AI_1 |
+| `HomeView` | app · citizen; "Home" tab of the home shell | none (issue #7, not in the RAD) |
+| `CampaignsView` | app · citizen; "Campagne" tab of the home shell | none (issue #7, not in the RAD) |
+| `ProfileView` | app · user; "Profilo" tab of the home shell | none (issue #7, not in the RAD) |
 | `MunicipalityDashboardView` | webapp · municipality | UC_GCO_1 |
 | `CampaignCreationFormView` | webapp · municipality | UC_GCO_1 |
 | `InstallerManagementView` | webapp · region | UC_GR_4 |
@@ -211,6 +214,8 @@ Suffixes: a `Service` coordinates a use case; a `Validator`, `Classifier`, `Retr
 | `LotDetailsView` | webapp · installer | UC_GI_1 |
 | `OfferSubmissionFormView` | webapp · installer | UC_GI_2 |
 | `OfferSummaryView` | webapp · installer | UC_GI_2 |
+
+Approved by the PMs (issue #7): `HomeView`, `CampaignsView` and `ProfileView` are the pages of the app's "Home", "Campagne" and "Profilo" tabs, which the RAD does not model as boundary objects. The tabs follow the PMs' UI spec: "Home", "Immobili" (`MyPropertiesView`), "Campagne", "Profilo". The RAD needs updating.
 
 ### 2.5 Methods from the sequence diagrams (RAD 3.4.4.1)
 
@@ -380,7 +385,9 @@ Fixed (issue #6): the shared code is the local Flutter package `brightside_core`
 
 There is one view per RAD boundary object, named as in 2.4 and placed in its subsystem's folder (1.1).
 
-> TODO (skeleton owners): folder layout inside `lib/` (for example `lib/municipality/campaign_creation_form_view.dart`).
+Fixed for the app (issue #7): one folder per subsystem inside `lib/`, one file per view named after the view in snake case, for example `lib/citizen/my_properties_view.dart` (`MyPropertiesView`) and `lib/assistant/assistant_access_button.dart` (`AssistantAccessButton`). App-wide files stay in `lib/`: `main.dart`, `theme.dart` (colours and shapes of the PMs' UI spec: a light and a dark theme with the same layout, only the colours change, and the app follows the system setting; colours with no `ColorScheme` slot are in the `BrightSideColors` theme extension), `coming_soon.dart` (the "In arrivo" message of buttons whose feature is not ready), `routes.dart` (route names) and `home_shell.dart` (bottom navigation). Widgets shared by the views of one subsystem stay in its folder, for example `lib/citizen/empty_state_card.dart`. Images are in `assets/images/`: `brightside_logo.png` is the logo of the launcher icon, `brightside_logo_dark.png` the same logo with a white ribbon for the dark theme. Screens pushed on top of the home shell show `AssistantAccessButton` too (UC_AI_1).
+
+> TODO (skeleton owners): folder layout inside the web app's `lib/` (for example `lib/municipality/campaign_creation_form_view.dart`).
 
 ### 5.3 `<Name>GUI` components
 
@@ -413,11 +420,13 @@ Every new library is listed in the pull request with what it is for (`AGENTS.md`
 | Backend | Python 3.12, Flask, Flask-SQLAlchemy (ORM), Flask-Migrate (migrations), Flask-Cors, psycopg2-binary (PostgreSQL driver), python-dotenv (loads `.env` for `flask run`), pgvector (vector column, installs numpy), password hashing with `werkzeug.security` (installed with Flask), `requests` (HTTP client of the `external/` connectors) | `ci.yml`, SDD, issues #4, #5 and #19 |
 | Backend dev | ruff, pytest, pytest-cov, pytest-mock | `ci.yml` |
 | Database | PostgreSQL (Neon), pgvector | SDD |
-| Flutter | Flutter stable, `flutter_map`, `http` (HTTP client), `shared_preferences` (session on the device) | SDD, issue #6 |
+| Flutter | Flutter stable, `material_ui` (Material widgets: `package:flutter/material.dart` is deprecated since Flutter 3.47), `flutter_map`, `http` (HTTP client), `shared_preferences` (session on the device) | SDD, issues #6 and #7 |
 | Flutter dev | `flutter_test`, `flutter_lints`, `mockito`, `build_runner` (mock generation) | `ci.yml`, issue #6 |
 | CI only | `lcov_cobertura` (turns the Flutter coverage report into Cobertura XML, installed by the Flutter jobs) | `ci.yml` |
 
 Versions are pinned in `src/backend/requirements.txt` and `requirements-dev.txt`.
+
+Every Flutter project (`src/app`, `src/shared`, and `src/webapp` when it exists) declares in its `pubspec.yaml`, under `environment`, `sdk: ^3.14.0` and `flutter: ">=3.47.0"`. Flutter 3.47 is the first version with `material_ui` and the one that deprecates `package:flutter/material.dart`, so `flutter pub get` stops with a clear message on an older Flutter. The shared package does not use `material_ui`, but it carries the same minimum so that all projects build with the same Flutter. The team uses Flutter 3.50.1 (Dart 3.14) and CI the latest stable.
 
 > TODO (team members): token library, the state management library.
 
