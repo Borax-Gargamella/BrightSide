@@ -140,4 +140,25 @@ void main() {
     expect(theme.colorScheme.secondary, brightSideBlack);
     expect(theme.scaffoldBackgroundColor, Colors.white);
   });
+
+  test('the theme colours have the values written in the UI spec', () {
+    // Literal values from the PMs' UI spec, not the constants of theme.dart, so a
+    // wrong constant cannot pass by comparing it with itself. Light spec:
+    // accent_primary, text_primary, background_primary, text_secondary,
+    // surface_nav, border_subtle, border_divider.
+    final ThemeData light = buildBrightSideTheme();
+    expect(light.colorScheme.primary, const Color(0xFFE5A93B));
+    expect(light.colorScheme.onSurface, const Color(0xFF000000));
+    expect(light.scaffoldBackgroundColor, const Color(0xFFFFFFFF));
+    expect(brightSideTextSecondary, const Color(0xFF6E6E73));
+    expect(brightSideNavBackground, const Color(0xFFF2F2F7));
+    expect(brightSideCardBorder, const Color(0xFFC7C7CC));
+    expect(brightSideDivider, const Color(0xFFE5E5EA));
+
+    // Dark spec: accent_primary, accent_text_on_primary, background_primary.
+    final ThemeData dark = buildBrightSideDarkTheme();
+    expect(dark.colorScheme.primary, const Color(0xFFF5A623));
+    expect(dark.colorScheme.onPrimary, const Color(0xFF141517));
+    expect(dark.scaffoldBackgroundColor, const Color(0xFF141517));
+  });
 }
