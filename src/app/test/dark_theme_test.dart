@@ -94,6 +94,22 @@ void main() {
     expect(Theme.of(context).brightness, Brightness.dark);
   });
 
+  testWidgets('both themes show the logo before the page title', (
+    WidgetTester tester,
+  ) async {
+    String appBarLogo() =>
+        (tester.widget<Image>(find.byKey(HomeShell.appBarLogoKey)).image
+                as AssetImage)
+            .assetName;
+
+    await tester.pumpWidget(const BrightSideApp());
+    expect(appBarLogo(), brightSideLogoAsset);
+
+    useDarkMode(tester);
+    await tester.pumpAndSettle();
+    expect(appBarLogo(), brightSideLogoDarkAsset);
+  });
+
   testWidgets('dark mode keeps the layout of the light theme', (
     WidgetTester tester,
   ) async {

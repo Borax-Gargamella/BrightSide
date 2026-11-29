@@ -44,6 +44,9 @@ class HomeShell extends StatefulWidget {
   /// Key of the bottom navigation, used by the tests.
   static const Key tabBarKey = ValueKey<String>('bottom-tab-bar');
 
+  /// Key of the logo before the page title in the app bar.
+  static const Key appBarLogoKey = ValueKey<String>('app-bar-logo');
+
   @override
   State<HomeShell> createState() => _HomeShellState();
 }
@@ -61,7 +64,7 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(_tab.title)),
+      appBar: AppBar(title: _AppBarTitle(_tab.title)),
       body: IndexedStack(index: _tab.index, children: _pages),
       floatingActionButton: const AssistantAccessButton(),
       bottomNavigationBar: _BottomTabBar(
@@ -69,6 +72,33 @@ class _HomeShellState extends State<HomeShell> {
         selected: _tab,
         onSelected: (HomeTab tab) => setState(() => _tab = tab),
       ),
+    );
+  }
+}
+
+/// Title of the app bar: the BrightSide logo, then the page title.
+///
+/// The logo comes from the theme, with the white ribbon in the dark one.
+class _AppBarTitle extends StatelessWidget {
+  const _AppBarTitle(this.title);
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Image.asset(
+          BrightSideColors.of(context).logoAsset,
+          key: HomeShell.appBarLogoKey,
+          width: 28,
+          height: 28,
+          excludeFromSemantics: true,
+        ),
+        const SizedBox(width: 10),
+        Flexible(child: Text(title, overflow: TextOverflow.ellipsis)),
+      ],
     );
   }
 }
