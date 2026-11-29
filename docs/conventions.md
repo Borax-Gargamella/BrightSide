@@ -445,7 +445,7 @@ Every new library is listed in the pull request with what it is for (`AGENTS.md`
 
 Versions are pinned in `src/backend/requirements.txt` and `requirements-dev.txt`.
 
-Every Flutter project (`src/app`, `src/shared`, and `src/webapp` when it exists) declares in its `pubspec.yaml`, under `environment`, `sdk: ^3.14.0` and `flutter: ">=3.47.0"`. Flutter 3.47 is the first version with `material_ui` and the one that deprecates `package:flutter/material.dart`, so `flutter pub get` stops with a clear message on an older Flutter. The shared package does not use `material_ui`, but it carries the same minimum so that all projects build with the same Flutter. The team uses Flutter 3.50.1 (Dart 3.14) and CI the latest stable.
+Every Flutter project (`src/app`, `src/shared`, and `src/webapp` when it exists) declares in its `pubspec.yaml`, under `environment`, `sdk: ^3.14.0` and `flutter: ">=3.47.0"`. Flutter 3.47 is the first version with `material_ui` and the one that deprecates `package:flutter/material.dart`, so `flutter pub get` stops with a clear message on an older Flutter. The shared package uses `material_ui` too, for its widgets (issue #9). The team uses Flutter 3.50.1 (Dart 3.14) and CI the latest stable.
 
 > TODO (team members): token library, the state management library.
 
