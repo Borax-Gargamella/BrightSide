@@ -5,6 +5,8 @@ version: 0.1.0
 
 environment:
   sdk: ^3.14.0
+  # material_ui needs Flutter 3.47 or later: docs/conventions.md section 6.
+  flutter: ">=3.47.0"
 
 # Allowed libraries: docs/conventions.md section 6.
 dependencies:
