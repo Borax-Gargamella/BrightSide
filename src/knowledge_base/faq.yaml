@@ -1,0 +1,81 @@
+# Static FAQ shown when the assistant is not available (RNF_AF_7).
+# Format: see README.md. Text in Italian, no brands, no personalised numbers (RNF_AF_5).
+
+- domanda: Che cos'è BrightSide?
+  risposta: >-
+    BrightSide è la piattaforma pubblica che aiuta le famiglie a capire se conviene installare un impianto
+    fotovoltaico, a conoscere incentivi e comunità energetiche e ad aderire alle campagne di acquisto di gruppo
+    del proprio Comune. È neutrale: non consiglia installatori, marchi o prodotti.
+
+- domanda: Da dove comincio?
+  risposta: >-
+    Apri "I miei immobili", inserisci i dati della tua abitazione e i consumi annui, poi genera la scheda
+    energetica. La scheda ti dice la taglia consigliata dell'impianto, se conviene la batteria e gli incentivi
+    a cui hai diritto.
+
+- domanda: Che cos'è la scheda energetica?
+  risposta: >-
+    È un documento gratuito e neutro che BrightSide prepara per un tuo immobile, a partire dai dati del tetto e
+    dai consumi. Contiene la taglia consigliata dell'impianto, il confronto con e senza batteria, gli incentivi
+    spettanti e la zona della comunità energetica. Serve anche per aderire alle campagne.
+
+- domanda: Dove trovo i consumi annui da inserire?
+  risposta: >-
+    Nella bolletta della luce, alla voce "consumo annuo" o tra i consumi degli ultimi 12 mesi. Il valore va
+    scritto in kWh, come numero senza unità di misura. Puoi vederlo anche sul Portale Consumi
+    (www.consumienergia.it).
+
+- domanda: Dove trovo la potenza impegnata?
+  risposta: >-
+    Nella bolletta della luce, tra i dati della fornitura, alla voce "potenza impegnata". Si scrive in kW.
+    Non confonderla con la potenza disponibile, che di solito è un po' più alta.
+
+- domanda: Come indico l'orientamento del tetto?
+  risposta: >-
+    Scegli la direzione verso cui è rivolta la falda su cui andrebbero i pannelli: nord, nord-est, est, sud-est,
+    sud, sud-ovest, ovest o nord-ovest. L'orientamento a sud è il più favorevole alla produzione.
+
+- domanda: Come aderisco a una campagna del mio Comune?
+  risposta: >-
+    Genera prima la scheda energetica del tuo immobile. Poi apri "Campagne", scegli la campagna aperta, seleziona
+    il pacchetto ("Solo impianto" oppure "Impianto + batteria") e tocca "Aderisci". Puoi ritirare l'adesione
+    finché la campagna non è chiusa.
+
+- domanda: Come funziona un acquisto di gruppo?
+  risposta: >-
+    Molte famiglie dello stesso territorio aderiscono insieme a una campagna del Comune. Alla chiusura le
+    adesioni vengono raggruppate in lotti di abitazioni vicine, gli installatori presentano le offerte per ogni
+    lotto e ogni cittadino decide se accettare un'offerta del proprio lotto. Aderire non obbliga ad acquistare.
+
+- domanda: Quali incentivi esistono per il fotovoltaico?
+  risposta: >-
+    I principali sono la detrazione fiscale per i lavori sulla casa, il ritiro dedicato dell'energia immessa in
+    rete da parte del GSE, la partecipazione a una comunità energetica rinnovabile e, per le famiglie con ISEE
+    basso, il Reddito energetico. Gli incentivi a cui hai diritto sono indicati nella tua scheda energetica.
+
+- domanda: Che cos'è una comunità energetica rinnovabile (CER)?
+  risposta: >-
+    È un'associazione di cittadini, imprese ed enti locali che producono e condividono energia da fonti
+    rinnovabili nella stessa zona della rete elettrica. Sull'energia condivisa la comunità riceve un incentivo.
+    Si può partecipare anche senza installare un impianto.
+
+- domanda: Ho un ISEE basso. Posso avere l'impianto senza spendere?
+  risposta: >-
+    Esistono percorsi senza spesa: il Reddito energetico, gestito dal GSE, e l'ingresso come consumatore in una
+    comunità energetica. Indica la tua fascia ISEE nel profilo: la scheda energetica ti segnalerà i percorsi
+    adatti. Verifica sul sito del GSE se lo sportello del Reddito energetico è aperto.
+
+- domanda: Devo indicare per forza la fascia ISEE?
+  risposta: >-
+    No, è facoltativo. Puoi scegliere "Preferisco non indicarla" e aggiungerla in seguito dalla scheda "Profilo".
+    Senza fascia ISEE la scheda energetica non può segnalarti i percorsi senza spesa.
+
+- domanda: Serve un permesso per mettere i pannelli sul tetto?
+  risposta: >-
+    Per un impianto sul tetto di una casa di norma no: è un'attività libera, salvo vincoli paesaggistici o
+    edifici nei centri storici. In caso di dubbio chiedi all'ufficio tecnico del tuo Comune.
+
+- domanda: L'Assistente non risponde. Cosa posso fare?
+  risposta: >-
+    Puoi consultare queste domande frequenti e continuare a usare tutte le altre funzioni dell'app. Per domande
+    sulle campagne o sulle pratiche puoi contattare l'ufficio del tuo Comune o l'URP della Regione Campania.
