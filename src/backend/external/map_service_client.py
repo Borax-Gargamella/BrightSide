@@ -5,12 +5,15 @@ Usage policy: https://operations.osmfoundation.org/policies/nominatim/ (at most 
 per second, and a User-Agent that identifies the application).
 """
 
+import contextlib
 import json
 import logging
 import math
 import os
 import queue
 import re
+import socket
+import sys
 import threading
 import time
 from collections.abc import Callable
@@ -111,10 +114,11 @@ TOTAL_TIMEOUT_SECONDS = 20
 """Seconds after which the caller stops waiting for the answer, DNS lookup included.
 
 The request runs in the worker thread (`_Worker`), and the caller stops waiting after this
-limit. The worker reads the body one byte per read and closes the download once the limit has
-passed, so a server that sends a byte every few seconds cannot keep it busy. With
-`MAX_WAIT_SECONDS` before it, the answer comes within 5 + 20 = 25 s, inside the 30 s of
-`RNF_PE_1`.
+limit. At the same limit the worker drops the connection (`_RequestDeadline`), so a server
+that trickles its headers or its body cannot keep the one worker busy, and a DNS lookup that
+answers later never opens a connection. The worker also reads the body one byte per read and
+stops once the limit has passed. With `MAX_WAIT_SECONDS` before it, the answer comes within
+5 + 20 = 25 s, inside the 30 s of `RNF_PE_1`.
 """
 
 MAX_CALLS_IN_FLIGHT = 4
@@ -348,6 +352,89 @@ class _CancelledCallError(Exception):
     """The call was dropped before its request started: nothing was sent."""
 
 
+class _DeadlinePassedError(ConnectionError):
+    """The total deadline passed before the connection was opened: nothing was sent."""
+
+
+class _RequestDeadline:
+    """Closes the connection of the worker's request once `TOTAL_TIMEOUT_SECONDS` have passed.
+
+    `requests` limits each read to `TIMEOUT_SECONDS` but not the whole call, so a server
+    that sends a header byte every few seconds would keep `requests.get` busy for ever, and
+    with it the only worker. `requests` gives no access to its socket, so the worker registers
+    this object for its thread and `_audit_socket_connect` hands it the socket when the
+    connection opens. At the deadline a timer shuts the socket down, which makes the blocked
+    read fail at once. A connection that would open after the deadline, for example when a
+    stuck DNS lookup finally answers, is refused, so the request is never sent late.
+    """
+
+    def __init__(self) -> None:
+        """Create the deadline, not yet passed and with no connection yet."""
+        self._lock = threading.Lock()
+        self._passed = False
+        self._sockets: list[socket.socket] = []
+
+    def connecting(self, sock: socket.socket) -> None:
+        """Called from the audit hook, in the worker, right before the socket connects.
+
+        Raises:
+            _DeadlinePassedError: The deadline has passed: the connection must not open.
+        """
+        with self._lock:
+            if self._passed:
+                raise _DeadlinePassedError("Nominatim call went past the total deadline")
+            self._sockets.append(sock)
+
+    def expire(self) -> None:
+        """Called by the timer at the deadline: drop every connection of the request."""
+        with self._lock:
+            self._passed = True
+            sockets = list(self._sockets)
+        for sock in sockets:
+            with contextlib.suppress(OSError):  # already closed, or never connected
+                sock.shutdown(socket.SHUT_RDWR)
+
+
+_request_deadline = threading.local()
+"""`_RequestDeadline` of the request the current thread is sending, if any."""
+
+
+def _audit_socket_connect(event: str, args: tuple) -> None:
+    """Audit hook (`sys.addaudithook`) that hands the worker's sockets to its deadline.
+
+    Python calls it for every audit event of the process, so it returns at once unless the
+    event is `socket.connect` in a thread that is sending a Nominatim request.
+    """
+    if event != "socket.connect":
+        return
+    deadline = getattr(_request_deadline, "current", None)
+    if deadline is not None:
+        deadline.connecting(args[0])
+
+
+sys.addaudithook(_audit_socket_connect)  # once, at import; audit hooks cannot be removed
+
+
+def _send_within_deadline(call: "_Call") -> "_Reply":
+    """Run `_download` for the call with its connection dropped at the total deadline.
+
+    Raises:
+        RuntimeError: The timer cannot be started; nothing is sent.
+        requests.RequestException: The request failed or went past the deadline.
+    """
+    started = _now()
+    deadline = _RequestDeadline()
+    timer = threading.Timer(TOTAL_TIMEOUT_SECONDS, deadline.expire)
+    timer.daemon = True
+    timer.start()
+    _request_deadline.current = deadline
+    try:
+        return _download(call.get, call.params, call.headers, started, call.url)
+    finally:
+        _request_deadline.current = None
+        timer.cancel()
+
+
 def _download(get, params: dict, headers: dict, started: float, url: str = SEARCH_URL) -> _Reply:
     """Send the Nominatim request and read the whole body, within the total deadline.
 
@@ -399,8 +486,10 @@ def _run_call(call: _Call) -> None:
 
     The worker checks the call twice before sending: after the rate wait and right before
     `requests.get` (`_Call.begin`). A call its caller has given up on, or whose 5 s have
-    passed, is dropped and nothing is sent. The limiter is told when the request starts and
-    again when it ends, so the next request starts at least `MIN_INTERVAL_SECONDS` after both.
+    passed, is dropped and nothing is sent. The connection is dropped at
+    `TOTAL_TIMEOUT_SECONDS` (`_send_within_deadline`). The limiter is told when the request
+    starts and again when it ends, so the next request starts at least `MIN_INTERVAL_SECONDS`
+    after both.
     """
     limiter = call.limiter
     try:
@@ -413,7 +502,7 @@ def _run_call(call: _Call) -> None:
             raise _CancelledCallError
         limiter.record_start()
         try:
-            reply = _download(call.get, call.params, call.headers, _now(), call.url)
+            reply = _send_within_deadline(call)
         finally:
             limiter.record_start()  # the next request waits one interval after this one ends
         call.result.set_result(reply)
@@ -564,7 +653,7 @@ class MapServiceClient(MapServiceClientInterface):
         try:
             reply = call.result.result(timeout=TOTAL_TIMEOUT_SECONDS)
         except TimeoutError:
-            # The worker finishes the request on its own; the next one still waits for it.
+            # The worker drops the connection at the same deadline, then goes on with the queue.
             logger.warning("Map service did not answer within %s s", TOTAL_TIMEOUT_SECONDS)
             raise ExternalServiceError(SERVICE_NAME, UNAVAILABLE_MESSAGE) from None
         except Exception as error:  # any failure of the call's thread, requests or not

@@ -184,7 +184,16 @@ def test_trickling_headers_answer_at_the_deadline(slots, local_nominatim):
     assert timed_failure() < TOTAL + 0.5
 
 
-def test_dns_stall_drops_the_queued_calls_and_sends_only_the_stuck_one(slots, monkeypatch):
+def test_trickling_headers_free_the_worker_at_the_deadline(slots, local_nominatim):
+    local_nominatim(TricklingHeadersNominatim)  # would keep the headers coming for 20 s
+
+    assert timed_failure() < TOTAL + 0.5
+    # The worker drops the connection at the deadline, so the next calls can be sent.
+    assert wait_for_free_slots(slots, 2, TOTAL) == 2
+    assert timed_failure() < TOTAL + 0.5  # sent and cut again, not stuck in the queue
+
+
+def test_dns_stall_drops_the_queued_calls_and_sends_nothing_late(slots, monkeypatch):
     monkeypatch.setattr(map_service_client, "MAX_WAIT_SECONDS", 0.5)
     CountingNominatim.paths = []
     server = ThreadingHTTPServer(("127.0.0.1", 0), CountingNominatim)
@@ -216,7 +225,9 @@ def test_dns_stall_drops_the_queued_calls_and_sends_only_the_stuck_one(slots, mo
         assert wait_for_free_slots(slots, 2, READ + 3) == 2
         time.sleep(0.2)
         assert lookups == ["nominatim.invalid"]  # the dropped call never looked up or sent
-        assert len(CountingNominatim.paths) == 1  # only the stuck request reached the server
+        # The lookup answered after the deadline: the connection was refused, so not even
+        # the stuck request reached the server.
+        assert CountingNominatim.paths == []
     finally:
         release_dns.set()
         server.shutdown()

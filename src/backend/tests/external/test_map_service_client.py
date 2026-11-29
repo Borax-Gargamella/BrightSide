@@ -652,3 +652,41 @@ def test_next_request_waits_one_interval_after_the_previous_one_ends(mocker, clo
 
     assert clock.sleeps == [pytest.approx(1.0)]  # counted from the end, not the start
     assert clock.now == pytest.approx(ended + 1.0 + 3.0)
+
+
+def test_deadline_shuts_down_the_connection_and_refuses_a_later_one(mocker):
+    deadline = map_service_client._RequestDeadline()
+    sock = mocker.Mock()
+    deadline.connecting(sock)
+
+    deadline.expire()
+
+    sock.shutdown.assert_called_once_with(map_service_client.socket.SHUT_RDWR)
+    with pytest.raises(map_service_client._DeadlinePassedError):
+        deadline.connecting(mocker.Mock())  # a lookup that answered after the deadline
+
+
+def test_deadline_ignores_a_socket_already_closed(mocker):
+    deadline = map_service_client._RequestDeadline()
+    sock = mocker.Mock()
+    sock.shutdown.side_effect = OSError("closed")
+    deadline.connecting(sock)
+
+    deadline.expire()  # no error
+
+
+def test_audit_hook_hands_sockets_only_to_a_thread_sending_a_request(mocker):
+    deadline = mocker.Mock()
+    sock = object()
+
+    map_service_client._audit_socket_connect("socket.connect", (sock, ("127.0.0.1", 80)))
+    deadline.connecting.assert_not_called()  # this thread is not sending a request
+
+    map_service_client._request_deadline.current = deadline
+    try:
+        map_service_client._audit_socket_connect("open", ("file", "r", 0))
+        map_service_client._audit_socket_connect("socket.connect", (sock, ("127.0.0.1", 80)))
+    finally:
+        map_service_client._request_deadline.current = None
+
+    deadline.connecting.assert_called_once_with(sock)
