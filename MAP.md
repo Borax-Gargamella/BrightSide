@@ -79,7 +79,7 @@ Not in this repository: drafts, Word files, management working documents, person
 | `src/backend/tests/` | pytest tests, mirroring the package structure |
 | `src/app/` | Flutter project: Android app for citizens |
 | `src/webapp/` | Flutter Web project: web app for municipalities, installers, regions and admins |
-| `src/shared/` | Flutter package `brightside_core`, shared by the app and the web app: API client, session (`docs/conventions.md` 5.1) |
+| `src/shared/` | Flutter package `brightside_core`, shared by the app and the web app: API client, session, map widget (`docs/conventions.md` 5.1) |
 | `src/knowledge_base/` | Assistant's knowledge base: source content and indexing scripts |
 
 Code shared between app and web app (models, API client, login, map) goes in `src/shared/`.
