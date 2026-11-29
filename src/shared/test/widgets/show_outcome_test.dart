@@ -53,12 +53,35 @@ void main() {
   });
 
   testWidgets('replaces the SnackBar already on screen', (tester) async {
-    await tester.pumpWidget(_app('Offerta presentata con successo'));
+    const first = 'Offerta presentata con successo';
+    const second = 'Campagna creata con successo';
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => Column(
+              children: [
+                TextButton(
+                  onPressed: () => showOutcome(context, first),
+                  child: const Text('prima'),
+                ),
+                TextButton(
+                  onPressed: () => showOutcome(context, second),
+                  child: const Text('seconda'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
 
-    await _tap(tester);
-    await _tap(tester);
+    await tester.tap(find.text('prima'));
+    await tester.pump();
+    await tester.tap(find.text('seconda'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(SnackBar), findsOneWidget);
+    expect(find.text(second), findsOneWidget);
+    expect(find.text(first), findsNothing);
   });
 }
