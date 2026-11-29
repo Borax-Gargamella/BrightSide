@@ -7,6 +7,7 @@ Code shared by the citizens' app (`src/app/`) and the web app (`src/webapp/`):
 | `lib/api/api_client.dart` | `ApiClient`: calls the REST API and turns every error into an `ApiException` |
 | `lib/api/api_exception.dart` | `ApiException(code, message, fields)`, the error body of `docs/conventions.md` section 4.1 |
 | `lib/auth/session.dart` | `Session`: token and role of the logged-in user, kept with `shared_preferences` |
+| `lib/widgets/map_widget.dart` | `MapWidget` and `MapPoint`: OpenStreetMap map with markers, attribution and an error message when the tiles do not load (`flutter_map`) |
 
 Import everything with `import 'package:brightside_core/brightside_core.dart';`.
 The app and the web app depend on it with a path dependency:
