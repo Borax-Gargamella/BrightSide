@@ -1,5 +1,5 @@
 name: brightside_core
-description: "Code shared by the BrightSide app and web app: API client and session."
+description: "Code shared by the BrightSide app and web app: API client, session and map."
 version: 0.0.1
 publish_to: none
 
@@ -12,7 +12,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_map: ^8.3.2
   http: ^1.6.0
+  latlong2: ^0.10.1
   material_ui: ^1.11.1
   shared_preferences: ^2.5.6
 

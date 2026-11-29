@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icon of the Android 12+ splash screen: the logo inside the 192 dp safe circle
+     of the 288 dp canvas. The image has a night variant with the white ribbon. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/splash_logo_image"
+    android:inset="22%" />
