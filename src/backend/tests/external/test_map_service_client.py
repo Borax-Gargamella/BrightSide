@@ -2,6 +2,7 @@
 
 import json
 import logging
+import math
 import threading
 import time
 
@@ -59,6 +60,14 @@ def clock(monkeypatch):
     )
     monkeypatch.setattr(map_service_client, "_rate_limiter", limiter)
     return fake
+
+
+@pytest.fixture(autouse=True)
+def worker(monkeypatch):
+    """Give every test its own worker, so that a request left hanging cannot delay the next."""
+    fresh = map_service_client._Worker()
+    monkeypatch.setattr(map_service_client, "_worker", fresh)
+    return fresh
 
 
 def nominatim_response(mocker, status_code=200, body=CICCIANO):
@@ -394,65 +403,6 @@ def test_call_is_refused_at_once_when_every_slot_is_taken(requests_get, clock, m
     assert limiter._next_free == clock.now + 3.0  # and nothing booked
 
 
-def test_call_is_refused_when_its_turn_would_come_too_late(requests_get, monkeypatch):
-    monkeypatch.setattr(map_service_client, "ADMISSION_WAIT_SECONDS", 0.1)
-    slots = threading.BoundedSemaphore(2)
-    monkeypatch.setattr(map_service_client, "_calls_in_flight", slots)
-    admission = threading.Lock()
-    monkeypatch.setattr(map_service_client, "_admission", admission)
-    admission.acquire()  # another caller holds the turn
-    try:
-        with pytest.raises(ExternalServiceError):
-            geocode()
-    finally:
-        admission.release()
-
-    requests_get.assert_not_called()
-    assert slots.acquire(blocking=False) and slots.acquire(blocking=False)  # slot given back
-
-
-def test_finished_call_gives_its_slot_back_once():
-    slots = threading.BoundedSemaphore(1)
-    slots.acquire()
-    call = map_service_client._Call(slots)
-
-    call.finish()
-    call.abandon()  # too late: nothing more to give back
-
-    assert slots.acquire(blocking=False)
-    assert not slots.acquire(blocking=False)
-
-
-def test_abandoned_call_gives_its_slot_back_at_once_and_its_place_when_it_ends(monkeypatch):
-    places = threading.BoundedSemaphore(1)
-    monkeypatch.setattr(map_service_client, "_abandoned_calls", places)
-    slots = threading.BoundedSemaphore(1)
-    slots.acquire()
-    call = map_service_client._Call(slots)
-
-    call.abandon()
-    assert slots.acquire(blocking=False)  # back at the deadline
-    assert not places.acquire(blocking=False)  # the running thread holds the place
-
-    call.finish()
-    assert places.acquire(blocking=False)
-
-
-def test_abandoned_call_keeps_its_slot_when_no_place_is_free(monkeypatch):
-    places = threading.BoundedSemaphore(1)
-    places.acquire()
-    monkeypatch.setattr(map_service_client, "_abandoned_calls", places)
-    slots = threading.BoundedSemaphore(1)
-    slots.acquire()
-    call = map_service_client._Call(slots)
-
-    call.abandon()
-    assert not slots.acquire(blocking=False)
-
-    call.finish()
-    assert slots.acquire(blocking=False)
-
-
 def test_second_caller_starts_after_a_first_caller_held_before_its_request(mocker, monkeypatch):
     interval = 0.2
     first_waiting = threading.Event()
@@ -498,14 +448,97 @@ def test_second_caller_starts_after_a_first_caller_held_before_its_request(mocke
     assert starts[1][1] - starts[0][1] >= interval - 0.035  # Windows clock ticks are 15.6 ms
 
 
-def test_thread_start_failure_gives_back_the_slot_and_the_booking(
-    mocker, requests_get, clock, monkeypatch
+def make_call(get=None, slots=None, start_deadline=math.inf):
+    """A `_Call` built as `_start_call` builds it, with its own slots."""
+    if slots is None:
+        slots = threading.BoundedSemaphore(1)
+        slots.acquire()
+    return map_service_client._Call(
+        {"q": "Via Roma 10, Cicciano"},
+        {},
+        get=get,
+        url=SEARCH_URL,
+        limiter=map_service_client._rate_limiter,
+        slots=slots,
+        start_deadline=start_deadline,
+    )
+
+
+def wait_until(condition, limit=5.0):
+    deadline = time.monotonic() + limit
+    while not condition() and time.monotonic() < deadline:
+        time.sleep(0.01)
+    return condition()
+
+
+def test_call_queued_behind_a_stuck_request_fails_at_the_deadline_and_sends_nothing(
+    mocker, monkeypatch
 ):
+    monkeypatch.setattr(map_service_client, "MAX_WAIT_SECONDS", 0.3)
+    monkeypatch.setattr(map_service_client, "TOTAL_TIMEOUT_SECONDS", 0.2)
     slots = threading.BoundedSemaphore(2)
     monkeypatch.setattr(map_service_client, "_calls_in_flight", slots)
+    release = threading.Event()
+    sent = []
+
+    def get(url, params, **kwargs):
+        sent.append(params["q"])
+        assert release.wait(5)  # the first request hangs, as in a stuck DNS lookup
+        return nominatim_response(mocker)
+
+    mocker.patch("external.map_service_client.requests.get", side_effect=get)
+
+    with pytest.raises(ExternalServiceError):
+        geocode()  # its request started, then its caller stopped waiting
+    started = time.monotonic()
+    with pytest.raises(ExternalServiceError) as error:
+        geocode()  # queued behind the stuck request
+    waited = time.monotonic() - started
+
+    assert error.value.message == UNAVAILABLE_MESSAGE
+    assert 0.25 <= waited < 1.0
+    release.set()
+    assert wait_until(lambda: slots._value == 2)  # both slots back once the worker is free
+    assert sent == ["Via Roma 10, Cicciano"]  # the dropped call never sent its request
+
+
+def test_finished_call_gives_its_slot_back_once(mocker):
+    slots = threading.BoundedSemaphore(1)
+    slots.acquire()
+    call = make_call(get=mocker.Mock(return_value=nominatim_response(mocker)), slots=slots)
+
+    map_service_client._run_call(call)
+
+    assert call.result.result(0).status_code == 200
+    assert slots.acquire(blocking=False)
+    slots.release()
+    with pytest.raises(ValueError):
+        slots.release()  # BoundedSemaphore: a second release would be one too many
+
+
+def test_dropped_call_sends_nothing_gives_its_slot_back_and_keeps_the_rate(mocker, clock):
+    get = mocker.Mock()
+    slots = threading.BoundedSemaphore(1)
+    slots.acquire()
+    call = make_call(get=get, slots=slots)
     limiter = map_service_client._rate_limiter
-    limiter._next_free = clock.now + 0.5  # the call books the slot after this one
-    booked_before = limiter._next_free
+    next_free = limiter._next_free
+    assert call.cancel()
+
+    map_service_client._run_call(call)
+
+    get.assert_not_called()
+    with pytest.raises(map_service_client._CancelledCallError):
+        call.result.result(0)
+    assert call.request_started.is_set()  # the caller is never left waiting
+    assert slots.acquire(blocking=False)
+    assert limiter._next_free == next_free
+    assert clock.sleeps == []
+
+
+def test_worker_start_failure_gives_back_the_slot(mocker, requests_get, monkeypatch):
+    slots = threading.BoundedSemaphore(2)
+    monkeypatch.setattr(map_service_client, "_calls_in_flight", slots)
     mocker.patch(
         "external.map_service_client.threading.Thread.start",
         side_effect=RuntimeError("can't start new thread"),
@@ -516,18 +549,17 @@ def test_thread_start_failure_gives_back_the_slot_and_the_booking(
 
     assert error.value.message == UNAVAILABLE_MESSAGE
     requests_get.assert_not_called()
-    assert limiter._next_free == booked_before  # booking given back
     assert slots.acquire(blocking=False) and slots.acquire(blocking=False)  # slot given back
 
 
-def test_request_not_started_in_time_is_refused_sends_nothing_and_gives_everything_back(
+def test_request_not_started_in_time_is_refused_and_never_sent_later(
     requests_get, clock, monkeypatch
 ):
     monkeypatch.setattr(map_service_client, "MAX_WAIT_SECONDS", 0.2)
     slots = threading.BoundedSemaphore(1)
     monkeypatch.setattr(map_service_client, "_calls_in_flight", slots)
     limiter = map_service_client._rate_limiter
-    booked_before = limiter._next_free
+    next_free = limiter._next_free
     real_start = threading.Thread.start
     held = []
     monkeypatch.setattr(threading.Thread, "start", lambda thread: held.append(thread))
@@ -536,24 +568,18 @@ def test_request_not_started_in_time_is_refused_sends_nothing_and_gives_everythi
         geocode()
 
     assert error.value.message == UNAVAILABLE_MESSAGE
-    assert limiter._next_free == booked_before  # booking given back
-    assert not slots.acquire(blocking=False)  # the thread still owns the slot
-    monkeypatch.undo()
+    assert not slots.acquire(blocking=False)  # the queued call still owns the slot
+    monkeypatch.setattr(threading.Thread, "start", real_start)
 
-    real_start(held[0])  # the thread finally runs: it must not send the request
-    held[0].join(5)
+    real_start(held[0])  # the worker finally runs: it must drop the expired call
+    assert wait_until(lambda: slots._value == 1)
 
     requests_get.assert_not_called()
-    assert slots.acquire(blocking=False)  # given back once, by the thread
-    slots.release()
-    with pytest.raises(ValueError):
-        slots.release()  # BoundedSemaphore: a second release would be one too many
+    assert limiter._next_free == next_free  # nothing booked for the dropped call
 
 
 def test_cancel_after_the_request_began_changes_nothing():
-    slots = threading.BoundedSemaphore(1)
-    slots.acquire()
-    call = map_service_client._Call(slots)
+    call = make_call()
 
     assert call.begin()
     assert not call.cancel()
@@ -561,9 +587,7 @@ def test_cancel_after_the_request_began_changes_nothing():
 
 
 def test_cancelled_call_cannot_begin():
-    slots = threading.BoundedSemaphore(1)
-    slots.acquire()
-    call = map_service_client._Call(slots)
+    call = make_call()
 
     assert call.cancel()
     assert not call.begin()
@@ -581,14 +605,16 @@ def test_cancel_booking_keeps_a_slot_moved_by_a_started_request(clock):
     assert limiter._next_free == moved
 
 
-def test_call_that_began_too_late_is_cancelled_and_sends_nothing():
+def test_call_that_began_too_late_is_cancelled_and_sends_nothing(mocker):
+    get = mocker.Mock()
     slots = threading.BoundedSemaphore(1)
     slots.acquire()
-    call = map_service_client._Call(slots, start_deadline=time.monotonic() - 1)
+    call = make_call(get=get, slots=slots, start_deadline=time.monotonic() - 1)
 
     assert call.begin() is False
     assert call.cancel() is True  # still cancelled: the caller refuses the call
-    call.finish()
+    map_service_client._run_call(call)
+    get.assert_not_called()
     assert slots.acquire(blocking=False)
 
 
@@ -607,6 +633,22 @@ def test_rate_sleep_past_the_start_deadline_refuses_and_gives_back_the_booking(
     with pytest.raises(ExternalServiceError):
         geocode()
 
+    assert wait_until(lambda: slots._value == 1)  # slot given back by the worker
     requests_get.assert_not_called()
     assert limiter._next_free == booked_before  # booking given back
-    assert slots.acquire(blocking=False)  # slot given back
+
+
+def test_next_request_waits_one_interval_after_the_previous_one_ends(mocker, clock):
+    def slow_get(*args, **kwargs):
+        clock.now += 3.0  # the answer takes 3 s
+        return nominatim_response(mocker)
+
+    mocker.patch("external.map_service_client.requests.get", side_effect=slow_get)
+
+    geocode()
+    ended = clock.now
+    clock.sleeps.clear()
+    geocode()
+
+    assert clock.sleeps == [pytest.approx(1.0)]  # counted from the end, not the start
+    assert clock.now == pytest.approx(ended + 1.0 + 3.0)

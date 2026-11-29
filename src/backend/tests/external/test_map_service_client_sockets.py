@@ -24,6 +24,8 @@ def fast_limits(monkeypatch):
     monkeypatch.setattr(map_service_client, "TOTAL_TIMEOUT_SECONDS", TOTAL)
     monkeypatch.setattr(map_service_client, "TIMEOUT_SECONDS", READ)
     monkeypatch.setattr(map_service_client, "_rate_limiter", map_service_client._RateLimiter(0, 5))
+    # Its own worker: a request left hanging by one test cannot delay the next one.
+    monkeypatch.setattr(map_service_client, "_worker", map_service_client._Worker())
     # requests honours the proxy variables: the calls must stay on 127.0.0.1.
     for name in PROXY_VARIABLES:
         monkeypatch.delenv(name, raising=False)
@@ -117,6 +119,24 @@ class FoundNominatim(BaseHTTPRequestHandler):
         pass
 
 
+class CountingNominatim(BaseHTTPRequestHandler):
+    """Answers like Nominatim with one match, and records every request it received."""
+
+    paths = []
+
+    def do_GET(self):  # noqa: N802 (name required by BaseHTTPRequestHandler)
+        type(self).paths.append(self.path)
+        body = json.dumps([{"lat": "40.9584", "lon": "14.5402"}]).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *args):
+        pass
+
+
 @pytest.fixture
 def local_nominatim(monkeypatch):
     servers = []
@@ -146,7 +166,7 @@ def test_silent_server_answers_at_the_deadline_and_frees_the_slot(slots, local_n
     local_nominatim(SilentNominatim)
 
     assert timed_failure() < TOTAL + 0.5
-    # The thread ends at the read timeout and gives its slot back.
+    # The worker ends the request at the read timeout and gives its slot back.
     assert wait_for_free_slots(slots, 2, READ + 2) == 2
 
 
@@ -154,7 +174,7 @@ def test_trickling_body_is_cut_at_the_deadline_and_frees_the_slot(slots, local_n
     local_nominatim(TricklingBodyNominatim)
 
     assert timed_failure() < TOTAL + 0.5
-    # The thread stops reading soon after the deadline, although bytes keep coming.
+    # The worker stops reading soon after the deadline, although bytes keep coming.
     assert wait_for_free_slots(slots, 2, TOTAL + 1) == 2
 
 
@@ -164,34 +184,43 @@ def test_trickling_headers_answer_at_the_deadline(slots, local_nominatim):
     assert timed_failure() < TOTAL + 0.5
 
 
-def test_dns_stall_frees_slots_at_the_deadline_until_abandoned_threads_are_too_many(
-    slots, monkeypatch
-):
-    places = threading.BoundedSemaphore(1)
-    monkeypatch.setattr(map_service_client, "_abandoned_calls", places)
+def test_dns_stall_drops_the_queued_calls_and_sends_only_the_stuck_one(slots, monkeypatch):
+    monkeypatch.setattr(map_service_client, "MAX_WAIT_SECONDS", 0.5)
+    CountingNominatim.paths = []
+    server = ThreadingHTTPServer(("127.0.0.1", 0), CountingNominatim)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
     release_dns = threading.Event()
     real_getaddrinfo = socket.getaddrinfo
+    lookups = []
 
-    def stalled_getaddrinfo(*args, **kwargs):
+    def stalled_getaddrinfo(host, port, *args, **kwargs):
+        if host != "nominatim.invalid":
+            return real_getaddrinfo(host, port, *args, **kwargs)
+        lookups.append(host)
         release_dns.wait(10)
-        return real_getaddrinfo("127.0.0.1", *args[1:], **kwargs)
+        return real_getaddrinfo("127.0.0.1", port, *args, **kwargs)
 
     monkeypatch.setattr(socket, "getaddrinfo", stalled_getaddrinfo)
-    monkeypatch.setattr(map_service_client, "SEARCH_URL", "http://nominatim.invalid/search")
+    monkeypatch.setattr(
+        map_service_client, "SEARCH_URL", f"http://nominatim.invalid:{server.server_port}/search"
+    )
+    try:
+        # Its request started and hangs in the lookup: the caller stops at the deadline.
+        assert timed_failure() < TOTAL + 0.5
+        # Queued behind it: refused at the longest wait, its slot kept until the worker drops it.
+        assert timed_failure() < 0.5 + 0.5
+        assert free_slots(slots) == 0
+        assert timed_failure() < 0.3  # every slot taken: refused at once
 
-    # Abandoned at the deadline: its slot comes back, its thread takes the abandoned place.
-    assert timed_failure() < TOTAL + 0.5
-    assert free_slots(slots) == 2
-    assert free_slots(places) == 0
-    # No abandoned place left: these two keep their slots until their threads end.
-    assert timed_failure() < TOTAL + 0.5
-    assert timed_failure() < TOTAL + 0.5
-    assert free_slots(slots) == 0
-    assert timed_failure() < 0.3  # every slot taken: refused at once
-
-    release_dns.set()
-    assert wait_for_free_slots(slots, 2, READ + 3) == 2
-    assert wait_for_free_slots(places, 1, READ + 3) == 1
+        release_dns.set()
+        assert wait_for_free_slots(slots, 2, READ + 3) == 2
+        time.sleep(0.2)
+        assert lookups == ["nominatim.invalid"]  # the dropped call never looked up or sent
+        assert len(CountingNominatim.paths) == 1  # only the stuck request reached the server
+    finally:
+        release_dns.set()
+        server.shutdown()
+        server.server_close()
 
 
 def test_real_answer_is_parsed_and_the_user_agent_is_sent(slots, local_nominatim):
