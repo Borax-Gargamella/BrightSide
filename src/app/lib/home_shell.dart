@@ -1,10 +1,10 @@
+import 'package:brightside_core/brightside_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'assistant/assistant_access_button.dart';
 import 'citizen/campaigns_view.dart';
 import 'citizen/home_view.dart';
 import 'citizen/my_properties_view.dart';
-import 'theme.dart';
 import 'user/profile_view.dart';
 
 /// Tabs of the bottom navigation, in display order (UI spec, pages 4-8).
@@ -36,10 +36,22 @@ enum HomeTab {
 /// Screens pushed on top of this one must show [AssistantAccessButton] too
 /// (UC_AI_1: the button is on every screen).
 class HomeShell extends StatefulWidget {
-  const HomeShell({super.key, this.initialTab = HomeTab.home});
+  const HomeShell({
+    super.key,
+    this.initialTab = HomeTab.home,
+    this.userGui,
+    this.onLogout,
+  });
 
   /// Tab selected when the screen opens.
   final HomeTab initialTab;
+
+  /// Reads the citizen's data for the card of the "Profilo" page.
+  final UserGUI? userGui;
+
+  /// Logs out and leaves the shell; when given, the citizen's card of the
+  /// "Profilo" page has the exit door at the top right (RF_GU_4).
+  final Future<void> Function()? onLogout;
 
   /// Key of the bottom navigation, used by the tests.
   static const Key tabBarKey = ValueKey<String>('bottom-tab-bar');
@@ -54,11 +66,11 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   late HomeTab _tab = widget.initialTab;
 
-  static const List<Widget> _pages = <Widget>[
-    HomeView(),
-    MyPropertiesView(),
-    CampaignsView(),
-    ProfileView(),
+  late final List<Widget> _pages = <Widget>[
+    const HomeView(),
+    const MyPropertiesView(),
+    const CampaignsView(),
+    ProfileView(userGui: widget.userGui, onLogout: widget.onLogout),
   ];
 
   @override

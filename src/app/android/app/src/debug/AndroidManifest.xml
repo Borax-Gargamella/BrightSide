@@ -4,4 +4,7 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Debug builds only: lets the emulator reach a backend on this computer
+         over plain HTTP (API_BASE_URL=http://10.0.2.2:5000, see the README). -->
+    <application android:usesCleartextTraffic="true"/>
 </manifest>

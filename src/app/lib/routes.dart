@@ -14,4 +14,10 @@ abstract final class Routes {
 
   /// "Profilo" tab.
   static const String profile = '/profile';
+
+  /// Login page, the first page when nobody is logged in (RF_GU_1).
+  static const String login = '/login';
+
+  /// "Arrivederci!" page, shown after the logout (RF_GU_4).
+  static const String goodbye = '/goodbye';
 }

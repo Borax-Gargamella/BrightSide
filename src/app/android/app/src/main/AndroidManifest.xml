@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Calls to the BrightSide REST API (issue #12). -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="BrightSide"
         android:name="${applicationName}"
