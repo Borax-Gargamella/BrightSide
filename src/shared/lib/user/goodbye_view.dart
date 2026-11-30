@@ -96,8 +96,7 @@ class GoodbyeView extends StatelessWidget {
           ),
         ),
         Padding(
-          // Above the "Assistente" button of the app, which sits bottom right.
-          padding: EdgeInsets.fromLTRB(24, 16, 24, wide ? 48 : 104),
+          padding: EdgeInsets.fromLTRB(24, 16, 24, wide ? 48 : 24),
           child: SizedBox(
             width: wide ? 516 : double.infinity,
             child: FilledButton(

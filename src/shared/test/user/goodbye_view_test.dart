@@ -33,6 +33,20 @@ void main() {
     });
   }
 
+  testWidgets(
+    'RF_GU_4 on the phone the Accedi button is 24 px from the bottom',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(MaterialApp(home: GoodbyeView(onLogin: () {})));
+
+      // No space is kept for the "Assistente" button, absent before the login.
+      final Finder button = find.widgetWithText(FilledButton, 'Accedi');
+      expect(tester.getBottomLeft(button).dy, 844 - 24);
+    },
+  );
+
   testWidgets('RF_GU_4 logout button shows progress, then runs once', (
     tester,
   ) async {
