@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../api/api_client.dart';
 import '../api/api_exception.dart';
 import '../theme/brightside_theme.dart';
 import '../widgets/show_outcome.dart';
@@ -136,6 +137,10 @@ class _LoginViewState extends State<LoginView> {
         email: error.fields.contains('username'),
         password: error.fields.contains('password'),
       );
+    } catch (_) {
+      // Any other failure, such as the device storage while saving the
+      // session: the page must not stay on the spinner (RNF_US_1).
+      _showError(ApiClient.systemErrorMessage);
     }
   }
 

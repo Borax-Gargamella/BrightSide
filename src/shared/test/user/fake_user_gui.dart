@@ -13,6 +13,10 @@ class FakeUserGui extends UserGUI {
   /// Error thrown by [login] instead of returning [role].
   ApiException? error;
 
+  /// Error that is not an [ApiException], such as one of the device storage,
+  /// thrown by [login] when set.
+  Object? otherError;
+
   /// When set, [login] waits for it, so that a test can see the loading state.
   Completer<void>? pending;
 
@@ -29,6 +33,10 @@ class FakeUserGui extends UserGUI {
     final ApiException? failure = error;
     if (failure != null) {
       throw failure;
+    }
+    final Object? other = otherError;
+    if (other != null) {
+      throw other;
     }
     return role;
   }

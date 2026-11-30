@@ -169,6 +169,37 @@ void main() {
     expect(find.text(LoginView.submitLabel), findsOneWidget);
   });
 
+  testWidgets('RF_GU_1 any other error stops the loading state and shows '
+      'the system error', (tester) async {
+    final FakeUserGui gui = FakeUserGui()
+      ..otherError = StateError('device storage not available');
+    var logins = 0;
+    tester.view.physicalSize = phone;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LoginView(
+          allowedRoles: const <String>{'CITIZEN'},
+          userGui: gui,
+          onLogin: () => logins++,
+        ),
+      ),
+    );
+
+    await fillIn(tester);
+    await submit(tester);
+    await tester.pumpAndSettle();
+
+    final FilledButton button = tester.widget<FilledButton>(
+      find.byKey(LoginView.submitKey),
+    );
+    expect(button.onPressed, isNotNull);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.text(ApiClient.systemErrorMessage), findsOneWidget);
+    expect(logins, 0);
+  });
+
   testWidgets('RF_GU_1 invalid fields from the API are highlighted', (
     tester,
   ) async {
