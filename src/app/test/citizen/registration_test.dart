@@ -1,6 +1,7 @@
 import 'package:brightside_app/citizen/citizen_gui.dart';
 import 'package:brightside_app/citizen/registration_view.dart';
 import 'package:brightside_app/main.dart';
+import 'package:brightside_app/routes.dart';
 import 'package:brightside_app/user/profile_view.dart';
 import 'package:brightside_core/brightside_core.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -82,6 +83,15 @@ class FakeUserGui extends UserGUI {
       );
 
   final String? iseeBand;
+  int logouts = 0;
+
+  @override
+  Future<void> logout() async {
+    logouts++;
+    session
+      ..token = null
+      ..role = null;
+  }
 
   @override
   Future<UserProfile> me() async => UserProfile(
@@ -395,6 +405,39 @@ void main() {
 
     expect(find.text('Fascia: Preferisco non indicarla'), findsOneWidget);
     expect(find.text(ApiClient.networkErrorMessage), findsOneWidget);
+  });
+
+  testWidgets('RF_GCI_3 an expired session on "AGGIORNA" clears the session '
+      'and opens the login page with its message', (tester) async {
+    await usePhone(tester);
+    const String expired = "Sessione scaduta, effettuare di nuovo l'accesso";
+    final FakeUserGui user = FakeUserGui();
+    final FakeCitizenGui citizen = FakeCitizenGui()
+      ..error = const ApiException(ApiClient.unauthorizedCode, expired);
+    await tester.pumpWidget(
+      MaterialApp(
+        routes: <String, WidgetBuilder>{
+          Routes.login: (_) => const Scaffold(body: Text('login page')),
+        },
+        home: Scaffold(
+          body: ProfileView(userGui: user, citizenGui: citizen),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('AGGIORNA'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('fino a 9.530 €'));
+    await tester.pumpAndSettle();
+
+    expect(user.logouts, 1);
+    expect(user.session.isLoggedIn, isFalse);
+    expect(find.byType(ProfileView), findsNothing);
+    expect(find.text('login page'), findsOneWidget);
+    expect(find.text(expired), findsOneWidget);
+    final NavigatorState navigator = tester.state(find.byType(Navigator));
+    expect(navigator.canPop(), isFalse);
   });
 
   test('RF_GCI_12 CitizenGUI.register posts the form in camelCase', () async {

@@ -236,6 +236,7 @@ class _ProfileCardsState extends State<_ProfileCards> {
                       key: ProfileView.iseeCardKey,
                       citizenGui: citizenGui,
                       initialBand: profile.iseeBand,
+                      onSessionExpired: _backToLogin,
                     ),
                   );
                 },
@@ -342,10 +343,19 @@ class _LogoutDoorState extends State<_LogoutDoor> {
 /// Card 2 of the UI spec, page 9: "Situazione economica" with the ISEE band
 /// and "Aggiorna" (RF_GCI_3). The "ISEE valido" badge of the UI spec is not
 /// shown: the backend does not keep when the ISEE expires.
+///
+/// A 401 on "Aggiorna" calls [onSessionExpired], like the identity card:
+/// the session is cleared and the login page opens with the message.
 class _IseeCard extends StatefulWidget {
-  const _IseeCard({super.key, required this.citizenGui, this.initialBand});
+  const _IseeCard({
+    super.key,
+    required this.citizenGui,
+    required this.onSessionExpired,
+    this.initialBand,
+  });
 
   final CitizenGUI citizenGui;
+  final Future<void> Function(String message) onSessionExpired;
   final String? initialBand;
 
   @override
@@ -387,7 +397,9 @@ class _IseeCardState extends State<_IseeCard> {
       setState(() => _band = saved);
       showOutcome(context, ProfileView.bandUpdatedMessage);
     } on ApiException catch (error) {
-      if (mounted) {
+      if (error.code == ApiClient.unauthorizedCode) {
+        await widget.onSessionExpired(error.message);
+      } else if (mounted) {
         showOutcome(context, error.message, isError: true);
       }
     } finally {
