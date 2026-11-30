@@ -260,4 +260,35 @@ void main() {
       ),
     );
   });
+
+  for (final MapEntry<String, Map<String, Object?>> answer
+      in <String, Map<String, Object?>>{
+        'without userId': <String, Object?>{'role': 'CITIZEN'},
+        'of a citizen with a null userId': <String, Object?>{
+          'role': 'CITIZEN',
+          'userId': null,
+        },
+        'of the admin with a userId': <String, Object?>{
+          'role': 'ADMIN',
+          'userId': 1,
+        },
+      }.entries) {
+    test('RF_GU_1 a me answer ${answer.key} is a system error', () async {
+      final UserGUI gui = guiAnswering(
+        (_) => json(answer.value, 200),
+        session: Session(token: 'abc', role: 'CITIZEN'),
+      );
+
+      await expectLater(
+        gui.me(),
+        throwsA(
+          isA<ApiException>().having(
+            (e) => e.code,
+            'code',
+            ApiClient.internalErrorCode,
+          ),
+        ),
+      );
+    });
+  }
 }

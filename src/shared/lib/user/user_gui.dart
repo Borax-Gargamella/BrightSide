@@ -5,6 +5,15 @@ import '../api/api_client.dart';
 import '../api/api_exception.dart';
 import '../auth/session.dart';
 
+/// Name of the `Role` of the admin, the only one without a profile.
+const _adminRole = 'ADMIN';
+
+/// Whether [json] has the `userId` of [role] (`docs/conventions.md` section
+/// 3.1): always present, null for the admin, an integer for every other role.
+bool _hasUserIdOf(Map<dynamic, dynamic> json, dynamic role) =>
+    json.containsKey('userId') &&
+    (role == _adminRole ? json['userId'] == null : json['userId'] is int);
+
 /// Logs the user in and out through the REST API and keeps [session] and the
 /// token of [api] in step.
 class UserGUI {
@@ -19,9 +28,6 @@ class UserGUI {
 
   /// Path of the logout endpoint.
   static const logoutPath = '/api/user/logout';
-
-  /// Name of the `Role` of the admin, the only one without a profile.
-  static const _adminRole = 'ADMIN';
 
   /// Client of the REST API.
   final ApiClient api;
@@ -42,13 +48,10 @@ class UserGUI {
     final dynamic token = body is Map ? body['token'] : null;
     final dynamic role = body is Map ? body['role'] : null;
     final dynamic userId = body is Map ? body['userId'] : null;
-    // The answer always has `userId`: null for the admin, who has no
-    // profile, the id of the profile for every other role.
-    final bool validUserId =
-        body is Map &&
-        body.containsKey('userId') &&
-        (role == _adminRole ? userId == null : userId is int);
-    if (token is! String || role is! String || !validUserId) {
+    if (token is! String ||
+        role is! String ||
+        body is! Map ||
+        !_hasUserIdOf(body, role)) {
       throw const ApiException(
         ApiClient.internalErrorCode,
         ApiClient.systemErrorMessage,
@@ -121,7 +124,7 @@ class UserProfile {
     final dynamic userId = json['userId'];
     String? text(String key) =>
         json[key] is String ? json[key] as String : null;
-    if (role is! String || (userId != null && userId is! int)) {
+    if (role is! String || !_hasUserIdOf(json, role)) {
       return null;
     }
     return UserProfile(
