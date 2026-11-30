@@ -13,7 +13,7 @@ from itsdangerous import BadSignature, URLSafeSerializer
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from dao.user_dao_interface import UserDAOInterface
-from errors import ForbiddenError, UnauthorizedError
+from errors import BrightSideError, ForbiddenError, UnauthorizedError
 from models.credentials import Role
 
 TOKEN_LIFETIME = timedelta(days=30)
@@ -83,6 +83,8 @@ class AuthenticationService:
         Raises:
             UnauthorizedError: Unknown username or wrong password, with the same message.
             ForbiddenError: The account is disabled.
+            BrightSideError: The credentials of a role other than the admin have no profile,
+                so the database is inconsistent; no token is issued.
         """
         credentials = self.dao.find_credentials(username)
         stored_hash = credentials.password_hash if credentials else _DUMMY_PASSWORD_HASH
@@ -93,6 +95,10 @@ class AuthenticationService:
             raise ForbiddenError(DISABLED_ACCOUNT_MESSAGE)
 
         user_id = self.dao.find_profile_id(credentials.id, credentials.role)
+        # Only the admin has no profile (section 3.1): a token without the profile id would
+        # be accepted by every endpoint of the role and point to nothing.
+        if user_id is None and credentials.role != Role.ADMIN:
+            raise BrightSideError()
         token = self._serializer.dumps(
             {
                 "credentialsId": credentials.id,

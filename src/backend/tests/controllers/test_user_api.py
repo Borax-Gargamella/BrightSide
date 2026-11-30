@@ -3,6 +3,7 @@
 import pytest
 
 from models import Credentials, Municipality
+from models.credentials import Role
 from seed import SEED_PASSWORD, seed_database
 
 ACCOUNTS = [
@@ -65,6 +66,25 @@ def test_rf_gu_1_login_returns_the_profile_id(client, seeded):
     body = login(client, "comune.cicciano@example.com").get_json()
 
     assert body["userId"] == municipality.one().id
+
+
+def test_rf_gu_1_login_of_credentials_without_profile_gives_500(client, seeded):
+    # Same password as the seed accounts, but no citizen row.
+    giulia = seeded.session.query(Credentials).filter_by(username="giulia@example.com").one()
+    seeded.session.add(
+        Credentials(
+            username="orphan@example.com",
+            password_hash=giulia.password_hash,
+            role=Role.CITIZEN,
+        )
+    )
+    seeded.session.commit()
+
+    response = login(client, "orphan@example.com")
+
+    assert response.status_code == 500
+    assert error_of(response)["code"] == "INTERNAL_ERROR"
+    assert "token" not in response.get_json()
 
 
 def test_rf_gu_1_wrong_password_gives_401(client, seeded):

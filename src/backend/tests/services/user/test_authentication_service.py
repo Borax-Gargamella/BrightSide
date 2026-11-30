@@ -8,7 +8,7 @@ import pytest
 from werkzeug.security import generate_password_hash
 
 from dao.user_dao_interface import UserDAOInterface
-from errors import ForbiddenError, UnauthorizedError
+from errors import BrightSideError, ForbiddenError, UnauthorizedError
 from models.credentials import Role
 from services.user.authentication_service import (
     DISABLED_ACCOUNT_MESSAGE,
@@ -61,6 +61,18 @@ def dao(mocker):
 @pytest.fixture
 def service(dao, clock):
     return AuthenticationService(dao, "test-secret", clock=clock)
+
+
+@pytest.mark.parametrize("role", [Role.CITIZEN, Role.MUNICIPALITY, Role.INSTALLER, Role.REGION])
+def test_rf_gu_1_login_without_a_profile_is_a_system_error(service, dao, role):
+    dao.find_credentials.return_value = credentials(role=role)
+    dao.find_profile_id.return_value = None
+
+    with pytest.raises(BrightSideError) as error:
+        service.login("giulia@example.com", PASSWORD)
+
+    assert type(error.value) is BrightSideError
+    assert error.value.status == 500
 
 
 def test_rf_gu_1_valid_login_returns_token_role_and_profile_id(service, dao):
