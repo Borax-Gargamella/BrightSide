@@ -13,7 +13,7 @@ Future<void> pumpWebApp(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('the web app has the BrightSide light and dark theme', (
+  testWidgets('RF_GU_1 the web app has the BrightSide light and dark theme', (
     tester,
   ) async {
     await pumpWebApp(tester);
@@ -30,29 +30,31 @@ void main() {
     );
   });
 
-  testWidgets('after the login the page has the light BrightSide colours', (
-    tester,
-  ) async {
-    await pumpWebApp(tester);
+  testWidgets(
+    'RF_GU_1 after the login the page has the light BrightSide colours',
+    (tester) async {
+      await pumpWebApp(tester);
 
-    final ThemeData theme = Theme.of(tester.element(find.byType(Scaffold)));
-    expect(theme.extension<BrightSideColors>(), BrightSideColors.light);
-    expect(theme.scaffoldBackgroundColor, Colors.white);
-  });
+      final ThemeData theme = Theme.of(tester.element(find.byType(Scaffold)));
+      expect(theme.extension<BrightSideColors>(), BrightSideColors.light);
+      expect(theme.scaffoldBackgroundColor, Colors.white);
+    },
+  );
 
-  testWidgets('with a dark system the page has the dark BrightSide colours', (
-    tester,
-  ) async {
-    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
-    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
-    await pumpWebApp(tester);
+  testWidgets(
+    'RF_GU_1 with a dark system the page has the dark BrightSide colours',
+    (tester) async {
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      await pumpWebApp(tester);
 
-    final ThemeData theme = Theme.of(tester.element(find.byType(Scaffold)));
-    expect(theme.brightness, Brightness.dark);
-    expect(theme.extension<BrightSideColors>(), BrightSideColors.dark);
-    expect(
-      theme.scaffoldBackgroundColor,
-      buildBrightSideDarkTheme().scaffoldBackgroundColor,
-    );
-  });
+      final ThemeData theme = Theme.of(tester.element(find.byType(Scaffold)));
+      expect(theme.brightness, Brightness.dark);
+      expect(theme.extension<BrightSideColors>(), BrightSideColors.dark);
+      expect(
+        theme.scaffoldBackgroundColor,
+        buildBrightSideDarkTheme().scaffoldBackgroundColor,
+      );
+    },
+  );
 }

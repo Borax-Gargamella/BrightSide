@@ -6,18 +6,21 @@ void main() {
   // Literal values from UIXFORLLM/mobile_mockup.md and webapp_mockup.md
   // (THEME TOKENS), not the constants, so a wrong constant cannot pass by
   // comparing it with itself.
-  test('both themes use the gold and the text on gold of the mockups', () {
-    for (final ThemeData theme in [
-      buildBrightSideTheme(),
-      buildBrightSideDarkTheme(),
-    ]) {
-      expect(theme.colorScheme.primary, const Color(0xFFF4AF25)); // --accent
-      // --text-on-accent
-      expect(theme.colorScheme.onPrimary, const Color(0xFF17171A));
-    }
-  });
+  test(
+    'RF_GU_1 both themes use the gold and the text on gold of the mockups',
+    () {
+      for (final ThemeData theme in [
+        buildBrightSideTheme(),
+        buildBrightSideDarkTheme(),
+      ]) {
+        expect(theme.colorScheme.primary, const Color(0xFFF4AF25)); // --accent
+        // --text-on-accent
+        expect(theme.colorScheme.onPrimary, const Color(0xFF17171A));
+      }
+    },
+  );
 
-  test('both themes use the error red of the mockups', () {
+  test('RF_GU_1 both themes use the error red of the mockups', () {
     for (final ThemeData theme in [
       buildBrightSideTheme(),
       buildBrightSideDarkTheme(),
@@ -26,7 +29,7 @@ void main() {
     }
   });
 
-  test('the page and the card colours follow the mockups', () {
+  test('RF_GU_1 the page and the card colours follow the mockups', () {
     final ThemeData light = buildBrightSideTheme();
     final ThemeData dark = buildBrightSideDarkTheme();
     expect(light.scaffoldBackgroundColor, const Color(0xFFFFFFFF)); // --bg
