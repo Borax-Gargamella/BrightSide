@@ -29,7 +29,7 @@ Layers: `controllers → services → dao → models`. Each layer imports only t
 
 `dao/` and `models/` belong to the skeleton owner: ask before changing them (`AGENTS.md`).
 
-Skeleton files at the root of `src/backend/` (issue #4): `app.py` (`create_app(config)`, the application factory), `config.py` (`Config`, `TestConfig`), `extensions.py` (`db`, `migrate`), `errors.py` (section 4). `create_app` registers every Flask `Blueprint` defined at module level in a module of `controllers/`, so a new endpoint module needs no other wiring. Endpoint modules are named `<area>_api.py` (`controllers/health_api.py`).
+Skeleton files at the root of `src/backend/` (issue #4): `app.py` (`create_app(config)`, the application factory), `config.py` (`Config`, `TestConfig`), `extensions.py` (`db`, `migrate`), `errors.py` (section 4). `create_app` registers every Flask `Blueprint` defined at module level in a module of `controllers/`, so a new endpoint module needs no other wiring. Endpoint modules are named `<area>_api.py` (`controllers/health_api.py`). `controllers/auth.py` (issue #12) has no blueprint: it holds the decorators `login_required` and `role_required(*roles)` that protect the endpoints (3.4). `create_app` also creates the one `AuthenticationService` of the application, in `app.extensions`, and stops with an error when `SECRET_KEY` is not set.
 
 ### 1.1 Subsystems and their components (SDD 3.2, 3.2.2)
 
@@ -65,6 +65,8 @@ What each DAO holds (SDD 3.2.2):
 - The RAD models objects for six use cases only (UC_GI_1, UC_GCI_15, UC_GCO_1, UC_GR_4, UC_AI_1, UC_GI_2). Any other control class needs approval before it is created (`AGENTS.md`).
 
 Decided (issue #5): one DAO per subsystem, as in the SDD. Each subsystem has `dao/<code>_dao_interface.py` with the abstract class `<Name>DAOInterface` (Persistence Interface) and `dao/<code>_dao.py` with `<Name>DAO(<Name>DAOInterface)` (Persistence), for example `dao/municipality_dao.py` with `MunicipalityDAO`. A DAO holds the SQLAlchemy session (`db.session` by default). The interfaces start empty: each feature issue adds its methods. Writes go inside `with transaction():` (`dao/base.py`), which commits, rolls back on error and raises `DataPersistenceError` for database errors.
+
+Exception approved by the PMs (issue #12): `UserDAO.find_profile_id(credentials_id, role)` reads the id of the `Citizen`, `Municipality`, `Installer` or `Region` linked to some credentials, although those entities belong to other DAOs. Login needs only that id, so this one read-only query does not go through the other subsystems' interfaces. In the same way `UserDAO.find_citizen_summary(citizen_id)` reads the first name, last name, e-mail and municipality of a citizen, for the card of the app's "Profilo" page (`GET /api/user/me`).
 
 ### 1.2 External service connectors (`external/`)
 
@@ -120,7 +122,7 @@ Names come from the RAD class diagram and sequence diagrams (`AGENTS.md`, SDD 3.
 | Constant | `UPPER_CASE` | `lowerCamelCase` |
 | Acronym | one word: `vat_number`, `total_power_kwp`, `LlmClient` | `vatNumber`, `totalPowerKwp`, `LlmClient` |
 | File | `campaign_creation_service.py` | `campaign_creation_form_view.dart` |
-| Test | `test_tc_<uc>_<k>_<short>` (`MAP.md`) | `'TC_<UC>_<k> <short>'` (`MAP.md`) |
+| Test | `test_tc_<uc>_<k>_<short>` (`MAP.md`); for a requirement with no test cases yet, `test_rf_<code>_<n>_<short>` (issue #12) | `'TC_<UC>_<k> <short>'` (`MAP.md`); for a requirement with no test cases yet, `'RF_<CODE>_<N> <short>'` |
 
 The tables below use the Python spelling. Dart uses the same words in `lowerCamelCase` (`opening_date` → `openingDate`).
 
@@ -195,6 +197,7 @@ Enum members are in English. The label the user sees is in Italian.
 | `OfferSubmissionService` | `services/installer/offer_submission_service.py` | UC_GI_2 |
 | `OfferValidator` | `services/installer/offer_validator.py` | UC_GI_2 |
 | `AssistantSupportService` | `services/assistant/assistant_support_service.py` | UC_AI_1 |
+| `AuthenticationService` | `services/user/authentication_service.py` | RF_GU_1, RF_GU_4: `login(username, password)`, `logout(token)`, `verify_token(token)`, `describe_user(user)` (issue #12, not in the RAD) |
 | `QuestionValidator` | `services/assistant/question_validator.py` | UC_AI_1 |
 | `QuestionClassifier` | `services/assistant/question_classifier.py` | UC_AI_1 |
 | `ContentRetriever` | `services/assistant/content_retriever.py` | UC_AI_1 |
@@ -208,12 +211,12 @@ Suffixes: a `Service` coordinates a use case; a `Validator`, `Classifier`, `Retr
 |---|---|---|
 | `MyPropertiesView` | app · citizen | UC_GCI_15 |
 | `EnergySheetGenerationView` | app · citizen | UC_GCI_15 |
-| `AssistantAccessButton` | app · assistant; on every screen and as a help icon next to form fields | UC_AI_1 |
+| `AssistantAccessButton` | app · assistant; on every screen after the login, never on a screen where the citizen is not logged in yet (login, registration, "Arrivederci!"), and as a help icon next to form fields | UC_AI_1 |
 | `AssistantConversationView` | app · assistant | UC_AI_1 |
 | `StaticFaqView` | app · assistant | UC_AI_1 |
 | `HomeView` | app · citizen; "Home" tab of the home shell | none (issue #7, not in the RAD) |
 | `CampaignsView` | app · citizen; "Campagne" tab of the home shell | none (issue #7, not in the RAD) |
-| `ProfileView` | app · user; "Profilo" tab of the home shell | none (issue #7, not in the RAD) |
+| `ProfileView` | app · user; "Profilo" tab of the home shell. Since issue #12 it starts with the citizen's card (initials, name, e-mail, "Comune: <name> (<province>)"), which is not a button and has the exit door (logout) at its top right | none (issue #7, not in the RAD) |
 | `MunicipalityDashboardView` | webapp · municipality | UC_GCO_1 |
 | `CampaignCreationFormView` | webapp · municipality | UC_GCO_1 |
 | `InstallerManagementView` | webapp · region | UC_GR_4 |
@@ -223,6 +226,11 @@ Suffixes: a `Service` coordinates a use case; a `Validator`, `Classifier`, `Retr
 | `LotDetailsView` | webapp · installer | UC_GI_1 |
 | `OfferSubmissionFormView` | webapp · installer | UC_GI_2 |
 | `OfferSummaryView` | webapp · installer | UC_GI_2 |
+| `LoginView` | shared · user; first page of the app and of the web app | none (RF_GU_1, issue #12, not in the RAD) |
+| `GoodbyeView` | shared · user; "Arrivederci!" page after the logout | none (RF_GU_4, issue #12, not in the RAD) |
+| `LogoutButton` | shared · user; "Esci" in the app bar of the web app (the app logs out from the exit door of the profile card) | none (RF_GU_4, issue #12, not in the RAD) |
+
+Approved by the PMs (issue #12): `LoginView`, `GoodbyeView` and `LogoutButton` are in `brightside_core` (5.1), because both clients use them. Below 900 px of width `LoginView` and `GoodbyeView` follow the app's UI spec, from 900 px the web app's; both use the colours of the UI specs, the same in the app and the web app. `GoodbyeView` has an "Accedi" button that the UI specs do not have. The pages before the login (`LoginView`, `GoodbyeView`, and the registration of issue #13) have no `AssistantAccessButton` (app UI spec, pages 1, 2 and 11; rule fixed by the PMs on 30/11/2026): the assistant is available only after the login.
 
 Approved by the PMs (issue #7): `HomeView`, `CampaignsView` and `ProfileView` are the pages of the app's "Home", "Campagne" and "Profilo" tabs, which the RAD does not model as boundary objects. The tabs follow the PMs' UI spec: "Home", "Immobili" (`MyPropertiesView`), "Campagne", "Profilo". The RAD needs updating.
 
@@ -275,28 +283,43 @@ Error outcomes in the sequence diagrams become Python exceptions: `InconsistentD
 
 Fixed (SDD 3.1, 3.2.2, 3.3):
 - One REST API serves both the app and the web app, over HTTPS only.
-- The client sends its access token with every request. The backend checks the token and the role (citizen, municipality, installer, region, admin) and keeps no sessions.
+- The client sends its access token with every request. The backend checks the token and the role (citizen, municipality, installer, region, admin) and keeps no sessions, except the deny list of the logged-out tokens (3.4).
 - The token is signed with `SECRET_KEY` (`.env.example`).
 - Every response arrives within 30 s (`RNF_PE_1`). The assistant answers within 10 s in 90% of cases (`RNF_PE_4`).
 - Paths and JSON keys are in English.
 
 ### 3.1 Prefix per subsystem
 
-> TODO (team members): one prefix per subsystem, for example from the names in 1.1 (`/user`, `/admin`, `/citizen`, `/municipality`, `/region`, `/installer`, `/assistant`), and a version segment if any (`/api/v1`).
+Fixed (issue #12): every path starts with `/api/<subsystem>`, with the code names of 1.1: `/api/user`, `/api/admin`, `/api/citizen`, `/api/municipality`, `/api/region`, `/api/installer`, `/api/assistant`. There is no version segment. `/api/health` (issue #4) belongs to no subsystem.
+
+| Endpoint | Request | Response |
+|---|---|---|
+| `POST /api/user/login` | `{"username", "password"}` | 200 `{"token", "role", "userId"}` |
+| `POST /api/user/logout` | token only | 204, no body |
+| `GET /api/user/me` | token only | 200 `{"role", "userId"}`; for a citizen also `firstName`, `lastName`, `email`, `municipality` and `province` |
+
+`role` is the name of the `Role` enum (2.2). `userId` is the id of the user's `Citizen`, `Municipality`, `Installer` or `Region`, and null for the admin, who has no profile.
 
 ### 3.2 JSON format
 
-> TODO (team members): key style (`snake_case` as in Python or `camelCase` as in Dart) and the shape of success responses.
+Fixed (issue #12): JSON keys are in `camelCase`, as in Dart (`openingDate`, `userId`). The Flask controllers convert them from and to the `snake_case` names of Python. A success response is the object itself, with no envelope, and a list is a JSON array. Enum values are the member names (`"OPEN"`).
 
 ### 3.3 Dates
 
-> TODO (team members): the format of dates and date-times, and the time zone.
+Fixed (issue #12): ISO 8601. A date is `YYYY-MM-DD` (`2026-11-01`). A date-time is in UTC with a final `Z` (`2026-11-01T09:30:00Z`). The clients show both in the Europe/Rome time zone.
 
 ### 3.4 Access token
 
 Fixed (issue #6): the client sends the token in the header `Authorization: Bearer <token>`. `ApiClient` in `brightside_core` (5.1) adds it to every request once `token` is set, and `Session` keeps the token and the role on the device.
 
-> TODO (team members): token type (JWT?), lifetime, and what logout (`RF_GU_4`) does with the token on the backend.
+Fixed (issue #12):
+
+- The token is signed with `SECRET_KEY` by `itsdangerous` (`URLSafeSerializer`, installed with Flask). It contains `credentialsId`, `role`, `userId`, the expiry `exp` and a random `jti`, so that two logins give two different tokens. It is not encrypted: it holds no password and no personal data.
+- It is valid for 30 days. A token that is malformed, signed with another key or expired gets 401 (`UnauthorizedError`). An expired one gets the message "Sessione scaduta, effettuare di nuovo l'accesso".
+- Logout puts the token in a deny list in memory until the token would expire. The other tokens of the same user stay valid.
+- `active` is checked at login only. A disabled account keeps its tokens until they expire.
+- Known limit, accepted for the university demo: the deny list is empty again after every restart. On the free plan of Render this happens after every deploy and after 15 minutes without requests, so a logged-out token can work again.
+- In the endpoints, `@login_required` reads the token and stores `{"credentials_id", "role", "user_id"}` in `flask.g.user`. `@role_required(Role.MUNICIPALITY, ...)` also checks the role and raises `ForbiddenError` (403) for another one (`controllers/auth.py`).
 
 ---
 
@@ -309,7 +332,7 @@ Fixed: every failure is shown to the user with an error message (`RNF_AF_3`, `RN
 Fixed (issue #4). Every error response has this body, whatever the HTTP code:
 
 ```json
-{"error": {"code": "INVALID_DATA", "message": "Dati non validi, controllare i campi evidenziati", "fields": ["name", "opening_date"]}}
+{"error": {"code": "INVALID_DATA", "message": "Dati non validi, controllare i campi evidenziati", "fields": ["name", "openingDate"]}}
 ```
 
 - `code`: an English `UPPER_CASE` code, stable, that the clients can test.
@@ -322,6 +345,8 @@ Services raise a subclass of `BrightSideError` (`errors.py`), which has `status`
 |---|---|---|---|
 | `InvalidDataError` | 400 | `INVALID_DATA` | "Dati non validi, controllare i campi evidenziati" |
 | `InconsistentDatesError` | 400 | `INCONSISTENT_DATES` | "Le date inserite non sono coerenti" |
+| `UnauthorizedError` | 401 | `UNAUTHORIZED` | "Autenticazione richiesta". Login with an unknown username or a wrong password: "Credenziali non valide", the same for both (issue #12) |
+| `ForbiddenError` | 403 | `FORBIDDEN` | "Operazione non consentita". Login of a disabled account: "Account disabilitato" (issue #12) |
 | `DataPersistenceError` | 500 | `DATA_PERSISTENCE_ERROR` | "Errore di sistema, riprovare più tardi" |
 | `UngroundedAnswerError` | 502 | `UNGROUNDED_ANSWER` | "Informazione non disponibile, contattare gli uffici competenti" |
 | `DatabaseConnectionError` | 503 | `DATABASE_CONNECTION_ERROR` | "Impossibile connettersi al database, riprovare più tardi" |
@@ -338,7 +363,7 @@ On the clients, `ApiClient` (5.1) turns every error body into `ApiException(code
 | No response from the server (no connection, or no answer within 30 s, `RNF_PE_1`) | `NETWORK_ERROR` | "Impossibile contattare il server, riprovare più tardi" |
 | Error response without a valid error body | `INTERNAL_ERROR` | "Errore di sistema, riprovare più tardi" |
 
-> TODO (team members): confirm the default messages of `InvalidDataError`, `InconsistentDatesError`, `UngroundedAnswerError` and `ExternalServiceError` (the RAD gives no wording), and the PVGIS message for coordinates outside its coverage (`InvalidDataError` on `latitude` and `longitude`, issue #19: "Posizione non coperta dal servizio di calcolo, controllare l'indirizzo dell'immobile") and for unknown roof values ("Orientamento del tetto non valido", "Tipologia del tetto non valida"), the map service message for an address with no match (issue #11: "Indirizzo non trovato"), and the exceptions still needed for 401, 403, 404 and 409 (login, roles, duplicate VAT number, offer already submitted).
+> TODO (team members): confirm the default messages of `InvalidDataError`, `InconsistentDatesError`, `UngroundedAnswerError` and `ExternalServiceError` (the RAD gives no wording), and the PVGIS message for coordinates outside its coverage (`InvalidDataError` on `latitude` and `longitude`, issue #19: "Posizione non coperta dal servizio di calcolo, controllare l'indirizzo dell'immobile") and for unknown roof values ("Orientamento del tetto non valido", "Tipologia del tetto non valida"), the map service message for an address with no match (issue #11: "Indirizzo non trovato"), and the exceptions still needed for 404 and 409 (duplicate VAT number, offer already submitted).
 
 ### 4.2 HTTP codes and messages from the use cases (RAD 3.4.2)
 
@@ -386,7 +411,12 @@ Fixed (issue #6): the shared code is the local Flutter package `brightside_core`
 |---|---|
 | `lib/api/api_client.dart` | `ApiClient({required String baseUrl, http.Client? client})`: `get(path)`, `post(path, body)`, `put(path, body)`, `delete(path)`, all returning the decoded JSON; `token` for the `Authorization` header (3.4) |
 | `lib/api/api_exception.dart` | `ApiException(code, message, fields)` (4.1) |
-| `lib/auth/session.dart` | `Session`: `token`, `role`, `isLoggedIn`, `save()`, `load()`, `logout()`, kept with `shared_preferences` |
+| `lib/auth/session.dart` | `Session`: `token`, `role`, `userId` (issue #12), `isLoggedIn`, `save()`, `load()`, `logout()`, kept with `shared_preferences` |
+| `lib/user/user_gui.dart` | `UserGUI(ApiClient api, Session session)` (issue #12): `login(username, password)` calls `POST /api/user/login`, saves the session and returns the role; `logout()` calls `POST /api/user/logout` and clears the session, also when the server cannot be reached; `me()` calls `GET /api/user/me` and returns a `UserProfile` (`role`, `userId`, the citizen's `firstName`, `lastName`, `email`, `municipality`, `province`, and `fullName`, `initials`, `municipalityLabel`). `api` starts with the token of `session` |
+| `lib/user/login_view.dart` | `LoginView({required Set<String> allowedRoles, required UserGUI userGui, required VoidCallback onLogin})` (issue #12): the labels "Email" and "Password" above their fields, an eye button that shows or hides the password, "Password dimenticata?" under the password field on the right, the "Accedi" button with a progress indicator while the request runs, the message of the API under the fields. Empty fields get "Campo obbligatorio" and send nothing. A role outside `allowedRoles` is logged out and gets "Questo account non può accedere a questa applicazione". "Password dimenticata?" and "Registrati" show "In arrivo" for now |
+| `lib/user/goodbye_view.dart` | `GoodbyeView({required VoidCallback onLogin})` (issue #12): "Arrivederci!", "Ti sei disconnesso con successo. A presto!" and an "Accedi" button at the bottom centre |
+| `lib/user/logout_button.dart` | `LogoutButton({required Future<void> Function() onLogout})` (issue #12): amber outline pill "Esci", disabled with a progress indicator while `onLogout` runs |
+| `lib/theme/brightside_theme.dart` | Theme of the UI specs (issue #12, moved from `src/app/lib/theme.dart`): the colour constants, with the values of the THEME TOKENS of the PMs' mockups (`mobile_mockup.md`, the same palette as `webapp_mockup.md`; constants with no token keep their value), `brightSideError`, `BrightSideColors`, `buildBrightSideTheme()`, `buildBrightSideDarkTheme()` and `brightSideThemeFor(brightness)`. The logo images are in `assets/images/` of the package, so their paths start with `packages/brightside_core/` |
 | `lib/widgets/map_widget.dart` | `MapWidget({required List<MapPoint> points, LatLng? center, double zoom = 11, http.Client? client})` and `MapPoint(latitude, longitude, label)` (issue #11; `client` downloads the tiles and is for the tests, as in `ApiClient`): OpenStreetMap tiles with `flutter_map`, the attribution "© OpenStreetMap contributors" always visible (5.4), one marker per point with its label as tooltip, centred on `center`, or on the mean of the points, or on Italy, and the message "Impossibile connettersi al Servizio Mappe, riprovare più tardi" when a tile cannot be loaded (an HTTP error counts even with an image body), until a tile loads again. `center`, `zoom` and the default centre set only the initial view. `LatLng` (`latlong2`) is exported by `brightside_core` |
 
 > TODO (skeleton owners): data models, when they are written. CI checks the package in the `shared` job (5.5).
@@ -395,15 +425,19 @@ Fixed (issue #6): the shared code is the local Flutter package `brightside_core`
 
 There is one view per RAD boundary object, named as in 2.4 and placed in its subsystem's folder (1.1).
 
-Fixed for the app (issue #7): one folder per subsystem inside `lib/`, one file per view named after the view in snake case, for example `lib/citizen/my_properties_view.dart` (`MyPropertiesView`) and `lib/assistant/assistant_access_button.dart` (`AssistantAccessButton`). App-wide files stay in `lib/`: `main.dart`, `theme.dart` (colours and shapes of the PMs' UI spec: a light and a dark theme with the same layout, only the colours change, and the app follows the system setting; colours with no `ColorScheme` slot are in the `BrightSideColors` theme extension), `coming_soon.dart` (the "In arrivo" message of buttons whose feature is not ready), `routes.dart` (route names) and `home_shell.dart` (bottom navigation). Widgets shared by the views of one subsystem stay in its folder, for example `lib/citizen/empty_state_card.dart`. Images are in `assets/images/`: `brightside_logo.png` is the logo of the launcher icon, `brightside_logo_dark.png` the same logo with a white ribbon for the dark theme. Screens pushed on top of the home shell show `AssistantAccessButton` too (UC_AI_1).
+Fixed for the app (issue #7): one folder per subsystem inside `lib/`, one file per view named after the view in snake case, for example `lib/citizen/my_properties_view.dart` (`MyPropertiesView`) and `lib/assistant/assistant_access_button.dart` (`AssistantAccessButton`). App-wide files stay in `lib/`: `main.dart` (the address of the REST API comes from `--dart-define=API_BASE_URL=...`, by default the Render backend; the same in the web app's `lib/app.dart`), `theme.dart` (it re-exports `lib/theme/brightside_theme.dart` of `brightside_core`, 5.1, issue #12: colours and shapes of the PMs' UI spec; the colours follow the THEME TOKENS of the PMs' mockups since issue #12: a light and a dark theme with the same layout, only the colours change, and the app follows the system setting; colours with no `ColorScheme` slot are in the `BrightSideColors` theme extension), `coming_soon.dart` (the "In arrivo" message of buttons whose feature is not ready), `routes.dart` (route names) and `home_shell.dart` (bottom navigation). Widgets shared by the views of one subsystem stay in its folder, for example `lib/citizen/empty_state_card.dart`. The logo images are in `src/shared/assets/images/` (moved there by issue #12): `brightside_logo.png` is the logo of the launcher icon, `brightside_logo_dark.png` the same logo with a white ribbon for the dark theme. Screens pushed on top of the home shell show `AssistantAccessButton` too (UC_AI_1).
 
-> TODO (skeleton owners): folder layout inside the web app's `lib/` (for example `lib/municipality/campaign_creation_form_view.dart`).
+Fixed for the web app (issue #12): it has the themes of `brightside_core` and follows the system setting, like the app. `lib/shell/` holds the frame of the web UI spec (shared rules): `AppShell` (top bar with the logo, the page name as title and "Esci"; a rounded card with the role's menu and the page) and `EmptyPage` ("In arrivo", for the pages whose backend does not exist yet).
+
+> TODO (skeleton owners): folder layout of the views inside the web app's `lib/` (for example `lib/municipality/campaign_creation_form_view.dart`).
 
 ### 5.3 `<Name>GUI` components
 
 Each SDD GUI component is the Flutter code of one subsystem, under the subsystem's code name: `UserGUI` → `user`, `AdminGUI` → `admin`, `CitizenGUI` → `citizen`, `MunicipalityGUI` → `municipality`, `RegionGUI` → `region`, `InstallerGUI` → `installer`, `AssistantGUI` → `assistant`. The app contains `user`, `citizen` and `assistant`; the web app contains `user`, `admin`, `municipality`, `region` and `installer` (SDD 3.3.1).
 
-> TODO (skeleton owners): whether a component is only a folder, or also a class or library that exposes the subsystem's views.
+Fixed (issue #12): `UserGUI` is also a class, in `brightside_core` (5.1), because both clients log in and out.
+
+> TODO (skeleton owners): whether the other components are only a folder, or also a class or library that exposes the subsystem's views.
 
 ### 5.4 Loading and errors (`RNF_US_1`)
 
@@ -436,7 +470,7 @@ Every new library is listed in the pull request with what it is for (`AGENTS.md`
 
 | Part | Allowed now | Source |
 |---|---|---|
-| Backend | Python 3.12, Flask, Flask-SQLAlchemy (ORM), Flask-Migrate (migrations), Flask-Cors, psycopg2-binary (PostgreSQL driver), python-dotenv (loads `.env` for `flask run`), pgvector (vector column, installs numpy), password hashing with `werkzeug.security` (installed with Flask), `requests` (HTTP client of the `external/` connectors), gunicorn (WSGI server that starts the backend on Render) | `ci.yml`, SDD, issues #4, #5, #10 and #19 |
+| Backend | Python 3.12, Flask, Flask-SQLAlchemy (ORM), Flask-Migrate (migrations), Flask-Cors, psycopg2-binary (PostgreSQL driver), python-dotenv (loads `.env` for `flask run`), pgvector (vector column, installs numpy), password hashing with `werkzeug.security` (installed with Flask), `itsdangerous` (signs the access tokens, 3.4; installed with Flask), `requests` (HTTP client of the `external/` connectors), gunicorn (WSGI server that starts the backend on Render) | `ci.yml`, SDD, issues #4, #5, #10, #12 and #19 |
 | Backend dev | ruff, pytest, pytest-cov, pytest-mock | `ci.yml` |
 | Database | PostgreSQL (Neon), pgvector | SDD |
 | Flutter | Flutter stable, `material_ui` (Material widgets: `package:flutter/material.dart` is deprecated since Flutter 3.47), `flutter_map` (map), `latlong2` (coordinates used by `flutter_map`), `http` (HTTP client), `shared_preferences` (session on the device) | SDD, issues #6, #7, #8, #9 and #11 |
@@ -447,7 +481,7 @@ Versions are pinned in `src/backend/requirements.txt` and `requirements-dev.txt`
 
 Every Flutter project (`src/app`, `src/shared`, and `src/webapp` when it exists) declares in its `pubspec.yaml`, under `environment`, `sdk: ^3.14.0` and `flutter: ">=3.47.0"`. Flutter 3.47 is the first version with `material_ui` and the one that deprecates `package:flutter/material.dart`, so `flutter pub get` stops with a clear message on an older Flutter. The shared package uses `material_ui` too, for its widgets (issue #9). The team uses Flutter 3.50.1 (Dart 3.14) and CI the latest stable.
 
-> TODO (team members): token library, the state management library.
+> TODO (team members): the state management library.
 
 ---
 

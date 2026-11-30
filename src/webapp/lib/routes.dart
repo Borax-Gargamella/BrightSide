@@ -62,20 +62,70 @@ abstract final class Routes {
     'ADMIN': [region],
   };
 
+  /// Login page, the first page when nobody is logged in (RF_GU_1).
+  static const loginPath = '/login';
+
+  /// "Arrivederci!" page, shown after the logout (RF_GU_4).
+  static const goodbyePath = '/goodbye';
+
+  /// Roles that may use the web app; citizens use the Android app.
+  static const allowedRoles = {'MUNICIPALITY', 'REGION', 'INSTALLER', 'ADMIN'};
+
   /// Menu items for [role]; empty when the role has no web app pages.
   static List<AppRoute> forRole(String? role) => _byRole[role] ?? const [];
 
-  /// Builds the page for [settings]: the shell showing the requested route,
-  /// or the role's first page when the route is not one of the role's.
-  static Route<void> onGenerateRoute(RouteSettings settings, Session session) {
+  /// Builds the page for [settings].
+  ///
+  /// "Arrivederci!" for [goodbyePath]; the login page when nobody is logged
+  /// in; otherwise the shell showing the requested route, or the role's first
+  /// page when the route is not one of the role's.
+  static Route<void> onGenerateRoute(
+    RouteSettings settings,
+    Session session,
+    UserGUI userGui,
+  ) {
+    if (settings.name == goodbyePath) {
+      return MaterialPageRoute<void>(
+        settings: settings,
+        builder: (context) =>
+            GoodbyeView(onLogin: () => _openOnly(context, loginPath)),
+      );
+    }
+    if (!session.isLoggedIn) {
+      return MaterialPageRoute<void>(
+        settings: const RouteSettings(name: loginPath),
+        builder: (context) => LoginView(
+          allowedRoles: allowedRoles,
+          userGui: userGui,
+          onLogin: () => _openOnly(
+            context,
+            forRole(session.role).firstOrNull?.path ?? '/',
+          ),
+        ),
+      );
+    }
     final items = forRole(session.role);
     final current = items
         .where((item) => item.path == settings.name)
         .firstOrNull;
     return MaterialPageRoute<void>(
       settings: settings,
-      builder: (_) =>
-          AppShell(session: session, current: current ?? items.firstOrNull),
+      builder: (context) => AppShell(
+        session: session,
+        current: current ?? items.firstOrNull,
+        onLogout: () async {
+          await userGui.logout();
+          if (context.mounted) {
+            _openOnly(context, goodbyePath);
+          }
+        },
+      ),
     );
+  }
+
+  /// Opens [path] and removes every page below it, so that "back" does not
+  /// return to a page of the previous session.
+  static void _openOnly(BuildContext context, String path) {
+    Navigator.of(context).pushNamedAndRemoveUntil(path, (_) => false);
   }
 }

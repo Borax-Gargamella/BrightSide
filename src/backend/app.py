@@ -9,9 +9,12 @@ from flask_cors import CORS
 import controllers
 import models  # noqa: F401  (registers every model on db.metadata for the migrations)
 from config import Config
+from controllers.auth import SERVICE_KEY
+from dao.user_dao import UserDAO
 from errors import register_error_handlers
 from extensions import db, migrate
 from seed import register_seed_command
+from services.user.authentication_service import AuthenticationService
 
 
 def create_app(config: type[Config] = Config) -> Flask:
@@ -22,6 +25,9 @@ def create_app(config: type[Config] = Config) -> Flask:
 
     Returns:
         The configured application, with extensions initialised and blueprints registered.
+
+    Raises:
+        ValueError: `SECRET_KEY` is not set, so the access tokens cannot be signed.
     """
     app = Flask(__name__)
     app.config.from_object(config)
@@ -29,6 +35,8 @@ def create_app(config: type[Config] = Config) -> Flask:
     db.init_app(app)
     migrate.init_app(app, db)
     CORS(app, origins=app.config["CORS_ORIGINS"])
+    # One service per application: it owns the deny list of the logged-out tokens.
+    app.extensions[SERVICE_KEY] = AuthenticationService(UserDAO(), app.config["SECRET_KEY"])
 
     register_error_handlers(app)
     _register_blueprints(app)

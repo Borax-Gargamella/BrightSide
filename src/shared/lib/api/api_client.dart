@@ -29,6 +29,10 @@ class ApiClient {
   static const networkErrorMessage =
       'Impossibile contattare il server, riprovare più tardi';
 
+  /// Code of the 401 error: no token, or a token that is expired or logged
+  /// out (`docs/conventions.md` section 4.1).
+  static const unauthorizedCode = 'UNAUTHORIZED';
+
   /// Code used when an error response has no valid error body.
   static const internalErrorCode = 'INTERNAL_ERROR';
 

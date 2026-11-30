@@ -24,3 +24,9 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   mockito: ^5.8.1
   build_runner: ^2.16.2
+
+flutter:
+  assets:
+    # BrightSide logo, the same image as the app's launcher icon (issue #12:
+    # moved from the app, so that the web app can show it too).
+    - assets/images/
