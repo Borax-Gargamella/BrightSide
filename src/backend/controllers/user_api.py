@@ -53,11 +53,16 @@ def me() -> Response:
 
     Returns:
         Status 200 with `{"role", "userId"}`; for a citizen also `firstName`, `lastName`,
-        `email`, `municipality` and `province`.
+        `email` and `iseeBand`.
     """
     description = authentication_service().describe_user(g.user)
     return jsonify({_CAMEL_CASE.get(key, key): value for key, value in description.items()})
 
 
 # JSON keys of `me` (docs/conventions.md section 3.2): Python names -> camelCase.
-_CAMEL_CASE = {"user_id": "userId", "first_name": "firstName", "last_name": "lastName"}
+_CAMEL_CASE = {
+    "user_id": "userId",
+    "first_name": "firstName",
+    "last_name": "lastName",
+    "isee_band": "iseeBand",
+}

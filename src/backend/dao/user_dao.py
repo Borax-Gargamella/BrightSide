@@ -1,8 +1,9 @@
 """SQLAlchemy implementation of `UserDAOInterface`."""
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session, scoped_session
 
+from dao.base import transaction
 from dao.user_dao_interface import UserDAOInterface
 from extensions import db
 from models.citizen import Citizen
@@ -53,25 +54,30 @@ class UserDAO(UserDAOInterface):
         ).one_or_none()
 
     def find_citizen_summary(self, citizen_id: int) -> dict | None:
-        """Return the name, e-mail and municipality of a citizen, or None."""
+        """Return the name, e-mail and ISEE band of a citizen, or None."""
         row = self.session.execute(
-            select(
-                Citizen.first_name,
-                Citizen.last_name,
-                Citizen.email,
-                Municipality.name,
-                Municipality.province,
+            select(Citizen.first_name, Citizen.last_name, Citizen.email, Citizen.isee_band).where(
+                Citizen.id == citizen_id
             )
-            .join(Municipality, Citizen.municipality_id == Municipality.id)
-            .where(Citizen.id == citizen_id)
         ).one_or_none()
         if row is None:
             return None
-        first_name, last_name, email, municipality, province = row
+        first_name, last_name, email, isee_band = row
         return {
             "first_name": first_name,
             "last_name": last_name,
             "email": email,
-            "municipality": municipality,
-            "province": province,
+            "isee_band": isee_band.value if isee_band is not None else None,
         }
+
+    def save_credentials(self, username: str, password_hash: str, role: Role) -> Credentials:
+        """Save new active credentials and return them with their id."""
+        credentials = Credentials(username=username, password_hash=password_hash, role=role)
+        with transaction(self.session) as session:
+            session.add(credentials)
+        return credentials
+
+    def delete_credentials(self, credentials_id: int) -> None:
+        """Delete the credentials with this id; nothing happens when there are none."""
+        with transaction(self.session) as session:
+            session.execute(delete(Credentials).where(Credentials.id == credentials_id))

@@ -37,7 +37,6 @@ def test_one_row_per_user_and_territory_model_is_saved_and_read_back(database):
         last_name="Esposito",
         email="giulia@example.com",
         isee_band=IseeBand.LOW,
-        municipality=municipality,
         credentials=_credentials("giulia@example.com", Role.CITIZEN),
     )
     database.session.add_all([region, municipality, installer, citizen])
@@ -51,31 +50,18 @@ def test_one_row_per_user_and_territory_model_is_saved_and_read_back(database):
     assert [m.name for m in saved_region.municipalities] == ["Cicciano"]
     assert [i.vat_number for i in saved_region.installers] == ["01234567890"]
     saved_citizen = database.session.query(Citizen).one()
-    assert saved_citizen.municipality.name == "Cicciano"
+    assert not hasattr(saved_citizen, "municipality_id")  # issue #13: no municipality
     assert saved_citizen.isee_band is IseeBand.LOW
     assert saved_citizen.credentials.active is True
-    assert database.session.query(Municipality).one().citizens == [saved_citizen]
+    assert not hasattr(database.session.query(Municipality).one(), "citizens")
     assert database.session.query(Installer).one().credentials.role is Role.INSTALLER
 
 
 def test_citizen_isee_band_is_optional(database):
-    region = Region(
-        name="Regione Campania",
-        email="regione@example.com",
-        credentials=_credentials("regione@example.com", Role.REGION),
-    )
-    municipality = Municipality(
-        name="Cicciano",
-        province="NA",
-        email="comune@example.com",
-        region=region,
-        credentials=_credentials("comune@example.com", Role.MUNICIPALITY),
-    )
     citizen = Citizen(
         first_name="Giulia",
         last_name="Esposito",
         email="giulia@example.com",
-        municipality=municipality,
         credentials=_credentials("giulia@example.com", Role.CITIZEN),
     )
     database.session.add(citizen)

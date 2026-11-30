@@ -1,0 +1,85 @@
+"""Endpoints of the Citizen Management subsystem: registration, ISEE band (RF_GCI_12, RF_GCI_3)."""
+
+from collections.abc import Callable
+from typing import Any
+
+from flask import Blueprint, Response, g, jsonify, request
+
+from controllers.auth import role_required
+from dao.citizen_dao import CitizenDAO
+from dao.user_dao import UserDAO
+from errors import BrightSideError
+from models.credentials import Role
+from services.citizen.citizen_controller import CitizenController
+from services.user.user_controller import UserController
+
+citizen_blueprint = Blueprint("citizen", __name__, url_prefix="/api/citizen")
+
+# JSON keys (docs/conventions.md section 3.2): Python names -> camelCase.
+_CAMEL_CASE = {
+    "citizen_id": "citizenId",
+    "first_name": "firstName",
+    "last_name": "lastName",
+    "isee_band": "iseeBand",
+}
+
+
+def citizen_controller() -> CitizenController:
+    """Return a `CitizenController` on the database of the request."""
+    return CitizenController(CitizenDAO(), UserController(UserDAO()))
+
+
+@citizen_blueprint.post("/registration")
+def register() -> tuple[Response, int]:
+    """Register a citizen; no token needed (RF_GCI_12).
+
+    Request body: `{"firstName", "lastName", "email", "password", "iseeBand"}`; `iseeBand`
+    is the name of an `IseeBand`, or null or missing when the citizen prefers not to say.
+
+    Returns:
+        Status 201 with `{"citizenId"}`.
+    """
+    body = _body()
+    result = _in_camel_case(
+        lambda: citizen_controller().register(
+            body.get("firstName"),
+            body.get("lastName"),
+            body.get("email"),
+            body.get("password"),
+            body.get("iseeBand"),
+        )
+    )
+    return jsonify(result), 201
+
+
+@citizen_blueprint.put("/profile/isee-band")
+@role_required(Role.CITIZEN)
+def update_isee_band() -> Response:
+    """Change the ISEE band of the logged-in citizen (RF_GCI_3).
+
+    Request body: `{"iseeBand"}`, the name of an `IseeBand` or null.
+
+    Returns:
+        Status 200 with `{"iseeBand"}`.
+    """
+    body = _body()
+    result = _in_camel_case(
+        lambda: citizen_controller().update_isee_band(g.user["user_id"], body.get("iseeBand"))
+    )
+    return jsonify(result)
+
+
+def _body() -> dict:
+    """Return the JSON object of the request, or an empty one."""
+    body = request.get_json(silent=True)
+    return body if isinstance(body, dict) else {}
+
+
+def _in_camel_case(call: Callable[[], dict]) -> Any:
+    """Run the call and give its result and the `fields` of its errors in camelCase."""
+    try:
+        result = call()
+    except BrightSideError as error:
+        error.fields = [_CAMEL_CASE.get(field, field) for field in error.fields]
+        raise
+    return {_CAMEL_CASE.get(key, key): value for key, value in result.items()}

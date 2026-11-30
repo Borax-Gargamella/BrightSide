@@ -154,8 +154,8 @@ class AuthenticationService:
 
         Returns:
             `{"role", "user_id"}`, with `role` as the name of the `Role`. For a citizen also
-            `first_name`, `last_name`, `email`, `municipality` and `province`, for the
-            profile card of the app.
+            `first_name`, `last_name`, `email` and `isee_band`, for the profile card
+            of the app.
         """
         description = {"role": user["role"].value, "user_id": user["user_id"]}
         if user["role"] == Role.CITIZEN and user["user_id"] is not None:

@@ -66,7 +66,6 @@ def territory(database):
         first_name="Giulia",
         last_name="Esposito",
         email="giulia@example.com",
-        municipality=municipality,
         credentials=_credentials("giulia@example.com", Role.CITIZEN),
     )
     database.session.add_all([region, municipality, installer, citizen])
@@ -252,7 +251,6 @@ FOREIGN_KEYS = [
     ("citizen", "credentials_id", "credentials"),
     ("municipality", "region_id", "region"),
     ("installer", "region_id", "region"),
-    ("citizen", "municipality_id", "municipality"),
     ("property", "citizen_id", "citizen"),
     ("energy_sheet", "property_id", "property"),
     ("energy_sheet", "citizen_id", "citizen"),

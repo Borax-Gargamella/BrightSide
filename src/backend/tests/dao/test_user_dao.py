@@ -64,15 +64,14 @@ def test_rf_gu_1_profile_id_of_credentials_without_profile_is_none(seeded):
     assert UserDAO().find_profile_id(orphan.id, Role.CITIZEN) is None
 
 
-def test_rf_gu_1_citizen_summary_has_name_email_and_municipality(seeded):
+def test_rf_gu_1_citizen_summary_has_name_email_and_isee_band(seeded):
     giulia = seeded.session.query(Citizen).filter_by(email="giulia@example.com").one()
 
     assert UserDAO().find_citizen_summary(giulia.id) == {
         "first_name": "Giulia",
         "last_name": "Esposito",
         "email": "giulia@example.com",
-        "municipality": "Cicciano",
-        "province": "NA",
+        "isee_band": "LOWER_MIDDLE",
     }
 
 

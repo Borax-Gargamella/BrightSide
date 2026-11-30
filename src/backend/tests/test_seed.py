@@ -11,6 +11,7 @@ from models import (
     EnergySheet,
     Enrollment,
     Installer,
+    IseeBand,
     KnowledgeBaseContent,
     Lot,
     Municipality,
@@ -95,7 +96,7 @@ def test_seed_contains_the_rad_scenarios(database):
     assert lot.campaign.name == "Ottaviano Solare 2027"
     giulia = database.session.query(Citizen).one()
     assert database.session.query(Property).one().annual_consumption == 3200.0
-    assert giulia.municipality.name == "Cicciano"
+    assert giulia.isee_band is IseeBand.LOWER_MIDDLE
 
 
 def test_seed_cli_command_loads_the_data(app, database):

@@ -1,0 +1,143 @@
+"""Facade of the Citizen Management subsystem: registration and ISEE band (RF_GCI_12, RF_GCI_3)."""
+
+import re
+
+from dao.citizen_dao_interface import CitizenDAOInterface
+from errors import ConflictError, InvalidDataError, UnauthorizedError
+from models.citizen import IseeBand
+from models.credentials import Role
+from services.user.user_controller import UserController
+
+DUPLICATE_EMAIL_MESSAGE = "Indirizzo e-mail già registrato"
+PASSWORD_MIN_LENGTH = 8
+MAX_LENGTH = 255
+"""Longest name or e-mail the database accepts (`String(255)`)."""
+
+_EMAIL = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
+_LETTER = re.compile(r"[^\W\d_]")
+_DIGIT = re.compile(r"\d")
+
+
+class CitizenController:
+    """Registers citizens and keeps their ISEE band.
+
+    Attributes:
+        dao: Persistence interface of the Citizen Management subsystem.
+        user_controller: Creates and deletes the credentials of the citizen.
+    """
+
+    def __init__(self, dao: CitizenDAOInterface, user_controller: UserController) -> None:
+        """Create the controller.
+
+        Args:
+            dao: Where the citizens are saved.
+            user_controller: The `UserController` that owns the credentials (SDD 3.2.2).
+        """
+        self.dao = dao
+        self.user_controller = user_controller
+
+    def register(
+        self,
+        first_name: str | None,
+        last_name: str | None,
+        email: str | None,
+        password: str | None,
+        isee_band: str | None,
+    ) -> dict:
+        """Register a citizen, who can then log in with e-mail and password (RF_GCI_12).
+
+        Names and e-mail are saved without the spaces around them. The credentials are saved
+        first; when the citizen cannot be saved, they are deleted again.
+
+        Args:
+            first_name: Required.
+            last_name: Required.
+            email: Required, a valid e-mail not used by any account; it is the username.
+            password: Required, at least 8 characters with a letter and a digit.
+            isee_band: The name of an `IseeBand`, or None when the citizen prefers not to say.
+
+        Returns:
+            `{"citizen_id"}`.
+
+        Raises:
+            InvalidDataError: Missing or invalid fields, listed in `fields`.
+            ConflictError: The e-mail is already registered (`fields == ["email"]`).
+            DataPersistenceError: The database refused the writes.
+        """
+        first_name, last_name, email = (_clean(value) for value in (first_name, last_name, email))
+        invalid = [
+            name
+            for name, value in (("first_name", first_name), ("last_name", last_name))
+            if not value or len(value) > MAX_LENGTH
+        ]
+        if not email or len(email) > MAX_LENGTH or not _EMAIL.fullmatch(email):
+            invalid.append("email")
+        if not _is_strong(password):
+            invalid.append("password")
+        try:
+            band = _isee_band(isee_band)
+        except InvalidDataError:
+            invalid.append("isee_band")
+        if invalid:
+            raise InvalidDataError(fields=invalid)
+
+        if self.dao.email_exists(email) or self.user_controller.username_exists(email):
+            raise ConflictError(DUPLICATE_EMAIL_MESSAGE, fields=["email"])
+
+        credentials, _ = self.user_controller.create_credentials(email, Role.CITIZEN, password)
+        citizen_data = {
+            "first_name": first_name,
+            "last_name": last_name,
+            "email": email,
+            "isee_band": band,
+        }
+        try:
+            citizen = self.dao.create_citizen(citizen_data, credentials.id)
+        except Exception:
+            self.user_controller.delete_credentials(credentials.id)
+            raise
+        return {"citizen_id": citizen.id}
+
+    def update_isee_band(self, citizen_id: int, isee_band: str | None) -> dict:
+        """Change the ISEE band of a citizen (RF_GCI_3).
+
+        Args:
+            citizen_id: The id of the logged-in citizen.
+            isee_band: The name of an `IseeBand`, or None when the citizen prefers not to say.
+
+        Returns:
+            `{"isee_band"}`, the name of the saved band or None.
+
+        Raises:
+            InvalidDataError: `isee_band` is not an `IseeBand` (`fields == ["isee_band"]`).
+            UnauthorizedError: No citizen has this id any more.
+            DataPersistenceError: The database refused the write.
+        """
+        band = _isee_band(isee_band)
+        if not self.dao.update_isee_band(citizen_id, band):
+            raise UnauthorizedError()
+        return {"isee_band": band.value if band is not None else None}
+
+
+def _clean(value: str | None) -> str | None:
+    """Return the text without the spaces around it, or None when it is not text."""
+    return value.strip() if isinstance(value, str) else None
+
+
+def _is_strong(password: str | None) -> bool:
+    """Tell whether the password has at least 8 characters, a letter and a digit."""
+    return (
+        isinstance(password, str)
+        and len(password) >= PASSWORD_MIN_LENGTH
+        and _LETTER.search(password) is not None
+        and _DIGIT.search(password) is not None
+    )
+
+
+def _isee_band(value: str | None) -> IseeBand | None:
+    """Turn the name of a band into the `IseeBand`; None stays None."""
+    if value is None:
+        return None
+    if isinstance(value, str) and value in IseeBand.__members__:
+        return IseeBand[value]
+    raise InvalidDataError(fields=["isee_band"])

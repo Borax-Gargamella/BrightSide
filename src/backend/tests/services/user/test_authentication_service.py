@@ -232,8 +232,7 @@ SUMMARY = {
     "first_name": "Giulia",
     "last_name": "Esposito",
     "email": "giulia@example.com",
-    "municipality": "Cicciano",
-    "province": "NA",
+    "isee_band": "LOWER_MIDDLE",
 }
 
 

@@ -1,0 +1,179 @@
+"""Part 1 of issue #13: citizen registration and ISEE band with mocked DAOs."""
+
+from types import SimpleNamespace
+from unittest.mock import create_autospec
+
+import pytest
+
+from dao.citizen_dao_interface import CitizenDAOInterface
+from errors import ConflictError, DataPersistenceError, InvalidDataError, UnauthorizedError
+from models.citizen import IseeBand
+from models.credentials import Role
+from services.citizen.citizen_controller import DUPLICATE_EMAIL_MESSAGE, CitizenController
+from services.user.user_controller import UserController
+
+VALID = {
+    "first_name": "Mario",
+    "last_name": "Rossi",
+    "email": "mario.rossi@example.com",
+    "password": "Sole2026",
+    "isee_band": "LOW",
+}
+
+
+@pytest.fixture
+def dao():
+    dao = create_autospec(CitizenDAOInterface, instance=True)
+    dao.email_exists.return_value = False
+    dao.create_citizen.return_value = SimpleNamespace(id=42)
+    dao.update_isee_band.return_value = True
+    return dao
+
+
+@pytest.fixture
+def users():
+    users = create_autospec(UserController, instance=True)
+    users.username_exists.return_value = False
+    users.create_credentials.return_value = (SimpleNamespace(id=7), VALID["password"])
+    return users
+
+
+@pytest.fixture
+def controller(dao, users):
+    return CitizenController(dao, users)
+
+
+def register(controller, **changes):
+    return controller.register(**(VALID | changes))
+
+
+def test_rf_gci_12_valid_registration_saves_credentials_then_citizen(controller, dao, users):
+    result = register(controller, first_name="  Mario ", email=" mario.rossi@example.com ")
+
+    assert result == {"citizen_id": 42}
+    users.create_credentials.assert_called_once_with(
+        "mario.rossi@example.com", Role.CITIZEN, "Sole2026"
+    )
+    dao.create_citizen.assert_called_once_with(
+        {
+            "first_name": "Mario",
+            "last_name": "Rossi",
+            "email": "mario.rossi@example.com",
+            "isee_band": IseeBand.LOW,
+        },
+        7,
+    )
+
+
+def test_rf_gci_12_isee_band_may_be_left_out(controller, dao):
+    register(controller, isee_band=None)
+
+    assert dao.create_citizen.call_args.args[0]["isee_band"] is None
+
+
+@pytest.mark.parametrize("field", ["first_name", "last_name", "email", "password"])
+@pytest.mark.parametrize("value", [None, "", "   "])
+def test_rf_gci_12_each_missing_field_is_reported(controller, dao, users, field, value):
+    with pytest.raises(InvalidDataError) as error:
+        register(controller, **{field: value})
+
+    assert error.value.fields == [field]
+    users.create_credentials.assert_not_called()
+    dao.create_citizen.assert_not_called()
+
+
+def test_rf_gci_12_every_invalid_field_is_reported_at_once(controller):
+    with pytest.raises(InvalidDataError) as error:
+        controller.register(None, "", "mario", "short", "RICH")
+
+    assert error.value.fields == ["first_name", "last_name", "email", "password", "isee_band"]
+
+
+@pytest.mark.parametrize(
+    "email", ["mario", "mario@", "@example.com", "mario@example", "ma rio@example.com", 3]
+)
+def test_rf_gci_12_bad_email_is_refused(controller, email):
+    with pytest.raises(InvalidDataError) as error:
+        register(controller, email=email)
+
+    assert error.value.fields == ["email"]
+
+
+def test_rf_gci_12_too_long_name_or_email_is_refused(controller):
+    with pytest.raises(InvalidDataError) as error:
+        register(controller, last_name="R" * 256, email="m" * 250 + "@example.com")
+
+    assert error.value.fields == ["last_name", "email"]
+
+
+@pytest.mark.parametrize("password", ["Sole202", "SoleSoleSole", "20262026", 12345678])
+def test_rf_gci_12_weak_password_is_refused(controller, password):
+    with pytest.raises(InvalidDataError) as error:
+        register(controller, password=password)
+
+    assert error.value.fields == ["password"]
+
+
+@pytest.mark.parametrize("band", ["RICH", "low", "", 1])
+def test_rf_gci_12_unknown_isee_band_is_refused(controller, band):
+    with pytest.raises(InvalidDataError) as error:
+        register(controller, isee_band=band)
+
+    assert error.value.fields == ["isee_band"]
+
+
+def test_rf_gci_12_email_of_another_citizen_gives_conflict(controller, dao, users):
+    dao.email_exists.return_value = True
+
+    with pytest.raises(ConflictError) as error:
+        register(controller)
+
+    assert (error.value.status, error.value.code) == (409, "CONFLICT")
+    assert error.value.message == DUPLICATE_EMAIL_MESSAGE == "Indirizzo e-mail già registrato"
+    assert error.value.fields == ["email"]
+    users.create_credentials.assert_not_called()
+
+
+def test_rf_gci_12_username_of_another_account_gives_conflict(controller, users):
+    users.username_exists.return_value = True
+
+    with pytest.raises(ConflictError):
+        register(controller)
+
+    users.username_exists.assert_called_once_with("mario.rossi@example.com")
+    users.create_credentials.assert_not_called()
+
+
+def test_rf_gci_12_credentials_are_deleted_when_the_citizen_cannot_be_saved(controller, dao, users):
+    dao.create_citizen.side_effect = DataPersistenceError()
+
+    with pytest.raises(DataPersistenceError):
+        register(controller)
+
+    users.delete_credentials.assert_called_once_with(7)
+
+
+@pytest.mark.parametrize(
+    ("band", "saved"),
+    [("HIGH", IseeBand.HIGH), ("LOWER_MIDDLE", IseeBand.LOWER_MIDDLE), (None, None)],
+)
+def test_rf_gci_3_isee_band_update(controller, dao, band, saved):
+    assert controller.update_isee_band(3, band) == {"isee_band": band}
+
+    dao.update_isee_band.assert_called_once_with(3, saved)
+
+
+@pytest.mark.parametrize("band", ["RICH", "high", 4])
+def test_rf_gci_3_isee_band_outside_the_enum_is_refused(controller, dao, band):
+    with pytest.raises(InvalidDataError) as error:
+        controller.update_isee_band(3, band)
+
+    assert error.value.fields == ["isee_band"]
+    dao.update_isee_band.assert_not_called()
+
+
+def test_rf_gci_3_isee_band_of_a_missing_citizen_gives_401(controller, dao):
+    dao.update_isee_band.return_value = False
+
+    with pytest.raises(UnauthorizedError):
+        controller.update_isee_band(999, "LOW")
