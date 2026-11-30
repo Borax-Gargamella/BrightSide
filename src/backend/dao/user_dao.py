@@ -1,9 +1,23 @@
 """SQLAlchemy implementation of `UserDAOInterface`."""
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session, scoped_session
 
 from dao.user_dao_interface import UserDAOInterface
 from extensions import db
+from models.citizen import Citizen
+from models.credentials import Credentials, Role
+from models.installer import Installer
+from models.municipality import Municipality
+from models.region import Region
+
+# Profile table of each role; the admin has credentials only.
+_PROFILE_BY_ROLE = {
+    Role.CITIZEN: Citizen,
+    Role.MUNICIPALITY: Municipality,
+    Role.INSTALLER: Installer,
+    Role.REGION: Region,
+}
 
 
 class UserDAO(UserDAOInterface):
@@ -22,3 +36,42 @@ class UserDAO(UserDAOInterface):
             session: The session to use; the Flask-SQLAlchemy `db.session` when None.
         """
         self.session = session if session is not None else db.session
+
+    def find_credentials(self, username: str) -> Credentials | None:
+        """Return the credentials with this username, or None."""
+        return self.session.scalars(
+            select(Credentials).where(Credentials.username == username)
+        ).one_or_none()
+
+    def find_profile_id(self, credentials_id: int, role: Role) -> int | None:
+        """Return the id of the profile linked to the credentials, or None."""
+        profile = _PROFILE_BY_ROLE.get(role)
+        if profile is None:
+            return None
+        return self.session.scalars(
+            select(profile.id).where(profile.credentials_id == credentials_id)
+        ).one_or_none()
+
+    def find_citizen_summary(self, citizen_id: int) -> dict | None:
+        """Return the name, e-mail and municipality of a citizen, or None."""
+        row = self.session.execute(
+            select(
+                Citizen.first_name,
+                Citizen.last_name,
+                Citizen.email,
+                Municipality.name,
+                Municipality.province,
+            )
+            .join(Municipality, Citizen.municipality_id == Municipality.id)
+            .where(Citizen.id == citizen_id)
+        ).one_or_none()
+        if row is None:
+            return None
+        first_name, last_name, email, municipality, province = row
+        return {
+            "first_name": first_name,
+            "last_name": last_name,
+            "email": email,
+            "municipality": municipality,
+            "province": province,
+        }

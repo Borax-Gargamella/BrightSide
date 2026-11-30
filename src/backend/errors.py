@@ -68,6 +68,22 @@ class InconsistentDatesError(BrightSideError):
     message = "Le date inserite non sono coerenti"
 
 
+class UnauthorizedError(BrightSideError):
+    """Request without a valid access token, or login with wrong credentials."""
+
+    status = 401
+    code = "UNAUTHORIZED"
+    message = "Autenticazione richiesta"
+
+
+class ForbiddenError(BrightSideError):
+    """Authenticated user who may not do the operation: wrong role or disabled account."""
+
+    status = 403
+    code = "FORBIDDEN"
+    message = "Operazione non consentita"
+
+
 class DataPersistenceError(BrightSideError):
     """Data that could not be saved."""
 
