@@ -32,6 +32,11 @@ class WebApp extends StatelessWidget {
     final first = Routes.forRole(session.role).firstOrNull;
     return MaterialApp(
       title: 'BrightSide',
+      // Colours of the UI specs, as in the app; the web app follows the
+      // system setting too.
+      theme: buildBrightSideTheme(),
+      darkTheme: buildBrightSideDarkTheme(),
+      themeMode: ThemeMode.system,
       initialRoute: session.isLoggedIn ? first?.path ?? '/' : Routes.loginPath,
       // One initial route only: the default would also push '/' and
       // '/municipality' before '/municipality/dashboard'.
