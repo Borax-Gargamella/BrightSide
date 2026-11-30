@@ -122,6 +122,38 @@ void main() {
     expect(gui.session.isLoggedIn, isFalse);
   });
 
+  for (final MapEntry<String, Map<String, Object?>> answer
+      in <String, Map<String, Object?>>{
+        'without userId': <String, Object?>{'token': 'abc', 'role': 'CITIZEN'},
+        'of a citizen with a null userId': <String, Object?>{
+          'token': 'abc',
+          'role': 'CITIZEN',
+          'userId': null,
+        },
+        'of the admin with a userId': <String, Object?>{
+          'token': 'abc',
+          'role': 'ADMIN',
+          'userId': 1,
+        },
+      }.entries) {
+    test('RF_GU_1 a login answer ${answer.key} is a system error', () async {
+      final UserGUI gui = guiAnswering((_) => json(answer.value, 200));
+
+      await expectLater(
+        gui.login('giulia@example.com', 'secret'),
+        throwsA(
+          isA<ApiException>().having(
+            (e) => e.code,
+            'code',
+            ApiClient.internalErrorCode,
+          ),
+        ),
+      );
+      expect(gui.session.isLoggedIn, isFalse);
+      expect(gui.api.token, isNull);
+    });
+  }
+
   test('RF_GU_1 the client starts with the saved token', () {
     final UserGUI gui = guiAnswering(
       (_) => http.Response('', 204),

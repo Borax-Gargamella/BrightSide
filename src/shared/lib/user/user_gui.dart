@@ -20,6 +20,9 @@ class UserGUI {
   /// Path of the logout endpoint.
   static const logoutPath = '/api/user/logout';
 
+  /// Name of the `Role` of the admin, the only one without a profile.
+  static const _adminRole = 'ADMIN';
+
   /// Client of the REST API.
   final ApiClient api;
 
@@ -39,9 +42,13 @@ class UserGUI {
     final dynamic token = body is Map ? body['token'] : null;
     final dynamic role = body is Map ? body['role'] : null;
     final dynamic userId = body is Map ? body['userId'] : null;
-    if (token is! String ||
-        role is! String ||
-        (userId != null && userId is! int)) {
+    // The answer always has `userId`: null for the admin, who has no
+    // profile, the id of the profile for every other role.
+    final bool validUserId =
+        body is Map &&
+        body.containsKey('userId') &&
+        (role == _adminRole ? userId == null : userId is int);
+    if (token is! String || role is! String || !validUserId) {
       throw const ApiException(
         ApiClient.internalErrorCode,
         ApiClient.systemErrorMessage,
