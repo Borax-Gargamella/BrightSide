@@ -229,7 +229,9 @@ void main() {
     expect(gui.logouts, 1);
     expect(find.text('Arrivederci!'), findsOneWidget);
     expect(find.byType(HomeShell), findsNothing);
-    expect(find.byTooltip('Assistente'), findsOneWidget);
+    // No "Assistente" button before the login (PMs, 30/11/2026: also on
+    // "Arrivederci!", as in the app UI spec, page 11).
+    expect(find.byTooltip('Assistente'), findsNothing);
 
     await tester.tap(find.widgetWithText(FilledButton, 'Accedi'));
     await tester.pumpAndSettle();

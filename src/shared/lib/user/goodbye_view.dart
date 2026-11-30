@@ -12,15 +12,15 @@ import 'login_view.dart';
 /// The UI specs have no button on this page: the PMs added "Accedi" at the
 /// bottom centre (issue #12). The layout changes at the same width as
 /// [LoginView]; the colours are the app's in both.
+///
+/// Like every page before the login, it has no "Assistente" button
+/// (`docs/conventions.md` 2.4).
 class GoodbyeView extends StatelessWidget {
   /// Creates the page; [onLogin] opens the login page.
-  const GoodbyeView({required this.onLogin, this.assistantButton, super.key});
+  const GoodbyeView({required this.onLogin, super.key});
 
   /// Opens the login page.
   final VoidCallback onLogin;
-
-  /// "Assistente" button of the app (UC_AI_1); the web app has none.
-  final Widget? assistantButton;
 
   /// Title of the page.
   static const title = 'Arrivederci!';
@@ -37,7 +37,6 @@ class GoodbyeView extends StatelessWidget {
       data: brightSideThemeFor(MediaQuery.platformBrightnessOf(context)),
       child: Builder(
         builder: (BuildContext context) => Scaffold(
-          floatingActionButton: assistantButton,
           body: SafeArea(
             child: LayoutBuilder(
               builder: (BuildContext context, BoxConstraints constraints) =>

@@ -1,7 +1,6 @@
 import 'package:brightside_core/brightside_core.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'assistant/assistant_access_button.dart';
 import 'home_shell.dart';
 import 'routes.dart';
 
@@ -65,10 +64,8 @@ class BrightSideApp extends StatelessWidget {
           userGui: gui,
           onLogin: () => _openOnly(context, Routes.home),
         ),
-        Routes.goodbye: (BuildContext context) => GoodbyeView(
-          onLogin: () => _openOnly(context, Routes.login),
-          assistantButton: const AssistantAccessButton(),
-        ),
+        Routes.goodbye: (BuildContext context) =>
+            GoodbyeView(onLogin: () => _openOnly(context, Routes.login)),
       },
     };
     return MaterialApp(
