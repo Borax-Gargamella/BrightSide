@@ -74,7 +74,12 @@ class BrightSideApp extends StatelessWidget {
       // Dark UI spec; the app follows the system setting.
       darkTheme: buildBrightSideDarkTheme(),
       themeMode: ThemeMode.system,
-      initialRoute: gui == null || gui.session.isLoggedIn
+      // A saved session of another role, such as one left by a login that was
+      // stopped before its role check, opens the login page too.
+      initialRoute:
+          gui == null ||
+              (gui.session.isLoggedIn &&
+                  allowedRoles.contains(gui.session.role))
           ? Routes.home
           : Routes.login,
       routes: routes,

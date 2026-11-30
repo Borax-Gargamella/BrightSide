@@ -2,12 +2,14 @@ import 'package:brightside_core/brightside_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../coming_soon.dart';
+import '../routes.dart';
 
 /// "Profilo" section (UI spec, page 6).
 ///
 /// With [userGui] it starts with the citizen's card: name, e-mail and
 /// municipality, and the exit door at the top right that logs out (issue
-/// #12). Then the "Modifica dati personali" row. The economic situation
+/// #12). When the session has expired the card logs out and opens the login
+/// page. Then the "Modifica dati personali" row. The economic situation
 /// arrives later.
 class ProfileView extends StatelessWidget {
   const ProfileView({super.key, this.userGui, this.onLogout});
@@ -115,13 +117,37 @@ class _IdentityCard extends StatefulWidget {
 }
 
 class _IdentityCardState extends State<_IdentityCard> {
-  late Future<UserProfile> _profile = widget.userGui.me();
+  late Future<UserProfile> _profile = _load();
 
   void _reload() {
-    final Future<UserProfile> profile = widget.userGui.me();
+    final Future<UserProfile> profile = _load();
     setState(() {
       _profile = profile;
     });
+  }
+
+  /// Reads the citizen. A 401 means that the token has expired (after
+  /// `TOKEN_LIFETIME`) or was logged out: "Riprova" could never succeed, so
+  /// the card clears the session and opens the login page with the message
+  /// of the backend.
+  Future<UserProfile> _load() async {
+    try {
+      return await widget.userGui.me();
+    } on ApiException catch (error) {
+      if (error.code == ApiClient.unauthorizedCode) {
+        await _backToLogin(error.message);
+      }
+      rethrow;
+    }
+  }
+
+  Future<void> _backToLogin(String message) async {
+    await widget.userGui.logout();
+    if (!mounted) {
+      return;
+    }
+    showOutcome(context, message, isError: true);
+    Navigator.of(context).pushNamedAndRemoveUntil(Routes.login, (_) => false);
   }
 
   @override

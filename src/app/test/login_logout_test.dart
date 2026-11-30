@@ -140,6 +140,37 @@ void main() {
     expect(find.byType(HomeShell), findsOneWidget);
   });
 
+  testWidgets('RF_GU_1 a saved session of another role opens the login page', (
+    tester,
+  ) async {
+    // As left by a login stopped between saving the session and its role
+    // check.
+    final FakeUserGui gui = FakeUserGui(token: 't')..session.role = 'ADMIN';
+    await tester.pumpWidget(BrightSideApp(userGui: gui));
+
+    expect(find.byType(LoginView), findsOneWidget);
+    expect(find.byType(HomeShell, skipOffstage: false), findsNothing);
+  });
+
+  testWidgets('RF_GU_1 an expired session clears the session and opens the '
+      'login page with its message', (tester) async {
+    const String expired = "Sessione scaduta, effettuare di nuovo l'accesso";
+    final FakeUserGui gui = FakeUserGui(token: 't')
+      ..meError = const ApiException(ApiClient.unauthorizedCode, expired);
+    await tester.pumpWidget(BrightSideApp(userGui: gui));
+    await tester.tap(tab('Profilo'));
+    await tester.pumpAndSettle();
+
+    expect(gui.logouts, 1);
+    expect(gui.session.isLoggedIn, isFalse);
+    expect(find.byType(LoginView), findsOneWidget);
+    expect(find.byType(HomeShell, skipOffstage: false), findsNothing);
+    expect(find.text(expired), findsOneWidget);
+    expect(find.text('Riprova'), findsNothing);
+    final NavigatorState navigator = tester.state(find.byType(Navigator));
+    expect(navigator.canPop(), isFalse);
+  });
+
   testWidgets('RF_GU_4 the profile card shows the citizen and the exit door '
       'at its top right', (tester) async {
     await tester.pumpWidget(BrightSideApp(userGui: FakeUserGui(token: 't')));
