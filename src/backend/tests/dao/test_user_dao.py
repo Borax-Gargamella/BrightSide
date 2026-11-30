@@ -21,6 +21,13 @@ def test_rf_gu_1_find_credentials_by_username(seeded):
     assert found.active is True
 
 
+def test_rf_gu_1_find_credentials_ignores_the_case(seeded):
+    found = UserDAO().find_credentials("Giulia@Example.COM")
+
+    assert found is not None
+    assert found.username == "giulia@example.com"
+
+
 def test_rf_gu_1_find_credentials_of_unknown_username_is_none(seeded):
     assert UserDAO().find_credentials("nobody@example.com") is None
 

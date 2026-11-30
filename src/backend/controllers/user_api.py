@@ -21,11 +21,12 @@ def login() -> Response:
     body = body if isinstance(body, dict) else {}
     username = body.get("username")
     password = body.get("password")
-    missing = [
-        name
-        for name, value in (("username", username), ("password", password))
-        if not isinstance(value, str) or not value.strip()
-    ]
+    missing = []
+    if not isinstance(username, str) or not username.strip():
+        missing.append("username")
+    # Not trimmed: a password of spaces is a password, not a missing field.
+    if not isinstance(password, str) or not password:
+        missing.append("password")
     if missing:
         raise InvalidDataError(fields=missing)
 

@@ -147,6 +147,20 @@ def test_rf_gu_1_username_is_trimmed(client, seeded):
     assert response.status_code == 200
 
 
+def test_rf_gu_1_username_ignores_the_case(client, seeded):
+    response = login(client, "Giulia@Example.com")
+
+    assert response.status_code == 200
+    assert response.get_json()["role"] == "CITIZEN"
+
+
+def test_rf_gu_1_password_of_spaces_is_not_a_missing_field(client, seeded):
+    response = login(client, "giulia@example.com", password="   ")
+
+    assert response.status_code == 401
+    assert error_of(response)["message"] == "Credenziali non valide"
+
+
 def test_rf_gu_1_password_hash_is_never_returned(client, seeded):
     giulia = seeded.session.query(Credentials).filter_by(username="giulia@example.com").one()
 

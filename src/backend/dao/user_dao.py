@@ -1,6 +1,6 @@
 """SQLAlchemy implementation of `UserDAOInterface`."""
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session, scoped_session
 
 from dao.user_dao_interface import UserDAOInterface
@@ -38,9 +38,9 @@ class UserDAO(UserDAOInterface):
         self.session = session if session is not None else db.session
 
     def find_credentials(self, username: str) -> Credentials | None:
-        """Return the credentials with this username, or None."""
+        """Return the credentials with this username, ignoring upper and lower case, or None."""
         return self.session.scalars(
-            select(Credentials).where(Credentials.username == username)
+            select(Credentials).where(func.lower(Credentials.username) == username.lower())
         ).one_or_none()
 
     def find_profile_id(self, credentials_id: int, role: Role) -> int | None:

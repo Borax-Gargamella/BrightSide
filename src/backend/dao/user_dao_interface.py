@@ -14,7 +14,7 @@ class UserDAOInterface(ABC):
 
     @abstractmethod
     def find_credentials(self, username: str) -> Credentials | None:
-        """Return the credentials with this username.
+        """Return the credentials with this username, ignoring upper and lower case.
 
         Args:
             username: The username, that is the e-mail of the account.
