@@ -39,7 +39,8 @@ class _LogoutButtonState extends State<LogoutButton> {
 
   @override
   Widget build(BuildContext context) {
-    // Always the amber of the app, also in the web app, which has no theme.
+    // The amber of the theme's brightness, also when the button is shown
+    // outside a BrightSide theme (the tests pump it in a bare MaterialApp).
     final Color accent = Theme.of(context).brightness == Brightness.dark
         ? brightSideDarkAmber
         : brightSideAmber;

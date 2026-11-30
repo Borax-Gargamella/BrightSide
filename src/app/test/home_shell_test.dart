@@ -143,22 +143,24 @@ void main() {
 
   test('the theme colours have the values written in the UI spec', () {
     // Literal values from the PMs' UI spec, not the constants of theme.dart, so a
-    // wrong constant cannot pass by comparing it with itself. Light spec:
-    // accent_primary, text_primary, background_primary, text_secondary,
-    // surface_nav, border_subtle, border_divider.
+    // wrong constant cannot pass by comparing it with itself. Spec:
+    // UIXFORLLM/mobile_mockup.md, THEME TOKENS (issue #12 realigned the theme to
+    // it): --accent (line 47), --text-primary (43), --bg (33),
+    // --text-secondary (44), --border-card (38), --border-divider (37). The
+    // navigation background has no token there and keeps its value.
     final ThemeData light = buildBrightSideTheme();
-    expect(light.colorScheme.primary, const Color(0xFFE5A93B));
-    expect(light.colorScheme.onSurface, const Color(0xFF000000));
+    expect(light.colorScheme.primary, const Color(0xFFF4AF25));
+    expect(light.colorScheme.onSurface, const Color(0xFF17171A));
     expect(light.scaffoldBackgroundColor, const Color(0xFFFFFFFF));
-    expect(brightSideTextSecondary, const Color(0xFF6E6E73));
+    expect(brightSideTextSecondary, const Color(0xFF5C5C5E));
     expect(brightSideNavBackground, const Color(0xFFF2F2F7));
-    expect(brightSideCardBorder, const Color(0xFFC7C7CC));
-    expect(brightSideDivider, const Color(0xFFE5E5EA));
+    expect(brightSideCardBorder, const Color(0xFF4C4C4C));
+    expect(brightSideDivider, const Color(0xFFA3A3A4));
 
-    // Dark spec: accent_primary, accent_text_on_primary, background_primary.
+    // Dark spec: --accent (line 47), --text-on-accent (46), --bg (33).
     final ThemeData dark = buildBrightSideDarkTheme();
-    expect(dark.colorScheme.primary, const Color(0xFFF5A623));
-    expect(dark.colorScheme.onPrimary, const Color(0xFF141517));
-    expect(dark.scaffoldBackgroundColor, const Color(0xFF141517));
+    expect(dark.colorScheme.primary, const Color(0xFFF4AF25));
+    expect(dark.colorScheme.onPrimary, const Color(0xFF17171A));
+    expect(dark.scaffoldBackgroundColor, const Color(0xFF17171A));
   });
 }

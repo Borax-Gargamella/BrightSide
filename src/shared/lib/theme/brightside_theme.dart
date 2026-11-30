@@ -1,74 +1,93 @@
-/// Colours, shapes and logo of the BrightSide UI spec (the citizen app's
-/// mockup), shared by the app and by the login pages of the web app.
+/// Colours, shapes and logo of the BrightSide UI specs, shared by the app and
+/// the web app.
+///
+/// The colours are the THEME TOKENS of the PMs' mockups
+/// (`UIXFORLLM/mobile_mockup.md`, the same palette as `webapp_mockup.md`;
+/// issue #12). Constants whose role has no token there keep their value.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
-// Light theme: UI spec, light version, pages 4-8.
+// Light theme.
 
-/// Amber of the app: active tab, primary buttons (UI spec, pages 4-8).
-const Color brightSideAmber = Color(0xFFE5A93B);
+/// Amber of the app: active tab, primary buttons (`--accent`).
+///
+/// The mockups use the same gold in both themes, so it equals
+/// [brightSideDarkAmber].
+const Color brightSideAmber = Color(0xFFF4AF25);
 
-/// Black of the BrightSide logo: text and outlines.
-const Color brightSideBlack = Color(0xFF000000);
+/// Main text and text on amber (`--ink`, `--text-primary`, `--text-on-accent`).
+const Color brightSideBlack = Color(0xFF17171A);
 
-/// Secondary text: descriptions, labels, eyebrows.
-const Color brightSideTextSecondary = Color(0xFF6E6E73);
+/// Secondary text: descriptions, labels, eyebrows (`--text-secondary`).
+const Color brightSideTextSecondary = Color(0xFF5C5C5E);
 
-/// Muted icons, such as the chevron of a navigation row.
-const Color brightSidePlaceholder = Color(0xFF8E8E93);
+/// Muted icons, such as the chevron of a navigation row
+/// (`--text-placeholder`).
+const Color brightSidePlaceholder = Color(0xFF8C8C8D);
 
-/// Outline icons of the tabs and of the empty states.
-const Color brightSideIcon = Color(0xFF1C1C1E);
+/// Outline icons of the tabs and of the empty states (`--ink`).
+const Color brightSideIcon = Color(0xFF17171A);
 
-/// Border of the cards.
-const Color brightSideCardBorder = Color(0xFFC7C7CC);
+/// Border of the cards (`--border-card`).
+const Color brightSideCardBorder = Color(0xFF4C4C4C);
 
-/// Line under the app bar.
-const Color brightSideDivider = Color(0xFFE5E5EA);
+/// Line under the app bar (`--border-divider`).
+const Color brightSideDivider = Color(0xFFA3A3A4);
 
-/// Grey of the icon boxes.
+/// Grey of the icon boxes (no token in the mockups: value kept).
 const Color brightSideIconBox = Color(0xFFEBEBF0);
 
-/// Background of the bottom navigation.
+/// Background of the bottom navigation (no token: value kept).
 const Color brightSideNavBackground = Color(0xFFF2F2F7);
 
-/// Line above the bottom navigation.
+/// Line above the bottom navigation (no token: value kept).
 const Color brightSideNavBorder = Color(0xFFD1D1D6);
+
+// Both themes.
+
+/// Red of errors and of the exit door (`--danger`, `--error`), the same in
+/// both themes.
+const Color brightSideError = Color(0xFF941C1C);
 
 // Dark theme: the light layout with the colours of the dark UI spec.
 
-/// Amber of the dark theme: active tab, primary buttons, accents.
-const Color brightSideDarkAmber = Color(0xFFF5A623);
+/// Amber of the dark theme: active tab, primary buttons, accents (`--accent`).
+const Color brightSideDarkAmber = Color(0xFFF4AF25);
 
-/// Page background of the dark theme, also the text on amber.
-const Color brightSideDarkBackground = Color(0xFF141517);
+/// Page background of the dark theme, also the text on amber (`--bg`,
+/// `--text-on-accent`).
+const Color brightSideDarkBackground = Color(0xFF17171A);
 
-/// Surface of the cards in the dark theme.
-const Color brightSideDarkSurface = Color(0xFF1C1E22);
+/// Surface of the cards in the dark theme (`--surface-card`, the same as the
+/// page background).
+const Color brightSideDarkSurface = Color(0xFF17171A);
 
-/// Border of the cards in the dark theme.
-const Color brightSideDarkCardBorder = Color(0xFF2D3036);
+/// Border of the cards in the dark theme (`--border-card`).
+const Color brightSideDarkCardBorder = Color(0xFFB8B8B9);
 
-/// Secondary text of the dark theme.
-const Color brightSideDarkTextSecondary = Color(0xFF9CA3AF);
+/// Secondary text of the dark theme (`--text-secondary`).
+const Color brightSideDarkTextSecondary = Color(0xFFB8B8B9);
 
-/// Inactive tabs and muted icons of the dark theme.
-const Color brightSideDarkMuted = Color(0xFF71717A);
+/// Inactive tabs and muted icons of the dark theme (`--text-placeholder`).
+const Color brightSideDarkMuted = Color(0xFF89898B);
 
-/// Line under the app bar in the dark theme.
-const Color brightSideDarkDivider = Color(0xFF22252A);
+/// Line under the app bar in the dark theme (`--border-divider`).
+const Color brightSideDarkDivider = Color(0xFF727274);
 
-/// Grey of the icon boxes in the dark theme.
+/// Grey of the icon boxes in the dark theme (no token: value kept).
 const Color brightSideDarkIconBox = Color(0xFF25282E);
 
-/// Warm tint behind the icon of the empty states in the dark theme.
+/// Warm tint behind the icon of the empty states in the dark theme (no
+/// token: value kept).
 const Color brightSideDarkAmberTint = Color(0xFF2A2419);
 
-/// Background of the bottom navigation in the dark theme.
+/// Background of the bottom navigation in the dark theme (no token: value
+/// kept).
 const Color brightSideDarkNavBackground = Color(0xFF181A1E);
 
-/// Line above the bottom navigation in the dark theme.
+/// Line above the bottom navigation in the dark theme (no token: value
+/// kept).
 const Color brightSideDarkNavBorder = Color(0xFF2A2D33);
 
 /// BrightSide logo, used by the "Assistente" button. It is an asset of this
@@ -256,6 +275,8 @@ ThemeData buildBrightSideTheme() {
     onSecondary: Colors.white,
     surface: Colors.white,
     onSurface: brightSideBlack,
+    error: brightSideError,
+    onError: Colors.white,
   );
   return _buildTheme(
     colorScheme: colorScheme,
@@ -280,6 +301,8 @@ ThemeData buildBrightSideDarkTheme() {
     onSecondary: brightSideDarkBackground,
     surface: brightSideDarkBackground,
     onSurface: Colors.white,
+    error: brightSideError,
+    onError: Colors.white,
   );
   return _buildTheme(
     colorScheme: colorScheme,
@@ -294,8 +317,10 @@ ThemeData buildBrightSideDarkTheme() {
 
 /// The light or the dark theme of the UI spec, for [brightness].
 ///
-/// The login pages wrap themselves in it with the system brightness, so that
-/// they have the colours of the app also in the web app (issue #12).
+/// The login pages wrap themselves in it with the system brightness (issue
+/// #12). The web app has the same themes with `ThemeMode.system`, so the
+/// wrap gives the same colours; keep the two in step if the web app ever
+/// stops following the system setting.
 ThemeData brightSideThemeFor(Brightness brightness) =>
     brightness == Brightness.dark
     ? buildBrightSideDarkTheme()

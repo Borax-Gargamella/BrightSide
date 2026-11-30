@@ -6,7 +6,7 @@
              the Flutter engine draws its first frame -->
         <item name="android:windowBackground">@drawable/launch_background</item>
         <!-- Android 12+ splash screen: the BrightSide logo on the page colour of
-             the app. Both have a night variant (white ribbon, #141517). -->
+             the app. Both have a night variant (white ribbon, #17171A). -->
         <item name="android:windowSplashScreenBackground">@color/splash_background</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
     </style>
