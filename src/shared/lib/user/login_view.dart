@@ -20,12 +20,14 @@ import 'user_gui.dart';
 class LoginView extends StatefulWidget {
   /// Creates the page.
   ///
-  /// [allowedRoles] are the `Role` names that may use this application, and
-  /// [onLogin] opens the first page after a successful login.
+  /// [allowedRoles] are the `Role` names that may use this application,
+  /// [onLogin] opens the first page after a successful login, and
+  /// [onRegister] opens the registration (issue #13).
   const LoginView({
     required this.allowedRoles,
     required this.userGui,
     required this.onLogin,
+    this.onRegister,
     super.key,
   });
 
@@ -37,6 +39,10 @@ class LoginView extends StatefulWidget {
 
   /// Called after a successful login of an allowed role.
   final VoidCallback onLogin;
+
+  /// Called by the "Registrati" link; when null the link shows "In arrivo",
+  /// as in the web app, where only the citizens register (app).
+  final VoidCallback? onRegister;
 
   /// Width from which the web layout is used.
   static const double wideLayoutMinWidth = 900;
@@ -59,7 +65,7 @@ class LoginView extends StatefulWidget {
   /// Text before the registration link.
   static const noAccountLabel = 'Non hai un account?';
 
-  /// Link to the registration, not available yet.
+  /// Link to the registration ([onRegister]).
   static const registerLabel = 'Registrati';
 
   /// Error under an empty field.
@@ -486,8 +492,8 @@ class _LoginViewState extends State<LoginView> {
     );
   }
 
-  Widget _link(String text, TextStyle style) => InkWell(
-    onTap: _comingSoon,
+  Widget _link(String text, TextStyle style, {VoidCallback? onTap}) => InkWell(
+    onTap: onTap ?? _comingSoon,
     child: Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Text(text, style: style),
@@ -504,7 +510,7 @@ class _LoginViewState extends State<LoginView> {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: <Widget>[
         Text('${LoginView.noAccountLabel}$gap', style: textStyle),
-        _link(LoginView.registerLabel, linkStyle),
+        _link(LoginView.registerLabel, linkStyle, onTap: widget.onRegister),
       ],
     );
   }

@@ -1,6 +1,8 @@
 import 'package:brightside_core/brightside_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'citizen/citizen_gui.dart';
+import 'citizen/registration_view.dart';
 import 'home_shell.dart';
 import 'routes.dart';
 
@@ -29,10 +31,16 @@ class BrightSideApp extends StatelessWidget {
   /// With [userGui] the app opens the login page when nobody is logged in and
   /// shows the citizen's card, with its exit door, in the profile; without it, it opens the home shell directly
   /// (the widget tests of the shell).
-  const BrightSideApp({super.key, this.userGui});
+  ///
+  /// [citizenGui] registers the citizens and changes their ISEE band; by
+  /// default it uses the [ApiClient] of [userGui], which holds the token.
+  const BrightSideApp({super.key, this.userGui, this.citizenGui});
 
   /// Login and logout of the user (RF_GU_1, RF_GU_4).
   final UserGUI? userGui;
+
+  /// Registration and ISEE band of the citizen (RF_GCI_12, RF_GCI_3).
+  final CitizenGUI? citizenGui;
 
   /// Roles that may use the app.
   static const Set<String> allowedRoles = <String>{'CITIZEN'};
@@ -40,22 +48,30 @@ class BrightSideApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final UserGUI? gui = userGui;
+    final CitizenGUI? citizen =
+        citizenGui ?? (gui == null ? null : CitizenGUI(gui.api));
     final Map<String, WidgetBuilder> routes = <String, WidgetBuilder>{
-      Routes.home: (BuildContext context) =>
-          HomeShell(userGui: gui, onLogout: _logout(context)),
+      Routes.home: (BuildContext context) => HomeShell(
+        userGui: gui,
+        citizenGui: citizen,
+        onLogout: _logout(context),
+      ),
       Routes.myProperties: (BuildContext context) => HomeShell(
         initialTab: HomeTab.myProperties,
         userGui: gui,
+        citizenGui: citizen,
         onLogout: _logout(context),
       ),
       Routes.campaigns: (BuildContext context) => HomeShell(
         initialTab: HomeTab.campaigns,
         userGui: gui,
+        citizenGui: citizen,
         onLogout: _logout(context),
       ),
       Routes.profile: (BuildContext context) => HomeShell(
         initialTab: HomeTab.profile,
         userGui: gui,
+        citizenGui: citizen,
         onLogout: _logout(context),
       ),
       if (gui != null) ...<String, WidgetBuilder>{
@@ -63,6 +79,13 @@ class BrightSideApp extends StatelessWidget {
           allowedRoles: allowedRoles,
           userGui: gui,
           onLogin: () => _openOnly(context, Routes.home),
+          onRegister: () =>
+              Navigator.of(context).pushNamed(Routes.registration),
+        ),
+        Routes.registration: (BuildContext context) => RegistrationView(
+          citizenGui: citizen!,
+          onRegistered: () => Navigator.of(context).pop(),
+          onLogin: () => Navigator.of(context).pop(),
         ),
         Routes.goodbye: (BuildContext context) =>
             GoodbyeView(onLogin: () => _openOnly(context, Routes.login)),

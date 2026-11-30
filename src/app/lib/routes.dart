@@ -18,6 +18,9 @@ abstract final class Routes {
   /// Login page, the first page when nobody is logged in (RF_GU_1).
   static const String login = '/login';
 
+  /// "Crea il tuo account" page, opened from the login (RF_GCI_12).
+  static const String registration = '/registration';
+
   /// "Arrivederci!" page, shown after the logout (RF_GU_4).
   static const String goodbye = '/goodbye';
 }

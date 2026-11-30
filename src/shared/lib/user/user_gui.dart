@@ -70,7 +70,7 @@ class UserGUI {
   static const mePath = '/api/user/me';
 
   /// Returns what the backend knows about the logged-in user: the role, and
-  /// for a citizen the name, the e-mail and the municipality.
+  /// for a citizen the name, the e-mail and the ISEE band.
   ///
   /// Throws [ApiException] with the message to show.
   Future<UserProfile> me() async {
@@ -114,8 +114,7 @@ class UserProfile {
     this.firstName,
     this.lastName,
     this.email,
-    this.municipality,
-    this.province,
+    this.iseeBand,
   });
 
   /// Reads the JSON body of `GET /api/user/me`; null when it is not valid.
@@ -133,8 +132,7 @@ class UserProfile {
       firstName: text('firstName'),
       lastName: text('lastName'),
       email: text('email'),
-      municipality: text('municipality'),
-      province: text('province'),
+      iseeBand: text('iseeBand'),
     );
   }
 
@@ -153,11 +151,9 @@ class UserProfile {
   /// E-mail of the citizen.
   final String? email;
 
-  /// Name of the citizen's municipality, such as "Cicciano".
-  final String? municipality;
-
-  /// Province of the municipality, such as "NA".
-  final String? province;
+  /// ISEE band of the citizen, the name of the `IseeBand` enum such as
+  /// `LOW`; null when the citizen prefers not to say (RF_GCI_3, issue #13).
+  final String? iseeBand;
 
   /// "Nome Cognome", or the parts that are known.
   String get fullName =>
@@ -169,13 +165,4 @@ class UserProfile {
       .where((String part) => part.isNotEmpty)
       .map((String part) => part[0].toUpperCase())
       .join();
-
-  /// "Cicciano (NA)", or null when the municipality is not known.
-  String? get municipalityLabel {
-    final String? name = municipality;
-    if (name == null) {
-      return null;
-    }
-    return province == null ? name : '$name ($province)';
-  }
 }

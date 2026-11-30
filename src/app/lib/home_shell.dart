@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'assistant/assistant_access_button.dart';
 import 'citizen/campaigns_view.dart';
+import 'citizen/citizen_gui.dart';
 import 'citizen/home_view.dart';
 import 'citizen/my_properties_view.dart';
 import 'user/profile_view.dart';
@@ -40,6 +41,7 @@ class HomeShell extends StatefulWidget {
     super.key,
     this.initialTab = HomeTab.home,
     this.userGui,
+    this.citizenGui,
     this.onLogout,
   });
 
@@ -48,6 +50,9 @@ class HomeShell extends StatefulWidget {
 
   /// Reads the citizen's data for the card of the "Profilo" page.
   final UserGUI? userGui;
+
+  /// Changes the ISEE band from the "Profilo" page (RF_GCI_3).
+  final CitizenGUI? citizenGui;
 
   /// Logs out and leaves the shell; when given, the citizen's card of the
   /// "Profilo" page has the exit door at the top right (RF_GU_4).
@@ -70,7 +75,11 @@ class _HomeShellState extends State<HomeShell> {
     const HomeView(),
     const MyPropertiesView(),
     const CampaignsView(),
-    ProfileView(userGui: widget.userGui, onLogout: widget.onLogout),
+    ProfileView(
+      userGui: widget.userGui,
+      citizenGui: widget.citizenGui,
+      onLogout: widget.onLogout,
+    ),
   ];
 
   @override

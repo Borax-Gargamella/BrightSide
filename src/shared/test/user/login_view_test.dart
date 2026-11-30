@@ -316,6 +316,31 @@ void main() {
     }
   });
 
+  testWidgets('RF_GCI_12 "Registrati" calls onRegister when given', (
+    tester,
+  ) async {
+    var registrations = 0;
+    tester.view.physicalSize = phone;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LoginView(
+          allowedRoles: const <String>{'CITIZEN'},
+          userGui: FakeUserGui(),
+          onLogin: () {},
+          onRegister: () => registrations++,
+        ),
+      ),
+    );
+
+    await tester.tap(find.text(LoginView.registerLabel));
+    await tester.pump();
+
+    expect(registrations, 1);
+    expect(find.widgetWithText(SnackBar, 'In arrivo'), findsNothing);
+  });
+
   testWidgets('RF_GU_1 the page uses the colours of the app', (tester) async {
     await pumpLogin(tester, FakeUserGui(), size: desktop);
 
