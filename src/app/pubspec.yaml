@@ -1,0 +1,29 @@
+name: brightside_app
+description: "BrightSide Android app for citizens."
+publish_to: none
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+  # material_ui needs Flutter 3.47 or later: docs/conventions.md section 6.
+  flutter: ">=3.47.0"
+
+# Allowed libraries: docs/conventions.md section 6.
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+  brightside_core:
+    path: ../shared
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    # BrightSide logo, the same image as the launcher icon.
+    - assets/images/

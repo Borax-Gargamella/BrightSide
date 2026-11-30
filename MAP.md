@@ -1,6 +1,6 @@
 # Repository map
 
-Where everything goes. Before creating a file or a folder, find its place here. If it has none, ask a PM instead of inventing one.
+Where everything goes. Before creating a file or a folder, find its place here. If it has none, add its row here in the same pull request and list it there.
 
 ## Root
 
@@ -8,7 +8,7 @@ Where everything goes. Before creating a file or a folder, find its place here. 
 |---|---|---|
 | `AGENTS.md` | Shared instructions for every AI agent. Single source | PMs |
 | `CLAUDE.md` | One line, `@AGENTS.md`, so Claude Code loads the shared instructions | PMs |
-| `MAP.md` | This file | PMs |
+| `MAP.md` | This file | Whoever adds a file or folder, in the same pull request |
 | `README.md` | Project overview and local set-up | PMs, set-up steps by skeleton owners |
 | `LICENSE` | MIT licence (`RNF_LE_1`) | PMs |
 | `.gitignore` | Ignored files (build output, `.env`, IDE files) | Anyone, via PR |
@@ -52,14 +52,15 @@ To change a role, edit `roles/<name>.md` only. Wrappers never contain instructio
 
 | Path | What goes there | Language |
 |---|---|---|
-| `docs/spec/requirements.md` | Functional and non-functional requirements (RF, RNF) with ID, priority and text, copied from the RAD | Italian |
-| `docs/spec/use-cases/` | One file per use case, named after its ID: `UC_GR_4.md` | Italian |
-| `docs/spec/models/` | PlantUML diagrams: `class.puml`, one sequence diagram per file `seq_<UC>.puml`, statecharts `sc_<name>.puml`, activity diagrams `ad_<name>.puml` | Italian |
-| `docs/spec/sdd/` | Design: `component.puml`, `deployment.puml`, subsystem interfaces | Italian |
-| `docs/spec/test/` | Category partition and test frames per use case: `cp_<UC>.md` | Italian |
+| `docs/conventions.md` | Shared names and prototypes: backend folders, names in Python and Dart, REST API, errors, Flutter, allowed libraries, test data | English |
+| `docs/spec/requirements.md` | Functional and non-functional requirements (RF, RNF) with ID, priority and text, translated from the RAD | English |
+| `docs/spec/use-cases/` | One file per use case, named after its ID: `UC_GR_4.md` | English |
+| `docs/spec/models/` | PlantUML diagrams: `class.puml`, one sequence diagram per file `seq_<UC>.puml`, statecharts `sc_<name>.puml`, activity diagrams `ad_<name>.puml` | English |
+| `docs/spec/sdd/` | Design: `component.puml`, `deployment.puml`, subsystem interfaces | English |
+| `docs/spec/test/` | Category partition and test frames per use case: `cp_<UC>.md` | English |
 | `docs/deliverables/` | Final approved documents, PDF only | Italian |
 
-`docs/spec/` must match the official documents. A change to a model goes in the same PR as the code that needs it, and a PM approves it.
+`docs/spec/` must match the official documents. A change to a model goes in the same PR as the code that needs it, listed in the PR with its reason, and the reviewer checks it.
 
 Not in this repository: drafts, Word files, management working documents, personal data of any kind.
 
@@ -70,22 +71,27 @@ Not in this repository: drafts, Word files, management working documents, person
 | `src/backend/` | Flask REST API (Python). Lint rules in `src/backend/ruff.toml` |
 | `src/backend/controllers/` | HTTP endpoints. Parse the request, call a service, return the response. No business logic, no DAO calls |
 | `src/backend/services/` | Business logic. One service per area, methods named as in the class diagram |
-| `src/backend/dao/` | Database access. One DAO per entity. Owned by the skeleton owner |
-| `src/backend/models/` | Entities from the class diagram. Owned by the skeleton owner |
+| `src/backend/dao/` | Database access. One DAO per subsystem (`<code>_dao.py`) and its interface (`<code>_dao_interface.py`), SDD 3.2.2. Owned by the skeleton owner |
+| `src/backend/models/` | Entities from the class diagram, one module per entity. Owned by the skeleton owner |
+| `src/backend/migrations/` | Alembic migrations (Flask-Migrate), one file per change in `versions/`. Ask before adding one |
+| `src/backend/seed.py` | Test data and the `flask --app app seed` command |
 | `src/backend/external/` | Clients for third-party services: PVGIS, maps, e-mail, LLM. Each behind an interface so it can be mocked and replaced |
 | `src/backend/tests/` | pytest tests, mirroring the package structure |
 | `src/app/` | Flutter project: Android app for citizens |
 | `src/webapp/` | Flutter Web project: web app for municipalities, installers, regions and admins |
+| `src/shared/` | Flutter package `brightside_core`, shared by the app and the web app: API client, session, map widget (`docs/conventions.md` 5.1) |
 | `src/knowledge_base/` | Assistant's knowledge base: source content and indexing scripts |
 
-Code shared between app and web app (models, API client, login, map) goes where the skeleton owners decide during set-up; this map will be updated then.
+Code shared between app and web app (models, API client, login, map) goes in `src/shared/`.
 
 ## Naming
 
 | Item | Pattern | Example |
 |---|---|---|
 | Branch | `feature/<issue>-<short>` | `feature/42-create-campaign-service` |
+| Set-up branch (PMs, no issue) | `setup/<short>` | `setup/agent-conventions` |
 | Commit | `#<issue>: <summary>` | `#42: add CampaignService.create` |
+| Pull request title | `[<requirement ID>] <short title> – <layer>` | `[RF_GCO_1] create campaign – backend` |
 | Test case ID | `TC_<UC>_<k>` | `TC_GR_4_3` |
 | pytest test | `test_tc_<uc>_<k>_<short>` | `test_tc_gr_4_3_missing_vat_number` |
 | Dart test | `'TC_<UC>_<k> <short>'` | `'TC_GR_4_3 missing VAT number'` |

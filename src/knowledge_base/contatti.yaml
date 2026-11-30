@@ -1,0 +1,23 @@
+# Public offices suggested for out-of-scope questions (RF_AI_6).
+# Format: see README.md. Only public office details from the official websites (fonte).
+
+- ente: Comune di Cicciano
+  ufficio: Ufficio Affari Generali
+  email: affarigenerali@comune.cicciano.na.it
+  pec: protocollo.cicciano@asmepec.it
+  telefono: "+39 081 3150447"
+  fonte: https://comune.cicciano.na.it/amministrazione/unita_organizzativa/ufficio-affari-generali/
+
+- ente: Comune di Nola
+  ufficio: Ufficio Relazioni con il Pubblico
+  email: urpnola@comune.nola.na.it
+  pec: comunenola@pec.comune.nola.na.it
+  telefono: "+39 081 18182100"
+  fonte: https://www.comune.nola.na.it
+
+- ente: Regione Campania
+  ufficio: Ufficio Relazioni con il Pubblico (URP)
+  email: urp@regione.campania.it
+  pec: urp@pec.regione.campania.it
+  telefono: "800 550 506"
+  fonte: https://www.regione.campania.it/urp

@@ -1,23 +1,22 @@
 # Who must approve changes to which paths. The last matching rule wins.
-# Team members' entries are added when they join the repository.
+# Only the PMs are listed: team members are not code owners.
 
 # Agent configuration, CI and repository rules: PMs only
 /AGENTS.md          @Borax-Gargamella @domyz21
 /CLAUDE.md          @Borax-Gargamella @domyz21
 /.agents/          @Borax-Gargamella @domyz21
-/MAP.md             @Borax-Gargamella @domyz21
 /roles/             @Borax-Gargamella @domyz21
 /.claude/           @Borax-Gargamella @domyz21
 /.github/           @Borax-Gargamella @domyz21
 
-# Specification and deliverables: PMs
-/docs/              @Borax-Gargamella @domyz21
+# Deliverables: PMs. The specification (docs/spec/) and docs/conventions.md
+# are decided by the team members: every change there is listed in the pull request.
+/docs/deliverables/ @Borax-Gargamella @domyz21
 
-# Dependencies: PMs check every new library
-**/requirements*.txt  @Borax-Gargamella @domyz21
-**/pubspec.yaml       @Borax-Gargamella @domyz21
-/src/backend/ruff.toml @Borax-Gargamella @domyz21
+# New libraries (requirements*.txt, pubspec.yaml) are listed in the pull request
+# and checked by the reviewer.
 
-# Shared backend classes: skeleton owners (to be added)
-# /src/backend/models/  @<owner>
-# /src/backend/dao/     @<owner>
+# Everything else has no code owner, including MAP.md, requirements*.txt,
+# pubspec.yaml, the style rules (ruff.toml, analysis_options.yaml), docs/spec/,
+# docs/conventions.md and the code in src/:
+# the branch ruleset requires one approval from anyone but the author.
