@@ -11,7 +11,7 @@ Code shared by the citizens' app (`src/app/`) and the web app (`src/webapp/`):
 | `lib/user/login_view.dart` | `LoginView`: login page of the app (below 900 px of width) and of the web app |
 | `lib/user/goodbye_view.dart` | `GoodbyeView`: "Arrivederci!" page after the logout, with an "Accedi" button |
 | `lib/user/logout_button.dart` | `LogoutButton`: the "Esci" button |
-| `lib/theme/brightside_theme.dart` | Colours, shapes and `BrightSideColors` of the app's UI spec, also used by the login pages of the web app |
+| `lib/theme/brightside_theme.dart` | Colours, shapes and `BrightSideColors` of the UI specs (palette of the PMs' mockups), used by the app and the web app |
 | `assets/images/` | BrightSide logo, light and dark (`packages/brightside_core/assets/images/...`) |
 | `lib/widgets/map_widget.dart` | `MapWidget` and `MapPoint`: OpenStreetMap map with markers, attribution and an error message when the tiles do not load (`flutter_map`) |
 | `lib/widgets/loading_indicator.dart` | `LoadingIndicator`: loading indicator |
