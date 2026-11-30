@@ -10,13 +10,22 @@ import 'empty_page.dart';
 /// Shell of the web app, with the menu items of the logged-in user's role.
 class AppShell extends StatelessWidget {
   /// Creates the shell for [session], showing the page of [current].
-  const AppShell({required this.session, required this.current, super.key});
+  const AppShell({
+    required this.session,
+    required this.current,
+    this.onLogout,
+    super.key,
+  });
 
   /// Session of the logged-in user; its role decides the menu items.
   final Session session;
 
   /// Page shown on the right; null when the role has no pages.
   final AppRoute? current;
+
+  /// Logs out and leaves the shell; when given, "Esci" is shown at the top
+  /// right (web UI spec, shared rules; RF_GU_4).
+  final Future<void> Function()? onLogout;
 
   /// Text shown when the role has no pages in the web app.
   static const noPagesMessage = 'Accesso non disponibile per questo profilo';
@@ -28,6 +37,13 @@ class AppShell extends StatelessWidget {
       appBar: AppBar(
         title: const Text('BrightSide'),
         automaticallyImplyLeading: false,
+        actions: [
+          if (onLogout != null)
+            Padding(
+              padding: const EdgeInsets.only(right: 32),
+              child: LogoutButton(onLogout: onLogout!),
+            ),
+        ],
       ),
       body: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
