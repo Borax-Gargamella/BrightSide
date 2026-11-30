@@ -49,6 +49,23 @@ class UserDAOInterface(ABC):
             citizen_id: The id of the citizen, the `user_id` of the token.
 
         Returns:
-            `{"first_name", "last_name", "email", "municipality", "province"}`, or None when
-            no citizen has this id.
+            `{"first_name", "last_name", "email", "isee_band"}`, with `isee_band` as the name
+            of the `IseeBand` or None, or None when no citizen has this id.
+        """
+
+    @abstractmethod
+    def save_credentials(self, username: str, password_hash: str, role: Role) -> Credentials:
+        """Save new active credentials.
+
+        Args:
+            username: The username, that is the e-mail of the account.
+            password_hash: The salted hash of the password, never the password.
+            role: The role of the account.
+
+        Returns:
+            The saved credentials, with their id.
+
+        Raises:
+            DataPersistenceError: The database refused the write, for example because the
+                username is already used.
         """

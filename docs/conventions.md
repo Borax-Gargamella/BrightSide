@@ -66,7 +66,9 @@ What each DAO holds (SDD 3.2.2):
 
 Decided (issue #5): one DAO per subsystem, as in the SDD. Each subsystem has `dao/<code>_dao_interface.py` with the abstract class `<Name>DAOInterface` (Persistence Interface) and `dao/<code>_dao.py` with `<Name>DAO(<Name>DAOInterface)` (Persistence), for example `dao/municipality_dao.py` with `MunicipalityDAO`. A DAO holds the SQLAlchemy session (`db.session` by default). The interfaces start empty: each feature issue adds its methods. Writes go inside `with transaction():` (`dao/base.py`), which commits, rolls back on error and raises `DataPersistenceError` for database errors.
 
-Exception approved by the PMs (issue #12): `UserDAO.find_profile_id(credentials_id, role)` reads the id of the `Citizen`, `Municipality`, `Installer` or `Region` linked to some credentials, although those entities belong to other DAOs. Login needs only that id, so this one read-only query does not go through the other subsystems' interfaces. In the same way `UserDAO.find_citizen_summary(citizen_id)` reads the first name, last name, e-mail and municipality of a citizen, for the card of the app's "Profilo" page (`GET /api/user/me`).
+Exception approved by the PMs (issue #12): `UserDAO.find_profile_id(credentials_id, role)` reads the id of the `Citizen`, `Municipality`, `Installer` or `Region` linked to some credentials, although those entities belong to other DAOs. Login needs only that id, so this one read-only query does not go through the other subsystems' interfaces. In the same way `UserDAO.find_citizen_summary(citizen_id)` reads the first name, last name, e-mail and ISEE band of a citizen, for the cards of the app's "Profilo" page (`GET /api/user/me`; ISEE band instead of the municipality since issue #13).
+
+Decided (issue #13): `UserController` (`services/user/user_controller.py`) is the class through which the other subsystems create `Credentials` (SDD 3.2.2): `create_credentials(username, role, password=None) -> tuple[Credentials, str]` (generates the password when None; saves them with `UserDAO.save_credentials(username, password_hash, role)`), `new_credentials(username, role, password=None) -> tuple[Credentials, str]` (same, but unsaved, for a caller that saves them with its profile) and `username_exists(username)`. `CitizenController` (`services/citizen/citizen_controller.py`) is the facade of the citizen subsystem: `register(first_name, last_name, email, password, isee_band) -> {"citizen_id"}` and `update_isee_band(citizen_id, isee_band) -> {"isee_band"}`, on `CitizenDAO.email_exists(email)`, `create_citizen(citizen_data, credentials)` and `update_isee_band(citizen_id, isee_band)`. Registration saves the e-mail in lower case and the credentials together with the citizen in one transaction, so no credentials are left without a citizen; a duplicate refused by the database (two requests at once) is a `409` like any other duplicate e-mail.
 
 ### 1.2 External service connectors (`external/`)
 
@@ -136,7 +138,7 @@ Every entity has the primary key `id`. Foreign keys are named `<entity>_id` (`ca
 | `Installer` | `company_name`, `vat_number` (unique), `certified_email`, `contact_person`, `operating_area` (str) |
 | `Region` | `name`, `email` (str) |
 | `Municipality` | `name`, `province`, `email` (str) |
-| `Citizen` | `first_name`, `last_name`, `email` (str, unique); `isee_band` (IseeBand, optional) |
+| `Citizen` | `first_name`, `last_name`, `email` (str, unique); `isee_band` (IseeBand, optional). No municipality since issue #13 (migration `0003`): a citizen can own properties in several municipalities (PMs) |
 | `Property` | `address`, `roof_type`, `roof_orientation` (str); `available_area`, `contracted_power`, `annual_consumption`, `latitude`, `longitude` (float). Everything but `address` is optional until the citizen fills it in |
 | `EnergySheet` | `generation_date` (date); `system_size` (float); `battery_benefit`, `incentives`, `rec_zone` (str) |
 | `Campaign` | `name` (str); `opening_date`, `closing_date` (date); `min_enrollments` (int); `status` (CampaignStatus) |
@@ -159,7 +161,6 @@ Associations (issue #5). The RAD has no class diagram yet, so they come from the
 |---|---|
 | `Credentials` 1–1 `Region`, `Municipality`, `Installer`, `Citizen` | `credentials_id` (unique) on each profile. The admin has credentials only |
 | `Region` registers and manages `Municipality`; `Region` registers `Installer` | `municipality.region_id`, `installer.region_id` |
-| `Municipality` groups `Citizen` | `citizen.municipality_id` |
 | `Citizen` owns `Property`; an `EnergySheet` belongs to a `Property` and a `Citizen` | `property.citizen_id`, `energy_sheet.property_id`, `energy_sheet.citizen_id` |
 | `Municipality` publishes `Campaign`; `Campaign` contains `Lot` | `campaign.municipality_id`, `lot.campaign_id` |
 | `Campaign` admits `Package`; `Lot` requires `Package` | tables `campaign_package`, `lot_package` |
@@ -187,7 +188,9 @@ Enum members are in English. The label the user sees is in Italian.
 
 | Class | Module | Role |
 |---|---|---|
-| `CredentialsManager` | `services/user/credentials_manager.py` | generates credentials and hashes passwords with a salt, for admin, region and citizen flows |
+| `CredentialsManager` | `services/user/credentials_manager.py` | generates credentials and hashes passwords with a salt, for admin, region and citizen flows: `hash_password(password)`, `check_password(credentials, password)`, `generate_password()` (12 characters with upper case, lower case, digit and symbol, from `secrets`) (issue #13) |
+| `UserController` | `services/user/user_controller.py` | credentials of every account (1.1, issue #13, not in the RAD) |
+| `CitizenController` | `services/citizen/citizen_controller.py` | RF_GCI_12, RF_GCI_3: registration and ISEE band (1.1, issue #13, not in the RAD) |
 | `EnergySheetGenerationService` | `services/citizen/energy_sheet_generation_service.py` | UC_GCI_15 |
 | `CampaignCreationService` | `services/municipality/campaign_creation_service.py` | UC_GCO_1 |
 | `CampaignValidator` | `services/municipality/campaign_validator.py` | UC_GCO_1 |
@@ -216,7 +219,8 @@ Suffixes: a `Service` coordinates a use case; a `Validator`, `Classifier`, `Retr
 | `StaticFaqView` | app · assistant | UC_AI_1 |
 | `HomeView` | app · citizen; "Home" tab of the home shell | none (issue #7, not in the RAD) |
 | `CampaignsView` | app · citizen; "Campagne" tab of the home shell | none (issue #7, not in the RAD) |
-| `ProfileView` | app · user; "Profilo" tab of the home shell. Since issue #12 it starts with the citizen's card (initials, name, e-mail, "Comune: <name> (<province>)"), which is not a button and has the exit door (logout) at its top right | none (issue #7, not in the RAD) |
+| `ProfileView` | app · user; "Profilo" tab of the home shell. Since issue #12 it starts with the citizen's card (initials, name, e-mail; no municipality since issue #13), which is not a button and has the exit door (logout) at its top right. Since issue #13 the "Situazione economica" card follows, with "Fascia: <label>" and "AGGIORNA", which opens the list of the bands (RF_GCI_3); the "ISEE valido" badge of the UI spec is not shown, because the expiry of the ISEE is not stored | none (issue #7, not in the RAD) |
+| `RegistrationView` | app · citizen; "Crea il tuo account", opened by "Registrati" on the login page (app UI spec, page 2): Nome, Cognome, Email, Password, Conferma Password (checked on the device), Fascia ISEE as a list of the four bands plus "Preferisco non indicarla" instead of the upload box of the UI spec; no Comune. After the registration: "Registrazione completata" and back to the login | none (RF_GCI_12, issue #13, not in the RAD) |
 | `MunicipalityDashboardView` | webapp · municipality | UC_GCO_1 |
 | `CampaignCreationFormView` | webapp · municipality | UC_GCO_1 |
 | `InstallerManagementView` | webapp · region | UC_GR_4 |
@@ -296,7 +300,9 @@ Fixed (issue #12): every path starts with `/api/<subsystem>`, with the code name
 |---|---|---|
 | `POST /api/user/login` | `{"username", "password"}` | 200 `{"token", "role", "userId"}` |
 | `POST /api/user/logout` | token only | 204, no body |
-| `GET /api/user/me` | token only | 200 `{"role", "userId"}`; for a citizen also `firstName`, `lastName`, `email`, `municipality` and `province` |
+| `GET /api/user/me` | token only | 200 `{"role", "userId"}`; for a citizen also `firstName`, `lastName`, `email` and `iseeBand` (the name of the `IseeBand` or null; issue #13, instead of `municipality` and `province`) |
+| `POST /api/citizen/registration` | `{"firstName", "lastName", "email", "password", "iseeBand"}`, no token; `iseeBand` null or missing when the citizen prefers not to say | 201 `{"citizenId"}`. 400 `INVALID_DATA` with the invalid `fields`: every field required but `iseeBand`, valid e-mail, password of at least 8 characters with a letter and a digit, names and e-mail of at most 255 characters. 409 `CONFLICT` "Indirizzo e-mail già registrato" on `email` when a citizen or any account already uses it (issue #13) |
+| `PUT /api/citizen/profile/isee-band` | `{"iseeBand"}`, citizen token | 200 `{"iseeBand"}`; 400 on `iseeBand` for a value outside `IseeBand` (issue #13) |
 
 `role` is the name of the `Role` enum (2.2). `userId` is the id of the user's `Citizen`, `Municipality`, `Installer` or `Region`, and null for the admin, who has no profile.
 
@@ -347,6 +353,7 @@ Services raise a subclass of `BrightSideError` (`errors.py`), which has `status`
 | `InconsistentDatesError` | 400 | `INCONSISTENT_DATES` | "Le date inserite non sono coerenti" |
 | `UnauthorizedError` | 401 | `UNAUTHORIZED` | "Autenticazione richiesta". Login with an unknown username or a wrong password: "Credenziali non valide", the same for both (issue #12) |
 | `ForbiddenError` | 403 | `FORBIDDEN` | "Operazione non consentita". Login of a disabled account: "Account disabilitato" (issue #12) |
+| `ConflictError` | 409 | `CONFLICT` | "Dati già presenti nel sistema". Registration with an e-mail already used: "Indirizzo e-mail già registrato" (issue #13) |
 | `DataPersistenceError` | 500 | `DATA_PERSISTENCE_ERROR` | "Errore di sistema, riprovare più tardi" |
 | `UngroundedAnswerError` | 502 | `UNGROUNDED_ANSWER` | "Informazione non disponibile, contattare gli uffici competenti" |
 | `DatabaseConnectionError` | 503 | `DATABASE_CONNECTION_ERROR` | "Impossibile connettersi al database, riprovare più tardi" |
@@ -363,7 +370,7 @@ On the clients, `ApiClient` (5.1) turns every error body into `ApiException(code
 | No response from the server (no connection, or no answer within 30 s, `RNF_PE_1`) | `NETWORK_ERROR` | "Impossibile contattare il server, riprovare più tardi" |
 | Error response without a valid error body | `INTERNAL_ERROR` | "Errore di sistema, riprovare più tardi" |
 
-> TODO (team members): confirm the default messages of `InvalidDataError`, `InconsistentDatesError`, `UngroundedAnswerError` and `ExternalServiceError` (the RAD gives no wording), and the PVGIS message for coordinates outside its coverage (`InvalidDataError` on `latitude` and `longitude`, issue #19: "Posizione non coperta dal servizio di calcolo, controllare l'indirizzo dell'immobile") and for unknown roof values ("Orientamento del tetto non valido", "Tipologia del tetto non valida"), the map service message for an address with no match (issue #11: "Indirizzo non trovato"), and the exceptions still needed for 404 and 409 (duplicate VAT number, offer already submitted).
+> TODO (team members): confirm the default messages of `InvalidDataError`, `InconsistentDatesError`, `UngroundedAnswerError` and `ExternalServiceError` (the RAD gives no wording), and the PVGIS message for coordinates outside its coverage (`InvalidDataError` on `latitude` and `longitude`, issue #19: "Posizione non coperta dal servizio di calcolo, controllare l'indirizzo dell'immobile") and for unknown roof values ("Orientamento del tetto non valido", "Tipologia del tetto non valida"), the map service message for an address with no match (issue #11: "Indirizzo non trovato"), and the exception still needed for 404, and whether the duplicate VAT number and the offer already submitted use `ConflictError` (409, issue #13).
 
 ### 4.2 HTTP codes and messages from the use cases (RAD 3.4.2)
 
@@ -436,6 +443,8 @@ Fixed for the web app (issue #12): it has the themes of `brightside_core` and fo
 Each SDD GUI component is the Flutter code of one subsystem, under the subsystem's code name: `UserGUI` → `user`, `AdminGUI` → `admin`, `CitizenGUI` → `citizen`, `MunicipalityGUI` → `municipality`, `RegionGUI` → `region`, `InstallerGUI` → `installer`, `AssistantGUI` → `assistant`. The app contains `user`, `citizen` and `assistant`; the web app contains `user`, `admin`, `municipality`, `region` and `installer` (SDD 3.3.1).
 
 Fixed (issue #12): `UserGUI` is also a class, in `brightside_core` (5.1), because both clients log in and out.
+
+Fixed (issue #13): `CitizenGUI` is a class of the app, in `lib/citizen/citizen_gui.dart`: `register(firstName:, lastName:, email:, password:, iseeBand:)` and `updateIseeBand(band)`, on the `ApiClient` of `UserGUI`. `IseeBands` in the same file holds the labels of 2.2 and "Preferisco non indicarla". `LoginView` has an optional `onRegister`: the app opens `RegistrationView` with it; without it (web app) "Registrati" shows "In arrivo".
 
 > TODO (skeleton owners): whether the other components are only a folder, or also a class or library that exposes the subsystem's views.
 

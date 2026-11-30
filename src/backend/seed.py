@@ -107,7 +107,6 @@ def seed_database() -> None:
             last_name="Esposito",
             email="giulia@example.com",
             isee_band=IseeBand.LOWER_MIDDLE,
-            municipality=cicciano,
             credentials=_credentials("giulia@example.com", Role.CITIZEN),
         )
         session.add_all([campania, cicciano, ottaviano, solesud, vesuviana, giulia])

@@ -84,6 +84,14 @@ class ForbiddenError(BrightSideError):
     message = "Operazione non consentita"
 
 
+class ConflictError(BrightSideError):
+    """Data that clashes with data already saved, for example an e-mail already registered."""
+
+    status = 409
+    code = "CONFLICT"
+    message = "Dati già presenti nel sistema"
+
+
 class DataPersistenceError(BrightSideError):
     """Data that could not be saved."""
 

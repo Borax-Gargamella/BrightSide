@@ -36,8 +36,7 @@ class FakeUserGui extends UserGUI {
       firstName: 'Giulia',
       lastName: 'Esposito',
       email: 'giulia@example.com',
-      municipality: 'Cicciano',
-      province: 'NA',
+      iseeBand: 'LOWER_MIDDLE',
     );
   }
 
@@ -195,12 +194,14 @@ void main() {
         reason: text,
       );
     }
+    // No municipality since issue #13: a citizen can have properties in
+    // several municipalities.
     expect(
       find.descendant(
         of: identityCard(),
-        matching: find.textContaining('Cicciano (NA)', findRichText: true),
+        matching: find.textContaining('Comune', findRichText: true),
       ),
-      findsOneWidget,
+      findsNothing,
     );
     // The door is in the card, at its top right, and not in the app bar.
     expect(

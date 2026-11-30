@@ -10,13 +10,12 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from extensions import db
 
 if TYPE_CHECKING:
-    from models.citizen import Citizen
     from models.credentials import Credentials
     from models.region import Region
 
 
 class Municipality(db.Model):
-    """Municipality account, registered and managed by a region; it groups citizens."""
+    """Municipality account, registered and managed by a region."""
 
     __tablename__ = "municipality"
 
@@ -29,4 +28,3 @@ class Municipality(db.Model):
 
     credentials: Mapped[Credentials] = relationship()
     region: Mapped[Region] = relationship(back_populates="municipalities")
-    citizens: Mapped[list[Citizen]] = relationship(back_populates="municipality")

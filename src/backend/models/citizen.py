@@ -12,7 +12,6 @@ from extensions import db
 
 if TYPE_CHECKING:
     from models.credentials import Credentials
-    from models.municipality import Municipality
 
 
 class IseeBand(enum.Enum):
@@ -25,7 +24,11 @@ class IseeBand(enum.Enum):
 
 
 class Citizen(db.Model):
-    """Citizen account, grouped by its municipality."""
+    """Citizen account.
+
+    It has no municipality: a citizen can own properties in several municipalities
+    (decided by the PMs in issue #13).
+    """
 
     __tablename__ = "citizen"
 
@@ -34,8 +37,6 @@ class Citizen(db.Model):
     last_name: Mapped[str] = mapped_column(String(255))
     email: Mapped[str] = mapped_column(String(255), unique=True)
     isee_band: Mapped[IseeBand | None] = mapped_column(Enum(IseeBand, name="isee_band"))
-    municipality_id: Mapped[int] = mapped_column(ForeignKey("municipality.id"))
     credentials_id: Mapped[int] = mapped_column(ForeignKey("credentials.id"), unique=True)
 
     credentials: Mapped[Credentials] = relationship()
-    municipality: Mapped[Municipality] = relationship(back_populates="citizens")

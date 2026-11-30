@@ -215,8 +215,7 @@ void main() {
         'firstName': 'Giulia',
         'lastName': 'Esposito',
         'email': 'giulia@example.com',
-        'municipality': 'Cicciano',
-        'province': 'NA',
+        'iseeBand': 'LOWER_MIDDLE',
       }, 200),
       session: Session(token: 'abc', role: 'CITIZEN'),
     );
@@ -229,7 +228,7 @@ void main() {
     expect(profile.fullName, 'Giulia Esposito');
     expect(profile.initials, 'GE');
     expect(profile.email, 'giulia@example.com');
-    expect(profile.municipalityLabel, 'Cicciano (NA)');
+    expect(profile.iseeBand, 'LOWER_MIDDLE');
   });
 
   test('RF_GU_1 me of another role has no citizen data', () async {
@@ -241,7 +240,7 @@ void main() {
 
     expect(profile.role, 'ADMIN');
     expect(profile.fullName, '');
-    expect(profile.municipalityLabel, isNull);
+    expect(profile.iseeBand, isNull);
   });
 
   test('RF_GU_1 a malformed me answer is a system error', () async {

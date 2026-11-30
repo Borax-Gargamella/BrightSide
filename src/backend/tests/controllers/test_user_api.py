@@ -51,8 +51,7 @@ def test_rf_gu_1_login_of_each_role(client, seeded, username, role):
             "firstName": "Giulia",
             "lastName": "Esposito",
             "email": "giulia@example.com",
-            "municipality": "Cicciano",
-            "province": "NA",
+            "iseeBand": "LOWER_MIDDLE",
         }
     assert me.get_json() == expected
 
