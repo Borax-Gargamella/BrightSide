@@ -79,7 +79,7 @@ Not in this repository: drafts, Word files, management working documents, person
 | `src/backend/tests/` | pytest tests, mirroring the package structure |
 | `src/app/` | Flutter project: Android app for citizens |
 | `src/webapp/` | Flutter Web project: web app for municipalities, installers, regions and admins |
-| `src/shared/` | Flutter package `brightside_core`, shared by the app and the web app: API client, session, map widget (`docs/conventions.md` 5.1) |
+| `src/shared/` | Flutter package `brightside_core`, shared by the app and the web app: API client, session, login pages, theme and logo, map widget (`docs/conventions.md` 5.1) |
 | `src/knowledge_base/` | Assistant's knowledge base: source content and indexing scripts |
 
 Code shared between app and web app (models, API client, login, map) goes in `src/shared/`.
@@ -95,3 +95,5 @@ Code shared between app and web app (models, API client, login, map) goes in `sr
 | Test case ID | `TC_<UC>_<k>` | `TC_GR_4_3` |
 | pytest test | `test_tc_<uc>_<k>_<short>` | `test_tc_gr_4_3_missing_vat_number` |
 | Dart test | `'TC_<UC>_<k> <short>'` | `'TC_GR_4_3 missing VAT number'` |
+| pytest test, requirement without test cases | `test_rf_<code>_<n>_<short>` | `test_rf_gu_1_wrong_password_is_rejected` |
+| Dart test, requirement without test cases | `'RF_<CODE>_<N> <short>'` | `'RF_GU_1 empty fields are highlighted'` |
