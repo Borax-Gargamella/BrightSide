@@ -103,6 +103,18 @@ def test_rf_gci_12_email_of_a_municipality_account_gives_409(client, seeded):
     assert response.status_code == 409
 
 
+def test_rf_gci_12_email_is_saved_in_lower_case_and_compared_in_any_case(client, seeded):
+    assert register(client, email="Mario.Rossi@Example.com").status_code == 201
+
+    again = register(client, email="mario.rossi@example.COM")
+
+    assert again.status_code == 409
+    assert again.get_json()["error"]["fields"] == ["email"]
+    citizen = seeded.session.query(Citizen).filter_by(email="mario.rossi@example.com").one()
+    assert citizen.credentials.username == "mario.rossi@example.com"
+    assert login(client, "MARIO.ROSSI@example.com", "Sole2026").status_code == 200
+
+
 def test_rf_gci_3_citizen_updates_the_isee_band(client, seeded):
     token = login(client, "giulia@example.com", SEED_PASSWORD).get_json()["token"]
 
@@ -140,3 +152,25 @@ def test_rf_gci_3_isee_band_needs_a_citizen_token(client, seeded):
 
     assert no_token.status_code == 401
     assert other_role.status_code == 403
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"json": {}},
+        {"json": {"band": None}},
+        {"data": "iseeBand=", "content_type": "text/plain"},
+        {},
+    ],
+)
+def test_rf_gci_3_body_without_isee_band_gives_400_and_keeps_the_band(client, seeded, body):
+    token = login(client, "giulia@example.com", SEED_PASSWORD).get_json()["token"]
+    giulia = seeded.session.query(Citizen).filter_by(email="giulia@example.com").one()
+    band = giulia.isee_band
+
+    response = client.put("/api/citizen/profile/isee-band", headers=bearer(token), **body)
+
+    assert response.status_code == 400
+    assert response.get_json()["error"]["fields"] == ["iseeBand"]
+    seeded.session.expire_all()
+    assert seeded.session.get(Citizen, giulia.id).isee_band is band

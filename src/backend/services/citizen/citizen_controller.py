@@ -3,7 +3,7 @@
 import re
 
 from dao.citizen_dao_interface import CitizenDAOInterface
-from errors import ConflictError, InvalidDataError, UnauthorizedError
+from errors import ConflictError, DataPersistenceError, InvalidDataError, UnauthorizedError
 from models.citizen import IseeBand
 from models.credentials import Role
 from services.user.user_controller import UserController
@@ -46,13 +46,16 @@ class CitizenController:
     ) -> dict:
         """Register a citizen, who can then log in with e-mail and password (RF_GCI_12).
 
-        Names and e-mail are saved without the spaces around them. The credentials are saved
-        first; when the citizen cannot be saved, they are deleted again.
+        Names and e-mail are saved without the spaces around them, the e-mail in lower case.
+        The credentials and the citizen are saved in one transaction. When two requests with
+        the same e-mail arrive together, the database refuses the second one and it gets a
+        `ConflictError` like any other duplicate.
 
         Args:
             first_name: Required.
             last_name: Required.
-            email: Required, a valid e-mail not used by any account; it is the username.
+            email: Required, a valid e-mail not used by any account, in any case; it is the
+                username.
             password: Required, at least 8 characters with a letter and a digit.
             isee_band: The name of an `IseeBand`, or None when the citizen prefers not to say.
 
@@ -65,6 +68,7 @@ class CitizenController:
             DataPersistenceError: The database refused the writes.
         """
         first_name, last_name, email = (_clean(value) for value in (first_name, last_name, email))
+        email = email.lower() if email is not None else None
         invalid = [
             name
             for name, value in (("first_name", first_name), ("last_name", last_name))
@@ -81,10 +85,10 @@ class CitizenController:
         if invalid:
             raise InvalidDataError(fields=invalid)
 
-        if self.dao.email_exists(email) or self.user_controller.username_exists(email):
+        if self._email_used(email):
             raise ConflictError(DUPLICATE_EMAIL_MESSAGE, fields=["email"])
 
-        credentials, _ = self.user_controller.create_credentials(email, Role.CITIZEN, password)
+        credentials, _ = self.user_controller.new_credentials(email, Role.CITIZEN, password)
         citizen_data = {
             "first_name": first_name,
             "last_name": last_name,
@@ -92,11 +96,17 @@ class CitizenController:
             "isee_band": band,
         }
         try:
-            citizen = self.dao.create_citizen(citizen_data, credentials.id)
-        except Exception:
-            self.user_controller.delete_credentials(credentials.id)
+            citizen = self.dao.create_citizen(citizen_data, credentials)
+        except DataPersistenceError as error:
+            # Another request saved the same e-mail between the check and the write.
+            if self._email_used(email):
+                raise ConflictError(DUPLICATE_EMAIL_MESSAGE, fields=["email"]) from error
             raise
         return {"citizen_id": citizen.id}
+
+    def _email_used(self, email: str) -> bool:
+        """Tell whether a citizen or the credentials of any account already use the e-mail."""
+        return self.dao.email_exists(email) or self.user_controller.username_exists(email)
 
     def update_isee_band(self, citizen_id: int, isee_band: str | None) -> dict:
         """Change the ISEE band of a citizen (RF_GCI_3).

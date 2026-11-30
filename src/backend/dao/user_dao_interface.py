@@ -69,14 +69,3 @@ class UserDAOInterface(ABC):
             DataPersistenceError: The database refused the write, for example because the
                 username is already used.
         """
-
-    @abstractmethod
-    def delete_credentials(self, credentials_id: int) -> None:
-        """Delete some credentials; nothing happens when they do not exist.
-
-        Args:
-            credentials_id: The id of the credentials.
-
-        Raises:
-            DataPersistenceError: The database refused the delete.
-        """

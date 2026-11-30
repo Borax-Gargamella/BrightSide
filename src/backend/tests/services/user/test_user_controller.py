@@ -44,13 +44,23 @@ def test_rf_gci_12_create_credentials_without_password_generates_one(dao):
     assert check_password_hash(credentials.password_hash, password)
 
 
-def test_rf_gci_12_delete_credentials_and_username_exists(dao):
+def test_rf_gci_12_new_credentials_are_hashed_but_not_saved(dao):
+    credentials, password = UserController(dao).new_credentials(
+        "mario@example.com", Role.CITIZEN, "Sole2026"
+    )
+
+    assert password == "Sole2026"
+    assert credentials.id is None
+    assert (credentials.username, credentials.role) == ("mario@example.com", Role.CITIZEN)
+    assert credentials.active is True
+    assert check_password_hash(credentials.password_hash, "Sole2026")
+    dao.save_credentials.assert_not_called()
+
+
+def test_rf_gci_12_username_exists(dao):
     controller = UserController(dao)
     dao.find_credentials.return_value = None
 
-    controller.delete_credentials(7)
-
-    dao.delete_credentials.assert_called_once_with(7)
     assert controller.username_exists("nobody@example.com") is False
     dao.find_credentials.return_value = SimpleNamespace(id=1)
     assert controller.username_exists("giulia@example.com") is True

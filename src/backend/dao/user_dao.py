@@ -1,6 +1,6 @@
 """SQLAlchemy implementation of `UserDAOInterface`."""
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session, scoped_session
 
 from dao.base import transaction
@@ -76,8 +76,3 @@ class UserDAO(UserDAOInterface):
         with transaction(self.session) as session:
             session.add(credentials)
         return credentials
-
-    def delete_credentials(self, credentials_id: int) -> None:
-        """Delete the credentials with this id; nothing happens when there are none."""
-        with transaction(self.session) as session:
-            session.execute(delete(Credentials).where(Credentials.id == credentials_id))

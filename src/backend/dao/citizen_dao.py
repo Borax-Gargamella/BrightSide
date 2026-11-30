@@ -7,6 +7,7 @@ from dao.base import transaction
 from dao.citizen_dao_interface import CitizenDAOInterface
 from extensions import db
 from models.citizen import Citizen, IseeBand
+from models.credentials import Credentials
 
 
 class CitizenDAO(CitizenDAOInterface):
@@ -33,14 +34,14 @@ class CitizenDAO(CitizenDAOInterface):
             is not None
         )
 
-    def create_citizen(self, citizen_data: dict, credentials_id: int) -> Citizen:
-        """Save a new citizen linked to its credentials."""
+    def create_citizen(self, citizen_data: dict, credentials: Credentials) -> Citizen:
+        """Save a new citizen and its new credentials in one transaction."""
         citizen = Citizen(
             first_name=citizen_data["first_name"],
             last_name=citizen_data["last_name"],
             email=citizen_data["email"],
             isee_band=citizen_data["isee_band"],
-            credentials_id=credentials_id,
+            credentials=credentials,
         )
         with transaction(self.session) as session:
             session.add(citizen)

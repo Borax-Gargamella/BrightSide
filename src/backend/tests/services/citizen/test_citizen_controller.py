@@ -12,6 +12,8 @@ from models.credentials import Role
 from services.citizen.citizen_controller import DUPLICATE_EMAIL_MESSAGE, CitizenController
 from services.user.user_controller import UserController
 
+CREDENTIALS = SimpleNamespace(username="mario.rossi@example.com")
+
 VALID = {
     "first_name": "Mario",
     "last_name": "Rossi",
@@ -34,7 +36,7 @@ def dao():
 def users():
     users = create_autospec(UserController, instance=True)
     users.username_exists.return_value = False
-    users.create_credentials.return_value = (SimpleNamespace(id=7), VALID["password"])
+    users.new_credentials.return_value = (CREDENTIALS, VALID["password"])
     return users
 
 
@@ -47,11 +49,11 @@ def register(controller, **changes):
     return controller.register(**(VALID | changes))
 
 
-def test_rf_gci_12_valid_registration_saves_credentials_then_citizen(controller, dao, users):
-    result = register(controller, first_name="  Mario ", email=" mario.rossi@example.com ")
+def test_rf_gci_12_valid_registration_saves_credentials_with_the_citizen(controller, dao, users):
+    result = register(controller, first_name="  Mario ", email=" Mario.Rossi@Example.com ")
 
     assert result == {"citizen_id": 42}
-    users.create_credentials.assert_called_once_with(
+    users.new_credentials.assert_called_once_with(
         "mario.rossi@example.com", Role.CITIZEN, "Sole2026"
     )
     dao.create_citizen.assert_called_once_with(
@@ -61,8 +63,9 @@ def test_rf_gci_12_valid_registration_saves_credentials_then_citizen(controller,
             "email": "mario.rossi@example.com",
             "isee_band": IseeBand.LOW,
         },
-        7,
+        CREDENTIALS,
     )
+    users.create_credentials.assert_not_called()
 
 
 def test_rf_gci_12_isee_band_may_be_left_out(controller, dao):
@@ -78,7 +81,7 @@ def test_rf_gci_12_each_missing_field_is_reported(controller, dao, users, field,
         register(controller, **{field: value})
 
     assert error.value.fields == [field]
-    users.create_credentials.assert_not_called()
+    users.new_credentials.assert_not_called()
     dao.create_citizen.assert_not_called()
 
 
@@ -131,26 +134,35 @@ def test_rf_gci_12_email_of_another_citizen_gives_conflict(controller, dao, user
     assert (error.value.status, error.value.code) == (409, "CONFLICT")
     assert error.value.message == DUPLICATE_EMAIL_MESSAGE == "Indirizzo e-mail già registrato"
     assert error.value.fields == ["email"]
-    users.create_credentials.assert_not_called()
+    users.new_credentials.assert_not_called()
 
 
 def test_rf_gci_12_username_of_another_account_gives_conflict(controller, users):
     users.username_exists.return_value = True
 
     with pytest.raises(ConflictError):
-        register(controller)
+        register(controller, email="MARIO.ROSSI@example.com")
 
     users.username_exists.assert_called_once_with("mario.rossi@example.com")
-    users.create_credentials.assert_not_called()
+    users.new_credentials.assert_not_called()
 
 
-def test_rf_gci_12_credentials_are_deleted_when_the_citizen_cannot_be_saved(controller, dao, users):
+def test_rf_gci_12_email_saved_by_a_concurrent_request_gives_conflict(controller, dao, users):
+    users.username_exists.side_effect = [False, True]
+    dao.create_citizen.side_effect = DataPersistenceError()
+
+    with pytest.raises(ConflictError) as error:
+        register(controller)
+
+    assert error.value.fields == ["email"]
+    assert isinstance(error.value.__cause__, DataPersistenceError)
+
+
+def test_rf_gci_12_other_persistence_errors_are_raised_again(controller, dao):
     dao.create_citizen.side_effect = DataPersistenceError()
 
     with pytest.raises(DataPersistenceError):
         register(controller)
-
-    users.delete_credentials.assert_called_once_with(7)
 
 
 @pytest.mark.parametrize(

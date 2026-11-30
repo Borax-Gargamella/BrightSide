@@ -3,6 +3,7 @@
 from abc import ABC, abstractmethod
 
 from models.citizen import Citizen, IseeBand
+from models.credentials import Credentials
 
 
 class CitizenDAOInterface(ABC):
@@ -24,19 +25,23 @@ class CitizenDAOInterface(ABC):
         """
 
     @abstractmethod
-    def create_citizen(self, citizen_data: dict, credentials_id: int) -> Citizen:
-        """Save a new citizen linked to its credentials (RF_GCI_12).
+    def create_citizen(self, citizen_data: dict, credentials: Credentials) -> Citizen:
+        """Save a new citizen and its new credentials in one transaction (RF_GCI_12).
+
+        Either both are saved or neither is, so no credentials are left without a citizen.
 
         Args:
             citizen_data: `{"first_name", "last_name", "email", "isee_band"}`; `isee_band`
                 is an `IseeBand` or None.
-            credentials_id: The id of the citizen's credentials.
+            credentials: The unsaved credentials of the citizen
+                (`UserController.new_credentials`).
 
         Returns:
             The saved citizen, with its id.
 
         Raises:
-            DataPersistenceError: The database refused the write.
+            DataPersistenceError: The database refused the writes, for example because the
+                e-mail or the username is already used.
         """
 
     @abstractmethod

@@ -27,9 +27,12 @@ def test_rf_gci_12_email_exists(seeded):
     assert CitizenDAO().email_exists("mario.rossi@example.com") is False
 
 
+def new_credentials(username="mario.rossi@example.com"):
+    return Credentials(username=username, password_hash="hash", role=Role.CITIZEN, active=True)
+
+
 def test_rf_gci_12_save_credentials_and_citizen(seeded):
-    credentials = UserDAO().save_credentials("mario.rossi@example.com", "hash", Role.CITIZEN)
-    citizen = CitizenDAO().create_citizen(NEW_CITIZEN, credentials.id)
+    citizen = CitizenDAO().create_citizen(NEW_CITIZEN, new_credentials())
     seeded.session.expire_all()
 
     saved = seeded.session.get(Citizen, citizen.id)
@@ -49,13 +52,21 @@ def test_rf_gci_12_duplicate_username_gives_persistence_error(seeded):
         UserDAO().save_credentials("giulia@example.com", "hash", Role.CITIZEN)
 
 
-def test_rf_gci_12_delete_credentials(seeded):
-    credentials = UserDAO().save_credentials("mario.rossi@example.com", "hash", Role.CITIZEN)
+@pytest.mark.parametrize(
+    ("email", "username"),
+    [
+        ("giulia@example.com", "mario.rossi@example.com"),
+        ("mario.rossi@example.com", "giulia@example.com"),
+    ],
+)
+def test_rf_gci_12_refused_citizen_leaves_no_credentials(seeded, email, username):
+    before = seeded.session.query(Credentials).count()
 
-    UserDAO().delete_credentials(credentials.id)
-    UserDAO().delete_credentials(999_999)
+    with pytest.raises(DataPersistenceError):
+        CitizenDAO().create_citizen(NEW_CITIZEN | {"email": email}, new_credentials(username))
 
-    assert seeded.session.query(Credentials).filter_by(id=credentials.id).count() == 0
+    assert seeded.session.query(Credentials).count() == before
+    assert seeded.session.query(Citizen).filter_by(email="mario.rossi@example.com").count() == 0
 
 
 @pytest.mark.parametrize("band", [IseeBand.UPPER_MIDDLE, None])

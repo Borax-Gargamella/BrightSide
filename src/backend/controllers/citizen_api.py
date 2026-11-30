@@ -8,7 +8,7 @@ from flask import Blueprint, Response, g, jsonify, request
 from controllers.auth import role_required
 from dao.citizen_dao import CitizenDAO
 from dao.user_dao import UserDAO
-from errors import BrightSideError
+from errors import BrightSideError, InvalidDataError
 from models.credentials import Role
 from services.citizen.citizen_controller import CitizenController
 from services.user.user_controller import UserController
@@ -57,12 +57,18 @@ def register() -> tuple[Response, int]:
 def update_isee_band() -> Response:
     """Change the ISEE band of the logged-in citizen (RF_GCI_3).
 
-    Request body: `{"iseeBand"}`, the name of an `IseeBand` or null.
+    Request body: `{"iseeBand"}`, the name of an `IseeBand` or null. The key is required,
+    so that an empty or non-JSON body never clears the band by mistake.
 
     Returns:
         Status 200 with `{"iseeBand"}`.
+
+    Raises:
+        InvalidDataError: The body has no `iseeBand` key (`fields == ["iseeBand"]`).
     """
     body = _body()
+    if "iseeBand" not in body:
+        raise InvalidDataError(fields=["iseeBand"])
     result = _in_camel_case(
         lambda: citizen_controller().update_isee_band(g.user["user_id"], body.get("iseeBand"))
     )
