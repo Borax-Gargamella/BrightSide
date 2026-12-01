@@ -109,7 +109,9 @@ def test_rf_gci_12_too_long_name_or_email_is_refused(controller):
     assert error.value.fields == ["last_name", "email"]
 
 
-@pytest.mark.parametrize("password", ["Sole202", "SoleSoleSole", "20262026", 12345678])
+@pytest.mark.parametrize(
+    "password", ["Sole202", "SoleSoleSole", "20262026", 12345678, "Sole2026" * 16 + "x"]
+)
 def test_rf_gci_12_weak_password_is_refused(controller, password):
     with pytest.raises(InvalidDataError) as error:
         register(controller, password=password)
@@ -189,3 +191,7 @@ def test_rf_gci_3_isee_band_of_a_missing_citizen_gives_401(controller, dao):
 
     with pytest.raises(UnauthorizedError):
         controller.update_isee_band(999, "LOW")
+
+
+def test_rf_gci_12_password_of_128_characters_is_accepted(controller):
+    assert register(controller, password="Sole2026" * 16) == {"citizen_id": 42}
