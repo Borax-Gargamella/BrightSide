@@ -9,7 +9,11 @@ from dao.citizen_dao_interface import CitizenDAOInterface
 from errors import ConflictError, DataPersistenceError, InvalidDataError, UnauthorizedError
 from models.citizen import IseeBand
 from models.credentials import Role
-from services.citizen.citizen_controller import DUPLICATE_EMAIL_MESSAGE, CitizenController
+from services.citizen.citizen_controller import (
+    DUPLICATE_EMAIL_MESSAGE,
+    PASSWORD_MESSAGE,
+    CitizenController,
+)
 from services.user.user_controller import UserController
 
 CREDENTIALS = SimpleNamespace(username="mario.rossi@example.com")
@@ -117,6 +121,7 @@ def test_rf_gci_12_weak_password_is_refused(controller, password):
         register(controller, password=password)
 
     assert error.value.fields == ["password"]
+    assert error.value.message == PASSWORD_MESSAGE
 
 
 @pytest.mark.parametrize("band", ["RICH", "low", "", 1])

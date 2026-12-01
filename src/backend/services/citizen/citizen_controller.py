@@ -9,6 +9,8 @@ from models.credentials import Role
 from services.user.user_controller import UserController
 
 DUPLICATE_EMAIL_MESSAGE = "Indirizzo e-mail già registrato"
+PASSWORD_MESSAGE = "La password deve avere da 8 a 128 caratteri, con almeno una lettera e una cifra"
+"""Message when the password is the only invalid field (PR #53 review)."""
 PASSWORD_MIN_LENGTH = 8
 PASSWORD_MAX_LENGTH = 128
 """Longest password accepted: hashing a longer one would only cost CPU (PR #53 review)."""
@@ -65,7 +67,8 @@ class CitizenController:
             `{"citizen_id"}`.
 
         Raises:
-            InvalidDataError: Missing or invalid fields, listed in `fields`.
+            InvalidDataError: Missing or invalid fields, listed in `fields`; when only the
+                password is invalid, the message says the password rule.
             ConflictError: The e-mail is already registered (`fields == ["email"]`).
             DataPersistenceError: The database refused the writes.
         """
@@ -84,6 +87,8 @@ class CitizenController:
             band = _isee_band(isee_band)
         except InvalidDataError:
             invalid.append("isee_band")
+        if invalid == ["password"]:
+            raise InvalidDataError(PASSWORD_MESSAGE, fields=invalid)
         if invalid:
             raise InvalidDataError(fields=invalid)
 
