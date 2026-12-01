@@ -1,0 +1,117 @@
+"""Facade of the Municipality Management subsystem: campaign creation (RF_GCO_1)."""
+
+import logging
+
+from dao.municipality_dao import MunicipalityDAO
+from dao.municipality_dao_interface import MunicipalityDAOInterface
+from dao.region_dao import RegionDAO
+from errors import DataPersistenceError
+from models.campaign import Campaign
+from services.municipality.campaign_creation_service import CampaignCreationService
+from services.municipality.campaign_status_manager import CampaignStatusManager
+from services.municipality.clock import Clock, today_in_rome
+from services.region.region_controller import RegionController
+
+CREATED_MESSAGE = "Campagna creata con successo"
+"""Message of step 5 of UC_GCO_1."""
+
+logger = logging.getLogger(__name__)
+
+
+class MunicipalityController:
+    """Entry point of the Municipality Management subsystem for the endpoints.
+
+    Attributes:
+        dao: Persistence interface of the Municipality Management subsystem.
+        creation_service: Creates the campaigns (UC_GCO_1).
+        status_manager: Applies the time transitions of the campaigns (SCD_GCO_1).
+    """
+
+    def __init__(
+        self,
+        dao: MunicipalityDAOInterface,
+        region_controller: RegionController,
+        clock: Clock = today_in_rome,
+    ) -> None:
+        """Create the controller.
+
+        Args:
+            dao: Where the campaigns and the packages are saved.
+            region_controller: The `RegionController` that owns the municipalities.
+            clock: Returns the date of today; the tests pass one with a fixed date.
+        """
+        self.dao = dao
+        self.creation_service = CampaignCreationService(dao, region_controller, clock)
+        self.status_manager = CampaignStatusManager(dao, clock)
+
+    @classmethod
+    def default(cls, clock: Clock = today_in_rome) -> "MunicipalityController":
+        """Return a controller on the database of the request."""
+        return cls(MunicipalityDAO(), RegionController(RegionDAO()), clock)
+
+    def get_available_packages(self) -> list[dict]:
+        """Return the packages for the creation form: `[{"id", "name", "description"}]`."""
+        return self.creation_service.start_campaign_creation()
+
+    def create_campaign(self, campaign_data: dict, municipality_id: int) -> dict:
+        """Create a campaign of the authenticated municipality (UC_GCO_1).
+
+        The arguments are in the order of `CampaignCreationService.create_campaign`.
+
+        Args:
+            campaign_data: The fields of the form (see `CampaignCreationService`).
+            municipality_id: The `user_id` of the access token.
+
+        Returns:
+            `{"campaign_id", "status", "message"}`; `status` is the name of the
+            `CampaignStatus`.
+
+        Raises:
+            InvalidDataError, InconsistentDatesError, UnauthorizedError,
+            DataPersistenceError: As `CampaignCreationService.create_campaign`.
+        """
+        campaign = self.creation_service.create_campaign(campaign_data, municipality_id)
+        return {
+            "campaign_id": campaign.id,
+            "status": campaign.status.name,
+            "message": CREATED_MESSAGE,
+        }
+
+    def list_campaigns(self, municipality_id: int) -> list[dict]:
+        """Return the campaigns of the municipality, with their status brought up to date.
+
+        A failed status update does not stop the list: it is logged, and the campaigns are
+        returned with the statuses they have; the next list tries the update again.
+
+        Args:
+            municipality_id: The `user_id` of the access token.
+
+        Returns:
+            `[{"id", "name", "opening_date", "closing_date", "min_enrollments", "status",
+            "packages"}]`, latest opening date first; dates in ISO text, `status` the name
+            of the `CampaignStatus`, `packages` the names of the admitted packages.
+
+        """
+        try:
+            self.status_manager.update_statuses()
+        except DataPersistenceError:
+            logger.exception("Campaign statuses not updated before the list")
+        return [_describe(campaign) for campaign in self.dao.list_campaigns(municipality_id)]
+
+
+def _describe(campaign: Campaign) -> dict:
+    """Return the fields of a campaign shown on the dashboard."""
+    return {
+        "id": campaign.id,
+        "name": campaign.name,
+        "opening_date": campaign.opening_date.isoformat(),
+        "closing_date": campaign.closing_date.isoformat(),
+        "min_enrollments": campaign.min_enrollments,
+        "status": campaign.status.name,
+        "packages": [package.name for package in sorted(campaign.packages, key=_package_id)],
+    }
+
+
+def _package_id(package: object) -> int:
+    """Sort key of the packages."""
+    return package.id
