@@ -4,7 +4,11 @@ library;
 import 'package:brightside_core/brightside_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'municipality/campaign_creation_form_view.dart';
+import 'municipality/municipality_dashboard_view.dart';
+import 'municipality/municipality_gui.dart';
 import 'shell/app_shell.dart';
+import 'shell/empty_page.dart';
 
 /// A page of the web app: its path and the title shown in the menu.
 class AppRoute {
@@ -20,16 +24,23 @@ class AppRoute {
 
 /// All routes of the web app, grouped by role.
 abstract final class Routes {
-  /// Municipality: list of its campaigns.
+  /// Municipality: list of its campaigns (`MunicipalityDashboardView`).
   static const municipalityDashboard = AppRoute(
     '/municipality/dashboard',
-    'Dashboard',
+    'Gestione Campagne',
   );
 
-  /// Municipality: campaign creation form.
+  /// Municipality: campaign creation form (`CampaignCreationFormView`),
+  /// opened by "+Nuova Campagna"; not a menu item (web UI spec, page 3).
   static const newCampaign = AppRoute(
     '/municipality/new-campaign',
     'Nuova campagna',
+  );
+
+  /// Municipality: monitoring of the enrollments (RF_GCO_4, not ready yet).
+  static const enrollmentMonitoring = AppRoute(
+    '/municipality/enrollments',
+    'Monitoraggio Adesioni',
   );
 
   /// Region: management of the municipalities.
@@ -56,10 +67,21 @@ abstract final class Routes {
   /// Menu items of each role, keyed by the value of [Session.role]: the
   /// names of the `Role` enum in docs/conventions.md (SDD 3.2.2).
   static const Map<String, List<AppRoute>> _byRole = {
-    'MUNICIPALITY': [municipalityDashboard, newCampaign],
+    'MUNICIPALITY': [municipalityDashboard, enrollmentMonitoring],
     'REGION': [municipalities, installers],
     'INSTALLER': [installerCampaigns],
     'ADMIN': [region],
+  };
+
+  /// Pages that are not menu items, with the menu item highlighted while they
+  /// are open.
+  static const List<(AppRoute, AppRoute)> _subpages = [
+    (newCampaign, municipalityDashboard),
+  ];
+
+  /// Title of the menu of each role (web UI spec, page 2).
+  static const Map<String, String> _menuTitles = {
+    'MUNICIPALITY': 'MENU COMUNE',
   };
 
   /// Login page, the first page when nobody is logged in (RF_GU_1).
@@ -74,15 +96,33 @@ abstract final class Routes {
   /// Menu items for [role]; empty when the role has no web app pages.
   static List<AppRoute> forRole(String? role) => _byRole[role] ?? const [];
 
+  /// Title of the menu of [role], or null.
+  static String? menuTitleFor(String? role) => _menuTitles[role];
+
+  /// Every page of [role]: its menu items and the pages they open.
+  static List<AppRoute> pagesFor(String? role) => [
+    ...forRole(role),
+    for (final (AppRoute page, AppRoute parent) in _subpages)
+      if (forRole(role).contains(parent)) page,
+  ];
+
+  /// The menu item to highlight while [page] is open: its parent for a page
+  /// that is not a menu item.
+  static AppRoute? menuItemOf(AppRoute? page) =>
+      _subpages.where((pair) => pair.$1 == page).firstOrNull?.$2 ?? page;
+
   /// Builds the page for [settings].
   ///
   /// "Arrivederci!" for [goodbyePath]; the login page when nobody is logged
   /// in; otherwise the shell showing the requested route, or the role's first
   /// page when the route is not one of the role's.
+  ///
+  /// The pages of the municipality call the API through [municipalityGui].
   static Route<void> onGenerateRoute(
     RouteSettings settings,
     Session session,
     UserGUI userGui,
+    MunicipalityGUI municipalityGui,
   ) {
     if (settings.name == goodbyePath) {
       return MaterialPageRoute<void>(
@@ -105,14 +145,27 @@ abstract final class Routes {
       );
     }
     final items = forRole(session.role);
-    final current = items
-        .where((item) => item.path == settings.name)
-        .firstOrNull;
+    final current =
+        pagesFor(session.role)
+            .where((item) => item.path == settings.name)
+            .firstOrNull ??
+        items.firstOrNull;
     return MaterialPageRoute<void>(
       settings: settings,
       builder: (context) => AppShell(
         session: session,
-        current: current ?? items.firstOrNull,
+        current: current,
+        highlighted: menuItemOf(current),
+        menuTitle: menuTitleFor(session.role),
+        page: current == null
+            ? null
+            : _page(
+                context,
+                current,
+                settings.arguments,
+                userGui,
+                municipalityGui,
+              ),
         onLogout: () async {
           await userGui.logout();
           if (context.mounted) {
@@ -121,6 +174,48 @@ abstract final class Routes {
         },
       ),
     );
+  }
+
+  /// The page of [route]: a view of its subsystem, or "In arrivo".
+  static Widget _page(
+    BuildContext context,
+    AppRoute route,
+    Object? arguments,
+    UserGUI userGui,
+    MunicipalityGUI municipalityGui,
+  ) {
+    void openDashboard([String? confirmation]) => Navigator.of(
+      context,
+    ).pushReplacementNamed(municipalityDashboard.path, arguments: confirmation);
+    void openForm() =>
+        Navigator.of(context).pushReplacementNamed(newCampaign.path);
+    // A 401: the token expired or was logged out. The session is cleared and
+    // the login page opens with the message of the backend.
+    Future<void> backToLogin(String message) async {
+      await userGui.logout();
+      if (!context.mounted) {
+        return;
+      }
+      showOutcome(context, message, isError: true);
+      _openOnly(context, loginPath);
+    }
+
+    return switch (route.path) {
+      '/municipality/dashboard' => MunicipalityDashboardView(
+        gui: municipalityGui,
+        onNewCampaign: openForm,
+        onSessionExpired: backToLogin,
+        confirmation: arguments is String ? arguments : null,
+      ),
+      '/municipality/new-campaign' => CampaignCreationFormView(
+        gui: municipalityGui,
+        onCreated: openDashboard,
+        onCancel: openDashboard,
+        onSessionExpired: backToLogin,
+        onNewCampaign: openForm,
+      ),
+      _ => const EmptyPage(),
+    };
   }
 
   /// Opens [path] and removes every page below it, so that "back" does not
