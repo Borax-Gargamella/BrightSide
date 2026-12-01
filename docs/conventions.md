@@ -174,7 +174,7 @@ Enum members are in English. The label the user sees is in Italian.
 
 | Enum | Members → label shown to the user |
 |---|---|
-| `CampaignStatus` | `SCHEDULED` "Programmata", `OPEN` "Aperta", `CANCELLED` "Annullata", `CLOSED` "Chiusa" (statechart of `Campaign`) |
+| `CampaignStatus` | `SCHEDULED` "Programmata", `OPEN` "Aperta", `CANCELLED` "Annullata", `CLOSED` "Chiusa" (statechart of `Campaign`, `docs/spec/models/sc_campaign.puml`). The time transitions (`SCHEDULED` → `OPEN` on the opening date, `SCHEDULED` or `OPEN` → `CLOSED` after the closing date) are stored by `CampaignStatusManager` before the campaigns are listed (issue #14) |
 | `Role` | `CITIZEN` "Cittadino", `MUNICIPALITY` "Comune", `INSTALLER` "Installatore", `REGION` "Regione", `ADMIN` "Amministratore" (SDD 3.2.2) |
 | `IseeBand` | `LOW` "fino a 9.530 €", `LOWER_MIDDLE` "da 9.530 a 20.000 €", `UPPER_MIDDLE` "da 20.000 a 40.000 €", `HIGH` "oltre 40.000 €"; null when the citizen prefers not to say (RF_GCI_12). Thresholds proposed in issue #5, TODO (team members): confirm |
 | `LotStatus` | `OPEN` "Offerte aperte", `CLOSED` "Offerte chiuse" (UC_GI_2) |
@@ -192,8 +192,11 @@ Enum members are in English. The label the user sees is in Italian.
 | `UserController` | `services/user/user_controller.py` | credentials of every account (1.1, issue #13, not in the RAD) |
 | `CitizenController` | `services/citizen/citizen_controller.py` | RF_GCI_12, RF_GCI_3: registration and ISEE band (1.1, issue #13, not in the RAD) |
 | `EnergySheetGenerationService` | `services/citizen/energy_sheet_generation_service.py` | UC_GCI_15 |
-| `CampaignCreationService` | `services/municipality/campaign_creation_service.py` | UC_GCO_1 |
-| `CampaignValidator` | `services/municipality/campaign_validator.py` | UC_GCO_1 |
+| `CampaignCreationService` | `services/municipality/campaign_creation_service.py` | UC_GCO_1: `start_campaign_creation()`, `determine_initial_status(opening_date)`, `create_campaign(campaign_data, municipality_id)`; checks that every package is among `get_available_packages()` (test plan TC_GCO_1_9). "Today" comes from a clock passed to the constructor (issue #14) |
+| `CampaignValidator` | `services/municipality/campaign_validator.py` | UC_GCO_1: `validate_campaign_data(campaign_data)`. Every field is checked first and the invalid ones are reported together; the dates are compared only when every field is valid (issue #14) |
+| `CampaignStatusManager` | `services/municipality/campaign_status_manager.py` | SCD_GCO_1: `update_statuses()`, the time transitions of `Campaign` (issue #14, not in the RAD) |
+| `MunicipalityController` | `services/municipality/municipality_controller.py` | facade of Municipality Management (1.1): `get_available_packages()`, `create_campaign(campaign_data, municipality_id)` (same order as `CampaignCreationService`), `list_campaigns(municipality_id)` (issue #14, not in the RAD) |
+| `RegionController` | `services/region/region_controller.py` | facade of Region Management (1.1): `get_authenticated_municipality(municipality_id)` (issue #14, not in the RAD) |
 | `InstallerRegistrationService` | `services/region/installer_registration_service.py` | UC_GR_4 |
 | `InstallerDataValidator` | `services/region/installer_data_validator.py` | UC_GR_4: required fields, PEC format, duplicate VAT number |
 | `CampaignLotViewService` | `services/installer/campaign_lot_view_service.py` | UC_GI_1 |
@@ -247,11 +250,12 @@ Services and DAOs are Python (snake_case); views are Dart (lowerCamelCase).
 | Owner | Method |
 |---|---|
 | `MunicipalityDashboardView` | `selectNewCampaign()`, `showConfirmation()` |
-| `CampaignCreationService` | `start_campaign_creation()`, `create_campaign(campaign_data)`, `determine_initial_status(opening_date)` |
-| `CampaignValidator` | `validate_campaign_data(campaign_data)`: required fields filled in, `min_enrollments > 0`, `opening_date >= today`, `closing_date >= opening_date` |
+| `CampaignCreationService` | `start_campaign_creation()`, `create_campaign(campaign_data, municipality_id)`, `determine_initial_status(opening_date)`. `municipality_id` is the `user_id` of the token (issue #14): the diagram does not show it |
+| `CampaignValidator` | `validate_campaign_data(campaign_data)`: required fields filled in, `name` of at most 255 characters (test plan TC_GCO_1_13), `min_enrollments` an integer > 0, ISO dates, `opening_date >= today`, `closing_date >= opening_date` (the same day is allowed). `campaign_data` keys: `name`, `opening_date`, `closing_date`, `min_enrollments`, `package_ids` |
 | `CampaignCreationFormView` | `showForm(packages)`, `enterDataAndConfirm(name, openingDate, closingDate, minEnrollments, packages)`, `highlightDatesAndShowWarning()`, `highlightFieldsAndShowError()`, `showSystemError(message)`, `showMessage(message)`, `selectCancel()`, `closeFormAndReturnToDashboard()` |
-| municipality DAO | `get_available_packages()`, `save_campaign(campaign_data, status, municipality)` |
-| region DAO | `get_authenticated_municipality()` |
+| `MunicipalityGUI` (web app) | `getAvailablePackages()`, `createCampaign(data)`, `listCampaigns()` (issue #14) |
+| municipality DAO | `get_available_packages()`, `save_campaign(campaign_data, status, municipality)` (inside `transaction()`; `DataPersistenceError` when a package id is no longer in the database); issue #14 adds `list_campaigns(municipality_id)` and `update_campaign_statuses(today)` |
+| region DAO | `get_authenticated_municipality(municipality_id)`, reached through `RegionController` |
 
 **SD_GCI_15, Energy Sheet Generation**
 
@@ -303,6 +307,9 @@ Fixed (issue #12): every path starts with `/api/<subsystem>`, with the code name
 | `GET /api/user/me` | token only | 200 `{"role", "userId"}`; for a citizen also `firstName`, `lastName`, `email` and `iseeBand` (the name of the `IseeBand` or null; issue #13, instead of `municipality` and `province`) |
 | `POST /api/citizen/registration` | `{"firstName", "lastName", "email", "password", "iseeBand"}`, no token; `iseeBand` null or missing when the citizen prefers not to say | 201 `{"citizenId"}`. 400 `INVALID_DATA` with the invalid `fields`: every field required but `iseeBand`, valid e-mail, password of at least 8 characters with a letter and a digit, names and e-mail of at most 255 characters. 409 `CONFLICT` "Indirizzo e-mail già registrato" on `email` when a citizen or any account already uses it (issue #13) |
 | `PUT /api/citizen/profile/isee-band` | `{"iseeBand"}`, citizen token | 200 `{"iseeBand"}`; 400 on `iseeBand` for a value outside `IseeBand` (issue #13) |
+| `GET /api/municipality/packages` | municipality token | 200 `[{"id", "name", "description"}]`, ordered by id (issue #14) |
+| `POST /api/municipality/campaigns` | `{"name", "openingDate", "closingDate", "minEnrollments", "packageIds"}`, municipality token; dates `YYYY-MM-DD`, `packageIds` the ids of `GET /packages`. Other keys are ignored: the municipality is the one of the token | 201 `{"campaignId", "status", "message": "Campagna creata con successo"}`. 400 `INVALID_DATA` or `INCONSISTENT_DATES` with `fields`, 500 `DATA_PERSISTENCE_ERROR` (4.2, issue #14) |
+| `GET /api/municipality/campaigns` | municipality token | 200 `[{"id", "name", "openingDate", "closingDate", "minEnrollments", "status", "packages"}]`, latest opening date first; `packages` holds the names of the admitted packages. The statuses are brought up to date first (2.2, issue #14); if that update fails, it is logged and the list is still returned |
 
 `role` is the name of the `Role` enum (2.2). `userId` is the id of the user's `Citizen`, `Municipality`, `Installer` or `Region`, and null for the admin, who has no profile.
 
@@ -313,6 +320,8 @@ Fixed (issue #12): JSON keys are in `camelCase`, as in Dart (`openingDate`, `use
 ### 3.3 Dates
 
 Fixed (issue #12): ISO 8601. A date is `YYYY-MM-DD` (`2026-11-01`). A date-time is in UTC with a final `Z` (`2026-11-01T09:30:00Z`). The clients show both in the Europe/Rome time zone.
+
+Fixed (issue #14): "today" in the rules of the use cases (an opening date not in the past, the status of a campaign) is the date in Europe/Rome, also on Render, whose clock is in UTC: `services/municipality/clock.py`, `today_in_rome()`, with `zoneinfo` and the `tzdata` package (6). The clients show dates as `GG/MM/AAAA`.
 
 ### 3.4 Access token
 
@@ -385,9 +394,11 @@ Text in quotes is the exact wording in the RAD. "TODO wording" means the RAD des
 | UC_GI_1 · 4.b1 | Map service error | 503 (`ExternalServiceError`, 4.1) | "Impossibile connettersi al Servizio Mappe, riprovare più tardi" |
 | UC_GCI_15 · 2.a1 | Incomplete property data | TODO | TODO wording (lists the missing data) |
 | UC_GCI_15 · 4.b1 | Persistence error | TODO | "Errore di sistema, riprovare più tardi" (SD_GCI_15) |
-| UC_GCO_1 · 4.a2 | Inconsistent dates | TODO | TODO wording |
-| UC_GCO_1 · 4.b2 | Missing fields, or minimum enrollments ≤ 0 | TODO | TODO wording |
-| UC_GCO_1 · 5.a2 | Database error | TODO | TODO (team members): choose "Impossibile salvare la campagna a causa di un errore di sistema. Riprovare più tardi" (use case) or "Impossibile salvare la campagna. Riprovare più tardi" (sequence diagram) |
+| UC_GCO_1 · 4.a2 | Opening date before today | 400 (`InconsistentDatesError`, both dates in `fields`) | "Date di validità non coerenti. La Data di Apertura non può precedere la data odierna." (issue #14, in the style of the web UI spec) |
+| UC_GCO_1 · 4.a2 | Closing date before the opening date | 400 (`InconsistentDatesError`, both dates in `fields`) | "Date di validità non coerenti. La Data di Chiusura non può precedere la Data di Apertura." (web UI spec, page 4) |
+| UC_GCO_1 · 4.b2 | More than one field missing or invalid | 400 (`InvalidDataError`) | "Compilare tutti i campi obbligatori, inserire una soglia > 0 e selezionare almeno un pacchetto." (web UI spec, page 5) |
+| UC_GCO_1 · 4.b2 | Only one field missing or invalid (issue #14) | 400 (`InvalidDataError`) | `name`: "Inserire il nome della campagna", or "Il nome della campagna può avere al massimo 255 caratteri" (TC_GCO_1_13); `openingDate`: "Inserire una data di apertura valida"; `closingDate`: "Inserire una data di chiusura valida"; `minEnrollments`: "Inserire la soglia minima di adesioni come numero intero", or "La soglia minima di adesioni deve essere maggiore di zero", or "La soglia minima di adesioni può essere al massimo 2147483647" (largest PostgreSQL `INTEGER`); `packageIds`: "Selezionare almeno un pacchetto ammesso", or "Pacchetto non valido, selezionare tra i pacchetti disponibili" (TC_GCO_1_9, also for repeated or non-integer ids) |
+| UC_GCO_1 · 5.a2 | Database error | 500 (`DataPersistenceError`) | "Impossibile salvare la campagna a causa di un errore di sistema. Riprovare più tardi" (use case and test plan, chosen in issue #14 over the sequence diagram and the web UI spec, page 6, "…errore di connessione al database…") |
 | UC_GR_4 · 4.a2 | VAT number already registered | TODO | "Attenzione: Partita IVA già registrata nel sistema" |
 | UC_GR_4 · 4.b2 | Missing fields or invalid format (PEC without "@") | TODO | TODO wording |
 | UC_GR_4 · 4.c1 | Database error | TODO | "Impossibile connettersi al database, riprovare più tardi" |
@@ -436,7 +447,7 @@ Fixed for the app (issue #7): one folder per subsystem inside `lib/`, one file p
 
 Fixed for the web app (issue #12): it has the themes of `brightside_core` and follows the system setting, like the app. `lib/shell/` holds the frame of the web UI spec (shared rules): `AppShell` (top bar with the logo, the page name as title and "Esci"; a rounded card with the role's menu and the page) and `EmptyPage` ("In arrivo", for the pages whose backend does not exist yet).
 
-> TODO (skeleton owners): folder layout of the views inside the web app's `lib/` (for example `lib/municipality/campaign_creation_form_view.dart`).
+Fixed for the web app (issue #14): as in the app, one folder per subsystem inside `lib/` and one file per view named after the view, for example `lib/municipality/campaign_creation_form_view.dart` (`CampaignCreationFormView`). `Routes` (`lib/routes.dart`) builds the page of each route and passes it to `AppShell`; a route without a view shows `EmptyPage`. The municipality menu is "MENU COMUNE" with "Gestione Campagne" (`MunicipalityDashboardView`) and "Monitoraggio Adesioni" (`EmptyPage`, RF_GCO_4); "Nuova campagna" (`CampaignCreationFormView`) is opened by "+Nuova Campagna" and keeps "Gestione Campagne" highlighted (web UI spec, pages 2 and 3). The Material texts, such as the date picker, are in Italian: `GlobalMaterialLocalizations.delegates` of `material_ui`. Known gap: the top bar shows the page name, not "Dashboard Gestione Comunale - Comune di …" and "Referente: …" of the web UI spec, because `GET /api/user/me` does not return them. Narrow windows (issue #14, `RNF_PA_2`, "una web app per tutti i dispositivi con un browser"): from 720 px the layout is the one of the web UI spec; below 720 px (`AppShell.compactWidth`) the menu leaves the card and opens from "☰" in the top bar (a `Drawer`), and the margins get smaller; the dashboard shows each campaign as a card when its page is narrower than 640 px, and the creation form puts the two dates one under the other below 560 px. The web UI spec has no phone layout: these sizes are ours. The table of the dashboard keeps the column proportions of the web UI spec and fills the width of the page; it scrolls sideways only when the page is narrower than its 952 px. "+Nuova Campagna" is a "+" icon followed by "Nuova Campagna", centred vertically. The browser tab icon (`web/favicon.png`) and the web app icons (`web/icons/`, `web/manifest.json`) use the light logo `brightside_logo.png`, instead of the Flutter ones.
 
 ### 5.3 `<Name>GUI` components
 
@@ -446,7 +457,7 @@ Fixed (issue #12): `UserGUI` is also a class, in `brightside_core` (5.1), becaus
 
 Fixed (issue #13): `CitizenGUI` is a class of the app, in `lib/citizen/citizen_gui.dart`: `register(firstName:, lastName:, email:, password:, iseeBand:)` and `updateIseeBand(band)`, on the `ApiClient` of `UserGUI`. `IseeBands` in the same file holds the labels of 2.2 and "Preferisco non indicarla". `LoginView` has an optional `onRegister`: the app opens `RegistrationView` with it; without it (web app) "Registrati" shows "In arrivo".
 
-> TODO (skeleton owners): whether the other components are only a folder, or also a class or library that exposes the subsystem's views.
+Fixed (issue #14): `MunicipalityGUI` is a class of the web app, in `lib/municipality/municipality_gui.dart`, on the `ApiClient` of `UserGUI`: `getAvailablePackages()`, `createCampaign(data)`, `listCampaigns()`. `CampaignStatuses` in the same file holds the labels of 2.2. Each other component becomes a class when its first use case needs one.
 
 ### 5.4 Loading and errors (`RNF_US_1`)
 
@@ -460,6 +471,8 @@ Fixed (issue #9): the shared widgets are in `src/shared/lib/widgets/` and export
 | `ErrorMessage({required String message, VoidCallback? onRetry})` | error that replaces the content of a screen; a "Riprova" button when `onRetry` is given |
 | `showOutcome(BuildContext context, String message, {bool isError = false})` | outcome of an action in a SnackBar, with the error colours of the theme when `isError` is true |
 | `fieldErrors(ApiException exception)` → `Map<String, String>` | for each field in `ApiException.fields`, the message to show as `errorText` of its `TextFormField` |
+
+Exception (issue #14): `CampaignCreationFormView` does not use `fieldErrors`. As in the web UI spec (pages 4 to 6), the message is shown once, in red under "ATTENZIONE!", and the fields in `fields` only get a red border; a failed save is shown at the top of the page.
 
 > TODO (skeleton owners): the state management library.
 
@@ -479,7 +492,7 @@ Every new library is listed in the pull request with what it is for (`AGENTS.md`
 
 | Part | Allowed now | Source |
 |---|---|---|
-| Backend | Python 3.12, Flask, Flask-SQLAlchemy (ORM), Flask-Migrate (migrations), Flask-Cors, psycopg2-binary (PostgreSQL driver), python-dotenv (loads `.env` for `flask run`), pgvector (vector column, installs numpy), password hashing with `werkzeug.security` (installed with Flask), `itsdangerous` (signs the access tokens, 3.4; installed with Flask), `requests` (HTTP client of the `external/` connectors), gunicorn (WSGI server that starts the backend on Render) | `ci.yml`, SDD, issues #4, #5, #10, #12 and #19 |
+| Backend | Python 3.12, Flask, Flask-SQLAlchemy (ORM), Flask-Migrate (migrations), Flask-Cors, psycopg2-binary (PostgreSQL driver), python-dotenv (loads `.env` for `flask run`), pgvector (vector column, installs numpy), password hashing with `werkzeug.security` (installed with Flask), `itsdangerous` (signs the access tokens, 3.4; installed with Flask), `requests` (HTTP client of the `external/` connectors), gunicorn (WSGI server that starts the backend on Render), `tzdata` (time zones for `zoneinfo`, which Windows does not have: the date of today in Europe/Rome, 3.3) | `ci.yml`, SDD, issues #4, #5, #10, #12, #14 and #19 |
 | Backend dev | ruff, pytest, pytest-cov, pytest-mock | `ci.yml` |
 | Database | PostgreSQL (Neon), pgvector | SDD |
 | Flutter | Flutter stable, `material_ui` (Material widgets: `package:flutter/material.dart` is deprecated since Flutter 3.47), `flutter_map` (map), `latlong2` (coordinates used by `flutter_map`), `http` (HTTP client), `shared_preferences` (session on the device) | SDD, issues #6, #7, #8, #9 and #11 |
