@@ -366,6 +366,15 @@ class _IseeCardState extends State<_IseeCard> {
   late String? _band = widget.initialBand;
   bool _saving = false;
 
+  @override
+  void didUpdateWidget(covariant _IseeCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // A new profile from the server replaces the band shown (PR #53 review).
+    if (widget.initialBand != oldWidget.initialBand) {
+      _band = widget.initialBand;
+    }
+  }
+
   Future<void> _update() async {
     final (String?,)? choice = await showDialog<(String?,)>(
       context: context,
