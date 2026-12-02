@@ -135,6 +135,23 @@ class CitizenController:
             raise UnauthorizedError()
         return {"isee_band": band.value if band is not None else None}
 
+    def count_lot_enrollments(self, lot_ids: list[int]) -> dict[int, dict[str, int]]:
+        """Count the active enrollments of each lot by package (UC_GI_1, step 4).
+
+        Args:
+            lot_ids: The lots to count.
+
+        Returns:
+            `{lot_id: {package name: number of active enrollments}}`, without the lots and
+            packages that have none.
+
+        Raises:
+            DatabaseConnectionError: The database cannot be read.
+        """
+        if not lot_ids:
+            return {}
+        return self.dao.count_lot_enrollments(lot_ids)
+
 
 def _clean(value: str | None) -> str | None:
     """Return the text without the spaces around it, or None when it is not text."""

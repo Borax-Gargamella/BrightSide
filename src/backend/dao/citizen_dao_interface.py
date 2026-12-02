@@ -58,3 +58,18 @@ class CitizenDAOInterface(ABC):
         Raises:
             DataPersistenceError: The database refused the write.
         """
+
+    @abstractmethod
+    def count_lot_enrollments(self, lot_ids: list[int]) -> dict[int, dict[str, int]]:
+        """Count the active enrollments of each lot by package (UC_GI_1, step 4).
+
+        Args:
+            lot_ids: The lots to count.
+
+        Returns:
+            `{lot_id: {package name: number of active enrollments}}`; a lot or a package
+            with no active enrollment is left out.
+
+        Raises:
+            DatabaseConnectionError: The database cannot be read (UC_GI_1, flow 2.b1).
+        """

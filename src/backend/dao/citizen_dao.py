@@ -1,13 +1,15 @@
 """SQLAlchemy implementation of `CitizenDAOInterface`."""
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session, scoped_session
 
-from dao.base import transaction
+from dao.base import reading, transaction
 from dao.citizen_dao_interface import CitizenDAOInterface
 from extensions import db
 from models.citizen import Citizen, IseeBand
 from models.credentials import Credentials
+from models.enrollment import Enrollment, EnrollmentStatus
+from models.package import Package
 
 
 class CitizenDAO(CitizenDAOInterface):
@@ -55,3 +57,17 @@ class CitizenDAO(CitizenDAOInterface):
                 return False
             citizen.isee_band = isee_band
         return True
+
+    def count_lot_enrollments(self, lot_ids: list[int]) -> dict[int, dict[str, int]]:
+        """Count the active enrollments of each lot by package name."""
+        query = (
+            select(Enrollment.lot_id, Package.name, func.count(Enrollment.id))
+            .join(Enrollment.package)
+            .where(Enrollment.lot_id.in_(lot_ids), Enrollment.status == EnrollmentStatus.ACTIVE)
+            .group_by(Enrollment.lot_id, Package.name)
+        )
+        counts: dict[int, dict[str, int]] = {}
+        with reading(self.session):
+            for lot_id, package, count in self.session.execute(query):
+                counts.setdefault(lot_id, {})[package] = count
+        return counts

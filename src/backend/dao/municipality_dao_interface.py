@@ -4,6 +4,7 @@ import datetime
 from abc import ABC, abstractmethod
 
 from models.campaign import Campaign, CampaignStatus
+from models.lot import Lot
 from models.municipality import Municipality
 from models.package import Package
 
@@ -58,4 +59,39 @@ class MunicipalityDAOInterface(ABC):
 
         Raises:
             DataPersistenceError: The database refused the writes; nothing is changed.
+        """
+
+    @abstractmethod
+    def list_open_campaigns_in_provinces(
+        self, provinces: list[str], municipality: str | None
+    ) -> list[Campaign]:
+        """Return the open campaigns of the municipalities in these provinces (UC_GI_1).
+
+        Args:
+            provinces: Province codes of the municipalities, for example `["NA"]`.
+            municipality: Name of the only municipality to keep, ignoring case, or None for
+                every municipality of the provinces.
+
+        Returns:
+            The campaigns with status `OPEN`, by closing date and then name, with their
+            municipality and their lots loaded.
+
+        Raises:
+            DatabaseConnectionError: The database cannot be read (UC_GI_1, flow 2.b1).
+        """
+
+    @abstractmethod
+    def get_campaign(self, campaign_id: int) -> Campaign | None:
+        """Return a campaign with its municipality, or None (UC_GI_1, step 4).
+
+        Raises:
+            DatabaseConnectionError: The database cannot be read.
+        """
+
+    @abstractmethod
+    def list_lots(self, campaign_id: int) -> list[Lot]:
+        """Return the lots of a campaign with their packages, in the order they were formed.
+
+        Raises:
+            DatabaseConnectionError: The database cannot be read.
         """
