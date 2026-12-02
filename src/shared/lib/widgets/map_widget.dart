@@ -8,7 +8,15 @@ import 'package:latlong2/latlong.dart';
 @immutable
 class MapPoint {
   /// Creates a point at [latitude] and [longitude], in decimal degrees.
-  const MapPoint(this.latitude, this.longitude, this.label);
+  ///
+  /// A [muted] point is drawn in grey instead of gold, for something that is
+  /// no longer active, such as a closed lot (issue #45).
+  const MapPoint(
+    this.latitude,
+    this.longitude,
+    this.label, {
+    this.muted = false,
+  });
 
   /// Latitude in decimal degrees.
   final double latitude;
@@ -18,6 +26,10 @@ class MapPoint {
 
   /// Text shown in the marker's tooltip and read by screen readers.
   final String label;
+
+  /// Whether the marker is grey: the label should say why, because the colour
+  /// alone is not enough for every user.
+  final bool muted;
 }
 
 /// OpenStreetMap map with one marker per point (`RNF_IN_1`, `docs/conventions.md` 5.1).
@@ -71,6 +83,9 @@ class MapWidget extends StatefulWidget {
 
   /// Centre used when there are no points and no [center]: the middle of Italy.
   static const italyCenter = LatLng(41.87, 12.57);
+
+  /// Colour of a muted marker ([MapPoint.muted]): grey instead of gold.
+  static const mutedColor = Color(0xFF8C8C8D);
 
   @override
   State<MapWidget> createState() => _MapWidgetState();
@@ -168,7 +183,7 @@ class _MapWidgetState extends State<MapWidget> {
                     point: LatLng(point.latitude, point.longitude),
                     width: 28,
                     height: 28,
-                    child: _MapMarker(label: point.label),
+                    child: _MapMarker(label: point.label, muted: point.muted),
                   ),
               ],
             ),
@@ -204,9 +219,10 @@ class _MapWidgetState extends State<MapWidget> {
 
 /// Round amber marker whose tooltip shows the point's label.
 class _MapMarker extends StatelessWidget {
-  const _MapMarker({required this.label});
+  const _MapMarker({required this.label, required this.muted});
 
   final String label;
+  final bool muted;
 
   @override
   Widget build(BuildContext context) {
@@ -234,7 +250,7 @@ class _MapMarker extends StatelessWidget {
       ),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: _MapWidgetState._amber,
+          color: muted ? MapWidget.mutedColor : _MapWidgetState._amber,
           shape: BoxShape.circle,
           border: Border.all(color: _MapWidgetState._black, width: 3),
         ),

@@ -92,8 +92,21 @@ class LotDetailsView extends StatefulWidget {
       .join(', ');
 
   /// Label of the [index]-th lot (from 1) on the map: "#1 Lotto 1 (36 kWp)".
+  /// A closed lot adds "· Chiuso": its marker is grey, and the label says
+  /// why for who does not tell the colours apart.
   static String mapLabel(int index, InstallerLot lot) =>
-      '#$index ${lot.name} (${power(lot.totalPowerKwp)})';
+      '#$index ${lot.name} (${power(lot.totalPowerKwp)})'
+      '${lot.isOpen ? '' : ' · ${LotStatuses.labelOf(lot.status)}'}';
+
+  /// Labels of the legend under the map: gold for the open lots, grey for
+  /// the closed ones.
+  static const String openLegend = 'Lotto aperto';
+
+  /// See [openLegend].
+  static const String closedLegend = 'Lotto chiuso';
+
+  /// Key of the legend under the map.
+  static const Key mapLegendKey = ValueKey<String>('lot-map-legend');
 
   /// Key of the area of the map.
   static const Key mapAreaKey = ValueKey<String>('lot-map');
@@ -259,16 +272,21 @@ class LotDetailsViewState extends State<LotDetailsView> {
                 lots[i].latitude,
                 lots[i].longitude,
                 LotDetailsView.mapLabel(i + 1, lots[i]),
+                muted: !lots[i].isOpen,
               ),
           ],
           zoom: 14,
         ),
       ),
     );
+    final Widget mapWithLegend = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [map, const SizedBox(height: 8), const _MapLegend()],
+    );
     if (!sideBySide) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [list, const SizedBox(height: 12), map],
+        children: [list, const SizedBox(height: 12), mapWithLegend],
       );
     }
     return Row(
@@ -276,7 +294,7 @@ class LotDetailsViewState extends State<LotDetailsView> {
       children: [
         Expanded(flex: 3, child: list),
         const SizedBox(width: 24),
-        Expanded(flex: 2, child: map),
+        Expanded(flex: 2, child: mapWithLegend),
       ],
     );
   }
@@ -406,6 +424,46 @@ class _LotStatusBadge extends StatelessWidget {
           fontWeight: FontWeight.w600,
         ),
       ),
+    );
+  }
+}
+
+/// Legend of the map of the lots: a gold dot for the open lots, a grey one
+/// for the closed ones.
+class _MapLegend extends StatelessWidget {
+  const _MapLegend();
+
+  @override
+  Widget build(BuildContext context) {
+    final TextStyle text = TextStyle(
+      color: BrightSideColors.of(context).textSecondary,
+      fontSize: 13,
+      fontWeight: FontWeight.w600,
+    );
+    Widget entry(Color colour, String label) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 12,
+          height: 12,
+          decoration: BoxDecoration(
+            color: colour,
+            shape: BoxShape.circle,
+            border: Border.all(color: brightSideBlack, width: 2),
+          ),
+        ),
+        const SizedBox(width: 6),
+        Text(label, style: text),
+      ],
+    );
+    return Wrap(
+      key: LotDetailsView.mapLegendKey,
+      spacing: 20,
+      runSpacing: 6,
+      children: [
+        entry(brightSideAmber, LotDetailsView.openLegend),
+        entry(MapWidget.mutedColor, LotDetailsView.closedLegend),
+      ],
     );
   }
 }

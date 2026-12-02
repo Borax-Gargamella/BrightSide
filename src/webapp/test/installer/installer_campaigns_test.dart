@@ -360,13 +360,19 @@ void main() {
       ),
     );
     expect(
-      map.points.map((MapPoint p) => (p.latitude, p.longitude, p.label)),
-      <(double, double, String)>[
-        (40.8497, 14.4785, '#1 Lotto 1 (36 kWp)'),
-        (40.8556, 14.4870, '#2 Lotto 2 (54 kWp)'),
-        (40.8440, 14.4690, '#3 Lotto 3 (27 kWp)'),
+      map.points.map(
+        (MapPoint p) => (p.latitude, p.longitude, p.label, p.muted),
+      ),
+      <(double, double, String, bool)>[
+        (40.8497, 14.4785, '#1 Lotto 1 (36 kWp)', false),
+        (40.8556, 14.4870, '#2 Lotto 2 (54 kWp)', false),
+        // The closed lot is grey on the map, and its label says so.
+        (40.8440, 14.4690, '#3 Lotto 3 (27 kWp) · Chiuso', true),
       ],
     );
+    expect(find.byKey(LotDetailsView.mapLegendKey), findsOneWidget);
+    expect(find.text(LotDetailsView.openLegend), findsOneWidget);
+    expect(find.text(LotDetailsView.closedLegend), findsOneWidget);
   });
 
   // --- Issue #45: menu, navigation and limits ------------------------------
