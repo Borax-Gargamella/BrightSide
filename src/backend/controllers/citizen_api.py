@@ -1,8 +1,8 @@
 """Endpoints of the Citizen Management subsystem.
 
 Registration and ISEE band (RF_GCI_12, RF_GCI_3), properties (RF_GCI_1), yearly
-consumption (RF_GCI_2), campaigns of the citizen's municipalities (RF_GCI_4) and the
-enrollments in them (RF_GCI_5).
+consumption (RF_GCI_2), size of the photovoltaic system (RF_GCI_7), campaigns of the
+citizen's municipalities (RF_GCI_4) and the enrollments in them (RF_GCI_5).
 """
 
 from collections.abc import Callable
@@ -46,6 +46,9 @@ _CAMEL_CASE = {
     "system_size": "systemSize",
     "rec_zone": "recZone",
     "property_id": "propertyId",
+    "annual_yield": "annualYield",
+    "estimated_production": "estimatedProduction",
+    "limited_by": "limitedBy",
 }
 
 _PROPERTY_FIELDS = (
@@ -257,6 +260,22 @@ def update_consumption(property_id: int) -> Response:
     value = _body().get("annualConsumption")
     result = _in_camel_case(
         lambda: citizen_controller().update_consumption(g.user["user_id"], property_id, value)
+    )
+    return jsonify(result)
+
+
+@citizen_blueprint.get("/properties/<int:property_id>/plant")
+@role_required(Role.CITIZEN)
+def calculate_plant(property_id: int) -> Response:
+    """Return the suggested photovoltaic system of a property (RF_GCI_7).
+
+    Returns:
+        Status 200 with `{"systemSize", "annualYield", "estimatedProduction", "limitedBy",
+        "note"}`. 400 with the missing data in `fields`, 403 for a property of another
+        citizen, 404 for an unknown id, 503 when PVGIS does not answer.
+    """
+    result = _in_camel_case(
+        lambda: citizen_controller().calculate_plant(g.user["user_id"], property_id)
     )
     return jsonify(result)
 
