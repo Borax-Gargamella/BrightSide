@@ -116,3 +116,16 @@ def test_rf_gr_4_list_installers_by_company_name_of_one_region(database):
         "Fotovoltaica Vesuviana S.r.l.",
         "SoleSud S.r.l.",
     ]
+
+
+def test_rf_gr_4_connection_lost_also_for_the_rollback_is_a_database_connection_error(database):
+    seed_database()
+    campania = Region.query.one()
+    lost = OperationalError("COMMIT", {}, Exception("connection lost"))
+
+    with (
+        patch.object(database.session, "commit", side_effect=lost),
+        patch.object(database.session, "rollback", side_effect=lost),
+        pytest.raises(DatabaseConnectionError),
+    ):
+        RegionDAO().save_installer(new_installer(campania))

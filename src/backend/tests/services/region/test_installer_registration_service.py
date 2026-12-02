@@ -216,6 +216,21 @@ def test_tc_gr_4_10_connection_lost_while_saving(seeded, service, campania):
     assert rows(seeded) == before
 
 
+def test_tc_gr_4_10_connection_lost_while_checking_the_pec(seeded, service, campania):
+    before = rows(seeded)
+    lost = OperationalError("SELECT", {}, Exception("connection lost"))
+
+    # The VAT number check (`scalar`) works, the PEC check (`scalars`) does not.
+    with (
+        patch.object(seeded.session, "scalars", side_effect=lost),
+        pytest.raises(DatabaseConnectionError) as caught,
+    ):
+        service.register_installer(data(), campania.id)
+
+    assert caught.value.message == DATABASE_MESSAGE
+    assert rows(seeded) == before
+
+
 def test_tc_gr_4_11_installer_registered_with_hashed_password(seeded, service, campania):
     installers, credentials = rows(seeded)
 

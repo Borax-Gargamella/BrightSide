@@ -60,6 +60,9 @@ class RegionDAO(RegionDAOInterface):
             if isinstance(error.__cause__, _CONNECTION_ERRORS):
                 raise DatabaseConnectionError() from error.__cause__
             raise
+        except _CONNECTION_ERRORS as error:
+            # The rollback of `transaction()` failed too: the connection is gone.
+            raise DatabaseConnectionError() from error
         return installer
 
     def list_installers(self, region_id: int) -> list[Installer]:

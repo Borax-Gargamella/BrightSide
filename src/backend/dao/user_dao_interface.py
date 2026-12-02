@@ -21,6 +21,9 @@ class UserDAOInterface(ABC):
 
         Returns:
             The credentials, or None when no account has this username.
+
+        Raises:
+            DatabaseConnectionError: The database cannot be reached (issue #35).
         """
 
     @abstractmethod
