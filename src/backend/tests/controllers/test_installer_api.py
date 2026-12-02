@@ -160,3 +160,12 @@ def test_rf_gi_1_saviano_is_a_valid_filter(client, vesuviana):
 
     assert response.status_code == 200
     assert response.get_json() == []
+
+
+def test_rf_gi_1_lots_of_a_scheduled_campaign_are_403(client, vesuviana):
+    response = client.get(f"{PATH}/{campaign_id('Nola Energia 2027')}/lots", headers=vesuviana)
+
+    assert response.status_code == 403
+    assert response.get_json()["error"]["message"] == (
+        "Campagna non disponibile: non è aperta, tornare all'elenco"
+    )

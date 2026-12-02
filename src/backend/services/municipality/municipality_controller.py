@@ -108,13 +108,13 @@ class MunicipalityController:
             logger.exception("Campaign statuses not updated before the list")
 
     def list_open_campaigns_in_provinces(
-        self, provinces: list[str], municipality: str | None
+        self, region_id: int, provinces: list[str]
     ) -> list[Campaign]:
-        """Return the open campaigns of the municipalities in the provinces (UC_GI_1).
+        """Return the open campaigns of a region's municipalities in the provinces (UC_GI_1).
 
         Args:
+            region_id: The region of the municipalities.
             provinces: Province codes, for example `["NA"]`.
-            municipality: Name of the only municipality to keep, or None.
 
         Returns:
             The campaigns with their municipality and lots, by closing date and then name.
@@ -122,7 +122,7 @@ class MunicipalityController:
         Raises:
             DatabaseConnectionError: The database cannot be read.
         """
-        return self.dao.list_open_campaigns_in_provinces(provinces, municipality)
+        return self.dao.list_open_campaigns_in_provinces(region_id, provinces)
 
     def get_campaign(self, campaign_id: int) -> Campaign | None:
         """Return a campaign with its municipality, or None (UC_GI_1, step 4).

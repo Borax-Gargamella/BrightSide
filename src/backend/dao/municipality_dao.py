@@ -2,7 +2,7 @@
 
 import datetime
 
-from sqlalchemy import func, select, update
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session, joinedload, scoped_session, selectinload
 
 from dao.base import reading, transaction
@@ -94,18 +94,20 @@ class MunicipalityDAO(MunicipalityDAOInterface):
         return closed + opened
 
     def list_open_campaigns_in_provinces(
-        self, provinces: list[str], municipality: str | None
+        self, region_id: int, provinces: list[str]
     ) -> list[Campaign]:
-        """Return the open campaigns of the municipalities in the provinces."""
+        """Return the open campaigns of the region's municipalities in the provinces."""
         query = (
             select(Campaign)
             .join(Campaign.municipality)
-            .where(Campaign.status == CampaignStatus.OPEN, Municipality.province.in_(provinces))
+            .where(
+                Campaign.status == CampaignStatus.OPEN,
+                Municipality.region_id == region_id,
+                Municipality.province.in_(provinces),
+            )
             .options(joinedload(Campaign.municipality), selectinload(Campaign.lots))
             .order_by(Campaign.closing_date, Campaign.name, Campaign.id)
         )
-        if municipality is not None:
-            query = query.where(func.lower(Municipality.name) == municipality.lower())
         with reading(self.session):
             return list(self.session.scalars(query))
 

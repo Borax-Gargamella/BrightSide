@@ -33,6 +33,7 @@ from models import (
 )
 from seed import seed_database
 from services.installer.campaign_lot_view_service import (
+    CAMPAIGN_NOT_OPEN_MESSAGE,
     CAMPAIGN_OUTSIDE_AREA_MESSAGE,
     INVALID_FILTER_MESSAGE,
     OUTSIDE_AREA_MESSAGE,
@@ -584,3 +585,94 @@ def test_rf_gi_1_operating_area_of_the_installer(service, vesuviana, solesud):
     assert service.get_operating_area(solesud)["operating_area"] == "Campania"
     with pytest.raises(UnauthorizedError):
         service.get_operating_area(9999)
+
+
+# --- Issue #45 code review ------------------------------------------------------------
+
+
+def open_campaign(database, municipality_name, province, region, campaign_name):
+    """Add a municipality of [region] with an open campaign, and return the campaign."""
+    username = f"comune{database.session.query(Municipality).count()}@example.com"
+    campaign = Campaign(
+        name=campaign_name,
+        opening_date=datetime.date(2026, 11, 1),
+        closing_date=datetime.date(2027, 1, 31),
+        min_enrollments=10,
+        status=CampaignStatus.OPEN,
+        municipality=Municipality(
+            name=municipality_name,
+            province=province,
+            email=username,
+            region=region,
+            credentials=Credentials(username=username, password_hash="h", role=Role.MUNICIPALITY),
+        ),
+    )
+    database.session.add(campaign)
+    database.session.commit()
+    return campaign
+
+
+def test_rf_gi_1_the_list_leaves_out_other_regions_like_the_lots(seeded, service, solesud):
+    lazio = Region(
+        name="Regione Lazio",
+        email="regione.lazio@example.com",
+        credentials=Credentials(username="lazio@example.com", password_hash="h", role=Role.REGION),
+    )
+    # Same province code as Caserta, in another region.
+    other = open_campaign(seeded, "Altrove", "CE", lazio, "Altrove Solare")
+
+    assert "Altrove Solare" not in names(service.search_campaigns(solesud, None))
+    assert "Altrove Solare" not in names(service.search_campaigns(solesud, "Caserta"))
+    with pytest.raises(ForbiddenError):
+        service.get_campaign_lots(solesud, other.id)
+
+
+@pytest.mark.parametrize(
+    ("saved", "typed"),
+    [
+        ("Pomigliano d’Arco", "Pomigliano d'Arco"),
+        ("Pomigliano d'Arco", "pomigliano d’arco"),
+        ("Santa Maria la Carita", "Santa Maria la Carità"),
+        ("SANTA MARIA LA CARITÀ", "santa maria la carita"),
+    ],
+)
+def test_rf_gi_1_a_name_saved_with_other_accents_or_apostrophes_is_found(
+    seeded, service, vesuviana, saved, typed
+):
+    open_campaign(seeded, saved, "NA", Region.query.one(), "Campagna di prova")
+
+    assert names(service.search_campaigns(vesuviana, typed)) == ["Campagna di prova"]
+
+
+@pytest.mark.parametrize("status", [CampaignStatus.SCHEDULED, CampaignStatus.CANCELLED])
+def test_rf_gi_1_lots_of_a_scheduled_or_cancelled_campaign_are_forbidden(
+    seeded, service, vesuviana, status
+):
+    campaign = Campaign.query.filter_by(name="Ottaviano Solare 2027").one()
+    campaign.status = status
+    if status is CampaignStatus.SCHEDULED:
+        campaign.opening_date = datetime.date(2027, 1, 10)
+    seeded.session.commit()
+
+    with pytest.raises(ForbiddenError) as caught:
+        service.get_campaign_lots(vesuviana, campaign.id)
+
+    assert caught.value.message == CAMPAIGN_NOT_OPEN_MESSAGE
+
+
+def test_rf_gi_1_nola_scheduled_has_no_lots_page(seeded, service, vesuviana):
+    with pytest.raises(ForbiddenError) as caught:
+        service.get_campaign_lots(vesuviana, campaign_id("Nola Energia 2027"))
+
+    assert caught.value.message == CAMPAIGN_NOT_OPEN_MESSAGE
+
+
+def test_rf_gi_1_the_lots_page_updates_the_statuses_first(seeded, vesuviana):
+    # 5 March 2027: Nola Energia 2027 opened on 1 March, Cicciano Solare closed on 31 January.
+    service = service_on(datetime.date(2027, 3, 5))
+
+    nola = service.get_campaign_lots(vesuviana, campaign_id("Nola Energia 2027"))
+    cicciano = service.get_campaign_lots(vesuviana, campaign_id("Cicciano Solare"))
+
+    assert nola["campaign"]["status"] == "OPEN"
+    assert cicciano["campaign"]["status"] == "CLOSED"

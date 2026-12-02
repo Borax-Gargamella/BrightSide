@@ -4,7 +4,7 @@ import re
 import unicodedata
 
 from errors import ForbiddenError, InvalidDataError, UnauthorizedError
-from models.campaign import Campaign
+from models.campaign import Campaign, CampaignStatus
 from models.installer import Installer
 from models.lot import Lot
 from services.citizen.citizen_controller import CitizenController
@@ -41,6 +41,13 @@ OUTSIDE_AREA_MESSAGE = (
 
 CAMPAIGN_OUTSIDE_AREA_MESSAGE = "Campagna non disponibile nella tua area operativa"
 """The lots of a campaign outside the operating area, or of no campaign (issue #45)."""
+
+CAMPAIGN_NOT_OPEN_MESSAGE = "Campagna non disponibile: non è aperta, tornare all'elenco"
+"""The lots of a campaign that is scheduled or cancelled (issue #45 review)."""
+
+VISIBLE_STATUSES = (CampaignStatus.OPEN, CampaignStatus.CLOSED)
+"""Statuses whose lots are shown: an open campaign, or one that closed while the installer
+was reading the list (SCD_GCO_1)."""
 
 _PROVINCE_PREFIX = "provincia di "
 _REGION_PREFIX = "regione "
@@ -138,8 +145,12 @@ class CampaignLotViewService:
                 )
         self.municipality_controller.update_status()
         campaigns = self.municipality_controller.list_open_campaigns_in_provinces(
-            sorted(provinces), municipality
+            installer.region_id, sorted(provinces)
         )
+        if municipality is not None:
+            # Compared as the filter is: a name saved with an accent or apostrophe of
+            # another kind still matches (issue #45 review).
+            campaigns = [c for c in campaigns if _key(c.municipality.name) == _key(municipality)]
         return [_campaign(campaign) for campaign in campaigns]
 
     def get_campaign_lots(self, installer_id: int, campaign_id: int) -> dict:
@@ -161,11 +172,14 @@ class CampaignLotViewService:
             with its active enrollments in the lot.
 
         Raises:
-            ForbiddenError: The campaign does not exist or is outside the operating area.
+            ForbiddenError: The campaign does not exist, is outside the operating area, or
+                is scheduled or cancelled. A closed campaign is shown: it may close while
+                the installer reads the list.
             UnauthorizedError: No installer has this id any more.
             DatabaseConnectionError: The database cannot be read (flow 2.b1).
         """
         installer = self._installer(installer_id)
+        self.municipality_controller.update_status()
         campaign = self.municipality_controller.get_campaign(campaign_id)
         if (
             campaign is None
@@ -173,6 +187,8 @@ class CampaignLotViewService:
             or campaign.municipality.province not in _area(installer.operating_area)
         ):
             raise ForbiddenError(CAMPAIGN_OUTSIDE_AREA_MESSAGE)
+        if campaign.status not in VISIBLE_STATUSES:
+            raise ForbiddenError(CAMPAIGN_NOT_OPEN_MESSAGE)
         lots = self.municipality_controller.list_lots(campaign.id)
         counts = self.citizen_controller.count_lot_enrollments([lot.id for lot in lots])
         return {

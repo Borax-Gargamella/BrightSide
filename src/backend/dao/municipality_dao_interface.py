@@ -63,14 +63,13 @@ class MunicipalityDAOInterface(ABC):
 
     @abstractmethod
     def list_open_campaigns_in_provinces(
-        self, provinces: list[str], municipality: str | None
+        self, region_id: int, provinces: list[str]
     ) -> list[Campaign]:
-        """Return the open campaigns of the municipalities in these provinces (UC_GI_1).
+        """Return the open campaigns of a region's municipalities in these provinces (UC_GI_1).
 
         Args:
+            region_id: The region of the municipalities, the installer's region.
             provinces: Province codes of the municipalities, for example `["NA"]`.
-            municipality: Name of the only municipality to keep, ignoring case, or None for
-                every municipality of the provinces.
 
         Returns:
             The campaigns with status `OPEN`, by closing date and then name, with their
