@@ -2,6 +2,7 @@
 
 from abc import ABC, abstractmethod
 
+from models.installer import Installer
 from models.municipality import Municipality
 
 
@@ -21,4 +22,45 @@ class RegionDAOInterface(ABC):
 
         Returns:
             The municipality, or None when it does not exist any more.
+        """
+
+    @abstractmethod
+    def vat_number_exists(self, vat_number: str) -> bool:
+        """Tell whether an installer with this VAT number is already registered (UC_GR_4, step 4).
+
+        Args:
+            vat_number: The VAT number, 11 digits.
+
+        Raises:
+            DatabaseConnectionError: The database cannot be reached (UC_GR_4, flow 4.c1).
+        """
+
+    @abstractmethod
+    def save_installer(self, installer: Installer) -> Installer:
+        """Save a new installer together with its new credentials, in one transaction.
+
+        Either both rows are saved or none is, so that no credentials are left without an
+        installer (UC_GR_4, exit condition on failure).
+
+        Args:
+            installer: The installer to save, with `region_id` and its unsaved `credentials`.
+
+        Returns:
+            The saved installer, with its id.
+
+        Raises:
+            DatabaseConnectionError: The database cannot be reached (UC_GR_4, flow 4.c1).
+            DataPersistenceError: The database refused the writes, for example because the
+                VAT number or the username is already used.
+        """
+
+    @abstractmethod
+    def list_installers(self, region_id: int) -> list[Installer]:
+        """Return the installers registered by a region, by company name.
+
+        Args:
+            region_id: The id of the region, the `user_id` of its token.
+
+        Raises:
+            DatabaseConnectionError: The database cannot be reached.
         """
