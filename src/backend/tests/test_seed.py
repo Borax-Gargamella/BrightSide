@@ -104,3 +104,12 @@ def test_seed_cli_command_loads_the_data(app, database):
 
     assert result.exit_code == 0, result.output
     assert database.session.query(Credentials).count() == EXPECTED_ROWS[Credentials]
+
+
+def test_rf_gci_1_seed_home_of_giulia_is_in_cicciano(database):
+    seed_database()
+
+    home = (
+        database.session.query(Property).filter_by(address="Via Roma 10, 80033 Cicciano (NA)").one()
+    )
+    assert home.municipality.name == "Cicciano"
