@@ -1,5 +1,5 @@
 /// Calls of the Municipality Management subsystem: campaign creation
-/// (RF_GCO_1, UC_GCO_1).
+/// (RF_GCO_1, UC_GCO_1) and monitoring of the enrollments (RF_GCO_4).
 library;
 
 import 'package:brightside_core/brightside_core.dart';
@@ -17,6 +17,38 @@ abstract final class CampaignStatuses {
 
   /// Label of [status], or [status] itself when it is unknown.
   static String labelOf(String status) => labels[status] ?? status;
+}
+
+/// Members of the enrollment status enum and the labels the municipality
+/// reads (`docs/conventions.md` section 2.2).
+abstract final class EnrollmentStatuses {
+  /// Enum name → label.
+  static const Map<String, String> labels = <String, String>{
+    'ACTIVE': 'Attiva',
+    'WITHDRAWN': 'Ritirata',
+  };
+
+  /// Label of [status], or [status] itself when it is unknown.
+  static String labelOf(String status) => labels[status] ?? status;
+}
+
+/// Members of the ISEE band enum and the labels the municipality reads
+/// (`docs/conventions.md` section 2.2).
+abstract final class IseeBands {
+  /// Enum name → label.
+  static const Map<String, String> labels = <String, String>{
+    'LOW': 'fino a 9.530 €',
+    'LOWER_MIDDLE': 'da 9.530 a 20.000 €',
+    'UPPER_MIDDLE': 'da 20.000 a 40.000 €',
+    'HIGH': 'oltre 40.000 €',
+  };
+
+  /// Label shown when the citizen did not give the band.
+  static const String notGiven = 'Non indicata';
+
+  /// Label of [band]: [notGiven] when null, [band] itself when unknown.
+  static String labelOf(String? band) =>
+      band == null ? notGiven : labels[band] ?? band;
 }
 
 /// A package the municipality can admit in a campaign.
@@ -124,6 +156,102 @@ class CampaignCreated {
   final String message;
 }
 
+/// An enrollment of a campaign, as the monitoring lists it (RF_GCO_4).
+class CampaignEnrollment {
+  /// Creates the enrollment.
+  const CampaignEnrollment({
+    required this.enrollmentDate,
+    required this.status,
+    required this.package,
+    required this.address,
+    required this.iseeBand,
+  });
+
+  /// Date of the enrollment.
+  final DateTime enrollmentDate;
+
+  /// Name of the enrollment status, e.g. `ACTIVE`.
+  final String status;
+
+  /// Name of the chosen package.
+  final String package;
+
+  /// Address of the property.
+  final String address;
+
+  /// Name of the ISEE band, or null when not given.
+  final String? iseeBand;
+}
+
+/// Statistics of the enrollments of a campaign (RF_GCO_4).
+class EnrollmentStatistics {
+  /// Creates the statistics.
+  const EnrollmentStatistics({
+    required this.byStatus,
+    required this.byPackage,
+    required this.lowIseeShare,
+    required this.activeEnrollments,
+    required this.minEnrollments,
+    required this.thresholdReached,
+  });
+
+  /// Number of enrollments for each status name.
+  final Map<String, int> byStatus;
+
+  /// Number of enrollments for each package name.
+  final Map<String, int> byPackage;
+
+  /// Share of the enrollments with a low ISEE band, from 0 to 1.
+  final double lowIseeShare;
+
+  /// Number of active enrollments.
+  final int activeEnrollments;
+
+  /// Minimum number of enrollments of the campaign.
+  final int minEnrollments;
+
+  /// Whether [activeEnrollments] reached [minEnrollments].
+  final bool thresholdReached;
+
+  /// [lowIseeShare] as a rounded percentage.
+  int get lowIseePercent => (lowIseeShare * 100).round();
+}
+
+/// The enrollments of a campaign on the map (RF_GCO_4).
+class EnrollmentMap {
+  /// Creates the map data.
+  const EnrollmentMap({required this.points, required this.withoutLocation});
+
+  /// Enrollments with a position.
+  final List<EnrollmentMapPoint> points;
+
+  /// Number of enrollments without a position.
+  final int withoutLocation;
+}
+
+/// An enrollment on the map: its position, package and status only.
+class EnrollmentMapPoint {
+  /// Creates the point.
+  const EnrollmentMapPoint({
+    required this.latitude,
+    required this.longitude,
+    required this.package,
+    required this.status,
+  });
+
+  /// Latitude in decimal degrees.
+  final double latitude;
+
+  /// Longitude in decimal degrees.
+  final double longitude;
+
+  /// Name of the chosen package.
+  final String package;
+
+  /// Name of the enrollment status.
+  final String status;
+}
+
 /// `YYYY-MM-DD` of [date] (`docs/conventions.md` section 3.3).
 String isoDate(DateTime date) =>
     '${date.year.toString().padLeft(4, '0')}-'
@@ -136,7 +264,8 @@ String italianDate(DateTime date) =>
     '${date.month.toString().padLeft(2, '0')}/'
     '${date.year.toString().padLeft(4, '0')}';
 
-/// Creates and lists the campaigns of the municipality through the REST API.
+/// Creates and lists the campaigns of the municipality and reads their
+/// enrollments through the REST API.
 class MunicipalityGUI {
   /// Creates the component on [api], the same client of `UserGUI`, so that
   /// the calls carry the token of the logged-in municipality.
@@ -188,6 +317,125 @@ class MunicipalityGUI {
   Future<List<CampaignSummary>> listCampaigns() async {
     final dynamic body = await api.get(campaignsPath);
     return _list(body).map(_campaign).toList();
+  }
+
+  /// Returns the enrollments of the campaign [campaignId].
+  ///
+  /// Throws [ApiException] with the message to show.
+  Future<List<CampaignEnrollment>> listEnrollments(int campaignId) async {
+    final dynamic body = await api.get(
+      '$campaignsPath/$campaignId/enrollments',
+    );
+    return _list(body).map(_enrollment).toList();
+  }
+
+  /// Returns the statistics of the enrollments of the campaign [campaignId].
+  ///
+  /// Throws [ApiException] with the message to show.
+  Future<EnrollmentStatistics> getEnrollmentStatistics(int campaignId) async {
+    final dynamic body = await api.get('$campaignsPath/$campaignId/statistics');
+    if (body is! Map) {
+      throw _badResponse;
+    }
+    final Map<String, int>? byStatus = _counts(body['byStatus']);
+    final Map<String, int>? byPackage = _counts(body['byPackage']);
+    final dynamic lowIseeShare = body['lowIseeShare'];
+    final dynamic active = body['activeEnrollments'];
+    final dynamic minEnrollments = body['minEnrollments'];
+    final dynamic thresholdReached = body['thresholdReached'];
+    if (byStatus == null ||
+        byPackage == null ||
+        lowIseeShare is! num ||
+        active is! int ||
+        minEnrollments is! int ||
+        thresholdReached is! bool) {
+      throw _badResponse;
+    }
+    return EnrollmentStatistics(
+      byStatus: byStatus,
+      byPackage: byPackage,
+      lowIseeShare: lowIseeShare.toDouble(),
+      activeEnrollments: active,
+      minEnrollments: minEnrollments,
+      thresholdReached: thresholdReached,
+    );
+  }
+
+  /// Returns the enrollments of the campaign [campaignId] to show on the map.
+  ///
+  /// Throws [ApiException] with the message to show.
+  Future<EnrollmentMap> getEnrollmentMap(int campaignId) async {
+    final dynamic body = await api.get('$campaignsPath/$campaignId/map');
+    final dynamic points = body is Map ? body['points'] : null;
+    final dynamic withoutLocation = body is Map
+        ? body['withoutLocation']
+        : null;
+    if (points is! List || withoutLocation is! int) {
+      throw _badResponse;
+    }
+    return EnrollmentMap(
+      points: points.map(_mapPoint).toList(),
+      withoutLocation: withoutLocation,
+    );
+  }
+
+  static CampaignEnrollment _enrollment(dynamic item) {
+    if (item is! Map) {
+      throw _badResponse;
+    }
+    final DateTime? date = _date(item['enrollmentDate']);
+    final dynamic status = item['status'];
+    final dynamic package = item['package'];
+    final dynamic address = item['address'];
+    final dynamic iseeBand = item['iseeBand'];
+    if (date == null ||
+        status is! String ||
+        package is! String ||
+        address is! String ||
+        (iseeBand != null && iseeBand is! String)) {
+      throw _badResponse;
+    }
+    return CampaignEnrollment(
+      enrollmentDate: date,
+      status: status,
+      package: package,
+      address: address,
+      iseeBand: iseeBand as String?,
+    );
+  }
+
+  static EnrollmentMapPoint _mapPoint(dynamic item) {
+    if (item is! Map) {
+      throw _badResponse;
+    }
+    final dynamic latitude = item['latitude'];
+    final dynamic longitude = item['longitude'];
+    final dynamic package = item['package'];
+    final dynamic status = item['status'];
+    if (latitude is! num ||
+        longitude is! num ||
+        package is! String ||
+        status is! String) {
+      throw _badResponse;
+    }
+    return EnrollmentMapPoint(
+      latitude: latitude.toDouble(),
+      longitude: longitude.toDouble(),
+      package: package,
+      status: status,
+    );
+  }
+
+  /// Name → count map of [value], or null when it is not one.
+  static Map<String, int>? _counts(dynamic value) {
+    if (value is! Map ||
+        value.entries.any(
+          (MapEntry<dynamic, dynamic> entry) =>
+              entry.key is! String || entry.value is! int,
+        )) {
+      return null;
+    }
+    return Map<String, int>.from(value);
   }
 
   static CampaignSummary _campaign(dynamic item) {
