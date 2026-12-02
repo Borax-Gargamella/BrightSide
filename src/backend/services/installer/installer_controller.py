@@ -47,6 +47,15 @@ class InstallerController:
             CitizenController(CitizenDAO(), UserController(UserDAO())),
         )
 
+    def get_operating_area(self, installer_id: int) -> dict:
+        """Return the company name and the operating area of the installer (issue #45).
+
+        Raises:
+            UnauthorizedError, DatabaseConnectionError: As
+                `CampaignLotViewService.get_operating_area`.
+        """
+        return self.campaign_lot_view_service.get_operating_area(installer_id)
+
     def search_campaigns(self, installer_id: int, geo_filter: str | None) -> list[dict]:
         """Return the open campaigns of the installer's operating area (UC_GI_1, steps 1-2).
 

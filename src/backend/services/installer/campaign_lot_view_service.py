@@ -1,12 +1,14 @@
 """Campaigns and lots of the installer's operating area (UC_GI_1, RF_GI_1)."""
 
 import re
+import unicodedata
 
 from errors import ForbiddenError, InvalidDataError, UnauthorizedError
 from models.campaign import Campaign
 from models.installer import Installer
 from models.lot import Lot
 from services.citizen.citizen_controller import CitizenController
+from services.installer.campania_municipalities import MUNICIPALITIES
 from services.municipality.municipality_controller import MunicipalityController
 from services.region.region_controller import RegionController
 
@@ -24,13 +26,13 @@ PROVINCES = {
 `Municipality.province` (`docs/conventions.md` 2.2)."""
 
 MAX_FILTER_LENGTH = 100
-"""Longest filter that is looked up; a longer one cannot be a province or a municipality."""
+"""Longest filter quoted whole in a message; a longer one is cut."""
 
 INVALID_FILTER_MESSAGE = (
     "Filtro non valido: «{}» non è una Provincia o un Comune della Campania. "
     "Modificare o rimuovere il filtro."
 )
-"""Flow 1.a2 for a filter that matches no province and no registered municipality."""
+"""Flow 1.a2 for a filter that matches no province and no municipality of the region."""
 
 OUTSIDE_AREA_MESSAGE = (
     "Il territorio «{}» è esterno alla tua area operativa ({}). Modificare o rimuovere il filtro."
@@ -48,11 +50,13 @@ class CampaignLotViewService:
     """Lists the open campaigns of the operating area and the lots of one of them.
 
     The operating area is `Installer.operating_area`: "Campania" for every province of the
-    region, or the name of one province. The campaigns, lots and municipalities belong to
-    other subsystems and are read through their controllers (SDD 3.2.2).
+    region, or the name of one province. A municipality of the filter is one of the 550
+    municipalities of Campania in the ISTAT list (`campania_municipalities`), registered in
+    BrightSide or not. The installer, campaigns and lots belong to other subsystems and are
+    read through their controllers (SDD 3.2.2).
 
     Attributes:
-        region_controller: Reads the installer and the municipalities.
+        region_controller: Reads the installer.
         municipality_controller: Reads the campaigns and the lots, and updates the statuses.
         citizen_controller: Counts the enrollments of the lots.
     """
@@ -74,14 +78,38 @@ class CampaignLotViewService:
         self.municipality_controller = municipality_controller
         self.citizen_controller = citizen_controller
 
+    def get_operating_area(self, installer_id: int) -> dict:
+        """Return the company name and the operating area of the installer (issue #45).
+
+        The page of the campaigns shows them, so that the installer knows which territory
+        the list covers.
+
+        Args:
+            installer_id: The `user_id` of the installer's token.
+
+        Returns:
+            `{"company_name", "operating_area"}`; `operating_area` as stored, for example
+            "Napoli" or "Campania".
+
+        Raises:
+            UnauthorizedError: No installer has this id any more.
+            DatabaseConnectionError: The database cannot be read.
+        """
+        installer = self._installer(installer_id)
+        return {
+            "company_name": installer.company_name,
+            "operating_area": installer.operating_area,
+        }
+
     def search_campaigns(self, installer_id: int, geo_filter: str | None) -> list[dict]:
         """Return the open campaigns of the operating area that match the filter (steps 1-2).
 
         Args:
             installer_id: The `user_id` of the installer's token.
             geo_filter: A province ("Napoli", "Provincia di Napoli"), the region
-                ("Campania") or a municipality registered in the region ("Ottaviano"),
-                ignoring case; empty or None for the whole operating area.
+                ("Campania") or a municipality of Campania ("Ottaviano"), ignoring case,
+                accents and the kind of apostrophe; empty or None for the whole operating
+                area.
 
         Returns:
             `[{"id", "name", "municipality", "province", "closing_date", "status",
@@ -102,7 +130,7 @@ class CampaignLotViewService:
         if not text:
             provinces = area
         else:
-            provinces, municipality = self._territory(text, installer.region_id)
+            provinces, municipality = _territory(text)
             if not set(provinces) <= set(area):
                 raise InvalidDataError(
                     OUTSIDE_AREA_MESSAGE.format(text, _area_label(installer.operating_area)),
@@ -159,24 +187,37 @@ class CampaignLotViewService:
             raise UnauthorizedError()
         return installer
 
-    def _territory(self, text: str, region_id: int) -> tuple[list[str], str | None]:
-        """Return the province codes and the municipality that the filter names.
 
-        Raises:
-            InvalidDataError: The filter names no territory of the region (flow 1.a2).
-        """
-        key = text.casefold()
-        if key in (REGION.casefold(), (_REGION_PREFIX + REGION).casefold()):
-            return list(PROVINCES.values()), None
-        province = key.removeprefix(_PROVINCE_PREFIX)
-        for name, code in PROVINCES.items():
-            if province == name.casefold():
-                return [code], None
-        if not key.startswith(_PROVINCE_PREFIX) and len(text) <= MAX_FILTER_LENGTH:
-            municipality = self.region_controller.find_municipality(region_id, text)
-            if municipality is not None:
-                return [municipality.province], municipality.name
-        raise InvalidDataError(INVALID_FILTER_MESSAGE.format(_shown(text)), fields=["geo_filter"])
+def _key(text: str) -> str:
+    """Return the text as names are compared: lower case, no accents, straight apostrophes."""
+    text = text.replace("\u2019", "'").replace("`", "'").casefold()
+    decomposed = unicodedata.normalize("NFKD", text)
+    return "".join(char for char in decomposed if not unicodedata.combining(char))
+
+
+_MUNICIPALITIES = {_key(name): (name, code) for name, code in MUNICIPALITIES.items()}
+"""The municipalities of Campania by `_key` of their name: the ISTAT name and province."""
+
+
+def _territory(text: str) -> tuple[list[str], str | None]:
+    """Return the province codes and the municipality that the filter names.
+
+    A name that is both a province and a municipality ("Salerno") is the province.
+
+    Raises:
+        InvalidDataError: The filter names no territory of the region (flow 1.a2).
+    """
+    key = _key(text)
+    if key in (_key(REGION), _key(_REGION_PREFIX + REGION)):
+        return list(PROVINCES.values()), None
+    province = key.removeprefix(_PROVINCE_PREFIX)
+    for name, code in PROVINCES.items():
+        if province == _key(name):
+            return [code], None
+    if key in _MUNICIPALITIES:
+        name, code = _MUNICIPALITIES[key]
+        return [code], name
+    raise InvalidDataError(INVALID_FILTER_MESSAGE.format(_shown(text)), fields=["geo_filter"])
 
 
 def _clean(value: object) -> str:

@@ -301,17 +301,17 @@ Services and DAOs are Python (snake_case); views are Dart (lowerCamelCase).
 
 | Owner | Method |
 |---|---|
-| `CampaignLotViewService` | `search_campaigns(installer_id, geo_filter)`, `get_campaign_lots(installer_id, campaign_id)`; `installer_id` is the `user_id` of the token. The filter is read as in 3.1 |
-| `InstallerController` | `search_campaigns(installer_id, geo_filter)`, `get_campaign_lots(installer_id, campaign_id)` |
-| `InstallerGUI` (web app) | `listCampaigns(geoFilter)`, `listLots(campaignId)` |
+| `CampaignLotViewService` | `search_campaigns(installer_id, geo_filter)`, `get_campaign_lots(installer_id, campaign_id)`, `get_operating_area(installer_id)`; `installer_id` is the `user_id` of the token. The filter is read as in 3.1 |
+| `InstallerController` | `search_campaigns(installer_id, geo_filter)`, `get_campaign_lots(installer_id, campaign_id)`, `get_operating_area(installer_id)` |
+| `InstallerGUI` (web app) | `getOperatingArea()`, `listCampaigns(geoFilter)`, `listLots(campaignId)` |
 | `MunicipalityController` | `update_status()` (SCD_GCO_1, also used by `list_campaigns`), `list_open_campaigns_in_provinces(provinces, municipality)`, `get_campaign(campaign_id)`, `list_lots(campaign_id)` |
-| `RegionController` | `get_installer(installer_id)`, `find_municipality(region_id, name)` |
+| `RegionController` | `get_installer(installer_id)` |
 | `CitizenController` | `count_lot_enrollments(lot_ids)` |
 | municipality DAO | `list_open_campaigns_in_provinces(provinces, municipality)`, `get_campaign(campaign_id)`, `list_lots(campaign_id)` |
-| region DAO | `get_installer(installer_id)`, `find_municipality(region_id, name)` |
+| region DAO | `get_installer(installer_id)` |
 | citizen DAO | `count_lot_enrollments(lot_ids)`: active enrollments by lot and package name |
 
-`get_campaign`, `find_municipality` and `count_lot_enrollments` are not named by issue #45: they read the header of the lot page, the municipality of the filter and the enrollments of each package (UC_GI_1 mockup, page 2).
+`get_campaign`, `count_lot_enrollments` and `get_operating_area` are not named by issue #45: they read the header of the lot page, the enrollments of each package (UC_GI_1 mockup, page 2) and the operating area shown under the title of the campaigns. The municipalities of the filter come from the ISTAT list in `services/installer/campania_municipalities.py`, not from the database.
 
 Error outcomes in the sequence diagrams become Python exceptions: `InconsistentDatesError`, `InvalidDataError`, `DatabaseConnectionError`, `DataPersistenceError`, `UngroundedAnswerError`. Failures of third-party services become `ExternalServiceError` (1.2).
 
@@ -345,7 +345,8 @@ Fixed (issue #12): every path starts with `/api/<subsystem>`, with the code name
 | `GET /api/region/installers` | region token | 200 `[{"id", "companyName", "vatNumber", "certifiedEmail", "contactPerson", "operatingArea"}]`, the installers of the region by company name; no credentials (issue #35) |
 | `GET /api/municipality/campaigns` | municipality token | 200 `[{"id", "name", "openingDate", "closingDate", "minEnrollments", "status", "packages"}]`, latest opening date first; `packages` holds the names of the admitted packages. The statuses are brought up to date first (2.2, issue #14); if that update fails, it is logged and the list is still returned |
 
-| `GET /api/installer/campaigns?geoFilter=` | installer token; `geoFilter` optional | 200 `[{"id", "name", "municipality", "province", "closingDate", "status", "lotCount"}]`: the open campaigns of the installer's operating area, by closing date and then name; `lotCount` counts every lot, open or closed. `geoFilter` (case and extra spaces ignored) is a province («Napoli», «Provincia di Napoli»), the region («Campania», «Regione Campania») or a municipality registered in the installer's region; missing or empty for the whole area. A name that is both a province and a municipality («Salerno») is the province. The statuses are brought up to date first, as for `GET /api/municipality/campaigns`. 400 `INVALID_DATA` on `geoFilter` (4.2), 503 `DATABASE_CONNECTION_ERROR` (issue #45) |
+| `GET /api/installer/profile` | installer token | 200 `{"companyName", "operatingArea"}`, shown under the title of the campaigns (issue #45) |
+| `GET /api/installer/campaigns?geoFilter=` | installer token; `geoFilter` optional | 200 `[{"id", "name", "municipality", "province", "closingDate", "status", "lotCount"}]`: the open campaigns of the installer's operating area, by closing date and then name; `lotCount` counts every lot, open or closed. `geoFilter` (case and extra spaces ignored) is a province («Napoli», «Provincia di Napoli»), the region («Campania», «Regione Campania») or one of the 550 municipalities of Campania in the ISTAT list (`services/installer/campania_municipalities.py`), with or without an account in BrightSide; case, accents and the kind of apostrophe are ignored; missing or empty for the whole area. A name that is both a province and a municipality («Salerno») is the province. The statuses are brought up to date first, as for `GET /api/municipality/campaigns`. 400 `INVALID_DATA` on `geoFilter` (4.2), 503 `DATABASE_CONNECTION_ERROR` (issue #45) |
 | `GET /api/installer/campaigns/<id>/lots` | installer token | 200 `{"campaign": {"id", "name", "municipality", "province", "closingDate", "status"}, "lots": [{"id", "name", "memberCount", "totalPowerKwp", "latitude", "longitude", "status", "offersClosingDate", "packages": [{"name", "count"}]}]}`, the lots in the order they were formed; `count` is the number of active enrollments of the lot with that package. The coordinates are those saved in the database: the endpoint does not call the map service, whose tiles the web app downloads (SDD 3.3). 403 `FORBIDDEN` "Campagna non disponibile nella tua area operativa" for a campaign that does not exist or is outside the area, 503 `DATABASE_CONNECTION_ERROR` (issue #45) |
 
 `role` is the name of the `Role` enum (2.2). `userId` is the id of the user's `Citizen`, `Municipality`, `Installer` or `Region`, and null for the admin, who has no profile.
@@ -424,7 +425,7 @@ Text in quotes is the exact wording in the RAD. "TODO wording" means the RAD des
 
 | Use case · flow | Case | HTTP | Message (Italian) |
 |---|---|---|---|
-| UC_GI_1 · 1.a2 | Geographic filter that names no province or registered municipality of the region | 400 (`InvalidDataError` on `geoFilter`) | "Filtro non valido: «…» non è una Provincia o un Comune della Campania. Modificare o rimuovere il filtro." (issue #45; RAD wording TODO) |
+| UC_GI_1 · 1.a2 | Geographic filter that names no province and no municipality of Campania (ISTAT list) | 400 (`InvalidDataError` on `geoFilter`) | "Filtro non valido: «…» non è una Provincia o un Comune della Campania. Modificare o rimuovere il filtro." (issue #45; RAD wording TODO) |
 | UC_GI_1 · 1.a2 | Geographic filter outside the operating area | 400 (`InvalidDataError` on `geoFilter`) | "Il territorio «…» è esterno alla tua area operativa (Provincia di Napoli). Modificare o rimuovere il filtro." The area is "Provincia di …" or "Regione Campania" (issue #45; RAD wording TODO) |
 | UC_GI_1 · 2.a1 | No active campaign | 200, empty list | Shown by the web app: "Non risultano campagne aperte per il filtro geografico «…». Modificare o rimuovere il filtro." with a filter, "Non risultano campagne aperte nella tua area operativa." without (issue #45; RAD wording TODO) |
 | UC_GI_1 · 4.a1 | Campaign without lots | 200, empty `lots` | Shown by the web app: "L'elenco dei lotti non è disponibile per la campagna «…». Selezionare un'altra campagna." (issue #45; RAD wording TODO) |
@@ -492,7 +493,7 @@ Fixed for the web app (issue #14): as in the app, one folder per subsystem insid
 
 Fixed for the web app (issue #35): the region menu is "MENU REGIONE" (UC_GR_4 mockup) with "Gestione Comuni" and "Gestione Installatori" (`InstallerManagementView`). "Registra installatore" (`InstallerRegistrationFormView`, `Routes.newInstaller`, `/region/new-installer`) is opened by "+ Registra installatore" and keeps "Gestione Installatori" highlighted, as "Nuova campagna" does. The registration outcome stays on the same page, in place of the form; "Torna all'elenco" and "Annulla" open the list again. The pages of the region are in `lib/region/`.
 
-Fixed for the web app (issue #45): the installer menu is "MENU INSTALLATORE" with "Campagne" (`InstallerCampaignsView`). "Dettaglio lotti" (`LotDetailsView`, `Routes.lotDetails`, `/installer/lots`) is opened by "Visualizza lotti" with the campaign as the route argument and keeps "Campagne" highlighted; "← Torna alle campagne" goes back. The map of the lots is `MapWidget` (5.4); below 900 px it goes under the list of the lots. "Presenta offerta" shows "In arrivo" until UC_GI_2. The pages of the installer are in `lib/installer/`.
+Fixed for the web app (issue #45): the installer menu is "MENU INSTALLATORE" with "Campagne" (`InstallerCampaignsView`). "Dettaglio lotti" (`LotDetailsView`, `Routes.lotDetails`, `/installer/lots`) is opened by "Visualizza lotti" with the campaign as the route argument and keeps "Campagne" highlighted; "← Torna alle campagne" goes back. The map of the lots is `MapWidget` (5.4); below 900 px it goes under the list of the lots. "Presenta offerta" shows "In arrivo" until UC_GI_2. Under the title of "Campagne" a gold badge shows the operating area, with the labels of `OperatingAreas` ("Area operativa: Provincia di Napoli"). The pages of the installer are in `lib/installer/`.
 
 ### 5.3 `<Name>GUI` components
 
@@ -508,7 +509,7 @@ Fixed (issue #35): `RegionGUI` is a class of the web app, in `lib/region/region_
 
 Fixed (issue #44): `MunicipalityGUI` also has `listEnrollments(campaignId)`, `getEnrollmentStatistics(campaignId)` and `getEnrollmentMap(campaignId)`, returning `CampaignEnrollment`, `EnrollmentStatistics` and `EnrollmentMap` (`EnrollmentMapPoint`). `EnrollmentStatuses` holds the labels of the enrollment statuses and `IseeBands` (same name as the app's, in `citizen_gui.dart`) those of the ISEE bands (2.2) for the web app. `MunicipalityDashboardView` has `onOpenCampaign`, which `Routes` uses to open `EnrollmentMonitoringView` with the campaign as the route argument.
 
-Fixed (issue #45): `InstallerGUI` is a class of the web app, in `lib/installer/installer_gui.dart`, on the `ApiClient` of `UserGUI`: `listCampaigns(geoFilter)` (`InstallerCampaign`) and `listLots(campaignId)` (`CampaignLots`, `InstallerLot`, `LotPackage`). `LotStatuses` in the same file holds the labels of the lot statuses (2.2). `WebApp` takes an optional `installerGui`.
+Fixed (issue #45): `InstallerGUI` is a class of the web app, in `lib/installer/installer_gui.dart`, on the `ApiClient` of `UserGUI`: `getOperatingArea()` (`InstallerProfile`), `listCampaigns(geoFilter)` (`InstallerCampaign`) and `listLots(campaignId)` (`CampaignLots`, `InstallerLot`, `LotPackage`). `LotStatuses` in the same file holds the labels of the lot statuses (2.2). `WebApp` takes an optional `installerGui`.
 
 ### 5.4 Loading and errors (`RNF_US_1`)
 

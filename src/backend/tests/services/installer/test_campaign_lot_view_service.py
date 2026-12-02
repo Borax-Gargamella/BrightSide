@@ -38,6 +38,7 @@ from services.installer.campaign_lot_view_service import (
     OUTSIDE_AREA_MESSAGE,
     PROVINCES,
 )
+from services.installer.campania_municipalities import MUNICIPALITIES
 from services.installer.installer_controller import InstallerController
 
 TODAY = datetime.date(2026, 12, 2)
@@ -323,7 +324,7 @@ def test_rf_gi_1_territories_outside_the_province_of_napoli(service, vesuviana, 
     assert caught.value.message == OUTSIDE_AREA_MESSAGE.format(geo_filter, "Provincia di Napoli")
 
 
-@pytest.mark.parametrize("geo_filter", ["Milano", "Provincia di Ottaviano", "Pompei", "%"])
+@pytest.mark.parametrize("geo_filter", ["Milano", "Provincia di Ottaviano", "Vesuvio", "%"])
 def test_rf_gi_1_names_that_are_no_territory_of_the_region(service, vesuviana, geo_filter):
     with pytest.raises(InvalidDataError) as caught:
         service.search_campaigns(vesuviana, geo_filter)
@@ -358,15 +359,9 @@ def test_rf_gi_1_a_municipality_of_another_region_is_no_territory(seeded, servic
 
 
 def test_rf_gi_1_a_very_long_filter_is_cut_in_the_message(service, vesuviana):
-    with (
-        patch.object(
-            service.region_controller, "find_municipality", side_effect=AssertionError
-        ) as find,
-        pytest.raises(InvalidDataError) as caught,
-    ):
+    with pytest.raises(InvalidDataError) as caught:
         service.search_campaigns(vesuviana, "x" * 101)
 
-    find.assert_not_called()
     assert caught.value.message == INVALID_FILTER_MESSAGE.format("x" * 100 + "…")
 
 
@@ -532,3 +527,60 @@ def test_rf_gi_1_database_lost_after_the_installer_was_read(seeded, service, ves
         pytest.raises(DatabaseConnectionError),
     ):
         service.search_campaigns(vesuviana, None)
+
+
+# --- Issue #45 review: every municipality of Campania, and the operating area ----------
+
+
+@pytest.mark.parametrize("geo_filter", ["Saviano", "Pompei", "Pomigliano d'Arco", "Nola"])
+def test_rf_gi_1_a_municipality_not_in_brightside_is_a_valid_filter(
+    seeded, service, vesuviana, geo_filter
+):
+    # Saviano has no account in BrightSide: it is a municipality of the province of
+    # Napoli, so the filter is valid and finds no open campaign (flow 2.a1).
+    assert Municipality.query.filter_by(name="Saviano").count() == 0
+
+    assert service.search_campaigns(vesuviana, geo_filter) == []
+
+
+@pytest.mark.parametrize(
+    "geo_filter",
+    ["SANTA MARIA LA CARITA", "santa maria la carità", "Pomigliano d’Arco", " saviano "],
+)
+def test_rf_gi_1_municipalities_ignore_case_accents_and_apostrophes(service, vesuviana, geo_filter):
+    assert service.search_campaigns(vesuviana, geo_filter) == []
+
+
+@pytest.mark.parametrize("geo_filter", ["Amalfi", "Caserta", "Benevento", "Ariano Irpino"])
+def test_rf_gi_1_a_municipality_of_another_province_is_outside_the_area(
+    service, vesuviana, geo_filter
+):
+    with pytest.raises(InvalidDataError) as caught:
+        service.search_campaigns(vesuviana, geo_filter)
+
+    assert caught.value.message == OUTSIDE_AREA_MESSAGE.format(geo_filter, "Provincia di Napoli")
+
+
+def test_rf_gi_1_the_istat_list_has_every_municipality_of_campania():
+    assert len(MUNICIPALITIES) == 550
+    codes = list(MUNICIPALITIES.values())
+    assert {code: codes.count(code) for code in PROVINCES.values()} == {
+        "AV": 118,
+        "BN": 78,
+        "CE": 104,
+        "NA": 92,
+        "SA": 158,
+    }
+    for name in ("Cicciano", "Ottaviano", "Nola", "Saviano"):
+        assert MUNICIPALITIES[name] == "NA"
+    assert MUNICIPALITIES["Battipaglia"] == "SA"
+
+
+def test_rf_gi_1_operating_area_of_the_installer(service, vesuviana, solesud):
+    assert service.get_operating_area(vesuviana) == {
+        "company_name": "Fotovoltaica Vesuviana S.r.l.",
+        "operating_area": "Napoli",
+    }
+    assert service.get_operating_area(solesud)["operating_area"] == "Campania"
+    with pytest.raises(UnauthorizedError):
+        service.get_operating_area(9999)

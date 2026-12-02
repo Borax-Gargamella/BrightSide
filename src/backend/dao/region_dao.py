@@ -83,20 +83,6 @@ class RegionDAO(RegionDAOInterface):
         with reading(self.session):
             return self.session.get(Installer, installer_id)
 
-    def find_municipality(self, region_id: int, name: str) -> Municipality | None:
-        """Return the municipality of the region with this name, ignoring case, or None."""
-        query = (
-            select(Municipality)
-            .where(
-                Municipality.region_id == region_id,
-                func.lower(Municipality.name) == name.lower(),
-            )
-            .order_by(Municipality.id)
-            .limit(1)
-        )
-        with reading(self.session):
-            return self.session.scalar(query)
-
     def _rollback_quietly(self) -> None:
         """Roll back the failed query; a connection that is gone may refuse that too."""
         with contextlib.suppress(SQLAlchemyError):

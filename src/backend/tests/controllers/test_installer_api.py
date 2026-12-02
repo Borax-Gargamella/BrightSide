@@ -143,3 +143,20 @@ def test_rf_gi_1_only_installers_reach_the_endpoints(client, seeded, username):
 def test_rf_gi_1_endpoints_need_a_token(client, seeded):
     assert client.get(PATH).status_code == 401
     assert client.get(f"{PATH}/1/lots").status_code == 401
+
+
+def test_rf_gi_1_profile_gives_the_operating_area(client, vesuviana):
+    response = client.get("/api/installer/profile", headers=vesuviana)
+
+    assert response.status_code == 200
+    assert response.get_json() == {
+        "companyName": "Fotovoltaica Vesuviana S.r.l.",
+        "operatingArea": "Napoli",
+    }
+
+
+def test_rf_gi_1_saviano_is_a_valid_filter(client, vesuviana):
+    response = client.get(PATH, query_string={"geoFilter": "Saviano"}, headers=vesuviana)
+
+    assert response.status_code == 200
+    assert response.get_json() == []

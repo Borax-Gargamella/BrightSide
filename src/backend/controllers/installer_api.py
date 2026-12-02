@@ -14,6 +14,8 @@ installer_blueprint = Blueprint("installer", __name__, url_prefix="/api/installe
 
 # JSON keys (docs/conventions.md section 3.2): Python names -> camelCase.
 _CAMEL_CASE = {
+    "company_name": "companyName",
+    "operating_area": "operatingArea",
     "geo_filter": "geoFilter",
     "closing_date": "closingDate",
     "lot_count": "lotCount",
@@ -26,6 +28,18 @@ _CAMEL_CASE = {
 def installer_controller() -> InstallerController:
     """Return an `InstallerController` on the database of the request."""
     return InstallerController.default()
+
+
+@installer_blueprint.get("/profile")
+@role_required(Role.INSTALLER)
+def get_operating_area() -> Response:
+    """Return the company name and the operating area of the installer (issue #45).
+
+    Returns:
+        Status 200 with `{"companyName", "operatingArea"}`.
+    """
+    profile = _in_camel_case(lambda: installer_controller().get_operating_area(g.user["user_id"]))
+    return jsonify(profile)
 
 
 @installer_blueprint.get("/campaigns")

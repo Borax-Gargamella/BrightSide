@@ -98,20 +98,6 @@ class RegionController:
         """
         return self.dao.get_installer(installer_id)
 
-    def find_municipality(self, region_id: int, name: str) -> Municipality | None:
-        """Return the municipality of the region with this name, ignoring case, or None.
-
-        Used to read a municipality in the geographic filter of UC_GI_1.
-
-        Args:
-            region_id: The region the municipality must belong to.
-            name: The name typed in the filter, without the spaces around it.
-
-        Raises:
-            DatabaseConnectionError: The database cannot be read.
-        """
-        return self.dao.find_municipality(region_id, name)
-
 
 def _installer(installer: Installer) -> dict:
     """Return what the list shows of an installer."""
