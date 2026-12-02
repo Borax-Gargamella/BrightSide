@@ -439,6 +439,55 @@ void main() {
       expectLogin(tester, userGui);
       expect(find.byKey(CampaignCreationFormView.systemErrorKey), findsNothing);
     });
+
+    /// Pumps [view] alone: its `onSessionExpired` does not navigate, so the
+    /// page stays as it is while the logout is still in progress.
+    Future<void> pumpBeforeLogin(WidgetTester tester, Widget view) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildBrightSideTheme(),
+          home: Scaffold(body: view),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('no "Riprova" on the list before the login page opens', (
+      tester,
+    ) async {
+      final List<String> expiredMessages = <String>[];
+      await pumpBeforeLogin(
+        tester,
+        MunicipalityDashboardView(
+          gui: FakeMunicipalityGui()..listError = expired,
+          onNewCampaign: () {},
+          onSessionExpired: expiredMessages.add,
+        ),
+      );
+
+      expect(expiredMessages, <String>['Autenticazione richiesta']);
+      expect(find.text('Autenticazione richiesta'), findsOneWidget);
+      expect(find.text(ErrorMessage.retryLabel), findsNothing);
+    });
+
+    testWidgets('no "Riprova" on the packages before the login page opens', (
+      tester,
+    ) async {
+      final List<String> expiredMessages = <String>[];
+      await pumpBeforeLogin(
+        tester,
+        CampaignCreationFormView(
+          gui: FakeMunicipalityGui()..packagesError = expired,
+          onCreated: (_) {},
+          onCancel: () {},
+          onSessionExpired: expiredMessages.add,
+        ),
+      );
+
+      expect(expiredMessages, <String>['Autenticazione richiesta']);
+      expect(find.text('Autenticazione richiesta'), findsOneWidget);
+      expect(find.text(ErrorMessage.retryLabel), findsNothing);
+    });
   });
 
   group('RNF_PA_2 on a phone (360 x 740)', () {

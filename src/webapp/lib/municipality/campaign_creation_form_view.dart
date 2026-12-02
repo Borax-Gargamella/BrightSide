@@ -448,13 +448,17 @@ class CampaignCreationFormViewState extends State<CampaignCreationFormView> {
         }
         if (snapshot.hasError) {
           final Object? error = snapshot.error;
+          final bool unauthorized =
+              error is ApiException && error.code == ApiClient.unauthorizedCode;
           return ErrorMessage(
             message: error is ApiException
                 ? error.message
                 : ApiClient.systemErrorMessage,
-            onRetry: () => setState(() {
-              _packagesFuture = _loadPackages();
-            }),
+            onRetry: unauthorized
+                ? null
+                : () => setState(() {
+                    _packagesFuture = _loadPackages();
+                  }),
           );
         }
         final List<PackageOption> packages = snapshot.data!;

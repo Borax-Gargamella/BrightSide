@@ -183,11 +183,14 @@ class MunicipalityDashboardViewState extends State<MunicipalityDashboardView> {
               }
               if (snapshot.hasError) {
                 final Object? error = snapshot.error;
+                final bool unauthorized =
+                    error is ApiException &&
+                    error.code == ApiClient.unauthorizedCode;
                 return ErrorMessage(
                   message: error is ApiException
                       ? error.message
                       : ApiClient.systemErrorMessage,
-                  onRetry: _reload,
+                  onRetry: unauthorized ? null : _reload,
                 );
               }
               final List<CampaignSummary> campaigns = snapshot.data!;
