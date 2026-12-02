@@ -62,6 +62,7 @@ What each DAO holds (SDD 3.2.2):
 
 - An entity used by several subsystems stays in the DAO of the subsystem that creates and modifies it. The other subsystems reach it through that subsystem's interface (SDD 3.2.2).
 - In code, a sequence-diagram call on an entity (`Campaign.save(...)`) is a DAO call, because services reach data only through DAO interfaces (SDD 3.2.2).
+- Issue #45: `CampaignLotViewService` (GI) reads the installer and the municipalities through `RegionController`, the campaigns and lots through `MunicipalityController`, and the enrollments of the lots through `CitizenController`; `InstallerDAO` is not used by UC_GI_1. A read the user waits for runs inside `reading()` (`dao/base.py`), which turns any `SQLAlchemyError` into `DatabaseConnectionError` (UC_GI_1 2.b1).
 - The RAD models objects for six use cases only (UC_GI_1, UC_GCI_15, UC_GCO_1, UC_GR_4, UC_AI_1, UC_GI_2). Any other control class needs approval before it is created (`AGENTS.md`).
 
 Decided (issue #5): one DAO per subsystem, as in the SDD. Each subsystem has `dao/<code>_dao_interface.py` with the abstract class `<Name>DAOInterface` (Persistence Interface) and `dao/<code>_dao.py` with `<Name>DAO(<Name>DAOInterface)` (Persistence), for example `dao/municipality_dao.py` with `MunicipalityDAO`. A DAO holds the SQLAlchemy session (`db.session` by default). The interfaces start empty: each feature issue adds its methods. Writes go inside `with transaction():` (`dao/base.py`), which commits, rolls back on error and raises `DataPersistenceError` for database errors.
@@ -139,7 +140,7 @@ Every entity has the primary key `id`. Foreign keys are named `<entity>_id` (`ca
 | `Credentials` | `username` (str, unique), `password_hash` (str, salted hash only), `role` (Role), `active` (bool, default true) |
 | `Installer` | `company_name`, `vat_number` (unique, 11 digits), `certified_email`, `contact_person`, `operating_area` (str). `operating_area` is the name of the whole region, «Campania», or of one of its provinces: «Avellino», «Benevento», «Caserta», «Napoli», «Salerno» (issue #35; the forms show «Campania - Tutte le province» and «Provincia di …»). `certified_email` is saved in lower case and is the username of the installer's credentials (issue #35) |
 | `Region` | `name`, `email` (str) |
-| `Municipality` | `name`, `province`, `email` (str) |
+| `Municipality` | `name`, `province`, `email` (str). `province` is the code of the province: `AV`, `BN`, `CE`, `NA`, `SA` for the provinces of `Installer.operating_area` (issue #45) |
 | `Citizen` | `first_name`, `last_name`, `email` (str, unique); `isee_band` (IseeBand, optional). No municipality since issue #13 (migration `0003`): a citizen can own properties in several municipalities (PMs). The municipalities of a citizen are those of their properties (PMs, 02/12/2026) |
 | `Property` | `address`, `roof_type`, `roof_orientation` (str); `available_area`, `contracted_power`, `annual_consumption`, `latitude`, `longitude` (float); `municipality_id` (int, optional foreign key to `Municipality`, migration `0004`). Everything but `address` is optional until the citizen fills it in |
 | `EnergySheet` | `generation_date` (date); `system_size` (float); `battery_benefit`, `incentives`, `rec_zone` (str) |
@@ -296,9 +297,25 @@ Services and DAOs are Python (snake_case); views are Dart (lowerCamelCase).
 | `RegionGUI` (web app) | `registerInstaller(data)`, `listInstallers()` |
 | region DAO | `vat_number_exists(vat_number)`, `save_installer(installer)`, `list_installers(region_id)` |
 
+**UC_GI_1, View Campaigns and Lots** (no sequence diagram; names of issue #45 and of the test plan, `docs/spec/test/cp_UC_GI_1.md`)
+
+| Owner | Method |
+|---|---|
+| `CampaignLotViewService` | `search_campaigns(installer_id, geo_filter)`, `get_campaign_lots(installer_id, campaign_id)`; `installer_id` is the `user_id` of the token. The filter is read as in 3.1 |
+| `InstallerController` | `search_campaigns(installer_id, geo_filter)`, `get_campaign_lots(installer_id, campaign_id)` |
+| `InstallerGUI` (web app) | `listCampaigns(geoFilter)`, `listLots(campaignId)` |
+| `MunicipalityController` | `update_status()` (SCD_GCO_1, also used by `list_campaigns`), `list_open_campaigns_in_provinces(provinces, municipality)`, `get_campaign(campaign_id)`, `list_lots(campaign_id)` |
+| `RegionController` | `get_installer(installer_id)`, `find_municipality(region_id, name)` |
+| `CitizenController` | `count_lot_enrollments(lot_ids)` |
+| municipality DAO | `list_open_campaigns_in_provinces(provinces, municipality)`, `get_campaign(campaign_id)`, `list_lots(campaign_id)` |
+| region DAO | `get_installer(installer_id)`, `find_municipality(region_id, name)` |
+| citizen DAO | `count_lot_enrollments(lot_ids)`: active enrollments by lot and package name |
+
+`get_campaign`, `find_municipality` and `count_lot_enrollments` are not named by issue #45: they read the header of the lot page, the municipality of the filter and the enrollments of each package (UC_GI_1 mockup, page 2).
+
 Error outcomes in the sequence diagrams become Python exceptions: `InconsistentDatesError`, `InvalidDataError`, `DatabaseConnectionError`, `DataPersistenceError`, `UngroundedAnswerError`. Failures of third-party services become `ExternalServiceError` (1.2).
 
-> TODO (team members): method names for UC_GI_1 and UC_GI_2. These use cases have no sequence diagram.
+> TODO (team members): method names for UC_GI_2. This use case has no sequence diagram.
 
 ---
 
@@ -327,6 +344,9 @@ Fixed (issue #12): every path starts with `/api/<subsystem>`, with the code name
 | `POST /api/region/installers` | `{"companyName", "vatNumber", "certifiedEmail", "contactPerson", "operatingArea"}`, region token; `operatingArea` one of the names of 2.2. Other keys are ignored: the region is the one of the token | 201 `{"installerId", "username", "password", "message": "Azienda registrata con successo"}`; `username` is the PEC in lower case and `password` the generated one, in clear text only in this response. 400 `INVALID_DATA` with `fields` (also for a VAT number already registered, test plan TC_GR_4_5), 409 `CONFLICT` on `certifiedEmail` for a PEC already used as a username, 503 `DATABASE_CONNECTION_ERROR` (4.2, issue #35) |
 | `GET /api/region/installers` | region token | 200 `[{"id", "companyName", "vatNumber", "certifiedEmail", "contactPerson", "operatingArea"}]`, the installers of the region by company name; no credentials (issue #35) |
 | `GET /api/municipality/campaigns` | municipality token | 200 `[{"id", "name", "openingDate", "closingDate", "minEnrollments", "status", "packages"}]`, latest opening date first; `packages` holds the names of the admitted packages. The statuses are brought up to date first (2.2, issue #14); if that update fails, it is logged and the list is still returned |
+
+| `GET /api/installer/campaigns?geoFilter=` | installer token; `geoFilter` optional | 200 `[{"id", "name", "municipality", "province", "closingDate", "status", "lotCount"}]`: the open campaigns of the installer's operating area, by closing date and then name; `lotCount` counts every lot, open or closed. `geoFilter` (case and extra spaces ignored) is a province («Napoli», «Provincia di Napoli»), the region («Campania», «Regione Campania») or a municipality registered in the installer's region; missing or empty for the whole area. A name that is both a province and a municipality («Salerno») is the province. The statuses are brought up to date first, as for `GET /api/municipality/campaigns`. 400 `INVALID_DATA` on `geoFilter` (4.2), 503 `DATABASE_CONNECTION_ERROR` (issue #45) |
+| `GET /api/installer/campaigns/<id>/lots` | installer token | 200 `{"campaign": {"id", "name", "municipality", "province", "closingDate", "status"}, "lots": [{"id", "name", "memberCount", "totalPowerKwp", "latitude", "longitude", "status", "offersClosingDate", "packages": [{"name", "count"}]}]}`, the lots in the order they were formed; `count` is the number of active enrollments of the lot with that package. The coordinates are those saved in the database: the endpoint does not call the map service, whose tiles the web app downloads (SDD 3.3). 403 `FORBIDDEN` "Campagna non disponibile nella tua area operativa" for a campaign that does not exist or is outside the area, 503 `DATABASE_CONNECTION_ERROR` (issue #45) |
 
 `role` is the name of the `Role` enum (2.2). `userId` is the id of the user's `Citizen`, `Municipality`, `Installer` or `Region`, and null for the admin, who has no profile.
 
@@ -404,11 +424,13 @@ Text in quotes is the exact wording in the RAD. "TODO wording" means the RAD des
 
 | Use case · flow | Case | HTTP | Message (Italian) |
 |---|---|---|---|
-| UC_GI_1 · 1.a2 | Geographic filter invalid or outside the operating area | TODO | TODO wording (a warning that asks to change or remove the filter) |
-| UC_GI_1 · 2.a1 | No active campaign | TODO | TODO wording |
-| UC_GI_1 · 4.a1 | Campaign without lots | TODO | TODO wording |
-| UC_GI_1 · 2.b1 | Database error | TODO | "Impossibile connettersi al database, riprovare più tardi" |
-| UC_GI_1 · 4.b1 | Map service error | 503 (`ExternalServiceError`, 4.1) | "Impossibile connettersi al Servizio Mappe, riprovare più tardi" |
+| UC_GI_1 · 1.a2 | Geographic filter that names no province or registered municipality of the region | 400 (`InvalidDataError` on `geoFilter`) | "Filtro non valido: «…» non è una Provincia o un Comune della Campania. Modificare o rimuovere il filtro." (issue #45; RAD wording TODO) |
+| UC_GI_1 · 1.a2 | Geographic filter outside the operating area | 400 (`InvalidDataError` on `geoFilter`) | "Il territorio «…» è esterno alla tua area operativa (Provincia di Napoli). Modificare o rimuovere il filtro." The area is "Provincia di …" or "Regione Campania" (issue #45; RAD wording TODO) |
+| UC_GI_1 · 2.a1 | No active campaign | 200, empty list | Shown by the web app: "Non risultano campagne aperte per il filtro geografico «…». Modificare o rimuovere il filtro." with a filter, "Non risultano campagne aperte nella tua area operativa." without (issue #45; RAD wording TODO) |
+| UC_GI_1 · 4.a1 | Campaign without lots | 200, empty `lots` | Shown by the web app: "L'elenco dei lotti non è disponibile per la campagna «…». Selezionare un'altra campagna." (issue #45; RAD wording TODO) |
+| UC_GI_1 · 2.b1 | Database error | 503 (`DatabaseConnectionError`) | "Impossibile connettersi al database, riprovare più tardi" |
+| UC_GI_1 · 4.b1 | Map service error | — (the web app cannot load the map tiles) | "Impossibile connettersi al Servizio Mappe, riprovare più tardi", in the map area of `LotDetailsView`; the lots stay on the page (issue #45). `ExternalServiceError` (4.1) when the backend calls the map service |
+| UC_GI_1 · issue #45 | Lots of a campaign outside the operating area | 403 (`ForbiddenError`) | "Campagna non disponibile nella tua area operativa" |
 | UC_GCI_15 · 2.a1 | Incomplete property data | TODO | TODO wording (lists the missing data) |
 | UC_GCI_15 · 4.b1 | Persistence error | TODO | "Errore di sistema, riprovare più tardi" (SD_GCI_15) |
 | UC_GCO_1 · 4.a2 | Opening date before today | 400 (`InconsistentDatesError`, both dates in `fields`) | "Date di validità non coerenti. La Data di Apertura non può precedere la data odierna." (issue #14, in the style of the web UI spec) |
@@ -470,6 +492,8 @@ Fixed for the web app (issue #14): as in the app, one folder per subsystem insid
 
 Fixed for the web app (issue #35): the region menu is "MENU REGIONE" (UC_GR_4 mockup) with "Gestione Comuni" and "Gestione Installatori" (`InstallerManagementView`). "Registra installatore" (`InstallerRegistrationFormView`, `Routes.newInstaller`, `/region/new-installer`) is opened by "+ Registra installatore" and keeps "Gestione Installatori" highlighted, as "Nuova campagna" does. The registration outcome stays on the same page, in place of the form; "Torna all'elenco" and "Annulla" open the list again. The pages of the region are in `lib/region/`.
 
+Fixed for the web app (issue #45): the installer menu is "MENU INSTALLATORE" with "Campagne" (`InstallerCampaignsView`). "Dettaglio lotti" (`LotDetailsView`, `Routes.lotDetails`, `/installer/lots`) is opened by "Visualizza lotti" with the campaign as the route argument and keeps "Campagne" highlighted; "← Torna alle campagne" goes back. The map of the lots is `MapWidget` (5.4); below 900 px it goes under the list of the lots. "Presenta offerta" shows "In arrivo" until UC_GI_2. The pages of the installer are in `lib/installer/`.
+
 ### 5.3 `<Name>GUI` components
 
 Each SDD GUI component is the Flutter code of one subsystem, under the subsystem's code name: `UserGUI` → `user`, `AdminGUI` → `admin`, `CitizenGUI` → `citizen`, `MunicipalityGUI` → `municipality`, `RegionGUI` → `region`, `InstallerGUI` → `installer`, `AssistantGUI` → `assistant`. The app contains `user`, `citizen` and `assistant`; the web app contains `user`, `admin`, `municipality`, `region` and `installer` (SDD 3.3.1).
@@ -483,6 +507,8 @@ Fixed (issue #14): `MunicipalityGUI` is a class of the web app, in `lib/municipa
 Fixed (issue #35): `RegionGUI` is a class of the web app, in `lib/region/region_gui.dart`, on the `ApiClient` of `UserGUI`: `registerInstaller(data)` (`InstallerData` → `InstallerRegistered`) and `listInstallers()` (`InstallerSummary`). `OperatingAreas` in the same file holds the values and labels of the operating areas (2.2). `WebApp` takes an optional `regionGui`, as it does `municipalityGui`.
 
 Fixed (issue #44): `MunicipalityGUI` also has `listEnrollments(campaignId)`, `getEnrollmentStatistics(campaignId)` and `getEnrollmentMap(campaignId)`, returning `CampaignEnrollment`, `EnrollmentStatistics` and `EnrollmentMap` (`EnrollmentMapPoint`). `EnrollmentStatuses` holds the labels of the enrollment statuses and `IseeBands` (same name as the app's, in `citizen_gui.dart`) those of the ISEE bands (2.2) for the web app. `MunicipalityDashboardView` has `onOpenCampaign`, which `Routes` uses to open `EnrollmentMonitoringView` with the campaign as the route argument.
+
+Fixed (issue #45): `InstallerGUI` is a class of the web app, in `lib/installer/installer_gui.dart`, on the `ApiClient` of `UserGUI`: `listCampaigns(geoFilter)` (`InstallerCampaign`) and `listLots(campaignId)` (`CampaignLots`, `InstallerLot`, `LotPackage`). `LotStatuses` in the same file holds the labels of the lot statuses (2.2). `WebApp` takes an optional `installerGui`.
 
 ### 5.4 Loading and errors (`RNF_US_1`)
 
@@ -548,9 +574,12 @@ The data are in `src/backend/seed.py` and are loaded with `flask --app app seed`
 | Region | `regione.campania@example.com` | Regione Campania, operator "Paolo" (SC_GR_4) |
 | Municipality | `comune.cicciano@example.com` | Comune di Cicciano, NA, contact "Giuseppe" (SC_GCO_1) |
 | Municipality | `comune.ottaviano@example.com` | Comune di Ottaviano, NA (SC_GI_1) |
+| Municipality | `comune.nola@example.com` | Comune di Nola, NA (test plan TC_GI_1_3; issue #45) |
+| Municipality | `comune.battipaglia@example.com` | Comune di Battipaglia, SA (test plan UC_GI_1; issue #45) |
 | Installer | `solesud@example.com` | SoleSud S.r.l., contact "Vincenzo", VAT number `01234567890`, PEC `solesud@pec.example.com`, area "Campania" (SC_GR_4, SC_GI_1) |
 | Installer | `vesuviana@example.com` | Fotovoltaica Vesuviana S.r.l., contact "Roberto", VAT number `07345120631` (the precondition of the test plan, TC_GR_4_5; issue #35), area "Napoli" (SC_GI_2) |
 | Citizen | `giulia@example.com` | Giulia Esposito, Cicciano, ISEE band `LOWER_MIDDLE` (SC_GCI_15) |
+| Citizen | `aderente01@example.com` … `aderente26@example.com` | the 26 members of the lots of "Ottaviano Solare 2027", no ISEE band, no property (issue #45) |
 
 **Other data.**
 
@@ -559,7 +588,10 @@ The data are in `src/backend/seed.py` and are loaded with `flask --app app seed`
 | Packages | "Solo impianto", "Impianto + batteria" (SC_GCO_1) |
 | Campaign "Cicciano Solare" | Cicciano, open from 01/11/2026 to 31/01/2027, at least 50 enrollments, both packages (SC_GCO_1; dates issue #5) |
 | Campaign "Ottaviano Solare 2027" | Ottaviano, open from 15/11/2026 to 31/03/2027, at least 30 enrollments, both packages (SC_GI_1; dates and threshold issue #5) |
-| Lots of "Ottaviano Solare 2027" | "Lotto 1": 8 homes, 36 kWp, "Solo impianto" (issue #5). "Lotto 2": 12 homes, 54 kWp, both packages (SC_GI_2). Offers close on 20/03/2027 for both |
+| Lots of "Ottaviano Solare 2027" | "Lotto 1": 8 homes, 36 kWp, "Solo impianto" (issue #5). "Lotto 2": 12 homes, 54 kWp, both packages (SC_GI_2). "Lotto 3": 6 homes, 27 kWp, both packages, closed (test plan UC_GI_1; issue #45). Offers close on 20/03/2027 for all three |
+| Enrollments in the lots | One active enrollment per home: "Lotto 1" 8 "Solo impianto"; "Lotto 2" 5 "Solo impianto" and 7 "Impianto + batteria" (UC_GI_1 mockup); "Lotto 3" 4 and 2 (issue #45) |
+| Campaign "Nola Energia 2027" | Nola, scheduled: open from 01/03/2027 to 31/03/2027, at least 40 enrollments, both packages, no lots (TC_GI_1_3; dates issue #45) |
+| Campaign "Battipaglia Sole" | Battipaglia, open from 10/11/2026 to 15/02/2027, at least 25 enrollments, "Solo impianto", no lots: outside the area of Fotovoltaica Vesuviana (test plan UC_GI_1; dates issue #45) |
 | Offer | SoleSud on "Lotto 1": 1,450 €/kWp, 10 years of warranty, 45 days (issue #5). "Lotto 2" has no offer, for SC_GI_2 |
 | Property | Giulia's home, Via Roma 10, Cicciano: pitched roof facing south, 30 m², 3 kW, 3,200 kWh per year (SC_GCI_15; other values issue #5) |
 | Energy sheet | from Giulia's home, 20/11/2026, 2.5 kWp, REC zone "CER Cicciano" (issue #5) |
