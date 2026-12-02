@@ -76,6 +76,9 @@ class AppShell extends StatelessWidget {
   /// Tooltip of the "☰" button.
   static const String menuTooltip = 'Menu';
 
+  /// Key of the page inside the card, the same in both layouts.
+  static const Key _pageKey = ValueKey<String>('app-shell-page');
+
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
@@ -162,40 +165,37 @@ class AppShell extends StatelessWidget {
               ),
             )
           : null,
-      body: compact
-          ? Padding(
-              padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-              child: Container(
-                key: cardKey,
-                decoration: BoxDecoration(
-                  border: Border.all(color: cardBorder),
-                  borderRadius: const BorderRadius.all(Radius.circular(20)),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: content,
-              ),
-            )
-          : _wideBody(context, items, cardBorder, divider, content),
+      body: _body(context, items, cardBorder, divider, content, compact),
     );
   }
 
-  /// The card of the web UI spec: the side menu, a line, the page.
-  Widget _wideBody(
+  /// The card of the web UI spec: the side menu, a line, the page. When
+  /// [compact], the card holds only the page, with smaller margins.
+  ///
+  /// Both layouts build the same widgets around [content], and the page is
+  /// matched by [_pageKey], so that crossing [compactWidth] (a resized window,
+  /// a rotated tablet) keeps the state of the page, such as a half-filled form.
+  Widget _body(
     BuildContext context,
     List<AppRoute> items,
     Color cardBorder,
     Color divider,
     Widget content,
+    bool compact,
   ) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(28, 0, 32, 40),
+      padding: compact
+          ? const EdgeInsets.fromLTRB(12, 0, 12, 12)
+          : const EdgeInsets.fromLTRB(28, 0, 32, 40),
       child: Container(
         key: cardKey,
         // No fill: the card has the page colour (--surface-card = --bg),
         // and a fill would hide the menu items, painted on the Scaffold.
         decoration: BoxDecoration(
           border: Border.all(color: cardBorder),
-          borderRadius: const BorderRadius.all(Radius.circular(cardRadius)),
+          borderRadius: BorderRadius.all(
+            Radius.circular(compact ? 20 : cardRadius),
+          ),
         ),
         clipBehavior: Clip.antiAlias,
         child: LayoutBuilder(
@@ -207,17 +207,19 @@ class AppShell extends StatelessWidget {
             return Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SizedBox(
-                  width: width,
-                  child: _Menu(
-                    items: items,
-                    current: highlighted ?? current,
-                    title: menuTitle,
-                    wide: width >= menuWidth,
+                if (!compact) ...[
+                  SizedBox(
+                    width: width,
+                    child: _Menu(
+                      items: items,
+                      current: highlighted ?? current,
+                      title: menuTitle,
+                      wide: width >= menuWidth,
+                    ),
                   ),
-                ),
-                VerticalDivider(width: 1, thickness: 1, color: divider),
-                Expanded(child: content),
+                  VerticalDivider(width: 1, thickness: 1, color: divider),
+                ],
+                Expanded(key: _pageKey, child: content),
               ],
             );
           },

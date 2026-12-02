@@ -297,6 +297,32 @@ void main() {
     expect(find.text(gui.createError!.message), findsOneWidget);
   });
 
+  testWidgets('RNF_PA_2 the form keeps its data when the window narrows '
+      'below 720 px', (tester) async {
+    await pumpDashboard(tester, size: const Size(1000, 900));
+    await openForm(tester);
+    await tester.enterText(
+      find.byKey(CampaignCreationFormView.nameKey),
+      'Cicciano Solare',
+    );
+    await tester.enterText(
+      find.byKey(CampaignCreationFormView.minEnrollmentsKey),
+      '50',
+    );
+
+    tester.view.physicalSize = const Size(600, 900);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cicciano Solare'), findsOneWidget);
+    expect(find.text('50'), findsOneWidget);
+
+    tester.view.physicalSize = const Size(1000, 900);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cicciano Solare'), findsOneWidget);
+    expect(find.text('50'), findsOneWidget);
+  });
+
   testWidgets('TC_GCO_1_10 database error: the message at the top of the '
       'page, the data kept', (tester) async {
     final FakeMunicipalityGui gui = await pumpDashboard(tester);
