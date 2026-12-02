@@ -1,6 +1,6 @@
 # Requirements
 
-Functional (RF) and non-functional (RNF) requirements of BrightSide, translated from the RAD (`C10_RAD`, sections 3.2 and 3.3, version 0.50, file of 30/11/2026). IDs, order and priorities are exactly as in the RAD; the text is an English translation with the names of `docs/conventions.md` section 2. The "UC / SC" column links a requirement to the use case or scenario with the same code (the RAD has no traceability matrix).
+Functional (RF) and non-functional (RNF) requirements of BrightSide, translated from the RAD (`C10_RAD`, sections 3.2 and 3.3, version 0.50, file of 30/11/2026). IDs, order and priorities are exactly as in the RAD; the text is an English translation with the names of `docs/conventions.md` section 2. The RAD has no traceability matrix, so the "UC / SC" column is added here: it links a requirement to the use case or scenario with the same code, and the `RF_AI_*` requirements to `UC_AI_1`, `SC_AI_2` and `SC_AI_4`, of which the RAD says `SC_AI_2` and `SC_AI_4` are examples of the flow of `UC_AI_1`.
 
 A change here must match the delivered RAD and goes through a pull request that lists it with its reason (`docs/spec/README.md`).
 
