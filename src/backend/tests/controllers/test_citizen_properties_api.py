@@ -62,3 +62,50 @@ def test_rf_gci_1_list_needs_a_citizen_token(client, seeded):
 
     assert client.get(PROPERTIES).status_code == 401
     assert client.get(PROPERTIES, headers=municipality).status_code == 403
+
+
+def giulia_id(seeded):
+    return seeded.session.query(Property).one().citizen_id
+
+
+def test_rf_gci_1_citizen_removes_a_property(client, seeded):
+    extra = Property(address="Via Napoli 2", citizen_id=giulia_id(seeded))
+    seeded.session.add(extra)
+    seeded.session.commit()
+    extra_id = extra.id
+    giulia = bearer(client, "giulia@example.com")
+
+    response = client.delete(f"{PROPERTIES}/{extra_id}", headers=giulia)
+
+    assert response.status_code == 204
+    assert response.get_data() == b""
+    listed = client.get(PROPERTIES, headers=giulia).get_json()
+    assert extra_id not in [item["id"] for item in listed]
+    assert len(listed) == 1
+    seeded.session.expire_all()
+    assert seeded.session.get(Property, extra_id) is None
+
+
+def test_rf_gci_1_another_citizen_cannot_remove_it_and_unknown_id_404(client, seeded):
+    home_id = seeded.session.query(Property).one().id
+    registration = {
+        "firstName": "Mario",
+        "lastName": "Rossi",
+        "email": "mario.rossi@example.com",
+        "password": "Sole2026",
+    }
+    client.post("/api/citizen/registration", json=registration)
+    mario = bearer(client, "mario.rossi@example.com", "Sole2026")
+
+    assert client.delete(f"{PROPERTIES}/{home_id}", headers=mario).status_code == 403
+    assert client.delete(f"{PROPERTIES}/99999", headers=mario).status_code == 404
+    seeded.session.expire_all()
+    assert seeded.session.get(Property, home_id) is not None
+
+
+def test_rf_gci_1_remove_needs_a_citizen_token(client, seeded):
+    home_id = seeded.session.query(Property).one().id
+    municipality = bearer(client, "comune.cicciano@example.com")
+
+    assert client.delete(f"{PROPERTIES}/{home_id}").status_code == 401
+    assert client.delete(f"{PROPERTIES}/{home_id}", headers=municipality).status_code == 403

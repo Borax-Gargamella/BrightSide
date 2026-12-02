@@ -229,17 +229,17 @@ void main() {
       expect(find.text('Via Roma 10, 80033 Cicciano (NA)'), findsOneWidget);
     });
 
-    testWidgets('"Aggiungi immobile" says the form is coming', (
+    testWidgets('without CitizenGUI the button says "In arrivo"', (
       WidgetTester tester,
     ) async {
-      await showView(
-        tester,
-        FakeCitizenGui()..properties = <PropertyData>[home],
-      );
+      await showView(tester, null);
       await tester.pumpAndSettle();
 
       await tester.tap(
-        find.widgetWithText(FilledButton, MyPropertiesView.addPropertyLabel),
+        find.widgetWithText(
+          FilledButton,
+          MyPropertiesView.addFirstPropertyLabel,
+        ),
       );
       await tester.pump();
 

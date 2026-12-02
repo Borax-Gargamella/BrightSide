@@ -99,7 +99,102 @@ class PropertyData {
   final double? annualConsumption;
 }
 
-/// Registers citizens and changes their ISEE band through the REST API.
+/// Allowed values of the roof of a property, the same as the backend
+/// (`ROOF_TYPES` and `ROOF_ORIENTATIONS` of `citizen_controller.py`).
+abstract final class RoofValues {
+  /// Values of `roofType`.
+  static const List<String> types = <String>['a falda', 'piano', 'a shed'];
+
+  /// Values of `roofOrientation`.
+  static const List<String> orientations = <String>[
+    'nord',
+    'nord-est',
+    'est',
+    'sud-est',
+    'sud',
+    'sud-ovest',
+    'ovest',
+    'nord-ovest',
+  ];
+}
+
+/// A municipality the citizen can choose for a property, as
+/// `GET /api/citizen/municipalities` returns it (issue #15).
+class MunicipalityData {
+  const MunicipalityData({required this.id, required this.name, this.province});
+
+  /// Reads a municipality of the API, or returns null when [json] is not one.
+  static MunicipalityData? fromJson(Object? json) {
+    if (json is! Map) {
+      return null;
+    }
+    final Object? id = json['id'];
+    final Object? name = json['name'];
+    final Object? province = json['province'];
+    if (id is! int ||
+        name is! String ||
+        (province != null && province is! String)) {
+      return null;
+    }
+    return MunicipalityData(id: id, name: name, province: province as String?);
+  }
+
+  /// Id of the municipality.
+  final int id;
+
+  /// Name, for example "Cicciano".
+  final String name;
+
+  /// Province, for example "NA"; null when the API does not send it.
+  final String? province;
+
+  /// "Cicciano (NA)", or only the name without the province.
+  String get label => province == null ? name : '$name ($province)';
+}
+
+/// The data of a property that the citizen fills in the form; null means not
+/// filled in (only [address] and [municipalityId] are required).
+class PropertyInput {
+  const PropertyInput({
+    required this.address,
+    required this.municipalityId,
+    this.roofType,
+    this.roofOrientation,
+    this.availableArea,
+    this.contractedPower,
+  });
+
+  /// Street and house number.
+  final String address;
+
+  /// Id of the municipality of the property.
+  final int municipalityId;
+
+  /// One of [RoofValues.types].
+  final String? roofType;
+
+  /// One of [RoofValues.orientations].
+  final String? roofOrientation;
+
+  /// Roof area available for the panels, in m².
+  final double? availableArea;
+
+  /// Contracted power, in kW.
+  final double? contractedPower;
+
+  /// Body of `POST` and `PUT /api/citizen/properties`.
+  Map<String, Object?> toJson() => <String, Object?>{
+    'address': address,
+    'municipalityId': municipalityId,
+    'roofType': roofType,
+    'roofOrientation': roofOrientation,
+    'availableArea': availableArea,
+    'contractedPower': contractedPower,
+  };
+}
+
+/// Registers citizens, changes their ISEE band and keeps their properties
+/// through the REST API.
 class CitizenGUI {
   /// Creates the component on [api], the same client of `UserGUI`, so that
   /// the calls after the login carry the token.
@@ -113,6 +208,9 @@ class CitizenGUI {
 
   /// Path of the properties of the logged-in citizen (issue #15).
   static const String propertiesPath = '/api/citizen/properties';
+
+  /// Path of the municipalities a citizen can choose for a property.
+  static const String municipalitiesPath = '/api/citizen/municipalities';
 
   /// Client of the REST API.
   final ApiClient api;
@@ -186,5 +284,55 @@ class CitizenGUI {
       );
     }
     return properties.cast<PropertyData>();
+  }
+
+  /// Adds a property for the logged-in citizen and returns it as saved, with
+  /// its id (RF_GCI_1).
+  ///
+  /// Throws [ApiException]: `INVALID_DATA` with the invalid `fields`, also
+  /// when the address is not found; the message to show otherwise.
+  Future<PropertyData> addProperty(PropertyInput data) async =>
+      _property(await api.post(propertiesPath, data.toJson()));
+
+  /// Changes the property [id] and returns it as saved (RF_GCI_1).
+  ///
+  /// Throws [ApiException] like [addProperty].
+  Future<PropertyData> updateProperty(int id, PropertyInput data) async =>
+      _property(await api.put('$propertiesPath/$id', data.toJson()));
+
+  /// Deletes the property [id] (RF_GCI_1).
+  ///
+  /// Throws [ApiException] with the message to show.
+  Future<void> removeProperty(int id) async {
+    await api.delete('$propertiesPath/$id');
+  }
+
+  /// Returns the municipalities a citizen can choose for a property.
+  ///
+  /// Throws [ApiException] with the message to show.
+  Future<List<MunicipalityData>> listMunicipalities() async {
+    final dynamic body = await api.get(municipalitiesPath);
+    final List<MunicipalityData?> municipalities = body is List
+        ? body.map(MunicipalityData.fromJson).toList()
+        : <MunicipalityData?>[null];
+    if (municipalities.contains(null)) {
+      throw const ApiException(
+        ApiClient.internalErrorCode,
+        ApiClient.systemErrorMessage,
+      );
+    }
+    return municipalities.cast<MunicipalityData>();
+  }
+
+  /// Reads the property the API saved, or throws the system error.
+  static PropertyData _property(dynamic body) {
+    final PropertyData? property = PropertyData.fromJson(body);
+    if (property == null) {
+      throw const ApiException(
+        ApiClient.internalErrorCode,
+        ApiClient.systemErrorMessage,
+      );
+    }
+    return property;
   }
 }

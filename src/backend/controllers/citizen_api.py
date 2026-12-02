@@ -99,6 +99,19 @@ def list_properties() -> Response:
     return jsonify(result)
 
 
+@citizen_blueprint.delete("/properties/<int:property_id>")
+@role_required(Role.CITIZEN)
+def remove_property(property_id: int) -> tuple[str, int]:
+    """Delete a property of the logged-in citizen (RF_GCI_1).
+
+    Returns:
+        Status 204 with no body. 403 for a property of another citizen, 404 for an unknown
+        id, 500 when the database refuses the delete (energy sheets of the property).
+    """
+    citizen_controller().remove_property(g.user["user_id"], property_id)
+    return "", 204
+
+
 def _body() -> dict:
     """Return the JSON object of the request, or an empty one."""
     body = request.get_json(silent=True)

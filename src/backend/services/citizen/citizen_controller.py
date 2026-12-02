@@ -7,7 +7,14 @@ import math
 import re
 
 from dao.citizen_dao_interface import CitizenDAOInterface
-from errors import ConflictError, DataPersistenceError, InvalidDataError, UnauthorizedError
+from errors import (
+    ConflictError,
+    DataPersistenceError,
+    ForbiddenError,
+    InvalidDataError,
+    NotFoundError,
+    UnauthorizedError,
+)
 from models.citizen import IseeBand
 from models.credentials import Role
 from models.property import Property
@@ -184,6 +191,28 @@ class CitizenController:
             "annual_consumption", "latitude", "longitude"}`. Data not filled in are None.
         """
         return [_property_data(item) for item in self.dao.list_properties(citizen_id)]
+
+    def remove_property(self, citizen_id: int, property_id: int) -> None:
+        """Delete a property of the citizen (RF_GCI_1).
+
+        Args:
+            citizen_id: The id of the logged-in citizen.
+            property_id: The id of the property.
+
+        Raises:
+            NotFoundError: No property has this id.
+            ForbiddenError: The property belongs to another citizen; nothing is deleted.
+            DataPersistenceError: The database refused the delete, for example because
+                energy sheets were generated from the property.
+        """
+        item = self.dao.get_property(property_id)
+        if item is None:
+            raise NotFoundError()
+        if item.citizen_id != citizen_id:
+            raise ForbiddenError()
+        if not self.dao.delete_property(property_id):
+            # Deleted by another request between the read and the delete.
+            raise NotFoundError()
 
 
 def _property_data(item: Property) -> dict:

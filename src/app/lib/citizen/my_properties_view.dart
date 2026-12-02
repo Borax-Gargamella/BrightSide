@@ -4,13 +4,18 @@ import 'package:material_ui/material_ui.dart';
 import '../coming_soon.dart';
 import 'citizen_gui.dart';
 import 'empty_state_card.dart';
+import 'property_details_view.dart';
+import 'property_form_view.dart';
 
 /// "I miei immobili" section (UC_GCI_15, RAD 3.4.3.2; RF_GCI_1, issue #15).
 ///
 /// With [citizenGui] it loads the citizen's properties and lists them; while
 /// they load it shows [LoadingIndicator], on an error [ErrorMessage] with
 /// "Riprova", and without properties the empty state of the UI spec
-/// (page 7). Without [citizenGui] it shows only the empty state.
+/// (page 7). "Aggiungi immobile" opens [PropertyFormView], a tap on a
+/// property opens [PropertyDetailsView]; back on the list, the properties
+/// are loaded again. Without [citizenGui] it shows only the empty state, and
+/// its button says "In arrivo".
 class MyPropertiesView extends StatefulWidget {
   const MyPropertiesView({super.key, this.citizenGui});
 
@@ -56,6 +61,39 @@ class _MyPropertiesViewState extends State<MyPropertiesView> {
 
   void _retry() => setState(_load);
 
+  Future<void> _add() async {
+    final CitizenGUI? gui = widget.citizenGui;
+    if (gui == null) {
+      showComingSoon(context);
+      return;
+    }
+    final PropertyData? saved = await Navigator.of(context).push(
+      MaterialPageRoute<PropertyData>(
+        builder: (BuildContext context) => PropertyFormView(citizenGui: gui),
+      ),
+    );
+    if (saved != null && mounted) {
+      _retry();
+    }
+  }
+
+  Future<void> _open(PropertyData property) async {
+    final CitizenGUI? gui = widget.citizenGui;
+    if (gui == null) {
+      return;
+    }
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) =>
+            PropertyDetailsView(citizenGui: gui, property: property),
+      ),
+    );
+    // The property may have been changed or removed.
+    if (mounted) {
+      _retry();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final Future<List<PropertyData>>? properties = _properties;
@@ -82,7 +120,7 @@ class _MyPropertiesViewState extends State<MyPropertiesView> {
             if (list.isEmpty) {
               return _empty(context);
             }
-            return _PropertyList(properties: list);
+            return _PropertyList(properties: list, onAdd: _add, onOpen: _open);
           },
     );
   }
@@ -96,16 +134,22 @@ class _MyPropertiesViewState extends State<MyPropertiesView> {
           'Inserisci i dati tecnici della tua abitazione (tetto, superficie '
           'e consumi annui) per calcolare il tuo impianto fotovoltaico.',
       actionLabel: MyPropertiesView.addFirstPropertyLabel,
-      onAction: () => showComingSoon(context),
+      onAction: _add,
     );
   }
 }
 
 /// The citizen's properties, one card each, and the button that adds one.
 class _PropertyList extends StatelessWidget {
-  const _PropertyList({required this.properties});
+  const _PropertyList({
+    required this.properties,
+    required this.onAdd,
+    required this.onOpen,
+  });
 
   final List<PropertyData> properties;
+  final VoidCallback onAdd;
+  final ValueChanged<PropertyData> onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -114,12 +158,12 @@ class _PropertyList extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
       children: <Widget>[
         for (final PropertyData property in properties) ...<Widget>[
-          _PropertyCard(property: property),
+          _PropertyCard(property: property, onTap: () => onOpen(property)),
           const SizedBox(height: 12),
         ],
         const SizedBox(height: 8),
         FilledButton(
-          onPressed: () => showComingSoon(context),
+          onPressed: onAdd,
           child: const Text(MyPropertiesView.addPropertyLabel),
         ),
       ],
@@ -128,9 +172,10 @@ class _PropertyList extends StatelessWidget {
 }
 
 class _PropertyCard extends StatelessWidget {
-  const _PropertyCard({required this.property});
+  const _PropertyCard({required this.property, required this.onTap});
 
   final PropertyData property;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -143,42 +188,47 @@ class _PropertyCard extends StatelessWidget {
       height: 19 / 13,
     );
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: <Widget>[
-            Icon(Icons.home_outlined, color: colors.emptyIcon),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    property.address,
-                    style: TextStyle(
-                      color: colors.textPrimary,
-                      fontSize: 15,
-                      height: 20 / 15,
-                      fontWeight: FontWeight.w600,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: <Widget>[
+              Icon(Icons.home_outlined, color: colors.emptyIcon),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      property.address,
+                      style: TextStyle(
+                        color: colors.textPrimary,
+                        fontSize: 15,
+                        height: 20 / 15,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    area == null
-                        ? MyPropertiesView.missingAreaLabel
-                        : '${formatNumber(area)} m²',
-                    style: detail,
-                  ),
-                  Text(
-                    consumption == null
-                        ? MyPropertiesView.missingConsumptionLabel
-                        : '${formatNumber(consumption)} kWh/anno',
-                    style: detail,
-                  ),
-                ],
+                    const SizedBox(height: 4),
+                    Text(
+                      area == null
+                          ? MyPropertiesView.missingAreaLabel
+                          : '${formatNumber(area)} m²',
+                      style: detail,
+                    ),
+                    Text(
+                      consumption == null
+                          ? MyPropertiesView.missingConsumptionLabel
+                          : '${formatNumber(consumption)} kWh/anno',
+                      style: detail,
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+              Icon(Icons.chevron_right, color: colors.textSecondary),
+            ],
+          ),
         ),
       ),
     );
