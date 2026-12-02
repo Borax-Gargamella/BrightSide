@@ -4,10 +4,12 @@ import 'package:brightside_webapp/shell/app_shell.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../municipality/fake_municipality_gui.dart';
+
 /// Every menu item of the web app, of all roles.
 const allItems = [
-  'Dashboard',
-  'Nuova campagna',
+  'Gestione Campagne',
+  'Monitoraggio Adesioni',
   'Gestione Comuni',
   'Gestione Installatori',
   'Campagne',
@@ -18,6 +20,7 @@ Future<void> pumpWebApp(WidgetTester tester, String? role) async {
   await tester.pumpWidget(
     WebApp(
       session: Session(token: 'test-token', role: role),
+      municipalityGui: FakeMunicipalityGui(),
     ),
   );
   await tester.pumpAndSettle();
@@ -37,11 +40,10 @@ void expectMenu(List<String> expected) {
 }
 
 void main() {
-  testWidgets('municipality menu shows Dashboard and Nuova campagna', (
-    tester,
-  ) async {
+  testWidgets('municipality menu shows Gestione Campagne and Monitoraggio '
+      'Adesioni', (tester) async {
     await pumpWebApp(tester, 'MUNICIPALITY');
-    expectMenu(['Dashboard', 'Nuova campagna']);
+    expectMenu(['Gestione Campagne', 'Monitoraggio Adesioni']);
   });
 
   testWidgets('region menu shows Gestione Comuni and Gestione Installatori', (
@@ -64,7 +66,7 @@ void main() {
   testWidgets('the first page of the role opens at start', (tester) async {
     await pumpWebApp(tester, 'MUNICIPALITY');
     // Title in the menu and on the page.
-    expect(find.text('Dashboard'), findsNWidgets(2));
+    expect(find.text('Gestione Campagne'), findsNWidgets(2));
     expect(find.byType(AppShell, skipOffstage: false), findsOneWidget);
   });
 
@@ -72,11 +74,11 @@ void main() {
     tester,
   ) async {
     await pumpWebApp(tester, 'MUNICIPALITY');
-    await tester.tap(find.widgetWithText(ListTile, 'Nuova campagna'));
+    await tester.tap(find.widgetWithText(ListTile, 'Monitoraggio Adesioni'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Nuova campagna'), findsNWidgets(2));
-    expect(find.text('Dashboard'), findsOneWidget);
+    expect(find.text('Monitoraggio Adesioni'), findsNWidgets(2));
+    expect(find.text('Gestione Campagne'), findsOneWidget);
     // The page replaces the previous one: no stack of shells.
     expect(find.byType(AppShell, skipOffstage: false), findsOneWidget);
   });

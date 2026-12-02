@@ -9,7 +9,11 @@ from models.credentials import Role
 from services.user.user_controller import UserController
 
 DUPLICATE_EMAIL_MESSAGE = "Indirizzo e-mail già registrato"
+PASSWORD_MESSAGE = "La password deve avere da 8 a 128 caratteri, con almeno una lettera e una cifra"
+"""Message when the password is the only invalid field (PR #53 review)."""
 PASSWORD_MIN_LENGTH = 8
+PASSWORD_MAX_LENGTH = 128
+"""Longest password accepted: hashing a longer one would only cost CPU (PR #53 review)."""
 MAX_LENGTH = 255
 """Longest name or e-mail the database accepts (`String(255)`)."""
 
@@ -56,14 +60,15 @@ class CitizenController:
             last_name: Required.
             email: Required, a valid e-mail not used by any account, in any case; it is the
                 username.
-            password: Required, at least 8 characters with a letter and a digit.
+            password: Required, 8 to 128 characters with a letter and a digit.
             isee_band: The name of an `IseeBand`, or None when the citizen prefers not to say.
 
         Returns:
             `{"citizen_id"}`.
 
         Raises:
-            InvalidDataError: Missing or invalid fields, listed in `fields`.
+            InvalidDataError: Missing or invalid fields, listed in `fields`; when only the
+                password is invalid, the message says the password rule.
             ConflictError: The e-mail is already registered (`fields == ["email"]`).
             DataPersistenceError: The database refused the writes.
         """
@@ -82,6 +87,8 @@ class CitizenController:
             band = _isee_band(isee_band)
         except InvalidDataError:
             invalid.append("isee_band")
+        if invalid == ["password"]:
+            raise InvalidDataError(PASSWORD_MESSAGE, fields=invalid)
         if invalid:
             raise InvalidDataError(fields=invalid)
 
@@ -135,10 +142,10 @@ def _clean(value: str | None) -> str | None:
 
 
 def _is_strong(password: str | None) -> bool:
-    """Tell whether the password has at least 8 characters, a letter and a digit."""
+    """Tell whether the password has 8 to 128 characters, a letter and a digit."""
     return (
         isinstance(password, str)
-        and len(password) >= PASSWORD_MIN_LENGTH
+        and PASSWORD_MIN_LENGTH <= len(password) <= PASSWORD_MAX_LENGTH
         and _LETTER.search(password) is not None
         and _DIGIT.search(password) is not None
     )

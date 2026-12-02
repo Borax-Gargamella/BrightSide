@@ -9,7 +9,11 @@ from dao.citizen_dao_interface import CitizenDAOInterface
 from errors import ConflictError, DataPersistenceError, InvalidDataError, UnauthorizedError
 from models.citizen import IseeBand
 from models.credentials import Role
-from services.citizen.citizen_controller import DUPLICATE_EMAIL_MESSAGE, CitizenController
+from services.citizen.citizen_controller import (
+    DUPLICATE_EMAIL_MESSAGE,
+    PASSWORD_MESSAGE,
+    CitizenController,
+)
 from services.user.user_controller import UserController
 
 CREDENTIALS = SimpleNamespace(username="mario.rossi@example.com")
@@ -109,12 +113,15 @@ def test_rf_gci_12_too_long_name_or_email_is_refused(controller):
     assert error.value.fields == ["last_name", "email"]
 
 
-@pytest.mark.parametrize("password", ["Sole202", "SoleSoleSole", "20262026", 12345678])
+@pytest.mark.parametrize(
+    "password", ["Sole202", "SoleSoleSole", "20262026", 12345678, "Sole2026" * 16 + "x"]
+)
 def test_rf_gci_12_weak_password_is_refused(controller, password):
     with pytest.raises(InvalidDataError) as error:
         register(controller, password=password)
 
     assert error.value.fields == ["password"]
+    assert error.value.message == PASSWORD_MESSAGE
 
 
 @pytest.mark.parametrize("band", ["RICH", "low", "", 1])
@@ -189,3 +196,7 @@ def test_rf_gci_3_isee_band_of_a_missing_citizen_gives_401(controller, dao):
 
     with pytest.raises(UnauthorizedError):
         controller.update_isee_band(999, "LOW")
+
+
+def test_rf_gci_12_password_of_128_characters_is_accepted(controller):
+    assert register(controller, password="Sole2026" * 16) == {"citizen_id": 42}

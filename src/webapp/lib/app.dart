@@ -4,6 +4,7 @@ library;
 import 'package:brightside_core/brightside_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'municipality/municipality_gui.dart';
 import 'routes.dart';
 
 /// Address of the REST API. Change it with
@@ -17,15 +18,25 @@ const String apiBaseUrl = String.fromEnvironment(
 /// The BrightSide web app for municipalities, installers, regions and admins.
 class WebApp extends StatelessWidget {
   /// Creates the web app for [session]; [userGui] logs in and out through
-  /// the API at [apiBaseUrl] when not given.
-  WebApp({required this.session, UserGUI? userGui, super.key})
-    : userGui = userGui ?? UserGUI(ApiClient(baseUrl: apiBaseUrl), session);
+  /// the API at [apiBaseUrl] when not given, and [municipalityGui] uses the
+  /// same client, with the token of the session.
+  WebApp({
+    required this.session,
+    UserGUI? userGui,
+    MunicipalityGUI? municipalityGui,
+    super.key,
+  }) : userGui = userGui ?? UserGUI(ApiClient(baseUrl: apiBaseUrl), session) {
+    this.municipalityGui = municipalityGui ?? MunicipalityGUI(this.userGui.api);
+  }
 
   /// Session of the logged-in user.
   final Session session;
 
   /// Login and logout of the user (RF_GU_1, RF_GU_4).
   final UserGUI userGui;
+
+  /// Calls of the Municipality Management subsystem (UC_GCO_1).
+  late final MunicipalityGUI municipalityGui;
 
   @override
   Widget build(BuildContext context) {
@@ -37,14 +48,24 @@ class WebApp extends StatelessWidget {
       theme: buildBrightSideTheme(),
       darkTheme: buildBrightSideDarkTheme(),
       themeMode: ThemeMode.system,
+      // Italian texts of the Material widgets, such as the date picker
+      // (RNF_US_3); the delegates come with material_ui.
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      supportedLocales: const [Locale('it', 'IT')],
+      locale: const Locale('it', 'IT'),
       initialRoute: session.isLoggedIn ? first?.path ?? '/' : Routes.loginPath,
       // One initial route only: the default would also push '/' and
       // '/municipality' before '/municipality/dashboard'.
       onGenerateInitialRoutes: (name) => [
-        Routes.onGenerateRoute(RouteSettings(name: name), session, userGui),
+        Routes.onGenerateRoute(
+          RouteSettings(name: name),
+          session,
+          userGui,
+          municipalityGui,
+        ),
       ],
       onGenerateRoute: (settings) =>
-          Routes.onGenerateRoute(settings, session, userGui),
+          Routes.onGenerateRoute(settings, session, userGui, municipalityGui),
     );
   }
 }

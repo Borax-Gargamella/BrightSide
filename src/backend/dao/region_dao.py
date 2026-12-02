@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session, scoped_session
 
 from dao.region_dao_interface import RegionDAOInterface
 from extensions import db
+from models.municipality import Municipality
 
 
 class RegionDAO(RegionDAOInterface):
@@ -22,3 +23,7 @@ class RegionDAO(RegionDAOInterface):
             session: The session to use; the Flask-SQLAlchemy `db.session` when None.
         """
         self.session = session if session is not None else db.session
+
+    def get_authenticated_municipality(self, municipality_id: int) -> Municipality | None:
+        """Return the municipality with this id, or None."""
+        return self.session.get(Municipality, municipality_id)

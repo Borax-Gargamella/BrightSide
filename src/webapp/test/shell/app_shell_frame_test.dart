@@ -2,9 +2,12 @@ import 'package:brightside_core/brightside_core.dart';
 import 'package:brightside_webapp/app.dart';
 import 'package:brightside_webapp/routes.dart';
 import 'package:brightside_webapp/shell/app_shell.dart';
+import 'package:brightside_webapp/municipality/municipality_dashboard_view.dart';
 import 'package:brightside_webapp/shell/empty_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../municipality/fake_municipality_gui.dart';
 
 const roles = ['MUNICIPALITY', 'REGION', 'INSTALLER', 'ADMIN'];
 
@@ -22,6 +25,7 @@ Future<void> pumpShell(
   await tester.pumpWidget(
     WebApp(
       session: Session(token: 't', role: role),
+      municipalityGui: FakeMunicipalityGui(),
     ),
   );
   await tester.pumpAndSettle();
@@ -79,7 +83,7 @@ void main() {
     expect(active.selectedTileColor, const Color(0xFFF4AF25)); // --accent
     expect(active.selectedColor, const Color(0xFF17171A)); // --text-on-accent
 
-    final ListTile other = menuItem(tester, Routes.newCampaign);
+    final ListTile other = menuItem(tester, Routes.enrollmentMonitoring);
     expect(other.selected, isFalse);
     expect(other.textColor, const Color(0xFFF4AF25));
     final RoundedRectangleBorder shape = other.shape! as RoundedRectangleBorder;
@@ -87,7 +91,9 @@ void main() {
     expect(shape.side.width, 2);
   });
 
-  testWidgets('RF_GU_1 every page of every role shows only "In arrivo"', (
+  // Issue #14: the municipality dashboard has its view (UC_GCO_1); every other
+  // page still shows "In arrivo". Every page is still opened and checked.
+  testWidgets('RF_GU_1 every page shows its view or only "In arrivo"', (
     tester,
   ) async {
     for (final String role in roles) {
@@ -95,6 +101,13 @@ void main() {
       for (final AppRoute route in Routes.forRole(role)) {
         await tester.tap(find.byKey(ValueKey<String>('menu-${route.path}')));
         await tester.pumpAndSettle();
+
+        if (route == Routes.municipalityDashboard) {
+          expect(find.byType(MunicipalityDashboardView), findsOneWidget);
+          expect(find.byType(EmptyPage), findsNothing);
+          expect(inAppBar(find.text(route.title)), findsOneWidget);
+          continue;
+        }
 
         expect(find.byType(EmptyPage), findsOneWidget, reason: route.path);
         expect(find.text(EmptyPage.message), findsOneWidget);

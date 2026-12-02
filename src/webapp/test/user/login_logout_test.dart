@@ -4,6 +4,8 @@ import 'package:brightside_webapp/shell/app_shell.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../municipality/fake_municipality_gui.dart';
+
 /// [UserGUI] without a backend: [login] returns [role] and fills the session,
 /// [logout] clears it.
 class FakeUserGui extends UserGUI {
@@ -37,7 +39,13 @@ Future<FakeUserGui> pumpWebApp(WidgetTester tester, Session session) async {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final FakeUserGui gui = FakeUserGui(session);
-  await tester.pumpWidget(WebApp(session: session, userGui: gui));
+  await tester.pumpWidget(
+    WebApp(
+      session: session,
+      userGui: gui,
+      municipalityGui: FakeMunicipalityGui(),
+    ),
+  );
   await tester.pumpAndSettle();
   return gui;
 }
@@ -75,7 +83,7 @@ void main() {
     await logIn(tester);
 
     expect(find.byType(AppShell), findsOneWidget);
-    expect(find.text('Dashboard'), findsNWidgets(2));
+    expect(find.text('Gestione Campagne'), findsNWidgets(2));
     final NavigatorState navigator = tester.state(find.byType(Navigator));
     expect(navigator.canPop(), isFalse);
   });

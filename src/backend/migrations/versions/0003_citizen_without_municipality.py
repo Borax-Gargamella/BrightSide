@@ -21,7 +21,13 @@ def upgrade():
 
 
 def downgrade():
-    """Add `citizen.municipality_id` back, nullable: the old values are lost."""
+    """Add `citizen.municipality_id` back, nullable: the old values are lost.
+
+    Revision 0001 created the column NOT NULL. The downgrade cannot restore that: the
+    citizens registered after issue #13 have no municipality to put back, so after a
+    downgrade to 0002 the column stays nullable and is empty for every citizen (PR #53
+    review, documented in issue #14).
+    """
     with op.batch_alter_table("citizen") as batch:
         batch.add_column(sa.Column("municipality_id", sa.Integer(), nullable=True))
         batch.create_foreign_key(
