@@ -201,7 +201,7 @@ class EnrollmentStatistics {
   /// Number of enrollments for each package name.
   final Map<String, int> byPackage;
 
-  /// Share of the enrollments with a low ISEE band, from 0 to 1.
+  /// Share of the ACTIVE enrollments whose citizen is in IseeBand.LOW, from 0 to 1 (#42).
   final double lowIseeShare;
 
   /// Number of active enrollments.

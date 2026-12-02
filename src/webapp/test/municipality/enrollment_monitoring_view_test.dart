@@ -162,8 +162,8 @@ void main() {
     final FakeMunicipalityGui gui =
         FakeMunicipalityGui(enrollments: enrollments, statistics: statistics)
           ..mapError = const ApiException(
-            'MAP_ERROR',
-            'Impossibile caricare la mappa delle adesioni',
+            'EXTERNAL_SERVICE_ERROR',
+            'Impossibile connettersi al Servizio Mappe, riprovare più tardi',
           );
     await pumpMonitoring(tester, gui);
 
@@ -177,7 +177,9 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(EnrollmentMonitoringView.mapAreaKey),
-        matching: find.text('Impossibile caricare la mappa delle adesioni'),
+        matching: find.text(
+          'Impossibile connettersi al Servizio Mappe, riprovare più tardi',
+        ),
       ),
       findsOneWidget,
     );

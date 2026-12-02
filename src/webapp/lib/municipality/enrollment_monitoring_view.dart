@@ -59,8 +59,9 @@ class EnrollmentMonitoringView extends StatefulWidget {
   static const String byPackageTitle = 'Per pacchetto';
 
   /// Text under the map when [n] enrollments have no position.
-  static String withoutLocationText(int n) =>
-      '$n adesioni senza posizione sulla mappa';
+  static String withoutLocationText(int n) => n == 1
+      ? '1 adesione senza posizione sulla mappa'
+      : '$n adesioni senza posizione sulla mappa';
 
   /// Headers of the list.
   static const List<String> headers = <String>[
