@@ -205,8 +205,12 @@ class CampaignLotViewService:
 
 
 def _key(text: str) -> str:
-    """Return the text as names are compared: lower case, no accents, straight apostrophes."""
-    text = text.replace("\u2019", "'").replace("`", "'").casefold()
+    """Return the text as names are compared.
+
+    Lower case, no accents, straight apostrophes and single spaces, none around it: the same
+    for the filter typed and for the name saved in the database (issue #45 review).
+    """
+    text = " ".join(text.replace("\u2019", "'").replace("`", "'").casefold().split())
     decomposed = unicodedata.normalize("NFKD", text)
     return "".join(char for char in decomposed if not unicodedata.combining(char))
 

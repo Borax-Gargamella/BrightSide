@@ -634,6 +634,9 @@ def test_rf_gi_1_the_list_leaves_out_other_regions_like_the_lots(seeded, service
         ("Pomigliano d'Arco", "pomigliano d’arco"),
         ("Santa Maria la Carita", "Santa Maria la Carità"),
         ("SANTA MARIA LA CARITÀ", "santa maria la carita"),
+        # Repeated spaces in the saved name (PR #63 review).
+        ("Santa  Maria   la Carità ", "Santa Maria la Carità"),
+        ("Pomigliano\td'Arco", "Pomigliano d'Arco"),
     ],
 )
 def test_rf_gi_1_a_name_saved_with_other_accents_or_apostrophes_is_found(
