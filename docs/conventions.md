@@ -196,7 +196,7 @@ Enum members are in English. The label the user sees is in Italian.
 | `EnrollmentStatus` | `ACTIVE` "Attiva", `WITHDRAWN` "Ritirata" (proposed in issue #5); TODO (team members): confirm |
 | `QuestionCategory` | `IN_SCOPE`, `OUT_OF_SCOPE`, `PERSONAL_ESTIMATE` (entity `Question`) |
 
-> TODO (team members), RAD inconsistencies: `Offer` has a single `price_per_kwp`, while UC_GI_2 asks for one price per package. Issue #5 added `Credentials.role` and `active`; the admin is a `Credentials` row with role `ADMIN` and no profile. Update the RAD.
+> TODO (team members), RAD inconsistencies: `Offer` has a single `price_per_kwp`, while UC_GI_2 asks for one price per package; issue #47 uses the single price (`docs/spec/test/cp_UC_GI_2.md`), so the RAD needs aligning. Issue #5 added `Credentials.role` and `active`; the admin is a `Credentials` row with role `ADMIN` and no profile. Update the RAD.
 
 ### 2.3 Control objects → classes in `services/` (RAD 3.4.3.3)
 
@@ -216,7 +216,7 @@ Enum members are in English. The label the user sees is in Italian.
 | `AdminController` | `services/admin/admin_controller.py` | facade of Admin Management (1.1), RF_GA_1: `create_region(name, email) -> {"region_id", "username", "password", "message"}` (texts without the spaces around them, the e-mail in lower case as the username; name and e-mail required, of at most 255 characters, the e-mail `text@domain.extension`; every invalid field reported together; an e-mail already used by a region or by any account is a `ConflictError`; the password is generated, returned once in clear text and never stored or logged), `list_regions() -> [{"id", "name", "email"}]`, `default()` (issue #36, not in the RAD) |
 | `CampaignLotViewService` | `services/installer/campaign_lot_view_service.py` | UC_GI_1 |
 | `OfferSubmissionService` | `services/installer/offer_submission_service.py` | UC_GI_2 |
-| `OfferValidator` | `services/installer/offer_validator.py` | UC_GI_2 |
+| `OfferValidator` | `services/installer/offer_validator.py` | UC_GI_2: `validate_offer(offer_data, lot, now)`, step 4: `price_per_kwp` a number > 0, `warranty_years` and `installation_days` whole numbers > 0 (`InvalidDataError` with every wrong field), then the offer deadline, accepted until the end of `offers_closing_date` (`ConflictError`) (issue #47) |
 | `AssistantSupportService` | `services/assistant/assistant_support_service.py` | UC_AI_1 |
 | `AuthenticationService` | `services/user/authentication_service.py` | RF_GU_1, RF_GU_4: `login(username, password)`, `logout(token)`, `verify_token(token)`, `describe_user(user)` (issue #12, not in the RAD) |
 | `QuestionValidator` | `services/assistant/question_validator.py` | UC_AI_1 |
@@ -527,8 +527,8 @@ Text in quotes is the exact wording in the RAD. "TODO wording" means the RAD des
 | UC_AI_1 · 4.c1 | No relevant content | TODO | TODO wording (with office contacts) |
 | UC_AI_1 · 4.d1 | LLM unavailable or no answer after 10 s | TODO | TODO wording (followed by the static FAQ) |
 | UC_GI_2 · 2.a1 | Offer already submitted | TODO | "Hai già presentato un'offerta per questo lotto. Puoi modificarla o ritirarla fino alla chiusura" |
-| UC_GI_2 · 4.a2 | Fields empty, not numeric, or ≤ 0 | TODO | TODO wording |
-| UC_GI_2 · 2.b1, 4.b1 | Offer deadline passed | TODO | "Il termine per la presentazione delle offerte è scaduto" |
+| UC_GI_2 · 4.a2 | Fields empty, not numeric, or ≤ 0 | 400 (`InvalidDataError`, issue #47) | TODO wording |
+| UC_GI_2 · 2.b1, 4.b1 | Offer deadline passed | 409 (`ConflictError`, issue #47) | "Il termine per la presentazione delle offerte è scaduto" |
 | UC_GI_2 · 7.a1 | Save error | TODO | "Impossibile salvare l'offerta, riprovare più tardi" |
 
 Success messages: "Campagna creata con successo" (UC_GCO_1), "Scheda energetica salvata con successo" (UC_GCI_15), "Azienda registrata con successo" (UC_GR_4), "Regione registrata con successo" (RF_GA_1, issue #36), "Offerta presentata con successo" (UC_GI_2), "Adesione registrata con successo" (RF_GCI_5, issue #39), "Dati dell'immobile salvati con successo" and "Dati dell'immobile aggiornati con successo" (SC_GCI_1).
