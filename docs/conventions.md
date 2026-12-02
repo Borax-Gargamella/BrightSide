@@ -70,6 +70,8 @@ Exception approved by the PMs (issue #12): `UserDAO.find_profile_id(credentials_
 
 Decided (issue #13): `UserController` (`services/user/user_controller.py`) is the class through which the other subsystems create `Credentials` (SDD 3.2.2): `create_credentials(username, role, password=None) -> tuple[Credentials, str]` (generates the password when None; saves them with `UserDAO.save_credentials(username, password_hash, role)`), `new_credentials(username, role, password=None) -> tuple[Credentials, str]` (same, but unsaved, for a caller that saves them with its profile) and `username_exists(username)`. `CitizenController` (`services/citizen/citizen_controller.py`) is the facade of the citizen subsystem: `register(first_name, last_name, email, password, isee_band) -> {"citizen_id"}` and `update_isee_band(citizen_id, isee_band) -> {"isee_band"}`, on `CitizenDAO.email_exists(email)`, `create_citizen(citizen_data, credentials)` and `update_isee_band(citizen_id, isee_band)`. Registration saves the e-mail in lower case and the credentials together with the citizen in one transaction, so no credentials are left without a citizen; a duplicate refused by the database (two requests at once) is a `409` like any other duplicate e-mail.
 
+Decided (issue #35): `RegionController` (`services/region/region_controller.py`) is the facade of the region subsystem: `default()`, `get_authenticated_municipality(municipality_id)`, `register_installer(installer_data, region_id)` (delegated to `InstallerRegistrationService`) and `list_installers(region_id)`. It gets the `UserController` of 1.1 in its constructor (one on the database of the request when None), because the credentials belong to the user subsystem. `RegionDAO` adds `vat_number_exists(vat_number)`, `save_installer(installer)` and `list_installers(region_id)`. `save_installer` saves the installer and its new credentials (built with `UserController.new_credentials`) in one transaction, as the citizen registration does, so no credentials are left without an installer and `UserController` needs no `delete_credentials`. A database that cannot be reached, or that drops the connection (SQLAlchemy `OperationalError` or `InterfaceError`), is a `DatabaseConnectionError` (503) in the methods of `RegionDAO` (UC_GR_4, flow 4.c1); any other refused write stays a `DataPersistenceError` (500) of `transaction()`.
+
 ### 1.2 External service connectors (`external/`)
 
 | Service | Connector | Notes |
@@ -135,7 +137,7 @@ Every entity has the primary key `id`. Foreign keys are named `<entity>_id` (`ca
 | Entity | Attributes (type) |
 |---|---|
 | `Credentials` | `username` (str, unique), `password_hash` (str, salted hash only), `role` (Role), `active` (bool, default true) |
-| `Installer` | `company_name`, `vat_number` (unique), `certified_email`, `contact_person`, `operating_area` (str) |
+| `Installer` | `company_name`, `vat_number` (unique, 11 digits), `certified_email`, `contact_person`, `operating_area` (str). `operating_area` is the name of the whole region, «Campania», or of one of its provinces: «Avellino», «Benevento», «Caserta», «Napoli», «Salerno» (issue #35; the forms show «Campania - Tutte le province» and «Provincia di …»). `certified_email` is saved in lower case and is the username of the installer's credentials (issue #35) |
 | `Region` | `name`, `email` (str) |
 | `Municipality` | `name`, `province`, `email` (str) |
 | `Citizen` | `first_name`, `last_name`, `email` (str, unique); `isee_band` (IseeBand, optional). No municipality since issue #13 (migration `0003`): a citizen can own properties in several municipalities (PMs). The municipalities of a citizen are those of their properties (PMs, 02/12/2026) |
@@ -197,9 +199,9 @@ Enum members are in English. The label the user sees is in Italian.
 | `CampaignValidator` | `services/municipality/campaign_validator.py` | UC_GCO_1: `validate_campaign_data(campaign_data)`. Every field is checked first and the invalid ones are reported together; the dates are compared only when every field is valid (issue #14) |
 | `CampaignStatusManager` | `services/municipality/campaign_status_manager.py` | SCD_GCO_1: `update_statuses()`, the time transitions of `Campaign` (issue #14, not in the RAD) |
 | `MunicipalityController` | `services/municipality/municipality_controller.py` | facade of Municipality Management (1.1): `get_available_packages()`, `create_campaign(campaign_data, municipality_id)` (same order as `CampaignCreationService`), `list_campaigns(municipality_id)` (issue #14, not in the RAD) |
-| `RegionController` | `services/region/region_controller.py` | facade of Region Management (1.1): `get_authenticated_municipality(municipality_id)` (issue #14, not in the RAD) |
-| `InstallerRegistrationService` | `services/region/installer_registration_service.py` | UC_GR_4 |
-| `InstallerDataValidator` | `services/region/installer_data_validator.py` | UC_GR_4: required fields, PEC format, duplicate VAT number |
+| `RegionController` | `services/region/region_controller.py` | facade of Region Management (1.1): `get_authenticated_municipality(municipality_id)` (issue #14, not in the RAD); `register_installer(installer_data, region_id)`, `list_installers(region_id)`, `default()` (issue #35) |
+| `InstallerRegistrationService` | `services/region/installer_registration_service.py` | UC_GR_4: `register_installer(installer_data, region_id) -> {"installer_id", "username", "password", "message"}`. Texts without the spaces around them, the PEC in lower case; a PEC already used as a username is a `ConflictError`; the password is generated, returned once in clear text and never stored or logged (issue #35) |
+| `InstallerDataValidator` | `services/region/installer_data_validator.py` | UC_GR_4: `validate_installer_data(installer_data)` (every field required; company name, PEC and contact person of at most 255 characters; VAT number of 11 digits; PEC `text@domain.extension`; operating area among those of 2.2; every invalid field reported together) and `check_vat_number(vat_number)` (duplicate VAT number) (issue #35) |
 | `CampaignLotViewService` | `services/installer/campaign_lot_view_service.py` | UC_GI_1 |
 | `OfferSubmissionService` | `services/installer/offer_submission_service.py` | UC_GI_2 |
 | `OfferValidator` | `services/installer/offer_validator.py` | UC_GI_2 |
@@ -228,9 +230,9 @@ Suffixes: a `Service` coordinates a use case; a `Validator`, `Classifier`, `Retr
 | `MunicipalityDashboardView` | webapp · municipality | UC_GCO_1 |
 | `CampaignCreationFormView` | webapp · municipality | UC_GCO_1 |
 | `EnrollmentMonitoringView` | webapp · municipality; "Monitoraggio Adesioni", opened from a campaign of MunicipalityDashboardView: counters, list and map of the enrollments; from the menu, without a campaign, "Seleziona una campagna da Gestione Campagne" | none (RF_GCO_4, SC_GCO_4, issue #44, not in the RAD) |
-| `InstallerManagementView` | webapp · region | UC_GR_4 |
-| `InstallerRegistrationFormView` | webapp · region | UC_GR_4 |
-| `RegistrationOutcomeView` | webapp · region | UC_GR_4 |
+| `InstallerManagementView` | webapp · region; "Gestione Installatori": "ALBO INSTALLATORI ABILITATI", the table of the installers of the region (as cards below 640 px) and "+ Registra installatore" (issue #35) | UC_GR_4 |
+| `InstallerRegistrationFormView` | webapp · region; "Modulo registrazione nuovo installatore": Nome Azienda, Partita IVA (11 cifre), PEC Aziendale, Referente Aziendale, Area Operativa (list of 2.2), "Genera Credenziali" and "Annulla"; after the registration it shows `RegistrationOutcomeView` (issue #35) | UC_GR_4 |
+| `RegistrationOutcomeView` | webapp · region; `RegistrationOutcomeView({title, message, username, password, note, onBack})`: the message, username and password each with "Copia", the note on how to send them and "Torna all'elenco". The password is shown only here. `title` and `note` change for the other accounts that the region or the admin registers (issue #35) | UC_GR_4 |
 | `InstallerCampaignsView` | webapp · installer | UC_GI_1 |
 | `LotDetailsView` | webapp · installer | UC_GI_1 |
 | `OfferSubmissionFormView` | webapp · installer | UC_GI_2 |
@@ -283,9 +285,20 @@ Services and DAOs are Python (snake_case); views are Dart (lowerCamelCase).
 | `StaticFaqView` | `showFaqs(faqs)` |
 | assistant DAO | `add_to_conversation(conversation, item)`, `get_office_contacts()`, `search_contents(question, screen, field)`, `list_static_faqs()` |
 
+**UC_GR_4, Generate Installer Credentials** (no sequence diagram; names of issue #35)
+
+| Owner | Method |
+|---|---|
+| `InstallerManagementView` | `selectRegisterInstaller()` |
+| `InstallerRegistrationFormView` | `enterDataAndGenerateCredentials()`, `highlightFieldsAndShowError(error)`, `showCredentials(registered)`, `selectCancel()` |
+| `InstallerRegistrationService` | `register_installer(installer_data, region_id)`; `region_id` is the `user_id` of the token |
+| `InstallerDataValidator` | `validate_installer_data(installer_data)`, `check_vat_number(vat_number)`. `installer_data` keys: `company_name`, `vat_number`, `certified_email`, `contact_person`, `operating_area` |
+| `RegionGUI` (web app) | `registerInstaller(data)`, `listInstallers()` |
+| region DAO | `vat_number_exists(vat_number)`, `save_installer(installer)`, `list_installers(region_id)` |
+
 Error outcomes in the sequence diagrams become Python exceptions: `InconsistentDatesError`, `InvalidDataError`, `DatabaseConnectionError`, `DataPersistenceError`, `UngroundedAnswerError`. Failures of third-party services become `ExternalServiceError` (1.2).
 
-> TODO (team members): method names for UC_GI_1, UC_GR_4 and UC_GI_2. These use cases have no sequence diagram.
+> TODO (team members): method names for UC_GI_1 and UC_GI_2. These use cases have no sequence diagram.
 
 ---
 
@@ -311,6 +324,8 @@ Fixed (issue #12): every path starts with `/api/<subsystem>`, with the code name
 | `PUT /api/citizen/profile/isee-band` | `{"iseeBand"}`, citizen token | 200 `{"iseeBand"}`; 400 on `iseeBand` for a value outside `IseeBand` (issue #13) |
 | `GET /api/municipality/packages` | municipality token | 200 `[{"id", "name", "description"}]`, ordered by id (issue #14) |
 | `POST /api/municipality/campaigns` | `{"name", "openingDate", "closingDate", "minEnrollments", "packageIds"}`, municipality token; dates `YYYY-MM-DD`, `packageIds` the ids of `GET /packages`. Other keys are ignored: the municipality is the one of the token | 201 `{"campaignId", "status", "message": "Campagna creata con successo"}`. 400 `INVALID_DATA` or `INCONSISTENT_DATES` with `fields`, 500 `DATA_PERSISTENCE_ERROR` (4.2, issue #14) |
+| `POST /api/region/installers` | `{"companyName", "vatNumber", "certifiedEmail", "contactPerson", "operatingArea"}`, region token; `operatingArea` one of the names of 2.2. Other keys are ignored: the region is the one of the token | 201 `{"installerId", "username", "password", "message": "Azienda registrata con successo"}`; `username` is the PEC in lower case and `password` the generated one, in clear text only in this response. 400 `INVALID_DATA` with `fields` (also for a VAT number already registered, test plan TC_GR_4_5), 409 `CONFLICT` on `certifiedEmail` for a PEC already used as a username, 503 `DATABASE_CONNECTION_ERROR` (4.2, issue #35) |
+| `GET /api/region/installers` | region token | 200 `[{"id", "companyName", "vatNumber", "certifiedEmail", "contactPerson", "operatingArea"}]`, the installers of the region by company name; no credentials (issue #35) |
 | `GET /api/municipality/campaigns` | municipality token | 200 `[{"id", "name", "openingDate", "closingDate", "minEnrollments", "status", "packages"}]`, latest opening date first; `packages` holds the names of the admitted packages. The statuses are brought up to date first (2.2, issue #14); if that update fails, it is logged and the list is still returned |
 
 `role` is the name of the `Role` enum (2.2). `userId` is the id of the user's `Citizen`, `Municipality`, `Installer` or `Region`, and null for the admin, who has no profile.
@@ -364,7 +379,7 @@ Services raise a subclass of `BrightSideError` (`errors.py`), which has `status`
 | `InconsistentDatesError` | 400 | `INCONSISTENT_DATES` | "Le date inserite non sono coerenti" |
 | `UnauthorizedError` | 401 | `UNAUTHORIZED` | "Autenticazione richiesta". Login with an unknown username or a wrong password: "Credenziali non valide", the same for both (issue #12) |
 | `ForbiddenError` | 403 | `FORBIDDEN` | "Operazione non consentita". Login of a disabled account: "Account disabilitato" (issue #12) |
-| `ConflictError` | 409 | `CONFLICT` | "Dati già presenti nel sistema". Registration with an e-mail already used: "Indirizzo e-mail già registrato" (issue #13) |
+| `ConflictError` | 409 | `CONFLICT` | "Dati già presenti nel sistema". Registration with an e-mail already used: "Indirizzo e-mail già registrato" (issue #13). Installer whose PEC is already a username: "PEC aziendale già registrata nel sistema" (issue #35) |
 | `DataPersistenceError` | 500 | `DATA_PERSISTENCE_ERROR` | "Errore di sistema, riprovare più tardi" |
 | `UngroundedAnswerError` | 502 | `UNGROUNDED_ANSWER` | "Informazione non disponibile, contattare gli uffici competenti" |
 | `DatabaseConnectionError` | 503 | `DATABASE_CONNECTION_ERROR` | "Impossibile connettersi al database, riprovare più tardi" |
@@ -381,7 +396,7 @@ On the clients, `ApiClient` (5.1) turns every error body into `ApiException(code
 | No response from the server (no connection, or no answer within 30 s, `RNF_PE_1`) | `NETWORK_ERROR` | "Impossibile contattare il server, riprovare più tardi" |
 | Error response without a valid error body | `INTERNAL_ERROR` | "Errore di sistema, riprovare più tardi" |
 
-> TODO (team members): confirm the default messages of `InvalidDataError`, `InconsistentDatesError`, `UngroundedAnswerError` and `ExternalServiceError` (the RAD gives no wording), and the PVGIS message for coordinates outside its coverage (`InvalidDataError` on `latitude` and `longitude`, issue #19: "Posizione non coperta dal servizio di calcolo, controllare l'indirizzo dell'immobile") and for unknown roof values ("Orientamento del tetto non valido", "Tipologia del tetto non valida"), the map service message for an address with no match (issue #11: "Indirizzo non trovato"), and the exception still needed for 404, and whether the duplicate VAT number and the offer already submitted use `ConflictError` (409, issue #13).
+> TODO (team members): confirm the default messages of `InvalidDataError`, `InconsistentDatesError`, `UngroundedAnswerError` and `ExternalServiceError` (the RAD gives no wording), and the PVGIS message for coordinates outside its coverage (`InvalidDataError` on `latitude` and `longitude`, issue #19: "Posizione non coperta dal servizio di calcolo, controllare l'indirizzo dell'immobile") and for unknown roof values ("Orientamento del tetto non valido", "Tipologia del tetto non valida"), the map service message for an address with no match (issue #11: "Indirizzo non trovato"), and the exception still needed for 404, and whether the offer already submitted uses `ConflictError` (409, issue #13). The duplicate VAT number of UC_GR_4 is an `InvalidDataError` (400), as in the test plan (TC_GR_4_5, issue #35).
 
 ### 4.2 HTTP codes and messages from the use cases (RAD 3.4.2)
 
@@ -401,9 +416,11 @@ Text in quotes is the exact wording in the RAD. "TODO wording" means the RAD des
 | UC_GCO_1 · 4.b2 | More than one field missing or invalid | 400 (`InvalidDataError`) | "Compilare tutti i campi obbligatori, inserire una soglia > 0 e selezionare almeno un pacchetto." (web UI spec, page 5) |
 | UC_GCO_1 · 4.b2 | Only one field missing or invalid (issue #14) | 400 (`InvalidDataError`) | `name`: "Inserire il nome della campagna", or "Il nome della campagna può avere al massimo 255 caratteri" (TC_GCO_1_13); `openingDate`: "Inserire una data di apertura valida"; `closingDate`: "Inserire una data di chiusura valida"; `minEnrollments`: "Inserire la soglia minima di adesioni come numero intero", or "La soglia minima di adesioni deve essere maggiore di zero", or "La soglia minima di adesioni può essere al massimo 2147483647" (largest PostgreSQL `INTEGER`); `packageIds`: "Selezionare almeno un pacchetto ammesso", or "Pacchetto non valido, selezionare tra i pacchetti disponibili" (TC_GCO_1_9, also for repeated or non-integer ids) |
 | UC_GCO_1 · 5.a2 | Database error | 500 (`DataPersistenceError`) | "Impossibile salvare la campagna a causa di un errore di sistema. Riprovare più tardi" (use case and test plan, chosen in issue #14 over the sequence diagram and the web UI spec, page 6, "…errore di connessione al database…") |
-| UC_GR_4 · 4.a2 | VAT number already registered | TODO | "Attenzione: Partita IVA già registrata nel sistema" |
-| UC_GR_4 · 4.b2 | Missing fields or invalid format (PEC without "@") | TODO | TODO wording |
-| UC_GR_4 · 4.c1 | Database error | TODO | "Impossibile connettersi al database, riprovare più tardi" |
+| UC_GR_4 · 4.a2 | VAT number already registered | 400 (`InvalidDataError` on `vatNumber`, test plan TC_GR_4_5) | "Attenzione: Partita IVA già registrata nel sistema" |
+| UC_GR_4 · 4.b2 | More than one field missing or invalid (issue #35) | 400 (`InvalidDataError`) | "Compilare tutti i campi obbligatori: Partita IVA di 11 cifre e PEC aziendale con «@» e dominio." |
+| UC_GR_4 · 4.b2 | Only one field missing or invalid (issue #35) | 400 (`InvalidDataError`) | `companyName`: "Inserire il nome dell'azienda", or "Il nome dell'azienda può avere al massimo 255 caratteri" (TC_GR_4_2); `vatNumber`: "Inserire la Partita IVA", or "La Partita IVA deve avere 11 cifre"; `certifiedEmail`: "Inserire la PEC aziendale", or "Inserire una PEC aziendale valida, con «@» e dominio", or "La PEC aziendale può avere al massimo 255 caratteri"; `contactPerson`: "Inserire il referente", or "Il referente può avere al massimo 255 caratteri"; `operatingArea`: "Selezionare l'area operativa" (also for a value outside 2.2) |
+| UC_GR_4 · 4.b2 | PEC already used as a username (issue #35, not in the RAD) | 409 (`ConflictError` on `certifiedEmail`) | "PEC aziendale già registrata nel sistema" |
+| UC_GR_4 · 4.c1 | Database error | 503 (`DatabaseConnectionError`) | "Impossibile connettersi al database, riprovare più tardi" |
 | UC_AI_1 · 4.a1 | Invalid question (empty, over 1,000 characters, offensive, or trying to change the assistant's behaviour) | TODO | TODO wording |
 | UC_AI_1 · 4.b1 | Out of scope | TODO | TODO wording (lists the topics covered) |
 | UC_AI_1 · 4.c1 | No relevant content | TODO | TODO wording (with office contacts) |
@@ -451,6 +468,8 @@ Fixed for the web app (issue #12): it has the themes of `brightside_core` and fo
 
 Fixed for the web app (issue #14): as in the app, one folder per subsystem inside `lib/` and one file per view named after the view, for example `lib/municipality/campaign_creation_form_view.dart` (`CampaignCreationFormView`). `Routes` (`lib/routes.dart`) builds the page of each route and passes it to `AppShell`; a route without a view shows `EmptyPage`. The municipality menu is "MENU COMUNE" with "Gestione Campagne" (`MunicipalityDashboardView`) and "Monitoraggio Adesioni" (`EnrollmentMonitoringView`, RF_GCO_4, issue #44); "Nuova campagna" (`CampaignCreationFormView`) is opened by "+Nuova Campagna" and keeps "Gestione Campagne" highlighted (web UI spec, pages 2 and 3). The Material texts, such as the date picker, are in Italian: `GlobalMaterialLocalizations.delegates` of `material_ui`. Known gap: the top bar shows the page name, not "Dashboard Gestione Comunale - Comune di …" and "Referente: …" of the web UI spec, because `GET /api/user/me` does not return them. Narrow windows (issue #14, `RNF_PA_2`, "una web app per tutti i dispositivi con un browser"): from 720 px the layout is the one of the web UI spec; below 720 px (`AppShell.compactWidth`) the menu leaves the card and opens from "☰" in the top bar (a `Drawer`), and the margins get smaller; the dashboard shows each campaign as a card when its page is narrower than 640 px, and the creation form puts the two dates one under the other below 560 px. The web UI spec has no phone layout: these sizes are ours. The table of the dashboard keeps the column proportions of the web UI spec and fills the width of the page; it scrolls sideways only when the page is narrower than its 952 px. "+Nuova Campagna" is a "+" icon followed by "Nuova Campagna", centred vertically. The browser tab icon (`web/favicon.png`) and the web app icons (`web/icons/`, `web/manifest.json`) use the light logo `brightside_logo.png`, instead of the Flutter ones.
 
+Fixed for the web app (issue #35): the region menu is "MENU REGIONE" (UC_GR_4 mockup) with "Gestione Comuni" and "Gestione Installatori" (`InstallerManagementView`). "Registra installatore" (`InstallerRegistrationFormView`, `Routes.newInstaller`, `/region/new-installer`) is opened by "+ Registra installatore" and keeps "Gestione Installatori" highlighted, as "Nuova campagna" does. The registration outcome stays on the same page, in place of the form; "Torna all'elenco" and "Annulla" open the list again. The pages of the region are in `lib/region/`.
+
 ### 5.3 `<Name>GUI` components
 
 Each SDD GUI component is the Flutter code of one subsystem, under the subsystem's code name: `UserGUI` → `user`, `AdminGUI` → `admin`, `CitizenGUI` → `citizen`, `MunicipalityGUI` → `municipality`, `RegionGUI` → `region`, `InstallerGUI` → `installer`, `AssistantGUI` → `assistant`. The app contains `user`, `citizen` and `assistant`; the web app contains `user`, `admin`, `municipality`, `region` and `installer` (SDD 3.3.1).
@@ -460,6 +479,8 @@ Fixed (issue #12): `UserGUI` is also a class, in `brightside_core` (5.1), becaus
 Fixed (issue #13): `CitizenGUI` is a class of the app, in `lib/citizen/citizen_gui.dart`: `register(firstName:, lastName:, email:, password:, iseeBand:)` and `updateIseeBand(band)`, on the `ApiClient` of `UserGUI`. `IseeBands` in the same file holds the labels of 2.2 and "Preferisco non indicarla". `LoginView` has an optional `onRegister`: the app opens `RegistrationView` with it; without it (web app) "Registrati" shows "In arrivo".
 
 Fixed (issue #14): `MunicipalityGUI` is a class of the web app, in `lib/municipality/municipality_gui.dart`, on the `ApiClient` of `UserGUI`: `getAvailablePackages()`, `createCampaign(data)`, `listCampaigns()`. `CampaignStatuses` in the same file holds the labels of 2.2. Each other component becomes a class when its first use case needs one.
+
+Fixed (issue #35): `RegionGUI` is a class of the web app, in `lib/region/region_gui.dart`, on the `ApiClient` of `UserGUI`: `registerInstaller(data)` (`InstallerData` → `InstallerRegistered`) and `listInstallers()` (`InstallerSummary`). `OperatingAreas` in the same file holds the values and labels of the operating areas (2.2). `WebApp` takes an optional `regionGui`, as it does `municipalityGui`.
 
 Fixed (issue #44): `MunicipalityGUI` also has `listEnrollments(campaignId)`, `getEnrollmentStatistics(campaignId)` and `getEnrollmentMap(campaignId)`, returning `CampaignEnrollment`, `EnrollmentStatistics` and `EnrollmentMap` (`EnrollmentMapPoint`). `EnrollmentStatuses` holds the labels of the enrollment statuses and `IseeBands` (same name as the app's, in `citizen_gui.dart`) those of the ISEE bands (2.2) for the web app. `MunicipalityDashboardView` has `onOpenCampaign`, which `Routes` uses to open `EnrollmentMonitoringView` with the campaign as the route argument.
 
@@ -475,6 +496,8 @@ Fixed (issue #9): the shared widgets are in `src/shared/lib/widgets/` and export
 | `ErrorMessage({required String message, VoidCallback? onRetry})` | error that replaces the content of a screen; a "Riprova" button when `onRetry` is given |
 | `showOutcome(BuildContext context, String message, {bool isError = false})` | outcome of an action in a SnackBar, with the error colours of the theme when `isError` is true |
 | `fieldErrors(ApiException exception)` → `Map<String, String>` | for each field in `ApiException.fields`, the message to show as `errorText` of its `TextFormField` |
+
+Issue #35: `InstallerRegistrationFormView` uses the keys of `fieldErrors` to give the invalid fields a red border, and shows the message once at the top of the form, under "ATTENZIONE!", like `CampaignCreationFormView` (UC_GR_4 mockup, pages 3 to 5). A database error is shown in the same place, and the values typed stay in the fields.
 
 Exception (issue #14): `CampaignCreationFormView` does not use `fieldErrors`. As in the web UI spec (pages 4 to 6), the message is shown once, in red under "ATTENZIONE!", and the fields in `fields` only get a red border; a failed save is shown at the top of the page.
 
@@ -526,7 +549,7 @@ The data are in `src/backend/seed.py` and are loaded with `flask --app app seed`
 | Municipality | `comune.cicciano@example.com` | Comune di Cicciano, NA, contact "Giuseppe" (SC_GCO_1) |
 | Municipality | `comune.ottaviano@example.com` | Comune di Ottaviano, NA (SC_GI_1) |
 | Installer | `solesud@example.com` | SoleSud S.r.l., contact "Vincenzo", VAT number `01234567890`, PEC `solesud@pec.example.com`, area "Campania" (SC_GR_4, SC_GI_1) |
-| Installer | `vesuviana@example.com` | Fotovoltaica Vesuviana S.r.l., contact "Roberto", VAT number `09876543210`, area "Napoli" (SC_GI_2) |
+| Installer | `vesuviana@example.com` | Fotovoltaica Vesuviana S.r.l., contact "Roberto", VAT number `07345120631` (the precondition of the test plan, TC_GR_4_5; issue #35), area "Napoli" (SC_GI_2) |
 | Citizen | `giulia@example.com` | Giulia Esposito, Cicciano, ISEE band `LOWER_MIDDLE` (SC_GCI_15) |
 
 **Other data.**
