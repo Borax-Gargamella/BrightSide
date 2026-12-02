@@ -14,11 +14,14 @@ class MunicipalityDashboardView extends StatefulWidget {
   /// When [confirmation] is given, it is shown once the page opens: the
   /// message of a campaign just created (SD_GCO_1, step 5.7).
   /// [onSessionExpired] gets the message of a 401 and opens the login page.
+  /// [onOpenCampaign], when given, opens the monitoring of the campaign whose
+  /// name (table) or card is tapped (RF_GCO_4).
   const MunicipalityDashboardView({
     required this.gui,
     required this.onNewCampaign,
     required this.onSessionExpired,
     this.confirmation,
+    this.onOpenCampaign,
     super.key,
   });
 
@@ -35,6 +38,10 @@ class MunicipalityDashboardView extends StatefulWidget {
   /// Message to show when the page opens, e.g. "Campagna creata con
   /// successo".
   final String? confirmation;
+
+  /// Opens `EnrollmentMonitoringView` for a campaign; the campaigns are not
+  /// tappable when null.
+  final ValueChanged<CampaignSummary>? onOpenCampaign;
 
   /// Title of the content (web UI spec, page 2).
   static const String title = 'CAMPAGNE DI ACQUISTO DI GRUPPO';
@@ -204,8 +211,14 @@ class MunicipalityDashboardViewState extends State<MunicipalityDashboardView> {
                 );
               }
               return narrow
-                  ? _CampaignCards(campaigns: campaigns)
-                  : _CampaignTable(campaigns: campaigns);
+                  ? _CampaignCards(
+                      campaigns: campaigns,
+                      onOpenCampaign: widget.onOpenCampaign,
+                    )
+                  : _CampaignTable(
+                      campaigns: campaigns,
+                      onOpenCampaign: widget.onOpenCampaign,
+                    );
             },
           ),
         ],
@@ -254,9 +267,12 @@ class NewCampaignButton extends StatelessWidget {
 
 /// Table of the campaigns (web UI spec, page 2).
 class _CampaignTable extends StatelessWidget {
-  const _CampaignTable({required this.campaigns});
+  const _CampaignTable({required this.campaigns, this.onOpenCampaign});
 
   final List<CampaignSummary> campaigns;
+
+  /// Opens the monitoring of a campaign; null when not tappable.
+  final ValueChanged<CampaignSummary>? onOpenCampaign;
 
   /// Widths of the web UI spec. When the page is wider than their sum, the
   /// columns grow in the same proportions and the table fills the page;
@@ -344,7 +360,7 @@ class _CampaignTable extends StatelessWidget {
             TableRow(
               key: ValueKey<int>(campaign.id),
               children: [
-                _cell(Text(campaign.name, style: cell), first: true),
+                _nameCell(campaign, cell),
                 _cell(StatusBadge(label: campaign.statusLabel)),
                 _cell(Text(italianDate(campaign.openingDate), style: cell)),
                 _cell(Text(italianDate(campaign.closingDate), style: cell)),
@@ -354,6 +370,20 @@ class _CampaignTable extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+
+  /// Name of [campaign]; tapping it opens its monitoring when
+  /// [onOpenCampaign] is given.
+  Widget _nameCell(CampaignSummary campaign, TextStyle style) {
+    final Widget cell = _cell(Text(campaign.name, style: style), first: true);
+    final ValueChanged<CampaignSummary>? open = onOpenCampaign;
+    if (open == null) {
+      return cell;
+    }
+    return Semantics(
+      button: true,
+      child: InkWell(onTap: () => open(campaign), child: cell),
     );
   }
 
@@ -370,9 +400,12 @@ class _CampaignTable extends StatelessWidget {
 /// The campaigns as cards, one under the other, for a narrow page: the
 /// same fields as the columns of the table.
 class _CampaignCards extends StatelessWidget {
-  const _CampaignCards({required this.campaigns});
+  const _CampaignCards({required this.campaigns, this.onOpenCampaign});
 
   final List<CampaignSummary> campaigns;
+
+  /// Opens the monitoring of a campaign; null when not tappable.
+  final ValueChanged<CampaignSummary>? onOpenCampaign;
 
   @override
   Widget build(BuildContext context) {
@@ -402,38 +435,57 @@ class _CampaignCards extends StatelessWidget {
         ],
       ),
     );
+    // The whole card opens the monitoring when [onOpenCampaign] is given.
+    Widget tappable(CampaignSummary campaign, Widget card) {
+      final ValueChanged<CampaignSummary>? open = onOpenCampaign;
+      if (open == null) {
+        return card;
+      }
+      return Semantics(
+        button: true,
+        child: InkWell(
+          onTap: () => open(campaign),
+          borderRadius: const BorderRadius.all(Radius.circular(20)),
+          child: card,
+        ),
+      );
+    }
+
     return Column(
       children: [
         for (final CampaignSummary campaign in campaigns)
-          Container(
-            key: ValueKey<int>(campaign.id),
-            width: double.infinity,
-            margin: const EdgeInsets.only(bottom: 12),
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              border: Border.all(color: border),
-              borderRadius: const BorderRadius.all(Radius.circular(20)),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        campaign.name,
-                        style: value.copyWith(fontSize: 16),
+          tappable(
+            campaign,
+            Container(
+              key: ValueKey<int>(campaign.id),
+              width: double.infinity,
+              margin: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                border: Border.all(color: border),
+                borderRadius: const BorderRadius.all(Radius.circular(20)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          campaign.name,
+                          style: value.copyWith(fontSize: 16),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    StatusBadge(label: campaign.statusLabel),
-                  ],
-                ),
-                field(2, italianDate(campaign.openingDate)),
-                field(3, italianDate(campaign.closingDate)),
-                field(4, '${campaign.minEnrollments}'),
-                field(5, campaign.packages.join(', ')),
-              ],
+                      const SizedBox(width: 8),
+                      StatusBadge(label: campaign.statusLabel),
+                    ],
+                  ),
+                  field(2, italianDate(campaign.openingDate)),
+                  field(3, italianDate(campaign.closingDate)),
+                  field(4, '${campaign.minEnrollments}'),
+                  field(5, campaign.packages.join(', ')),
+                ],
+              ),
             ),
           ),
       ],

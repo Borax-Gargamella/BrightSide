@@ -5,6 +5,7 @@ import 'package:brightside_core/brightside_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'municipality/campaign_creation_form_view.dart';
+import 'municipality/enrollment_monitoring_view.dart';
 import 'municipality/municipality_dashboard_view.dart';
 import 'municipality/municipality_gui.dart';
 import 'shell/app_shell.dart';
@@ -37,7 +38,8 @@ abstract final class Routes {
     'Nuova campagna',
   );
 
-  /// Municipality: monitoring of the enrollments (RF_GCO_4, not ready yet).
+  /// Municipality: monitoring of the enrollments (`EnrollmentMonitoringView`,
+  /// RF_GCO_4), opened from a campaign of the dashboard.
   static const enrollmentMonitoring = AppRoute(
     '/municipality/enrollments',
     'Monitoraggio Adesioni',
@@ -189,6 +191,8 @@ abstract final class Routes {
     ).pushReplacementNamed(municipalityDashboard.path, arguments: confirmation);
     void openForm() =>
         Navigator.of(context).pushReplacementNamed(newCampaign.path);
+    void openMonitoring(CampaignSummary campaign) => Navigator.of(context)
+        .pushReplacementNamed(enrollmentMonitoring.path, arguments: campaign);
     // A 401: the token expired or was logged out. The session is cleared and
     // the login page opens with the message of the backend.
     Future<void> backToLogin(String message) async {
@@ -206,6 +210,7 @@ abstract final class Routes {
         onNewCampaign: openForm,
         onSessionExpired: backToLogin,
         confirmation: arguments is String ? arguments : null,
+        onOpenCampaign: openMonitoring,
       ),
       '/municipality/new-campaign' => CampaignCreationFormView(
         gui: municipalityGui,
@@ -213,6 +218,11 @@ abstract final class Routes {
         onCancel: openDashboard,
         onSessionExpired: backToLogin,
         onNewCampaign: openForm,
+      ),
+      '/municipality/enrollments' => EnrollmentMonitoringView(
+        gui: municipalityGui,
+        campaign: arguments is CampaignSummary ? arguments : null,
+        onSessionExpired: backToLogin,
       ),
       _ => const EmptyPage(),
     };

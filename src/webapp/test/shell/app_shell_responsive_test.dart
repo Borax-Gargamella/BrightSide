@@ -1,5 +1,6 @@
 import 'package:brightside_core/brightside_core.dart';
 import 'package:brightside_webapp/app.dart';
+import 'package:brightside_webapp/municipality/enrollment_monitoring_view.dart';
 import 'package:brightside_webapp/routes.dart';
 import 'package:brightside_webapp/shell/app_shell.dart';
 import 'package:brightside_webapp/shell/empty_page.dart';
@@ -67,7 +68,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(Drawer), findsNothing);
-    expect(find.byType(EmptyPage), findsOneWidget);
+    expect(find.byType(EnrollmentMonitoringView), findsOneWidget);
+    expect(find.byType(EmptyPage), findsNothing);
     expect(
       find.descendant(
         of: find.byType(AppBar),
