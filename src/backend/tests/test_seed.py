@@ -14,6 +14,7 @@ from models import (
     IseeBand,
     KnowledgeBaseContent,
     Lot,
+    LotStatus,
     Municipality,
     Offer,
     OfficeContact,
@@ -30,18 +31,18 @@ from models import (
 from seed import SEED_PASSWORD, seed_database
 
 EXPECTED_ROWS = {
-    Credentials: 7,
+    Credentials: 35,
     Region: 1,
-    Municipality: 2,
+    Municipality: 4,
     Installer: 2,
-    Citizen: 1,
+    Citizen: 27,
     Package: 2,
-    Campaign: 2,
-    Lot: 2,
+    Campaign: 4,
+    Lot: 3,
     Offer: 1,
     Property: 1,
     EnergySheet: 1,
-    Enrollment: 1,
+    Enrollment: 27,
     OfficeContact: 2,
     StaticFaq: 2,
     KnowledgeBaseContent: 1,
@@ -49,7 +50,7 @@ EXPECTED_ROWS = {
     Question: 0,
     Answer: 0,
 }
-EXPECTED_ASSOCIATION_ROWS = {campaign_package: 4, lot_package: 3, answer_content: 0}
+EXPECTED_ASSOCIATION_ROWS = {campaign_package: 7, lot_package: 5, answer_content: 0}
 
 
 def _count_rows():
@@ -94,7 +95,7 @@ def test_seed_contains_the_rad_scenarios(database):
     lot = database.session.query(Lot).filter_by(name="Lotto 2").one()
     assert (lot.member_count, lot.total_power_kwp) == (12, 54.0)
     assert lot.campaign.name == "Ottaviano Solare 2027"
-    giulia = database.session.query(Citizen).one()
+    giulia = database.session.query(Citizen).filter_by(email="giulia@example.com").one()
     assert database.session.query(Property).one().annual_consumption == 3200.0
     assert giulia.isee_band is IseeBand.LOWER_MIDDLE
 
@@ -113,3 +114,36 @@ def test_rf_gci_1_seed_home_of_giulia_is_in_cicciano(database):
         database.session.query(Property).filter_by(address="Via Roma 10, 80033 Cicciano (NA)").one()
     )
     assert home.municipality.name == "Cicciano"
+
+
+def test_rf_gi_1_seed_has_the_campaigns_and_lots_of_the_test_plan(database):
+    seed_database()
+
+    def campaign(name):
+        return database.session.query(Campaign).filter_by(name=name).one()
+
+    ottaviano = campaign("Ottaviano Solare 2027")
+    assert [lot.name for lot in ottaviano.lots] == ["Lotto 1", "Lotto 2", "Lotto 3"]
+    lot_3 = ottaviano.lots[2]
+    assert lot_3.status is LotStatus.CLOSED
+    assert campaign("Cicciano Solare").lots == []
+    nola = campaign("Nola Energia 2027")
+    assert (nola.status, nola.municipality.province) == (CampaignStatus.SCHEDULED, "NA")
+    battipaglia = campaign("Battipaglia Sole")
+    assert (battipaglia.status, battipaglia.municipality.province) == (CampaignStatus.OPEN, "SA")
+
+
+def test_rf_gi_1_seed_lot_members_match_their_enrollments(database):
+    seed_database()
+
+    for lot in database.session.query(Lot):
+        enrollments = database.session.query(Enrollment).filter_by(lot_id=lot.id).all()
+        assert len(enrollments) == lot.member_count
+        assert {enrollment.campaign_id for enrollment in enrollments} == {lot.campaign_id}
+        assert {enrollment.package for enrollment in enrollments} <= set(lot.packages)
+    lot_2 = database.session.query(Lot).filter_by(name="Lotto 2").one()
+    packages = [
+        enrollment.package.name
+        for enrollment in database.session.query(Enrollment).filter_by(lot_id=lot_2.id)
+    ]
+    assert (packages.count("Solo impianto"), packages.count("Impianto + batteria")) == (5, 7)

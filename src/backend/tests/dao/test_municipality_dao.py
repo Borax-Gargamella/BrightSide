@@ -167,5 +167,5 @@ def test_update_campaign_statuses_closes_the_seed_campaigns_after_their_closing_
     changed = MunicipalityDAO().update_campaign_statuses(datetime.date(2027, 4, 1))
 
     seeded.session.expire_all()
-    assert changed == 2
+    assert changed == 4
     assert {campaign.status for campaign in Campaign.query.all()} == {CampaignStatus.CLOSED}
