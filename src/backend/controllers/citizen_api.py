@@ -1,4 +1,7 @@
-"""Endpoints of the Citizen Management subsystem: registration, ISEE band (RF_GCI_12, RF_GCI_3)."""
+"""Endpoints of the Citizen Management subsystem.
+
+Registration and ISEE band (RF_GCI_12, RF_GCI_3), properties (RF_GCI_1).
+"""
 
 from collections.abc import Callable
 from typing import Any
@@ -21,6 +24,11 @@ _CAMEL_CASE = {
     "first_name": "firstName",
     "last_name": "lastName",
     "isee_band": "iseeBand",
+    "roof_type": "roofType",
+    "roof_orientation": "roofOrientation",
+    "available_area": "availableArea",
+    "contracted_power": "contractedPower",
+    "annual_consumption": "annualConsumption",
 }
 
 
@@ -75,17 +83,38 @@ def update_isee_band() -> Response:
     return jsonify(result)
 
 
+@citizen_blueprint.get("/properties")
+@role_required(Role.CITIZEN)
+def list_properties() -> Response:
+    """Return the properties of the logged-in citizen (RF_GCI_1).
+
+    Returns:
+        Status 200 with an array of `{"id", "address", "roofType", "roofOrientation",
+        "availableArea", "contractedPower", "annualConsumption", "latitude", "longitude"}`;
+        data not filled in are null.
+    """
+    result = _in_camel_case(lambda: citizen_controller().list_properties(g.user["user_id"]))
+    return jsonify(result)
+
+
 def _body() -> dict:
     """Return the JSON object of the request, or an empty one."""
     body = request.get_json(silent=True)
     return body if isinstance(body, dict) else {}
 
 
-def _in_camel_case(call: Callable[[], dict]) -> Any:
+def _in_camel_case(call: Callable[[], dict | list[dict]]) -> Any:
     """Run the call and give its result and the `fields` of its errors in camelCase."""
     try:
         result = call()
     except BrightSideError as error:
         error.fields = [_CAMEL_CASE.get(field, field) for field in error.fields]
         raise
-    return {_CAMEL_CASE.get(key, key): value for key, value in result.items()}
+    if isinstance(result, list):
+        return [_rename_keys(item) for item in result]
+    return _rename_keys(result)
+
+
+def _rename_keys(data: dict) -> dict:
+    """Return the same data with the keys in camelCase."""
+    return {_CAMEL_CASE.get(key, key): value for key, value in data.items()}

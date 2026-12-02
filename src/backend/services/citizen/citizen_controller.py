@@ -1,4 +1,7 @@
-"""Facade of the Citizen Management subsystem: registration and ISEE band (RF_GCI_12, RF_GCI_3)."""
+"""Facade of the Citizen Management subsystem.
+
+Registration and ISEE band (RF_GCI_12, RF_GCI_3), properties (RF_GCI_1).
+"""
 
 import re
 
@@ -6,6 +9,7 @@ from dao.citizen_dao_interface import CitizenDAOInterface
 from errors import ConflictError, DataPersistenceError, InvalidDataError, UnauthorizedError
 from models.citizen import IseeBand
 from models.credentials import Role
+from models.property import Property
 from services.user.user_controller import UserController
 
 DUPLICATE_EMAIL_MESSAGE = "Indirizzo e-mail già registrato"
@@ -23,7 +27,7 @@ _DIGIT = re.compile(r"\d")
 
 
 class CitizenController:
-    """Registers citizens and keeps their ISEE band.
+    """Registers citizens and keeps their ISEE band and their properties.
 
     Attributes:
         dao: Persistence interface of the Citizen Management subsystem.
@@ -151,6 +155,34 @@ class CitizenController:
         if not lot_ids:
             return {}
         return self.dao.count_lot_enrollments(lot_ids)
+
+    def list_properties(self, citizen_id: int) -> list[dict]:
+        """Return the properties of a citizen (RF_GCI_1).
+
+        Args:
+            citizen_id: The id of the logged-in citizen.
+
+        Returns:
+            One dictionary per property, in the order they were added: `{"id", "address",
+            "roof_type", "roof_orientation", "available_area", "contracted_power",
+            "annual_consumption", "latitude", "longitude"}`. Data not filled in are None.
+        """
+        return [_property_data(item) for item in self.dao.list_properties(citizen_id)]
+
+
+def _property_data(item: Property) -> dict:
+    """Return the data of a property that its citizen sees."""
+    return {
+        "id": item.id,
+        "address": item.address,
+        "roof_type": item.roof_type,
+        "roof_orientation": item.roof_orientation,
+        "available_area": item.available_area,
+        "contracted_power": item.contracted_power,
+        "annual_consumption": item.annual_consumption,
+        "latitude": item.latitude,
+        "longitude": item.longitude,
+    }
 
 
 def _clean(value: str | None) -> str | None:
