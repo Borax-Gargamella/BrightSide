@@ -1,5 +1,5 @@
 /// Calls of the Citizen Management subsystem: registration and ISEE band
-/// (RF_GCI_12, RF_GCI_3).
+/// (RF_GCI_12, RF_GCI_3), properties (RF_GCI_1).
 library;
 
 import 'package:brightside_core/brightside_core.dart';
@@ -22,6 +22,75 @@ abstract final class IseeBands {
   static String labelOf(String? band) => labels[band] ?? preferNotToSay;
 }
 
+/// A property of the citizen, as `GET /api/citizen/properties` returns it
+/// (issue #15). The data the citizen has not filled in yet are null.
+class PropertyData {
+  const PropertyData({
+    required this.id,
+    required this.address,
+    this.roofType,
+    this.roofOrientation,
+    this.availableArea,
+    this.contractedPower,
+    this.annualConsumption,
+  });
+
+  /// Reads a property of the API, or returns null when [json] is not one.
+  static PropertyData? fromJson(Object? json) {
+    if (json is! Map) {
+      return null;
+    }
+    final Object? id = json['id'];
+    final Object? address = json['address'];
+    final Object? roofType = json['roofType'];
+    final Object? roofOrientation = json['roofOrientation'];
+    if (id is! int ||
+        address is! String ||
+        (roofType != null && roofType is! String) ||
+        (roofOrientation != null && roofOrientation is! String)) {
+      return null;
+    }
+    final List<Object?> numbers = <Object?>[
+      json['availableArea'],
+      json['contractedPower'],
+      json['annualConsumption'],
+    ];
+    if (numbers.any((Object? value) => value != null && value is! num)) {
+      return null;
+    }
+    return PropertyData(
+      id: id,
+      address: address,
+      roofType: roofType as String?,
+      roofOrientation: roofOrientation as String?,
+      availableArea: (numbers[0] as num?)?.toDouble(),
+      contractedPower: (numbers[1] as num?)?.toDouble(),
+      annualConsumption: (numbers[2] as num?)?.toDouble(),
+    );
+  }
+
+  /// Id of the property.
+  final int id;
+
+  /// Street and house number.
+  final String address;
+
+  /// "a falda", "piano" or "a shed".
+  final String? roofType;
+
+  /// One of the eight compass directions, for example "sud-est".
+  final String? roofOrientation;
+
+  /// Roof area available for the panels, in m².
+  final double? availableArea;
+
+  /// Contracted power, in kW.
+  final double? contractedPower;
+
+  /// Yearly consumption, in kWh (issue #16).
+  final double? annualConsumption;
+}
+
 /// Registers citizens and changes their ISEE band through the REST API.
 class CitizenGUI {
   /// Creates the component on [api], the same client of `UserGUI`, so that
@@ -33,6 +102,9 @@ class CitizenGUI {
 
   /// Path of the endpoint that changes the ISEE band.
   static const String iseeBandPath = '/api/citizen/profile/isee-band';
+
+  /// Path of the properties of the logged-in citizen (issue #15).
+  static const String propertiesPath = '/api/citizen/properties';
 
   /// Client of the REST API.
   final ApiClient api;
@@ -82,5 +154,29 @@ class CitizenGUI {
       );
     }
     return saved as String?;
+  }
+
+  /// Returns the properties of the logged-in citizen, in the order they were
+  /// added (RF_GCI_1).
+  ///
+  /// Throws [ApiException] with the message to show.
+  Future<List<PropertyData>> listProperties() async {
+    final dynamic body = await api.get(propertiesPath);
+    if (body is! List) {
+      throw const ApiException(
+        ApiClient.internalErrorCode,
+        ApiClient.systemErrorMessage,
+      );
+    }
+    final List<PropertyData?> properties = body
+        .map(PropertyData.fromJson)
+        .toList();
+    if (properties.contains(null)) {
+      throw const ApiException(
+        ApiClient.internalErrorCode,
+        ApiClient.systemErrorMessage,
+      );
+    }
+    return properties.cast<PropertyData>();
   }
 }
