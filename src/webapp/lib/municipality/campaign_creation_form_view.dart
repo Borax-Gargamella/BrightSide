@@ -15,6 +15,8 @@ DateTime _today() {
   return DateTime(now.year, now.month, now.day);
 }
 
+final RegExp _digits = RegExp(r'^[0-9]+$');
+
 /// Form that creates a campaign of the municipality.
 ///
 /// Errors of the fields or of the dates are shown once, in the "ATTENZIONE!"
@@ -184,7 +186,12 @@ class CampaignCreationFormViewState extends State<CampaignCreationFormView> {
       closingDate: _closingDate,
       minEnrollments: threshold.isEmpty
           ? null
-          : int.tryParse(threshold) ?? threshold,
+          // Decimal digits only: `int.tryParse` alone would also read "0x10"
+          // as 16 and "+5" as 5. Any other text goes to the backend, which
+          // reports it.
+          : _digits.hasMatch(threshold)
+          ? int.tryParse(threshold) ?? threshold
+          : threshold,
       packageIds: _packageIds.toList()..sort(),
     );
     setState(() {

@@ -297,6 +297,28 @@ void main() {
     expect(find.text(gui.createError!.message), findsOneWidget);
   });
 
+  testWidgets('TC_GCO_1_6 a hexadecimal or signed threshold is sent as text', (
+    tester,
+  ) async {
+    final FakeMunicipalityGui gui = await pumpDashboard(tester);
+    gui.createError = const ApiException(
+      'INVALID_DATA',
+      'Inserire la soglia minima di adesioni come numero intero',
+      ['minEnrollments'],
+    );
+    await openForm(tester);
+    for (final String threshold in ['0x10', '+5']) {
+      await tester.enterText(
+        find.byKey(CampaignCreationFormView.minEnrollmentsKey),
+        threshold,
+      );
+
+      await confirm(tester);
+
+      expect(gui.created.last.toJson()['minEnrollments'], threshold);
+    }
+  });
+
   testWidgets('RNF_PA_2 the form keeps its data when the window narrows '
       'below 720 px', (tester) async {
     await pumpDashboard(tester, size: const Size(1000, 900));
