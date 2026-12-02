@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../municipality/municipality_gui.dart'
     show CampaignStatuses, italianDate;
+import '../region/region_gui.dart' show OperatingAreas;
 import 'installer_gui.dart';
 
 /// Page of the installer with the open campaigns of its operating area.
@@ -33,6 +34,14 @@ class InstallerCampaignsView extends StatefulWidget {
 
   /// Title of the content (UC_GI_1 mockup, page 1).
   static const String title = 'CAMPAGNE APERTE NELLA TUA AREA OPERATIVA';
+
+  /// The operating area of the installer, under the title: "Area operativa:
+  /// Provincia di Napoli" (`OperatingAreas` labels).
+  static String areaLabel(String operatingArea) =>
+      'Area operativa: ${OperatingAreas.labelOf(operatingArea)}';
+
+  /// Key of the operating area under the title.
+  static const Key areaKey = ValueKey<String>('operating-area');
 
   /// Label of the filter.
   static const String filterLabel =
@@ -102,10 +111,26 @@ class InstallerCampaignsViewState extends State<InstallerCampaignsView> {
   /// The filter of the last search, for the message of flow 2.a1.
   String _applied = '';
 
+  /// The operating area, shown under the title once read; the page works
+  /// without it.
+  InstallerProfile? _profile;
+
   @override
   void initState() {
     super.initState();
     _campaigns = _load('');
+    _loadProfile();
+  }
+
+  Future<void> _loadProfile() async {
+    try {
+      final InstallerProfile profile = await widget.gui.getOperatingArea();
+      if (mounted) {
+        setState(() => _profile = profile);
+      }
+    } on ApiException {
+      // The list of the campaigns reports the errors; the area is only shown.
+    }
   }
 
   @override
@@ -171,6 +196,19 @@ class InstallerCampaignsViewState extends State<InstallerCampaignsView> {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
+                if (_profile != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: _StatusBadge(
+                        key: InstallerCampaignsView.areaKey,
+                        label: InstallerCampaignsView.areaLabel(
+                          _profile!.operatingArea,
+                        ),
+                      ),
+                    ),
+                  ),
                 const SizedBox(height: 20),
                 _filterBox(snapshot),
                 const SizedBox(height: 24),
@@ -439,9 +477,9 @@ class _CampaignCard extends StatelessWidget {
   }
 }
 
-/// Status of a campaign or of a lot: a gold outline badge.
+/// Status of a campaign, or the operating area: a gold outline badge.
 class _StatusBadge extends StatelessWidget {
-  const _StatusBadge({required this.label});
+  const _StatusBadge({required this.label, super.key});
 
   final String label;
 

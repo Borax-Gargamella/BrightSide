@@ -154,6 +154,23 @@ void main() {
     }
   });
 
+  test('RF_GI_1 getOperatingArea reads the company and the area', () async {
+    final _RecordingApi api = _RecordingApi(<String, Object?>{
+      'companyName': 'Fotovoltaica Vesuviana S.r.l.',
+      'operatingArea': 'Napoli',
+    });
+
+    final InstallerProfile profile = await InstallerGUI(api).getOperatingArea();
+
+    expect(api.paths, <String>['/api/installer/profile']);
+    expect(profile.companyName, 'Fotovoltaica Vesuviana S.r.l.');
+    expect(profile.operatingArea, 'Napoli');
+    await expectLater(
+      InstallerGUI(_RecordingApi(<String, Object?>{})).getOperatingArea(),
+      throwsA(isA<ApiException>()),
+    );
+  });
+
   test('RF_GI_1 lot statuses have Italian labels', () {
     expect(LotStatuses.labelOf('OPEN'), 'Aperto');
     expect(LotStatuses.labelOf('CLOSED'), 'Chiuso');

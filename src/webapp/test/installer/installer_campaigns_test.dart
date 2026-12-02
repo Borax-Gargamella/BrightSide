@@ -394,6 +394,36 @@ void main() {
     expect(Routes.menuItemOf(Routes.lotDetails), Routes.installerCampaigns);
   });
 
+  testWidgets('RF_GI_1 the page shows the operating area of the installer', (
+    tester,
+  ) async {
+    await pumpCampaigns(tester);
+
+    expect(find.byKey(InstallerCampaignsView.areaKey), findsOneWidget);
+    expect(find.text('Area operativa: Provincia di Napoli'), findsOneWidget);
+
+    final FakeInstallerGui region = FakeInstallerGui()
+      ..operatingArea = 'Campania';
+    await pumpCampaigns(tester, gui: region);
+    expect(
+      find.text('Area operativa: Campania - Tutte le province'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('RF_GI_1 a municipality without campaigns, such as Saviano, '
+      'shows no warning', (tester) async {
+    await pumpCampaigns(tester);
+
+    await applyFilter(tester, 'Saviano');
+
+    expect(find.byKey(InstallerCampaignsView.warningKey), findsNothing);
+    expect(
+      find.text(InstallerCampaignsView.noCampaignsMessage('Saviano')),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('RF_GI_1 "Rimuovi filtro" empties the filter and lists the '
       'whole area', (tester) async {
     final FakeInstallerGui gui = await pumpCampaigns(tester);

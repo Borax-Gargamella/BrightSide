@@ -103,6 +103,15 @@ class FakeInstallerGui extends InstallerGUI {
   /// What [listCampaigns] waits for, when not null.
   Completer<void>? pending;
 
+  /// Operating area returned by [getOperatingArea].
+  String operatingArea = 'Napoli';
+
+  @override
+  Future<InstallerProfile> getOperatingArea() async => InstallerProfile(
+    companyName: 'Fotovoltaica Vesuviana S.r.l.',
+    operatingArea: operatingArea,
+  );
+
   @override
   Future<List<InstallerCampaign>> listCampaigns(String geoFilter) async {
     final String filter = geoFilter.trim();
@@ -124,6 +133,7 @@ class FakeInstallerGui extends InstallerGUI {
         <String>['geoFilter'],
       ),
       'ottaviano' => <InstallerCampaign>[ottaviano],
+      'saviano' => <InstallerCampaign>[],
       '' || 'napoli' => <InstallerCampaign>[cicciano, ottaviano],
       _ => <InstallerCampaign>[],
     };

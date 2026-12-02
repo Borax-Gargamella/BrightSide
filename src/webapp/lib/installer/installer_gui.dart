@@ -16,6 +16,21 @@ abstract final class LotStatuses {
   static String labelOf(String status) => labels[status] ?? status;
 }
 
+/// The logged-in installer: its company and its operating area.
+class InstallerProfile {
+  /// Creates the profile.
+  const InstallerProfile({
+    required this.companyName,
+    required this.operatingArea,
+  });
+
+  /// Nome Azienda.
+  final String companyName;
+
+  /// Area Operativa as stored: "Campania" or the name of a province.
+  final String operatingArea;
+}
+
 /// An open campaign of the operating area, as the list shows it.
 class InstallerCampaign {
   /// Creates the campaign.
@@ -132,6 +147,23 @@ class InstallerGUI {
 
   /// Client of the REST API.
   final ApiClient api;
+
+  /// Returns the company and the operating area of the installer, shown on
+  /// the page of the campaigns.
+  ///
+  /// Throws [ApiException] with the message to show.
+  Future<InstallerProfile> getOperatingArea() async {
+    final dynamic body = await api.get('/api/installer/profile');
+    final dynamic companyName = body is Map ? body['companyName'] : null;
+    final dynamic operatingArea = body is Map ? body['operatingArea'] : null;
+    if (companyName is! String || operatingArea is! String) {
+      throw _badResponse;
+    }
+    return InstallerProfile(
+      companyName: companyName,
+      operatingArea: operatingArea,
+    );
+  }
 
   /// Returns the open campaigns of the operating area that match
   /// [geoFilter], a province or a municipality; all of them when it is empty
