@@ -16,21 +16,33 @@ class InstallerCampaignsView extends StatefulWidget {
   /// campaign (step 3).
   ///
   /// [onSessionExpired] gets the message of a 401 and opens the login page.
+  /// [initialFilter] is the filter of the first search: the one applied
+  /// before opening the lots, when the installer comes back from them.
   const InstallerCampaignsView({
     required this.gui,
     required this.onOpenCampaign,
     required this.onSessionExpired,
+    this.initialFilter = '',
     super.key,
   });
 
   /// Calls of the Installer Management subsystem.
   final InstallerGUI gui;
 
-  /// Opens `LotDetailsView` for the campaign.
-  final ValueChanged<InstallerCampaign> onOpenCampaign;
+  /// Opens `LotDetailsView` for the campaign, with the filter of the list,
+  /// so that "← Torna alle campagne" can apply it again.
+  final void Function(InstallerCampaign campaign, String filter) onOpenCampaign;
 
   /// Clears the session and opens the login page with the message of a 401.
   final ValueChanged<String> onSessionExpired;
+
+  /// Filter of the first search; empty for the whole operating area.
+  final String initialFilter;
+
+  /// [text] as it is searched and quoted: single spaces, none around it, as
+  /// the backend reads the filter.
+  static String normalizeFilter(String text) =>
+      text.trim().replaceAll(RegExp(r'\s+'), ' ');
 
   /// Title of the content (UC_GI_1 mockup, page 1).
   static const String title = 'CAMPAGNE APERTE NELLA TUA AREA OPERATIVA';
@@ -118,7 +130,11 @@ class InstallerCampaignsViewState extends State<InstallerCampaignsView> {
   @override
   void initState() {
     super.initState();
-    _campaigns = _load('');
+    final String filter = InstallerCampaignsView.normalizeFilter(
+      widget.initialFilter,
+    );
+    _filter.text = filter;
+    _campaigns = _load(filter);
     _loadProfile();
   }
 
@@ -140,7 +156,11 @@ class InstallerCampaignsViewState extends State<InstallerCampaignsView> {
   }
 
   /// Searches the campaigns with the filter typed (UC_GI_1, step 1).
-  void applyFilter() => _search(_filter.text.trim());
+  void applyFilter() {
+    final String filter = InstallerCampaignsView.normalizeFilter(_filter.text);
+    _filter.text = filter;
+    _search(filter);
+  }
 
   /// Empties the filter and lists the whole operating area.
   void removeFilter() {
@@ -150,7 +170,7 @@ class InstallerCampaignsViewState extends State<InstallerCampaignsView> {
 
   /// Opens the lots of [campaign] (UC_GI_1, step 3).
   void selectCampaign(InstallerCampaign campaign) =>
-      widget.onOpenCampaign(campaign);
+      widget.onOpenCampaign(campaign, _applied);
 
   void _search(String filter) {
     setState(() {

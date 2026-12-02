@@ -29,6 +29,10 @@ class AppRoute {
   final String title;
 }
 
+/// Argument of [Routes.lotDetails]: the campaign, and the filter of the
+/// list, applied again by "← Torna alle campagne".
+typedef LotDetailsArguments = ({InstallerCampaign campaign, String filter});
+
 /// All routes of the web app, grouped by role.
 abstract final class Routes {
   /// Municipality: list of its campaigns (`MunicipalityDashboardView`).
@@ -79,7 +83,8 @@ abstract final class Routes {
   );
 
   /// Installer: lots of a campaign (`LotDetailsView`, UC_GI_1), opened by
-  /// "Visualizza lotti"; not a menu item.
+  /// "Visualizza lotti" with the campaign and the filter of the list as the
+  /// argument ([LotDetailsArguments]); not a menu item.
   static const lotDetails = AppRoute('/installer/lots', 'Dettaglio lotti');
 
   /// Admin: the Region.
@@ -229,11 +234,14 @@ abstract final class Routes {
         Navigator.of(context).pushReplacementNamed(installers.path);
     void openInstallerForm() =>
         Navigator.of(context).pushReplacementNamed(newInstaller.path);
-    void openCampaigns() =>
-        Navigator.of(context).pushReplacementNamed(installerCampaigns.path);
-    void openLots(InstallerCampaign campaign) =>
+    void openCampaigns(String filter) =>
         Navigator.of(context)
-            .pushReplacementNamed(lotDetails.path, arguments: campaign);
+            .pushReplacementNamed(installerCampaigns.path, arguments: filter);
+    void openLots(InstallerCampaign campaign, String filter) =>
+        Navigator.of(context).pushReplacementNamed(
+          lotDetails.path,
+          arguments: (campaign: campaign, filter: filter),
+        );
     // A 401: the token expired or was logged out. The session is cleared and
     // the login page opens with the message of the backend.
     Future<void> backToLogin(String message) async {
@@ -280,11 +288,14 @@ abstract final class Routes {
         gui: installerGui,
         onOpenCampaign: openLots,
         onSessionExpired: backToLogin,
+        initialFilter: arguments is String ? arguments : '',
       ),
       '/installer/lots' => LotDetailsView(
         gui: installerGui,
-        campaign: arguments is InstallerCampaign ? arguments : null,
-        onBack: openCampaigns,
+        campaign: arguments is LotDetailsArguments ? arguments.campaign : null,
+        onBack: () => openCampaigns(
+          arguments is LotDetailsArguments ? arguments.filter : '',
+        ),
         onSessionExpired: backToLogin,
       ),
       _ => const EmptyPage(),

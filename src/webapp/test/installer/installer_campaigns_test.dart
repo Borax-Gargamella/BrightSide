@@ -424,6 +424,84 @@ void main() {
     );
   });
 
+  testWidgets('RF_GI_1 "Torna alle campagne" keeps the filter applied', (
+    tester,
+  ) async {
+    final FakeInstallerGui gui = await pumpCampaigns(tester);
+    await applyFilter(tester, 'Ottaviano');
+    await openLots(tester, 'Ottaviano Solare 2027');
+
+    await tester.tap(find.byKey(LotDetailsView.backKey));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(InstallerCampaignsView), findsOneWidget);
+    expect(gui.filters, <String>['', 'Ottaviano', 'Ottaviano']);
+    expect(
+      tester
+          .widget<TextField>(find.byKey(InstallerCampaignsView.filterKey))
+          .controller!
+          .text,
+      'Ottaviano',
+    );
+    expect(campaignCards(), findsOneWidget);
+    expect(find.text('Cicciano Solare'), findsNothing);
+  });
+
+  testWidgets('RF_GI_1 without a filter "Torna alle campagne" lists the '
+      'whole area again', (tester) async {
+    final FakeInstallerGui gui = await pumpCampaigns(tester);
+    await openLots(tester, 'Cicciano Solare');
+
+    await tester.tap(find.byKey(LotDetailsView.backKey));
+    await tester.pumpAndSettle();
+
+    expect(gui.filters, <String>['', '']);
+    expect(campaignCards(), findsNWidgets(2));
+  });
+
+  testWidgets('RF_GI_1 the filter is searched and quoted with single spaces', (
+    tester,
+  ) async {
+    final FakeInstallerGui gui = await pumpCampaigns(tester);
+
+    await applyFilter(tester, '  San  Giuseppe   Vesuviano ');
+
+    expect(gui.filters.last, 'San Giuseppe Vesuviano');
+    expect(
+      find.text(
+        InstallerCampaignsView.noCampaignsMessage('San Giuseppe Vesuviano'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      tester
+          .widget<TextField>(find.byKey(InstallerCampaignsView.filterKey))
+          .controller!
+          .text,
+      'San Giuseppe Vesuviano',
+    );
+    expect(InstallerCampaignsView.normalizeFilter(' a \t b\n c '), 'a b c');
+  });
+
+  testWidgets('RF_GI_1 a campaign that is no longer open shows the message '
+      'of the backend', (tester) async {
+    final FakeInstallerGui gui = FakeInstallerGui()
+      ..lotsError = const ApiException(
+        'FORBIDDEN',
+        "Campagna non disponibile: non è aperta, tornare all'elenco",
+      );
+    await pumpCampaigns(tester, gui: gui);
+
+    await openLots(tester, 'Ottaviano Solare 2027');
+
+    expect(
+      find.text("Campagna non disponibile: non è aperta, tornare all'elenco"),
+      findsOneWidget,
+    );
+    expect(lotCards(), findsNothing);
+    expect(find.byKey(LotDetailsView.backKey), findsOneWidget);
+  });
+
   testWidgets('RF_GI_1 "Rimuovi filtro" empties the filter and lists the '
       'whole area', (tester) async {
     final FakeInstallerGui gui = await pumpCampaigns(tester);
