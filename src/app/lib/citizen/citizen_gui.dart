@@ -28,6 +28,7 @@ class PropertyData {
   const PropertyData({
     required this.id,
     required this.address,
+    this.municipalityId,
     this.roofType,
     this.roofOrientation,
     this.availableArea,
@@ -42,10 +43,12 @@ class PropertyData {
     }
     final Object? id = json['id'];
     final Object? address = json['address'];
+    final Object? municipalityId = json['municipalityId'];
     final Object? roofType = json['roofType'];
     final Object? roofOrientation = json['roofOrientation'];
     if (id is! int ||
         address is! String ||
+        (municipalityId != null && municipalityId is! int) ||
         (roofType != null && roofType is! String) ||
         (roofOrientation != null && roofOrientation is! String)) {
       return null;
@@ -61,6 +64,7 @@ class PropertyData {
     return PropertyData(
       id: id,
       address: address,
+      municipalityId: municipalityId as int?,
       roofType: roofType as String?,
       roofOrientation: roofOrientation as String?,
       availableArea: (numbers[0] as num?)?.toDouble(),
@@ -74,6 +78,10 @@ class PropertyData {
 
   /// Street and house number.
   final String address;
+
+  /// Id of the municipality of the property; null for a property saved
+  /// before the municipality was required (PR #59).
+  final int? municipalityId;
 
   /// "a falda", "piano" or "a shed".
   final String? roofType;

@@ -71,6 +71,7 @@ void main() {
           <String, Object?>{
             'id': 1,
             'address': 'Via Roma 10',
+            'municipalityId': 3,
             'roofType': 'a falda',
             'roofOrientation': 'sud',
             'availableArea': 30,
@@ -99,6 +100,7 @@ void main() {
       expect(properties, hasLength(2));
       expect(properties[0].id, 1);
       expect(properties[0].address, 'Via Roma 10');
+      expect(properties[0].municipalityId, 3);
       expect(properties[0].roofType, 'a falda');
       expect(properties[0].roofOrientation, 'sud');
       expect(properties[0].availableArea, 30.0);
@@ -106,6 +108,7 @@ void main() {
       expect(properties[0].annualConsumption, 3200.5);
       expect(properties[1].address, 'Via Napoli 2');
       expect(properties[1].roofType, isNull);
+      expect(properties[1].municipalityId, isNull);
       expect(properties[1].availableArea, isNull);
       expect(properties[1].annualConsumption, isNull);
     });

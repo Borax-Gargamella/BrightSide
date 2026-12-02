@@ -191,6 +191,7 @@ def _property_data(item: Property) -> dict:
     return {
         "id": item.id,
         "address": item.address,
+        "municipality_id": item.municipality_id,
         "roof_type": item.roof_type,
         "roof_orientation": item.roof_orientation,
         "available_area": item.available_area,
@@ -204,32 +205,38 @@ def _property_data(item: Property) -> dict:
 def _validated_property_data(property_data: dict) -> dict:
     """Check the data of a property and return them in the form they are saved (RF_GCI_1).
 
-    Only `address` is required: the other data may be filled in later (`docs/conventions.md`
-    2.2, UC_GCI_15 2.a1), but when given they must be valid. The roof values are compared
+    `address` and `municipality_id` are required (the municipality is needed to geocode the
+    address, PR #59); the other data may be filled in later (`docs/conventions.md` 2.2,
+    UC_GCI_15 2.a1), but when given they must be valid. The roof values are compared
     without case, spaces or hyphens, so "A falda" and "Sud Est" are accepted, and saved as
     written in `ROOF_TYPES` and `ROOF_ORIENTATIONS`. Every invalid field is reported at once.
 
     Args:
-        property_data: `{"address", "roof_type", "roof_orientation", "available_area",
-            "contracted_power"}`; missing keys count as not filled in.
+        property_data: `{"address", "municipality_id", "roof_type", "roof_orientation",
+            "available_area", "contracted_power"}`; missing keys count as not filled in.
 
     Returns:
         The same keys: `address` without the spaces around it, the roof values in their
         standard spelling, the numbers as `float`, and None for the data not filled in.
 
     Raises:
-        InvalidDataError: Missing or too long address, roof value outside the lists, or area
-            or power that is not a number greater than zero; the fields are in `fields`.
+        InvalidDataError: Missing or too long address, municipality that is not a whole
+            number > 0, roof value outside the lists, or area or power that is not a number
+            greater than zero; the fields are in `fields`.
     """
     address = _clean(property_data.get("address"))
+    municipality_id = property_data.get("municipality_id")
     data = {
         "address": address,
+        "municipality_id": municipality_id,
         "roof_type": _choice(property_data.get("roof_type"), ROOF_TYPES),
         "roof_orientation": _choice(property_data.get("roof_orientation"), ROOF_ORIENTATIONS),
         "available_area": _positive_number(property_data.get("available_area")),
         "contracted_power": _positive_number(property_data.get("contracted_power")),
     }
     invalid = [] if address and len(address) <= MAX_LENGTH else ["address"]
+    if not _is_positive_id(municipality_id):
+        invalid.append("municipality_id")
     invalid += [
         field
         for field in ("roof_type", "roof_orientation", "available_area", "contracted_power")
@@ -242,6 +249,11 @@ def _validated_property_data(property_data: dict) -> dict:
 
 _INVALID = object()
 """Marks a value that was given but is not valid."""
+
+
+def _is_positive_id(value: object) -> bool:
+    """Tell whether the value is a whole number greater than zero (not a bool or a float)."""
+    return isinstance(value, int) and not isinstance(value, bool) and value > 0
 
 
 def _choice(value: object, allowed: tuple[str, ...]) -> str | None | object:

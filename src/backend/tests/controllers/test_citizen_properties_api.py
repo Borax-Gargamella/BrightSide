@@ -2,7 +2,7 @@
 
 import pytest
 
-from models import Property
+from models import Municipality, Property
 from seed import SEED_PASSWORD, seed_database
 
 PROPERTIES = "/api/citizen/properties"
@@ -21,6 +21,7 @@ def bearer(client, username, password=SEED_PASSWORD):
 
 def test_rf_gci_1_citizen_lists_the_properties_in_camel_case(client, seeded):
     home = seeded.session.query(Property).one()
+    cicciano = seeded.session.query(Municipality).filter_by(name="Cicciano").one()
 
     response = client.get(PROPERTIES, headers=bearer(client, "giulia@example.com"))
 
@@ -29,6 +30,7 @@ def test_rf_gci_1_citizen_lists_the_properties_in_camel_case(client, seeded):
         {
             "id": home.id,
             "address": "Via Roma 10, 80033 Cicciano (NA)",
+            "municipalityId": cicciano.id,
             "roofType": "A falda",
             "roofOrientation": "Sud",
             "availableArea": 30.0,

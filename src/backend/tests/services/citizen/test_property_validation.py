@@ -13,6 +13,7 @@ from services.citizen.citizen_controller import (
 
 VALID = {
     "address": "Via Roma 10",
+    "municipality_id": 1,
     "roof_type": "a falda",
     "roof_orientation": "sud",
     "available_area": 30,
@@ -29,6 +30,7 @@ def invalid_fields(**changes):
 def test_rf_gci_1_valid_data_are_returned_in_the_saved_form():
     assert _validated_property_data(VALID | {"address": "  Via Roma 10 "}) == {
         "address": "Via Roma 10",
+        "municipality_id": 1,
         "roof_type": "a falda",
         "roof_orientation": "sud",
         "available_area": 30.0,
@@ -36,9 +38,10 @@ def test_rf_gci_1_valid_data_are_returned_in_the_saved_form():
     }
 
 
-def test_rf_gci_1_only_the_address_is_required():
-    assert _validated_property_data({"address": "Via Roma 10"}) == {
+def test_rf_gci_1_only_address_and_municipality_are_required():
+    assert _validated_property_data({"address": "Via Roma 10", "municipality_id": 1}) == {
         "address": "Via Roma 10",
+        "municipality_id": 1,
         "roof_type": None,
         "roof_orientation": None,
         "available_area": None,
@@ -51,6 +54,7 @@ def test_rf_gci_1_other_keys_are_ignored():
 
     assert set(data) == {
         "address",
+        "municipality_id",
         "roof_type",
         "roof_orientation",
         "available_area",
@@ -118,6 +122,7 @@ def test_rf_gci_1_small_positive_numbers_are_accepted(field):
 def test_rf_gci_1_every_invalid_field_is_reported_at_once():
     fields = invalid_fields(
         address="",
+        municipality_id=None,
         roof_type="Falda inclinata",
         roof_orientation="south",
         available_area=0,
@@ -126,8 +131,24 @@ def test_rf_gci_1_every_invalid_field_is_reported_at_once():
 
     assert fields == [
         "address",
+        "municipality_id",
         "roof_type",
         "roof_orientation",
         "available_area",
         "contracted_power",
     ]
+
+
+@pytest.mark.parametrize("municipality", [None, "1", 1.0, 1.5, True, 0, -3, [1]])
+def test_rf_gci_1_municipality_must_be_a_whole_number_greater_than_zero(municipality):
+    assert invalid_fields(municipality_id=municipality) == ["municipality_id"]
+
+
+def test_rf_gci_1_missing_municipality_is_reported():
+    data = dict(VALID)
+    del data["municipality_id"]
+
+    with pytest.raises(InvalidDataError) as error:
+        _validated_property_data(data)
+
+    assert error.value.fields == ["municipality_id"]

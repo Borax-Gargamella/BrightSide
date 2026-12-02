@@ -24,6 +24,7 @@ def test_rf_gci_1_list_properties_returns_the_data_of_each_property(controller, 
     full = {
         "id": 1,
         "address": "Via Roma 10",
+        "municipality_id": 3,
         "roof_type": "a falda",
         "roof_orientation": "sud",
         "available_area": 30.0,

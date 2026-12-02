@@ -24,6 +24,7 @@ _CAMEL_CASE = {
     "first_name": "firstName",
     "last_name": "lastName",
     "isee_band": "iseeBand",
+    "municipality_id": "municipalityId",
     "roof_type": "roofType",
     "roof_orientation": "roofOrientation",
     "available_area": "availableArea",
@@ -89,8 +90,9 @@ def list_properties() -> Response:
     """Return the properties of the logged-in citizen (RF_GCI_1).
 
     Returns:
-        Status 200 with an array of `{"id", "address", "roofType", "roofOrientation",
-        "availableArea", "contractedPower", "annualConsumption", "latitude", "longitude"}`;
+        Status 200 with an array of `{"id", "address", "municipalityId", "roofType",
+        "roofOrientation", "availableArea", "contractedPower", "annualConsumption", "latitude",
+        "longitude"}`;
         data not filled in are null.
     """
     result = _in_camel_case(lambda: citizen_controller().list_properties(g.user["user_id"]))
