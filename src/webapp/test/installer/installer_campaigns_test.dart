@@ -375,6 +375,32 @@ void main() {
     expect(find.text(LotDetailsView.closedLegend), findsOneWidget);
   });
 
+  testWidgets('RF_GI_1 in the dark theme too the closed lot is grey on the '
+      'map', (tester) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    await pumpCampaigns(tester);
+    expect(
+      Theme.of(tester.element(find.byType(InstallerCampaignsView))).brightness,
+      Brightness.dark,
+    );
+
+    await openLots(tester, 'Ottaviano Solare 2027');
+
+    Color markerOf(String label) {
+      final Finder marker = find.byWidgetPredicate(
+        (Widget w) => w is RawTooltip && w.semanticsTooltip == label,
+      );
+      final DecoratedBox box = tester.widget(
+        find.descendant(of: marker, matching: find.byType(DecoratedBox)).last,
+      );
+      return (box.decoration as BoxDecoration).color!;
+    }
+
+    expect(markerOf('#3 Lotto 3 (27 kWp) · Chiuso'), MapWidget.mutedColor);
+    expect(markerOf('#2 Lotto 2 (54 kWp)'), isNot(MapWidget.mutedColor));
+  });
+
   // --- Issue #45: menu, navigation and limits ------------------------------
 
   testWidgets('RF_GI_1 the menu is MENU INSTALLATORE and keeps Campagne '
