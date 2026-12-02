@@ -365,7 +365,7 @@ class _Counters extends StatelessWidget {
                   reached
                       ? EnrollmentMonitoringView.thresholdReachedText
                       : EnrollmentMonitoringView.thresholdNotReachedText,
-                  style: value.copyWith(color: dot),
+                  style: value,
                 ),
               ],
             ),
