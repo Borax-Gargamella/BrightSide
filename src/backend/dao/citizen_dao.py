@@ -10,6 +10,7 @@ from models.citizen import Citizen, IseeBand
 from models.credentials import Credentials
 from models.enrollment import Enrollment, EnrollmentStatus
 from models.package import Package
+from models.property import Property
 
 
 class CitizenDAO(CitizenDAOInterface):
@@ -71,3 +72,27 @@ class CitizenDAO(CitizenDAOInterface):
             for lot_id, package, count in self.session.execute(query):
                 counts.setdefault(lot_id, {})[package] = count
         return counts
+
+    def list_properties(self, citizen_id: int) -> list[Property]:
+        """Return the properties of a citizen, in the order they were added."""
+        query = select(Property).where(Property.citizen_id == citizen_id).order_by(Property.id)
+        return list(self.session.scalars(query))
+
+    def get_property(self, property_id: int) -> Property | None:
+        """Return a property, or None when no property has this id."""
+        return self.session.get(Property, property_id)
+
+    def save_property(self, property: Property) -> Property:
+        """Save a new property, or the changes of one read with `get_property`."""
+        with transaction(self.session) as session:
+            session.add(property)
+        return property
+
+    def delete_property(self, property_id: int) -> bool:
+        """Delete a property; False when it does not exist."""
+        with transaction(self.session) as session:
+            property = session.get(Property, property_id)
+            if property is None:
+                return False
+            session.delete(property)
+        return True
