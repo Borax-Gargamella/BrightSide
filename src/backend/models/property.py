@@ -12,6 +12,7 @@ from extensions import db
 if TYPE_CHECKING:
     from models.citizen import Citizen
     from models.energy_sheet import EnergySheet
+    from models.municipality import Municipality
 
 
 class Property(db.Model):
@@ -19,6 +20,9 @@ class Property(db.Model):
 
     The technical data may be incomplete until the citizen fills them in (UC_GCI_15, 2.a1).
     `latitude` and `longitude` are saved after the first geocoding (SDD 3.3).
+    The municipality is that of the property, not of the citizen (PMs, 02/12/2026). It is
+    optional in the database. IMP-14a makes it required when a property is added or its
+    address changes.
     """
 
     __tablename__ = "property"
@@ -33,6 +37,8 @@ class Property(db.Model):
     latitude: Mapped[float | None] = mapped_column(Float)
     longitude: Mapped[float | None] = mapped_column(Float)
     citizen_id: Mapped[int] = mapped_column(ForeignKey("citizen.id"))
+    municipality_id: Mapped[int | None] = mapped_column(ForeignKey("municipality.id"))
 
     citizen: Mapped[Citizen] = relationship()
+    municipality: Mapped[Municipality | None] = relationship()
     energy_sheets: Mapped[list[EnergySheet]] = relationship(back_populates="property")
