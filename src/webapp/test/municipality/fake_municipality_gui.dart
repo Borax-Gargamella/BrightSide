@@ -8,14 +8,38 @@ const List<PackageOption> seedPackages = [
 ];
 
 /// [MunicipalityGUI] without a backend: it records the created campaigns and
-/// answers with [campaigns], or throws [createError] / [listError] / [packagesError].
+/// answers with [campaigns], [enrollments], [statistics] and [enrollmentMap],
+/// or throws [createError] / [listError] / [packagesError] / [mapError].
 class FakeMunicipalityGui extends MunicipalityGUI {
-  FakeMunicipalityGui({List<CampaignSummary>? campaigns})
-    : campaigns = campaigns ?? <CampaignSummary>[],
-      super(ApiClient(baseUrl: 'http://localhost'));
+  FakeMunicipalityGui({
+    List<CampaignSummary>? campaigns,
+    this.enrollments = const <CampaignEnrollment>[],
+    this.statistics = const EnrollmentStatistics(
+      byStatus: <String, int>{},
+      byPackage: <String, int>{},
+      lowIseeShare: 0,
+      activeEnrollments: 0,
+      minEnrollments: 0,
+      thresholdReached: false,
+    ),
+    this.enrollmentMap = const EnrollmentMap(
+      points: <EnrollmentMapPoint>[],
+      withoutLocation: 0,
+    ),
+  }) : campaigns = campaigns ?? <CampaignSummary>[],
+       super(ApiClient(baseUrl: 'http://localhost'));
 
   /// Campaigns returned by [listCampaigns].
   final List<CampaignSummary> campaigns;
+
+  /// Enrollments returned by [listEnrollments].
+  final List<CampaignEnrollment> enrollments;
+
+  /// Statistics returned by [getEnrollmentStatistics].
+  final EnrollmentStatistics statistics;
+
+  /// Map data returned by [getEnrollmentMap].
+  final EnrollmentMap enrollmentMap;
 
   /// Data of every call of [createCampaign].
   final List<CampaignData> created = <CampaignData>[];
@@ -28,6 +52,9 @@ class FakeMunicipalityGui extends MunicipalityGUI {
 
   /// Error thrown by [getAvailablePackages], when not null.
   ApiException? packagesError;
+
+  /// Error thrown by [getEnrollmentMap], when not null.
+  ApiException? mapError;
 
   /// How many times [listCampaigns] was called.
   int listCalls = 0;
@@ -60,5 +87,21 @@ class FakeMunicipalityGui extends MunicipalityGUI {
       throw listError!;
     }
     return campaigns;
+  }
+
+  @override
+  Future<List<CampaignEnrollment>> listEnrollments(int campaignId) async =>
+      enrollments;
+
+  @override
+  Future<EnrollmentStatistics> getEnrollmentStatistics(int campaignId) async =>
+      statistics;
+
+  @override
+  Future<EnrollmentMap> getEnrollmentMap(int campaignId) async {
+    if (mapError != null) {
+      throw mapError!;
+    }
+    return enrollmentMap;
   }
 }
