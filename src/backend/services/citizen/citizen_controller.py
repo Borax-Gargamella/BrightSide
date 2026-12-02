@@ -3,6 +3,7 @@
 Registration and ISEE band (RF_GCI_12, RF_GCI_3), properties (RF_GCI_1).
 """
 
+import math
 import re
 
 from dao.citizen_dao_interface import CitizenDAOInterface
@@ -24,6 +25,21 @@ MAX_LENGTH = 255
 _EMAIL = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
 _LETTER = re.compile(r"[^\W\d_]")
 _DIGIT = re.compile(r"\d")
+
+ROOF_TYPES = ("a falda", "piano", "a shed")
+"""Values of `Property.roof_type` (issue #15, the ones `external/pvgis_client.py` accepts)."""
+
+ROOF_ORIENTATIONS = (
+    "nord",
+    "nord-est",
+    "est",
+    "sud-est",
+    "sud",
+    "sud-ovest",
+    "ovest",
+    "nord-ovest",
+)
+"""Values of `Property.roof_orientation` (issue #15, accepted by `external/pvgis_client.py`)."""
 
 
 class CitizenController:
@@ -183,6 +199,74 @@ def _property_data(item: Property) -> dict:
         "latitude": item.latitude,
         "longitude": item.longitude,
     }
+
+
+def _validated_property_data(property_data: dict) -> dict:
+    """Check the data of a property and return them in the form they are saved (RF_GCI_1).
+
+    Only `address` is required: the other data may be filled in later (`docs/conventions.md`
+    2.2, UC_GCI_15 2.a1), but when given they must be valid. The roof values are compared
+    without case, spaces or hyphens, so "A falda" and "Sud Est" are accepted, and saved as
+    written in `ROOF_TYPES` and `ROOF_ORIENTATIONS`. Every invalid field is reported at once.
+
+    Args:
+        property_data: `{"address", "roof_type", "roof_orientation", "available_area",
+            "contracted_power"}`; missing keys count as not filled in.
+
+    Returns:
+        The same keys: `address` without the spaces around it, the roof values in their
+        standard spelling, the numbers as `float`, and None for the data not filled in.
+
+    Raises:
+        InvalidDataError: Missing or too long address, roof value outside the lists, or area
+            or power that is not a number greater than zero; the fields are in `fields`.
+    """
+    address = _clean(property_data.get("address"))
+    data = {
+        "address": address,
+        "roof_type": _choice(property_data.get("roof_type"), ROOF_TYPES),
+        "roof_orientation": _choice(property_data.get("roof_orientation"), ROOF_ORIENTATIONS),
+        "available_area": _positive_number(property_data.get("available_area")),
+        "contracted_power": _positive_number(property_data.get("contracted_power")),
+    }
+    invalid = [] if address and len(address) <= MAX_LENGTH else ["address"]
+    invalid += [
+        field
+        for field in ("roof_type", "roof_orientation", "available_area", "contracted_power")
+        if data[field] is _INVALID
+    ]
+    if invalid:
+        raise InvalidDataError(fields=invalid)
+    return data
+
+
+_INVALID = object()
+"""Marks a value that was given but is not valid."""
+
+
+def _choice(value: object, allowed: tuple[str, ...]) -> str | None | object:
+    """Return the allowed value that matches, None when not given, or `_INVALID`."""
+    if value is None:
+        return None
+    if isinstance(value, str):
+        by_key = {_compact(option): option for option in allowed}
+        return by_key.get(_compact(value), _INVALID)
+    return _INVALID
+
+
+def _compact(value: str) -> str:
+    """Return the text in lower case, without spaces or hyphens."""
+    return "".join(value.lower().replace("-", " ").split())
+
+
+def _positive_number(value: object) -> float | None | object:
+    """Return the value as a float when it is a finite number > 0, None when not given."""
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        return _INVALID
+    number = float(value)
+    return number if math.isfinite(number) and number > 0 else _INVALID
 
 
 def _clean(value: str | None) -> str | None:
