@@ -1,10 +1,14 @@
 """SQLAlchemy implementation of `UserDAOInterface`."""
 
+import contextlib
+
 from sqlalchemy import func, select
+from sqlalchemy.exc import InterfaceError, OperationalError, SQLAlchemyError
 from sqlalchemy.orm import Session, scoped_session
 
 from dao.base import transaction
 from dao.user_dao_interface import UserDAOInterface
+from errors import DatabaseConnectionError
 from extensions import db
 from models.citizen import Citizen
 from models.credentials import Credentials, Role
@@ -40,9 +44,15 @@ class UserDAO(UserDAOInterface):
 
     def find_credentials(self, username: str) -> Credentials | None:
         """Return the credentials with this username, ignoring upper and lower case, or None."""
-        return self.session.scalars(
-            select(Credentials).where(func.lower(Credentials.username) == username.lower())
-        ).one_or_none()
+        query = select(Credentials).where(func.lower(Credentials.username) == username.lower())
+        try:
+            return self.session.scalars(query).one_or_none()
+        except (OperationalError, InterfaceError) as error:
+            # A database that cannot be reached (issue #35): roll back the failed query,
+            # which a connection that is gone may refuse too.
+            with contextlib.suppress(SQLAlchemyError):
+                self.session.rollback()
+            raise DatabaseConnectionError() from error
 
     def find_profile_id(self, credentials_id: int, role: Role) -> int | None:
         """Return the id of the profile linked to the credentials, or None."""

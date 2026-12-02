@@ -8,6 +8,9 @@ import 'municipality/campaign_creation_form_view.dart';
 import 'municipality/enrollment_monitoring_view.dart';
 import 'municipality/municipality_dashboard_view.dart';
 import 'municipality/municipality_gui.dart';
+import 'region/installer_management_view.dart';
+import 'region/installer_registration_form_view.dart';
+import 'region/region_gui.dart';
 import 'shell/app_shell.dart';
 import 'shell/empty_page.dart';
 
@@ -51,10 +54,18 @@ abstract final class Routes {
     'Gestione Comuni',
   );
 
-  /// Region: management of the installers.
+  /// Region: the installers it registered (`InstallerManagementView`,
+  /// UC_GR_4).
   static const installers = AppRoute(
     '/region/installers',
     'Gestione Installatori',
+  );
+
+  /// Region: installer registration form (`InstallerRegistrationFormView`),
+  /// opened by "+ Registra installatore"; not a menu item.
+  static const newInstaller = AppRoute(
+    '/region/new-installer',
+    'Registra installatore',
   );
 
   /// Installer: campaigns of its operating area.
@@ -79,11 +90,13 @@ abstract final class Routes {
   /// are open.
   static const List<(AppRoute, AppRoute)> _subpages = [
     (newCampaign, municipalityDashboard),
+    (newInstaller, installers),
   ];
 
-  /// Title of the menu of each role (web UI spec, page 2).
+  /// Title of the menu of each role (web UI spec, page 2; UC_GR_4 mockup).
   static const Map<String, String> _menuTitles = {
     'MUNICIPALITY': 'MENU COMUNE',
+    'REGION': 'MENU REGIONE',
   };
 
   /// Login page, the first page when nobody is logged in (RF_GU_1).
@@ -119,12 +132,14 @@ abstract final class Routes {
   /// in; otherwise the shell showing the requested route, or the role's first
   /// page when the route is not one of the role's.
   ///
-  /// The pages of the municipality call the API through [municipalityGui].
+  /// The pages of the municipality call the API through [municipalityGui],
+  /// those of the region through [regionGui].
   static Route<void> onGenerateRoute(
     RouteSettings settings,
     Session session,
     UserGUI userGui,
     MunicipalityGUI municipalityGui,
+    RegionGUI regionGui,
   ) {
     if (settings.name == goodbyePath) {
       return MaterialPageRoute<void>(
@@ -167,6 +182,7 @@ abstract final class Routes {
                 settings.arguments,
                 userGui,
                 municipalityGui,
+                regionGui,
               ),
         onLogout: () async {
           await userGui.logout();
@@ -185,6 +201,7 @@ abstract final class Routes {
     Object? arguments,
     UserGUI userGui,
     MunicipalityGUI municipalityGui,
+    RegionGUI regionGui,
   ) {
     void openDashboard([String? confirmation]) => Navigator.of(
       context,
@@ -193,6 +210,10 @@ abstract final class Routes {
         Navigator.of(context).pushReplacementNamed(newCampaign.path);
     void openMonitoring(CampaignSummary campaign) => Navigator.of(context)
         .pushReplacementNamed(enrollmentMonitoring.path, arguments: campaign);
+    void openInstallers() =>
+        Navigator.of(context).pushReplacementNamed(installers.path);
+    void openInstallerForm() =>
+        Navigator.of(context).pushReplacementNamed(newInstaller.path);
     // A 401: the token expired or was logged out. The session is cleared and
     // the login page opens with the message of the backend.
     Future<void> backToLogin(String message) async {
@@ -222,6 +243,17 @@ abstract final class Routes {
       '/municipality/enrollments' => EnrollmentMonitoringView(
         gui: municipalityGui,
         campaign: arguments is CampaignSummary ? arguments : null,
+        onSessionExpired: backToLogin,
+      ),
+      '/region/installers' => InstallerManagementView(
+        gui: regionGui,
+        onRegisterInstaller: openInstallerForm,
+        onSessionExpired: backToLogin,
+      ),
+      '/region/new-installer' => InstallerRegistrationFormView(
+        gui: regionGui,
+        onDone: openInstallers,
+        onCancel: openInstallers,
         onSessionExpired: backToLogin,
       ),
       _ => const EmptyPage(),

@@ -95,7 +95,7 @@ def seed_database() -> None:
         )
         vesuviana = Installer(
             company_name="Fotovoltaica Vesuviana S.r.l.",
-            vat_number="09876543210",
+            vat_number="07345120631",
             certified_email="vesuviana@pec.example.com",
             contact_person="Roberto",
             operating_area="Napoli",
