@@ -138,8 +138,8 @@ Every entity has the primary key `id`. Foreign keys are named `<entity>_id` (`ca
 | `Installer` | `company_name`, `vat_number` (unique), `certified_email`, `contact_person`, `operating_area` (str) |
 | `Region` | `name`, `email` (str) |
 | `Municipality` | `name`, `province`, `email` (str) |
-| `Citizen` | `first_name`, `last_name`, `email` (str, unique); `isee_band` (IseeBand, optional). No municipality since issue #13 (migration `0003`): a citizen can own properties in several municipalities (PMs) |
-| `Property` | `address`, `roof_type`, `roof_orientation` (str); `available_area`, `contracted_power`, `annual_consumption`, `latitude`, `longitude` (float). Everything but `address` is optional until the citizen fills it in |
+| `Citizen` | `first_name`, `last_name`, `email` (str, unique); `isee_band` (IseeBand, optional). No municipality since issue #13 (migration `0003`): a citizen can own properties in several municipalities (PMs). The municipalities of a citizen are those of their properties (PMs, 02/12/2026) |
+| `Property` | `address`, `roof_type`, `roof_orientation` (str); `available_area`, `contracted_power`, `annual_consumption`, `latitude`, `longitude` (float); `municipality_id` (int, optional foreign key to `Municipality`, migration `0004`). Everything but `address` is optional until the citizen fills it in |
 | `EnergySheet` | `generation_date` (date); `system_size` (float); `battery_benefit`, `incentives`, `rec_zone` (str) |
 | `Campaign` | `name` (str); `opening_date`, `closing_date` (date); `min_enrollments` (int); `status` (CampaignStatus) |
 | `Package` | `name`, `description` (str) |
@@ -162,6 +162,7 @@ Associations (issue #5). The RAD has no class diagram yet, so they come from the
 | `Credentials` 1–1 `Region`, `Municipality`, `Installer`, `Citizen` | `credentials_id` (unique) on each profile. The admin has credentials only |
 | `Region` registers and manages `Municipality`; `Region` registers `Installer` | `municipality.region_id`, `installer.region_id` |
 | `Citizen` owns `Property`; an `EnergySheet` belongs to a `Property` and a `Citizen` | `property.citizen_id`, `energy_sheet.property_id`, `energy_sheet.citizen_id` |
+| `Property` is in a `Municipality` (PMs, 02/12/2026) | `property.municipality_id` (optional; IMP-14a makes it required when a property is added or its address changes) |
 | `Municipality` publishes `Campaign`; `Campaign` contains `Lot` | `campaign.municipality_id`, `lot.campaign_id` |
 | `Campaign` admits `Package`; `Lot` requires `Package` | tables `campaign_package`, `lot_package` |
 | `Installer` submits `Offer` for a `Lot` | `offer.installer_id`, `offer.lot_id`, one offer per installer and lot |

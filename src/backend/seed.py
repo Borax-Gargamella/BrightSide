@@ -175,6 +175,7 @@ def seed_database() -> None:
             latitude=40.9622,
             longitude=14.5378,
             citizen=giulia,
+            municipality=cicciano,
         )
         sheet = EnergySheet(
             generation_date=datetime.date(2026, 11, 20),
