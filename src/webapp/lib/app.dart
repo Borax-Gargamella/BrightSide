@@ -4,6 +4,7 @@ library;
 import 'package:brightside_core/brightside_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'installer/installer_gui.dart';
 import 'municipality/municipality_gui.dart';
 import 'region/region_gui.dart';
 import 'routes.dart';
@@ -19,17 +20,20 @@ const String apiBaseUrl = String.fromEnvironment(
 /// The BrightSide web app for municipalities, installers, regions and admins.
 class WebApp extends StatelessWidget {
   /// Creates the web app for [session]; [userGui] logs in and out through
-  /// the API at [apiBaseUrl] when not given, and [municipalityGui] and
-  /// [regionGui] use the same client, with the token of the session.
+  /// the API at [apiBaseUrl] when not given, and [municipalityGui],
+  /// [regionGui] and [installerGui] use the same client, with the token of
+  /// the session.
   WebApp({
     required this.session,
     UserGUI? userGui,
     MunicipalityGUI? municipalityGui,
     RegionGUI? regionGui,
+    InstallerGUI? installerGui,
     super.key,
   }) : userGui = userGui ?? UserGUI(ApiClient(baseUrl: apiBaseUrl), session) {
     this.municipalityGui = municipalityGui ?? MunicipalityGUI(this.userGui.api);
     this.regionGui = regionGui ?? RegionGUI(this.userGui.api);
+    this.installerGui = installerGui ?? InstallerGUI(this.userGui.api);
   }
 
   /// Session of the logged-in user.
@@ -43,6 +47,9 @@ class WebApp extends StatelessWidget {
 
   /// Calls of the Region Management subsystem (UC_GR_4).
   late final RegionGUI regionGui;
+
+  /// Calls of the Installer Management subsystem (UC_GI_1).
+  late final InstallerGUI installerGui;
 
   @override
   Widget build(BuildContext context) {
@@ -69,6 +76,7 @@ class WebApp extends StatelessWidget {
           userGui,
           municipalityGui,
           regionGui,
+          installerGui,
         ),
       ],
       onGenerateRoute: (settings) => Routes.onGenerateRoute(
@@ -77,6 +85,7 @@ class WebApp extends StatelessWidget {
         userGui,
         municipalityGui,
         regionGui,
+        installerGui,
       ),
     );
   }

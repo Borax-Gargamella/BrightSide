@@ -4,6 +4,9 @@ library;
 import 'package:brightside_core/brightside_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'installer/installer_campaigns_view.dart';
+import 'installer/installer_gui.dart';
+import 'installer/lot_details_view.dart';
 import 'municipality/campaign_creation_form_view.dart';
 import 'municipality/enrollment_monitoring_view.dart';
 import 'municipality/municipality_dashboard_view.dart';
@@ -68,11 +71,16 @@ abstract final class Routes {
     'Registra installatore',
   );
 
-  /// Installer: campaigns of its operating area.
+  /// Installer: open campaigns of its operating area
+  /// (`InstallerCampaignsView`, UC_GI_1).
   static const installerCampaigns = AppRoute(
     '/installer/campaigns',
     'Campagne',
   );
+
+  /// Installer: lots of a campaign (`LotDetailsView`, UC_GI_1), opened by
+  /// "Visualizza lotti"; not a menu item.
+  static const lotDetails = AppRoute('/installer/lots', 'Dettaglio lotti');
 
   /// Admin: the Region.
   static const region = AppRoute('/admin/region', 'Regione');
@@ -91,12 +99,15 @@ abstract final class Routes {
   static const List<(AppRoute, AppRoute)> _subpages = [
     (newCampaign, municipalityDashboard),
     (newInstaller, installers),
+    (lotDetails, installerCampaigns),
   ];
 
-  /// Title of the menu of each role (web UI spec, page 2; UC_GR_4 mockup).
+  /// Title of the menu of each role (web UI spec, page 2; UC_GR_4 and
+  /// UC_GI_1 mockups).
   static const Map<String, String> _menuTitles = {
     'MUNICIPALITY': 'MENU COMUNE',
     'REGION': 'MENU REGIONE',
+    'INSTALLER': 'MENU INSTALLATORE',
   };
 
   /// Login page, the first page when nobody is logged in (RF_GU_1).
@@ -133,13 +144,15 @@ abstract final class Routes {
   /// page when the route is not one of the role's.
   ///
   /// The pages of the municipality call the API through [municipalityGui],
-  /// those of the region through [regionGui].
+  /// those of the region through [regionGui] and those of the installer
+  /// through [installerGui].
   static Route<void> onGenerateRoute(
     RouteSettings settings,
     Session session,
     UserGUI userGui,
     MunicipalityGUI municipalityGui,
     RegionGUI regionGui,
+    InstallerGUI installerGui,
   ) {
     if (settings.name == goodbyePath) {
       return MaterialPageRoute<void>(
@@ -183,6 +196,7 @@ abstract final class Routes {
                 userGui,
                 municipalityGui,
                 regionGui,
+                installerGui,
               ),
         onLogout: () async {
           await userGui.logout();
@@ -202,6 +216,7 @@ abstract final class Routes {
     UserGUI userGui,
     MunicipalityGUI municipalityGui,
     RegionGUI regionGui,
+    InstallerGUI installerGui,
   ) {
     void openDashboard([String? confirmation]) => Navigator.of(
       context,
@@ -214,6 +229,11 @@ abstract final class Routes {
         Navigator.of(context).pushReplacementNamed(installers.path);
     void openInstallerForm() =>
         Navigator.of(context).pushReplacementNamed(newInstaller.path);
+    void openCampaigns() =>
+        Navigator.of(context).pushReplacementNamed(installerCampaigns.path);
+    void openLots(InstallerCampaign campaign) =>
+        Navigator.of(context)
+            .pushReplacementNamed(lotDetails.path, arguments: campaign);
     // A 401: the token expired or was logged out. The session is cleared and
     // the login page opens with the message of the backend.
     Future<void> backToLogin(String message) async {
@@ -254,6 +274,17 @@ abstract final class Routes {
         gui: regionGui,
         onDone: openInstallers,
         onCancel: openInstallers,
+        onSessionExpired: backToLogin,
+      ),
+      '/installer/campaigns' => InstallerCampaignsView(
+        gui: installerGui,
+        onOpenCampaign: openLots,
+        onSessionExpired: backToLogin,
+      ),
+      '/installer/lots' => LotDetailsView(
+        gui: installerGui,
+        campaign: arguments is InstallerCampaign ? arguments : null,
+        onBack: openCampaigns,
         onSessionExpired: backToLogin,
       ),
       _ => const EmptyPage(),
