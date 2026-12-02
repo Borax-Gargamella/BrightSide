@@ -5,7 +5,9 @@ Translated with the names of `docs/conventions.md` section 2. Test case IDs as i
 
 ## Methods under test
 
-`CampaignLotViewService.search_campaigns(installer_id, geo_filter)` for steps 1–2 and `CampaignLotViewService.get_campaign_lots(campaign_id)` for steps 3–4; the position of the lots is asked to the map service through `MapServiceClientInterface` (`MapServiceClient`).
+`CampaignLotViewService.search_campaigns(installer_id, geo_filter)` for steps 1–2 and `CampaignLotViewService.get_campaign_lots(installer_id, campaign_id)` for steps 3–4. The position of the lots is the pair of coordinates saved in the database: the backend does not call `MapServiceClientInterface`, and the web app downloads the map tiles from the map service (see the notes of the translation).
+
+The test plan names `get_campaign_lots(campaign_id)` and asks the position of the lots to the map service through `MapServiceClientInterface` (`MapServiceClient`); the notes of the translation explain why the implementation differs (issue #45, review of PR #63).
 
 ## Categories, choices and constraints
 
