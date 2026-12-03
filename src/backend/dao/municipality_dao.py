@@ -121,6 +121,19 @@ class MunicipalityDAO(MunicipalityDAOInterface):
         with reading(self.session):
             return self.session.scalar(query)
 
+    def get_lot(self, lot_id: int) -> Lot | None:
+        """Return the lot with its packages and its campaign's municipality, or None."""
+        query = (
+            select(Lot)
+            .where(Lot.id == lot_id)
+            .options(
+                selectinload(Lot.packages),
+                joinedload(Lot.campaign).joinedload(Campaign.municipality),
+            )
+        )
+        with reading(self.session):
+            return self.session.scalar(query)
+
     def list_lots(self, campaign_id: int) -> list[Lot]:
         """Return the lots of the campaign with their packages, in the order they were formed."""
         query = (

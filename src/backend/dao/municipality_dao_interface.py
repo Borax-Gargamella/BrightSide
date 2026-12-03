@@ -90,6 +90,14 @@ class MunicipalityDAOInterface(ABC):
         """
 
     @abstractmethod
+    def get_lot(self, lot_id: int) -> Lot | None:
+        """Return a lot with its packages and its campaign's municipality, or None (UC_GI_2).
+
+        Raises:
+            DatabaseConnectionError: The database cannot be read.
+        """
+
+    @abstractmethod
     def list_lots(self, campaign_id: int) -> list[Lot]:
         """Return the lots of a campaign with their packages, in the order they were formed.
 
