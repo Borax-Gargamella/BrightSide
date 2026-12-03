@@ -109,7 +109,7 @@ def test_rf_gci_1_roof_orientation_outside_the_list(value):
 
 
 @pytest.mark.parametrize("field", ["available_area", "contracted_power"])
-@pytest.mark.parametrize("value", [0, -1, -0.5, "30", True, math.nan, math.inf, [3]])
+@pytest.mark.parametrize("value", [0, -1, -0.5, "30", True, math.nan, math.inf, 10**400, [3]])
 def test_rf_gci_1_area_and_power_must_be_numbers_greater_than_zero(field, value):
     assert invalid_fields(**{field: value}) == [field]
 

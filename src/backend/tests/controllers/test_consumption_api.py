@@ -40,7 +40,10 @@ def test_rf_gci_2_citizen_saves_the_consumption(client, seeded, home):
     assert seeded.session.get(Property, home.id).annual_consumption == 4100.0
 
 
-@pytest.mark.parametrize("body", [{"annualConsumption": 0}, {"annualConsumption": "x"}, {}])
+@pytest.mark.parametrize(
+    "body",
+    [{"annualConsumption": 0}, {"annualConsumption": "x"}, {"annualConsumption": 10**400}, {}],
+)
 def test_rf_gci_2_invalid_value_gives_400_in_camel_case(client, seeded, home, body):
     response = put(client, home.id, body, bearer(client, "giulia@example.com"))
 

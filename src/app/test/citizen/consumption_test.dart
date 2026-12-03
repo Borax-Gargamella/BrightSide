@@ -103,18 +103,24 @@ void main() {
   test(
     'CitizenGUI.updateConsumption: an unexpected body is a system error',
     () async {
-      final FakeApiClient api = FakeApiClient()..answer = <Object?>[];
+      for (final Object? answer in <Object?>[
+        <Object?>[],
+        <String, Object?>{'id': 1, 'address': 'Via Roma 10'},
+      ]) {
+        final FakeApiClient api = FakeApiClient()..answer = answer;
 
-      await expectLater(
-        CitizenGUI(api).updateConsumption(1, 3200),
-        throwsA(
-          isA<ApiException>().having(
-            (ApiException e) => e.code,
-            'code',
-            ApiClient.internalErrorCode,
+        await expectLater(
+          CitizenGUI(api).updateConsumption(1, 3200),
+          throwsA(
+            isA<ApiException>().having(
+              (ApiException e) => e.code,
+              'code',
+              ApiClient.internalErrorCode,
+            ),
           ),
-        ),
-      );
+          reason: '$answer',
+        );
+      }
     },
   );
 

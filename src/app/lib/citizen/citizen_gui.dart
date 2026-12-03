@@ -572,13 +572,23 @@ class CitizenGUI {
   ///
   /// Throws [ApiException]: `INVALID_DATA` on `annualConsumption` for a value
   /// that is not > 0 and <= 100,000; `FORBIDDEN` or `NOT_FOUND` for a
-  /// property the citizen cannot change.
-  Future<PropertyData> updateConsumption(int propertyId, double value) async =>
-      _property(
-        await api.put(consumptionPath(propertyId), <String, Object?>{
-          'annualConsumption': value,
-        }),
+  /// property the citizen cannot change; the system error for a response
+  /// that is not a property or has no consumption, since it was just saved
+  /// (PR #57 review).
+  Future<PropertyData> updateConsumption(int propertyId, double value) async {
+    final PropertyData property = _property(
+      await api.put(consumptionPath(propertyId), <String, Object?>{
+        'annualConsumption': value,
+      }),
+    );
+    if (property.annualConsumption == null) {
+      throw const ApiException(
+        ApiClient.internalErrorCode,
+        ApiClient.systemErrorMessage,
       );
+    }
+    return property;
+  }
 
   /// Returns the municipalities a citizen can choose for a property.
   ///

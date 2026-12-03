@@ -56,6 +56,7 @@ def test_rf_gci_2_valid_value_is_saved(controller, dao, home, value):
         True,
         math.nan,
         math.inf,
+        10**400,  # too large for a float
     ],
 )
 def test_rf_gci_2_invalid_value_is_refused(controller, dao, home, value):

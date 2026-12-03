@@ -691,12 +691,19 @@ def _compact(value: str) -> str:
 
 
 def _positive_number(value: object) -> float | None | object:
-    """Return the value as a float when it is a finite number > 0, None when not given."""
+    """Return the value as a float when it is a finite number > 0, None when not given.
+
+    An integer too large for a float, such as 10**400, is invalid too, not a 500 (PR #57
+    review).
+    """
     if value is None:
         return None
     if isinstance(value, bool) or not isinstance(value, int | float):
         return _INVALID
-    number = float(value)
+    try:
+        number = float(value)
+    except OverflowError:
+        return _INVALID
     return number if math.isfinite(number) and number > 0 else _INVALID
 
 
