@@ -14,6 +14,7 @@ from dao.user_dao import UserDAO
 from errors import BrightSideError, InvalidDataError
 from models.credentials import Role
 from services.citizen.citizen_controller import CitizenController
+from services.region.region_controller import RegionController
 from services.user.user_controller import UserController
 
 citizen_blueprint = Blueprint("citizen", __name__, url_prefix="/api/citizen")
@@ -31,6 +32,16 @@ _CAMEL_CASE = {
     "contracted_power": "contractedPower",
     "annual_consumption": "annualConsumption",
 }
+
+_PROPERTY_FIELDS = (
+    "address",
+    "municipality_id",
+    "roof_type",
+    "roof_orientation",
+    "available_area",
+    "contracted_power",
+)
+"""Data of a property that the citizen sends; the yearly consumption has its own endpoint."""
 
 
 def citizen_controller() -> CitizenController:
@@ -99,6 +110,43 @@ def list_properties() -> Response:
     return jsonify(result)
 
 
+@citizen_blueprint.post("/properties")
+@role_required(Role.CITIZEN)
+def add_property() -> tuple[Response, int]:
+    """Add a property of the logged-in citizen, geocoding its address (RF_GCI_1).
+
+    Request body: `{"address", "municipalityId", "roofType", "roofOrientation",
+    "availableArea", "contractedPower"}`; only `address` and `municipalityId` are required.
+
+    Returns:
+        Status 201 with the saved property, as one item of `GET /properties`. 400 with the
+        invalid `fields` (also "Indirizzo non trovato" on `address`), 503 when the map
+        service does not answer.
+    """
+    data = _property_body()
+    result = _in_camel_case(lambda: citizen_controller().add_property(g.user["user_id"], data))
+    return jsonify(result), 201
+
+
+@citizen_blueprint.put("/properties/<int:property_id>")
+@role_required(Role.CITIZEN)
+def update_property(property_id: int) -> Response:
+    """Change a property of the logged-in citizen (RF_GCI_1).
+
+    Request body: as `POST /properties`; the data replace the saved ones, and a key that is
+    missing clears that datum. The yearly consumption is not changed.
+
+    Returns:
+        Status 200 with the saved property. 400 and 503 as `POST /properties`, 403 for a
+        property of another citizen, 404 for an unknown id.
+    """
+    data = _property_body()
+    result = _in_camel_case(
+        lambda: citizen_controller().update_property(g.user["user_id"], property_id, data)
+    )
+    return jsonify(result)
+
+
 @citizen_blueprint.delete("/properties/<int:property_id>")
 @role_required(Role.CITIZEN)
 def remove_property(property_id: int) -> tuple[str, int]:
@@ -110,6 +158,23 @@ def remove_property(property_id: int) -> tuple[str, int]:
     """
     citizen_controller().remove_property(g.user["user_id"], property_id)
     return "", 204
+
+
+@citizen_blueprint.get("/municipalities")
+@role_required(Role.CITIZEN)
+def list_municipalities() -> Response:
+    """Return the municipalities a citizen can choose for a property (issue #15).
+
+    Returns:
+        Status 200 with `[{"id", "name", "province"}]`, by name.
+    """
+    return jsonify(RegionController.default().list_municipalities())
+
+
+def _property_body() -> dict:
+    """Return the property data of the request body, with the keys of the controller."""
+    body = _body()
+    return {field: body.get(_CAMEL_CASE.get(field, field)) for field in _PROPERTY_FIELDS}
 
 
 def _body() -> dict:

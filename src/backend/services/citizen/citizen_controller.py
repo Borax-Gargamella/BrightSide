@@ -7,6 +7,7 @@ import math
 import re
 
 from dao.citizen_dao_interface import CitizenDAOInterface
+from dao.region_dao import RegionDAO
 from errors import (
     ConflictError,
     DataPersistenceError,
@@ -15,9 +16,12 @@ from errors import (
     NotFoundError,
     UnauthorizedError,
 )
+from external.map_service_client import MapServiceClient
+from external.map_service_client_interface import MapServiceClientInterface
 from models.citizen import IseeBand
 from models.credentials import Role
 from models.property import Property
+from services.region.region_controller import RegionController
 from services.user.user_controller import UserController
 
 DUPLICATE_EMAIL_MESSAGE = "Indirizzo e-mail già registrato"
@@ -55,17 +59,30 @@ class CitizenController:
     Attributes:
         dao: Persistence interface of the Citizen Management subsystem.
         user_controller: Creates and deletes the credentials of the citizen.
+        region_controller: Reads the municipality of a property (Region Management).
+        map_service: Finds the coordinates of the address of a property.
     """
 
-    def __init__(self, dao: CitizenDAOInterface, user_controller: UserController) -> None:
+    def __init__(
+        self,
+        dao: CitizenDAOInterface,
+        user_controller: UserController,
+        region_controller: RegionController | None = None,
+        map_service: MapServiceClientInterface | None = None,
+    ) -> None:
         """Create the controller.
 
         Args:
             dao: Where the citizens are saved.
             user_controller: The `UserController` that owns the credentials (SDD 3.2.2).
+            region_controller: The `RegionController` of the municipalities; one on the
+                database of the request when None.
+            map_service: The map service connector; `MapServiceClient` when None.
         """
         self.dao = dao
         self.user_controller = user_controller
+        self.region_controller = region_controller or RegionController(RegionDAO(), user_controller)
+        self.map_service = map_service or MapServiceClient()
 
     def register(
         self,
@@ -192,6 +209,94 @@ class CitizenController:
         """
         return [_property_data(item) for item in self.dao.list_properties(citizen_id)]
 
+    def add_property(self, citizen_id: int, property_data: dict) -> dict:
+        """Add a property of the citizen, with the coordinates of its address (RF_GCI_1).
+
+        Args:
+            citizen_id: The id of the logged-in citizen.
+            property_data: `{"address", "municipality_id", "roof_type", "roof_orientation",
+                "available_area", "contracted_power"}`, checked as in
+                `_validated_property_data`.
+
+        Returns:
+            The saved property, as one item of `list_properties`.
+
+        Raises:
+            InvalidDataError: Invalid fields, a municipality that does not exist (on
+                `municipality_id`), or an address the map service does not find ("Indirizzo
+                non trovato" on `address`); nothing is saved.
+            ExternalServiceError: The map service does not answer; nothing is saved.
+            DataPersistenceError: The database refused the write.
+        """
+        data = _validated_property_data(property_data)
+        latitude, longitude = self._coordinates(data)
+        item = Property(**data, latitude=latitude, longitude=longitude, citizen_id=citizen_id)
+        return _property_data(self.dao.save_property(item))
+
+    def update_property(self, citizen_id: int, property_id: int, property_data: dict) -> dict:
+        """Change a property of the citizen (RF_GCI_1).
+
+        The data replace the saved ones: a key that is missing clears that datum. The yearly
+        consumption is not changed (issue #16). The address is geocoded again only when it or
+        the municipality changes, or when the property has no coordinates yet.
+
+        Args:
+            citizen_id: The id of the logged-in citizen.
+            property_id: The id of the property.
+            property_data: As in `add_property`.
+
+        Returns:
+            The saved property, as one item of `list_properties`.
+
+        Raises:
+            NotFoundError: No property has this id.
+            ForbiddenError: The property belongs to another citizen; nothing is changed.
+            InvalidDataError, ExternalServiceError, DataPersistenceError: As in
+                `add_property`; nothing is changed.
+        """
+        item = self._own_property(citizen_id, property_id)
+        data = _validated_property_data(property_data)
+        moved = (
+            data["address"] != item.address
+            or data["municipality_id"] != item.municipality_id
+            or item.latitude is None
+            or item.longitude is None
+        )
+        if moved:
+            item.latitude, item.longitude = self._coordinates(data)
+        else:
+            self._municipality_name(data["municipality_id"])
+        for key, value in data.items():
+            setattr(item, key, value)
+        return _property_data(self.dao.save_property(item))
+
+    def _own_property(self, citizen_id: int, property_id: int) -> Property:
+        """Return the property, if it belongs to the citizen.
+
+        Raises:
+            NotFoundError: No property has this id.
+            ForbiddenError: The property belongs to another citizen.
+        """
+        item = self.dao.get_property(property_id)
+        if item is None:
+            raise NotFoundError()
+        if item.citizen_id != citizen_id:
+            raise ForbiddenError()
+        return item
+
+    def _municipality_name(self, municipality_id: int) -> str:
+        """Return the name of the municipality, or raise `InvalidDataError` on it."""
+        municipality = self.region_controller.get_municipality(municipality_id)
+        if municipality is None:
+            raise InvalidDataError(fields=["municipality_id"])
+        return municipality.name
+
+    def _coordinates(self, data: dict) -> tuple[float, float]:
+        """Return the latitude and longitude of the address of checked property data."""
+        return self.map_service.geocode(
+            data["address"], self._municipality_name(data["municipality_id"])
+        )
+
     def remove_property(self, citizen_id: int, property_id: int) -> None:
         """Delete a property of the citizen (RF_GCI_1).
 
@@ -205,11 +310,7 @@ class CitizenController:
             DataPersistenceError: The database refused the delete, for example because
                 energy sheets were generated from the property.
         """
-        item = self.dao.get_property(property_id)
-        if item is None:
-            raise NotFoundError()
-        if item.citizen_id != citizen_id:
-            raise ForbiddenError()
+        self._own_property(citizen_id, property_id)
         if not self.dao.delete_property(property_id):
             # Deleted by another request between the read and the delete.
             raise NotFoundError()

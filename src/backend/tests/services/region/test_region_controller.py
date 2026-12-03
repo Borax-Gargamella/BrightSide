@@ -17,6 +17,35 @@ def test_get_authenticated_municipality_returns_the_dao_result():
     dao.get_authenticated_municipality.assert_called_once_with(7)
 
 
+# Issue #15: the municipality of a property.
+
+
+def test_rf_gci_1_get_municipality_reads_it_by_id():
+    dao = create_autospec(RegionDAOInterface, instance=True)
+    municipality = SimpleNamespace(id=7, name="Cicciano")
+    dao.get_authenticated_municipality.return_value = municipality
+
+    assert RegionController(dao).get_municipality(7) is municipality
+    dao.get_authenticated_municipality.assert_called_once_with(7)
+
+
+def test_rf_gci_1_list_municipalities_gives_id_name_and_province_only():
+    dao = create_autospec(RegionDAOInterface, instance=True)
+    dao.list_municipalities.return_value = [
+        SimpleNamespace(
+            id=1,
+            name="Cicciano",
+            province="NA",
+            email="comune.cicciano@example.com",
+            credentials=SimpleNamespace(password_hash="secret"),
+        )
+    ]
+
+    assert RegionController(dao).list_municipalities() == [
+        {"id": 1, "name": "Cicciano", "province": "NA"}
+    ]
+
+
 # Issue #35: installers of UC_GR_4.
 
 

@@ -24,6 +24,23 @@ def test_get_authenticated_municipality_of_an_unknown_id_is_none(database):
     assert RegionDAO().get_authenticated_municipality(9999) is None
 
 
+def test_rf_gci_1_list_municipalities_by_name(database):
+    seed_database()
+    names = [municipality.name for municipality in RegionDAO().list_municipalities()]
+
+    assert names == sorted(names, key=str.lower)
+    assert {"Cicciano", "Ottaviano"} <= set(names)
+
+
+def test_rf_gci_1_list_municipalities_with_the_database_down(database):
+    dao = RegionDAO()
+    with (
+        patch.object(dao.session, "scalars", side_effect=OperationalError("SELECT", {}, None)),
+        pytest.raises(DatabaseConnectionError),
+    ):
+        dao.list_municipalities()
+
+
 # Issue #35: installers of UC_GR_4.
 
 
