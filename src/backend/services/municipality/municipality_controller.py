@@ -1,20 +1,36 @@
-"""Facade of the Municipality Management subsystem: campaign creation (RF_GCO_1)."""
+"""Facade of the Municipality Management subsystem.
+
+Campaign creation (RF_GCO_1), the campaigns of a municipality and their enrollments
+(RF_GCO_4).
+"""
+
+from __future__ import annotations
 
 import logging
+from typing import TYPE_CHECKING
 
+from dao.citizen_dao import CitizenDAO
 from dao.municipality_dao import MunicipalityDAO
 from dao.municipality_dao_interface import MunicipalityDAOInterface
 from dao.region_dao import RegionDAO
-from errors import DataPersistenceError
+from dao.user_dao import UserDAO
+from errors import DataPersistenceError, ForbiddenError
 from models.campaign import Campaign
 from models.lot import Lot
 from services.municipality.campaign_creation_service import CampaignCreationService
 from services.municipality.campaign_status_manager import CampaignStatusManager
 from services.municipality.clock import Clock, today_in_rome
 from services.region.region_controller import RegionController
+from services.user.user_controller import UserController
+
+if TYPE_CHECKING:
+    from services.citizen.citizen_controller import CitizenController
 
 CREATED_MESSAGE = "Campagna creata con successo"
 """Message of step 5 of UC_GCO_1."""
+
+CAMPAIGN_NOT_OWNED_MESSAGE = "Campagna non disponibile per il tuo Comune"
+"""A campaign that does not exist or belongs to another municipality (issue #40)."""
 
 logger = logging.getLogger(__name__)
 
@@ -26,6 +42,8 @@ class MunicipalityController:
         dao: Persistence interface of the Municipality Management subsystem.
         creation_service: Creates the campaigns (UC_GCO_1).
         status_manager: Applies the time transitions of the campaigns (SCD_GCO_1).
+        citizen_controller: Reads the enrollments, which belong to Citizen Management
+            (SDD 3.2.2); built on first use when not given.
     """
 
     def __init__(
@@ -33,6 +51,7 @@ class MunicipalityController:
         dao: MunicipalityDAOInterface,
         region_controller: RegionController,
         clock: Clock = today_in_rome,
+        citizen_controller: CitizenController | None = None,
     ) -> None:
         """Create the controller.
 
@@ -40,13 +59,17 @@ class MunicipalityController:
             dao: Where the campaigns and the packages are saved.
             region_controller: The `RegionController` that owns the municipalities.
             clock: Returns the date of today; the tests pass one with a fixed date.
+            citizen_controller: The facade of Citizen Management; one on the database of
+                the request, that uses this controller, when None. It is built on first use,
+                because `CitizenController` imports this module.
         """
         self.dao = dao
         self.creation_service = CampaignCreationService(dao, region_controller, clock)
         self.status_manager = CampaignStatusManager(dao, clock)
+        self.citizen_controller = citizen_controller
 
     @classmethod
-    def default(cls, clock: Clock = today_in_rome) -> "MunicipalityController":
+    def default(cls, clock: Clock = today_in_rome) -> MunicipalityController:
         """Return a controller on the database of the request."""
         return cls(MunicipalityDAO(), RegionController(RegionDAO()), clock)
 
@@ -95,6 +118,45 @@ class MunicipalityController:
         """
         self.update_status()
         return [_describe(campaign) for campaign in self.dao.list_campaigns(municipality_id)]
+
+    def list_enrollments(self, municipality_id: int, campaign_id: int) -> list[dict]:
+        """Return every enrollment of a campaign of the municipality (RF_GCO_4).
+
+        The statuses of the campaigns are not brought up to date first: they do not change
+        the list.
+
+        Args:
+            municipality_id: The `user_id` of the access token.
+            campaign_id: The campaign chosen from the dashboard.
+
+        Returns:
+            `[{"enrollment_date", "status", "package", "address", "isee_band"}]`, as
+            `CitizenController.list_campaign_enrollments`: the latest first, of any status,
+            without names or e-mails of the citizens.
+
+        Raises:
+            ForbiddenError: The campaign does not exist or belongs to another municipality;
+                the enrollments are not read.
+            DatabaseConnectionError: The database cannot be read.
+        """
+        campaign = self.dao.get_campaign(campaign_id)
+        if campaign is None or campaign.municipality_id != municipality_id:
+            raise ForbiddenError(CAMPAIGN_NOT_OWNED_MESSAGE)
+        return self._citizen().list_campaign_enrollments(campaign_id)
+
+    def _citizen(self) -> CitizenController:
+        """Return the `CitizenController`, built on the database of the request on first use.
+
+        The one built uses this controller, so that it does not build another
+        `MunicipalityController`.
+        """
+        if self.citizen_controller is None:
+            from services.citizen.citizen_controller import CitizenController
+
+            self.citizen_controller = CitizenController(
+                CitizenDAO(), UserController(UserDAO()), municipality_controller=self
+            )
+        return self.citizen_controller
 
     def update_status(self) -> None:
         """Bring the statuses of the campaigns up to date before a list (SCD_GCO_1).
