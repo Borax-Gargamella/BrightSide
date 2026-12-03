@@ -7,6 +7,7 @@ from dao.municipality_dao_interface import MunicipalityDAOInterface
 from dao.region_dao import RegionDAO
 from errors import DataPersistenceError
 from models.campaign import Campaign
+from models.lot import Lot
 from services.municipality.campaign_creation_service import CampaignCreationService
 from services.municipality.campaign_status_manager import CampaignStatusManager
 from services.municipality.clock import Clock, today_in_rome
@@ -92,11 +93,52 @@ class MunicipalityController:
             of the `CampaignStatus`, `packages` the names of the admitted packages.
 
         """
+        self.update_status()
+        return [_describe(campaign) for campaign in self.dao.list_campaigns(municipality_id)]
+
+    def update_status(self) -> None:
+        """Bring the statuses of the campaigns up to date before a list (SCD_GCO_1).
+
+        A failed update is logged and does not stop the caller: the campaigns keep the
+        statuses they have, and the next list tries again.
+        """
         try:
             self.status_manager.update_statuses()
         except DataPersistenceError:
             logger.exception("Campaign statuses not updated before the list")
-        return [_describe(campaign) for campaign in self.dao.list_campaigns(municipality_id)]
+
+    def list_open_campaigns_in_provinces(
+        self, region_id: int, provinces: list[str]
+    ) -> list[Campaign]:
+        """Return the open campaigns of a region's municipalities in the provinces (UC_GI_1).
+
+        Args:
+            region_id: The region of the municipalities.
+            provinces: Province codes, for example `["NA"]`.
+
+        Returns:
+            The campaigns with their municipality and lots, by closing date and then name.
+
+        Raises:
+            DatabaseConnectionError: The database cannot be read.
+        """
+        return self.dao.list_open_campaigns_in_provinces(region_id, provinces)
+
+    def get_campaign(self, campaign_id: int) -> Campaign | None:
+        """Return a campaign with its municipality, or None (UC_GI_1, step 4).
+
+        Raises:
+            DatabaseConnectionError: The database cannot be read.
+        """
+        return self.dao.get_campaign(campaign_id)
+
+    def list_lots(self, campaign_id: int) -> list[Lot]:
+        """Return the lots of a campaign with their packages (UC_GI_1, step 4).
+
+        Raises:
+            DatabaseConnectionError: The database cannot be read.
+        """
+        return self.dao.list_lots(campaign_id)
 
 
 def _describe(campaign: Campaign) -> dict:

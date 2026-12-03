@@ -113,6 +113,34 @@ void main() {
     ]);
   });
 
+  testWidgets('a muted point is grey, the others gold (issue #45)', (
+    tester,
+  ) async {
+    const closed = MapPoint(
+      40.8440,
+      14.4690,
+      '#3 Lotto 3 · Chiuso',
+      muted: true,
+    );
+    await tester.pumpWidget(
+      host(MapWidget(points: const [cicciano, closed], client: silentTiles())),
+    );
+
+    Color colourOf(String label) {
+      final marker = find.byWidgetPredicate(
+        (widget) => widget is RawTooltip && widget.semanticsTooltip == label,
+      );
+      final DecoratedBox box = tester.widget(
+        find.descendant(of: marker, matching: find.byType(DecoratedBox)).last,
+      );
+      return (box.decoration as BoxDecoration).color!;
+    }
+
+    expect(colourOf(closed.label), MapWidget.mutedColor);
+    expect(colourOf(cicciano.label), const Color(0xFFF9B234));
+    expect(cicciano.muted, isFalse);
+  });
+
   testWidgets('the OpenStreetMap attribution is visible', (tester) async {
     await tester.pumpWidget(
       host(MapWidget(points: const [cicciano], client: silentTiles())),

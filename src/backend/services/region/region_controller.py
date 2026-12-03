@@ -87,6 +87,17 @@ class RegionController:
         """
         return [_installer(installer) for installer in self.dao.list_installers(region_id)]
 
+    def get_installer(self, installer_id: int) -> Installer | None:
+        """Return an installer with its operating area, or None (UC_GI_1, step 2).
+
+        Args:
+            installer_id: The `user_id` of the installer's token.
+
+        Raises:
+            DatabaseConnectionError: The database cannot be read.
+        """
+        return self.dao.get_installer(installer_id)
+
 
 def _installer(installer: Installer) -> dict:
     """Return what the list shows of an installer."""

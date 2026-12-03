@@ -48,6 +48,74 @@ def _credentials(username: str, role: Role) -> Credentials:
     )
 
 
+# Members of the lots of "Ottaviano Solare 2027" (UC_GI_1): name and surname of each one.
+LOT_MEMBERS = (
+    ("Antonio", "Russo"),
+    ("Maria", "Esposito"),
+    ("Giuseppe", "Romano"),
+    ("Anna", "Ferrara"),
+    ("Salvatore", "Gallo"),
+    ("Rosa", "De Luca"),
+    ("Vincenzo", "Coppola"),
+    ("Carmela", "Amato"),
+    ("Francesco", "Iovine"),
+    ("Teresa", "Barbato"),
+    ("Luigi", "Sorrentino"),
+    ("Lucia", "Ambrosio"),
+    ("Pasquale", "Cirillo"),
+    ("Assunta", "Palumbo"),
+    ("Ciro", "Annunziata"),
+    ("Concetta", "Napolitano"),
+    ("Raffaele", "Ruggiero"),
+    ("Immacolata", "Caiazzo"),
+    ("Gennaro", "Iervolino"),
+    ("Angela", "Boccia"),
+    ("Michele", "Allocca"),
+    ("Filomena", "Ranieri"),
+    ("Domenico", "Saviano"),
+    ("Giovanna", "Fusco"),
+    ("Carmine", "Nappi"),
+    ("Rita", "Auricchio"),
+)
+
+
+def _lot_enrollments(
+    lot: Lot, packages: list[Package], password_hash: str, first: int
+) -> list[Enrollment]:
+    """Build the active enrollments of a lot of "Ottaviano Solare 2027", one per member.
+
+    Each member is a citizen with an account; `packages` holds the package of each one.
+
+    Args:
+        lot: The lot, with its campaign.
+        packages: The package chosen by each member, in order.
+        password_hash: The hash of `SEED_PASSWORD`, computed once for every member.
+        first: Index in `LOT_MEMBERS` of the first member of the lot.
+    """
+    enrollments = []
+    for index, package in enumerate(packages, start=first):
+        first_name, last_name = LOT_MEMBERS[index]
+        email = f"aderente{index + 1:02d}@example.com"
+        member = Citizen(
+            first_name=first_name,
+            last_name=last_name,
+            email=email,
+            isee_band=None,
+            credentials=Credentials(username=email, password_hash=password_hash, role=Role.CITIZEN),
+        )
+        enrollments.append(
+            Enrollment(
+                enrollment_date=datetime.date(2026, 11, 16) + datetime.timedelta(days=index % 10),
+                status=EnrollmentStatus.ACTIVE,
+                citizen=member,
+                campaign=lot.campaign,
+                package=package,
+                lot=lot,
+            )
+        )
+    return enrollments
+
+
 def clear_database() -> None:
     """Delete every row of every table, children first."""
     for table in reversed(db.metadata.sorted_tables):
@@ -164,6 +232,60 @@ def seed_database() -> None:
             installer=solesud,
         )
         session.add_all([cicciano_solare, ottaviano_solare, lot_1, lot_2, offer])
+
+        # UC_GI_1 (test plan C10_TP 9.2, issue #45): a closed lot, the members of the lots
+        # of Ottaviano by package, a scheduled campaign in Nola and an open one in
+        # Battipaglia (province of Salerno, outside the area of Fotovoltaica Vesuviana).
+        lot_3 = Lot(
+            name="Lotto 3",
+            member_count=6,
+            total_power_kwp=27.0,
+            latitude=40.8440,
+            longitude=14.4690,
+            status=LotStatus.CLOSED,
+            offers_closing_date=datetime.date(2027, 3, 20),
+            campaign=ottaviano_solare,
+            packages=[solo, battery],
+        )
+        member_hash = generate_password_hash(SEED_PASSWORD)
+        members = (
+            _lot_enrollments(lot_1, [solo] * 8, member_hash, 0)
+            + _lot_enrollments(lot_2, [solo] * 5 + [battery] * 7, member_hash, 8)
+            + _lot_enrollments(lot_3, [solo] * 4 + [battery] * 2, member_hash, 20)
+        )
+        nola = Municipality(
+            name="Nola",
+            province="NA",
+            email="comune.nola@example.com",
+            region=campania,
+            credentials=_credentials("comune.nola@example.com", Role.MUNICIPALITY),
+        )
+        battipaglia = Municipality(
+            name="Battipaglia",
+            province="SA",
+            email="comune.battipaglia@example.com",
+            region=campania,
+            credentials=_credentials("comune.battipaglia@example.com", Role.MUNICIPALITY),
+        )
+        nola_energia = Campaign(
+            name="Nola Energia 2027",
+            opening_date=datetime.date(2027, 3, 1),
+            closing_date=datetime.date(2027, 3, 31),
+            min_enrollments=40,
+            status=CampaignStatus.SCHEDULED,
+            municipality=nola,
+            packages=[solo, battery],
+        )
+        battipaglia_sole = Campaign(
+            name="Battipaglia Sole",
+            opening_date=datetime.date(2026, 11, 10),
+            closing_date=datetime.date(2027, 2, 15),
+            min_enrollments=25,
+            status=CampaignStatus.OPEN,
+            municipality=battipaglia,
+            packages=[solo],
+        )
+        session.add_all([lot_3, *members, nola, battipaglia, nola_energia, battipaglia_sole])
 
         home = Property(
             address="Via Roma 10, 80033 Cicciano (NA)",

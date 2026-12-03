@@ -64,3 +64,17 @@ class RegionDAOInterface(ABC):
         Raises:
             DatabaseConnectionError: The database cannot be reached.
         """
+
+    @abstractmethod
+    def get_installer(self, installer_id: int) -> Installer | None:
+        """Return an installer, with its operating area (UC_GI_1, step 2).
+
+        Args:
+            installer_id: The id of the installer, the `user_id` of its token.
+
+        Returns:
+            The installer, or None when it does not exist.
+
+        Raises:
+            DatabaseConnectionError: The database cannot be read (UC_GI_1, flow 2.b1).
+        """

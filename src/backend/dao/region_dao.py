@@ -6,7 +6,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import InterfaceError, OperationalError, SQLAlchemyError
 from sqlalchemy.orm import Session, scoped_session
 
-from dao.base import transaction
+from dao.base import reading, transaction
 from dao.region_dao_interface import RegionDAOInterface
 from errors import DatabaseConnectionError, DataPersistenceError
 from extensions import db
@@ -77,6 +77,11 @@ class RegionDAO(RegionDAOInterface):
         except _CONNECTION_ERRORS as error:
             self._rollback_quietly()
             raise DatabaseConnectionError() from error
+
+    def get_installer(self, installer_id: int) -> Installer | None:
+        """Return the installer with this id, or None."""
+        with reading(self.session):
+            return self.session.get(Installer, installer_id)
 
     def _rollback_quietly(self) -> None:
         """Roll back the failed query; a connection that is gone may refuse that too."""
