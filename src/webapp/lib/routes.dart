@@ -4,6 +4,8 @@ library;
 import 'package:brightside_core/brightside_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'admin/admin_gui.dart';
+import 'admin/region_view.dart';
 import 'installer/installer_campaigns_view.dart';
 import 'installer/installer_gui.dart';
 import 'installer/lot_details_view.dart';
@@ -87,7 +89,8 @@ abstract final class Routes {
   /// argument ([LotDetailsArguments]); not a menu item.
   static const lotDetails = AppRoute('/installer/lots', 'Dettaglio lotti');
 
-  /// Admin: the Region.
+  /// Admin: the regions and the creation of their accounts (`RegionView`,
+  /// RF_GA_1).
   static const region = AppRoute('/admin/region', 'Regione');
 
   /// Menu items of each role, keyed by the value of [Session.role]: the
@@ -149,8 +152,8 @@ abstract final class Routes {
   /// page when the route is not one of the role's.
   ///
   /// The pages of the municipality call the API through [municipalityGui],
-  /// those of the region through [regionGui] and those of the installer
-  /// through [installerGui].
+  /// those of the region through [regionGui], those of the installer
+  /// through [installerGui] and those of the admin through [adminGui].
   static Route<void> onGenerateRoute(
     RouteSettings settings,
     Session session,
@@ -158,6 +161,7 @@ abstract final class Routes {
     MunicipalityGUI municipalityGui,
     RegionGUI regionGui,
     InstallerGUI installerGui,
+    AdminGUI adminGui,
   ) {
     if (settings.name == goodbyePath) {
       return MaterialPageRoute<void>(
@@ -202,6 +206,7 @@ abstract final class Routes {
                 municipalityGui,
                 regionGui,
                 installerGui,
+                adminGui,
               ),
         onLogout: () async {
           await userGui.logout();
@@ -222,6 +227,7 @@ abstract final class Routes {
     MunicipalityGUI municipalityGui,
     RegionGUI regionGui,
     InstallerGUI installerGui,
+    AdminGUI adminGui,
   ) {
     void openDashboard([String? confirmation]) => Navigator.of(
       context,
@@ -296,6 +302,10 @@ abstract final class Routes {
         onBack: () => openCampaigns(
           arguments is LotDetailsArguments ? arguments.filter : '',
         ),
+        onSessionExpired: backToLogin,
+      ),
+      '/admin/region' => RegionView(
+        gui: adminGui,
         onSessionExpired: backToLogin,
       ),
       _ => const EmptyPage(),
