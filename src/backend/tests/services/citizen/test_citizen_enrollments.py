@@ -10,7 +10,13 @@ import pytest
 
 from dao.citizen_dao import CitizenDAO
 from dao.user_dao import UserDAO
-from errors import ConflictError, DataPersistenceError, ForbiddenError, InvalidDataError
+from errors import (
+    ConflictError,
+    DatabaseConnectionError,
+    DataPersistenceError,
+    ForbiddenError,
+    InvalidDataError,
+)
 from models import (
     Campaign,
     Citizen,
@@ -317,3 +323,47 @@ def test_rf_gci_5_energy_sheet_of_a_property_without_municipality(seeded):
         None,
         None,
     )
+
+
+def test_rf_gci_5_failed_status_update_does_not_let_a_closed_campaign_be_joined(seeded, mocker):
+    # PR #64 review: `update_status()` logs a failed update and goes on, so "Cicciano Solare"
+    # stays stored as OPEN after its closing date (31/01/2027).
+    citizen_id, [sheet_id] = _citizen_with_sheets(seeded, "Cicciano")
+    controller = controller_on(datetime.date(2027, 2, 1))
+    mocker.patch.object(
+        controller.municipality_controller.status_manager,
+        "update_statuses",
+        side_effect=DataPersistenceError(),
+    )
+
+    with pytest.raises(ConflictError) as error:
+        controller.join_campaign(
+            citizen_id,
+            _id(seeded, Campaign, name="Cicciano Solare"),
+            _id(seeded, Package, name="Solo impianto"),
+            sheet_id,
+        )
+
+    assert error.value.message == CAMPAIGN_NOT_OPEN_FOR_ENROLLMENT_MESSAGE
+    assert _one(seeded, Campaign, name="Cicciano Solare").status.name == "OPEN"
+    assert seeded.session.query(Enrollment).filter_by(citizen_id=citizen_id).count() == 0
+
+
+def test_rf_gci_5_failed_count_saves_nothing(seeded, mocker):
+    # PR #64 review: the count runs before the save, so a failed count leaves no enrollment
+    # that a retry would then refuse as a double enrollment.
+    citizen_id, [sheet_id] = _citizen_with_sheets(seeded, "Cicciano")
+    controller = controller_on()
+    mocker.patch.object(
+        controller.dao, "count_campaign_enrollments", side_effect=DatabaseConnectionError()
+    )
+
+    with pytest.raises(DatabaseConnectionError):
+        controller.join_campaign(
+            citizen_id,
+            _id(seeded, Campaign, name="Cicciano Solare"),
+            _id(seeded, Package, name="Solo impianto"),
+            sheet_id,
+        )
+
+    assert seeded.session.query(Enrollment).filter_by(citizen_id=citizen_id).count() == 0

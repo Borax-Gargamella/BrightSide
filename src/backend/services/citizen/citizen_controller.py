@@ -434,6 +434,12 @@ class CitizenController:
         campaign), the energy sheet (of the citizen, of a property in the municipality of the
         campaign, not already used in the campaign). The enrollment is `ACTIVE`, dated today.
 
+        The campaign must also be open by its dates, today between its opening and closing
+        dates: `update_status()` logs a failed update and goes on, so the stored status alone
+        could still say `OPEN` after the closing date (PR #64 review). The active enrollments
+        are counted before the enrollment is saved, so a failed count leaves nothing saved
+        (PR #64 review).
+
         Args:
             citizen_id: The `user_id` of the access token.
             campaign_id: The campaign, a positive integer.
@@ -450,14 +456,18 @@ class CitizenController:
                 property in another municipality (`energy_sheet_id`).
             ForbiddenError: The campaign does not exist or is not of the citizen's
                 municipalities.
-            ConflictError: The campaign is not open, or the energy sheet is already used in
-                it (`energy_sheet_id`).
+            ConflictError: The campaign is not open, by its status or by its dates, or the
+                energy sheet is already used in it (`energy_sheet_id`).
             DatabaseConnectionError: The database cannot be read.
             DataPersistenceError: The database refused the write.
         """
         _check_ids(campaign_id=campaign_id, package_id=package_id, energy_sheet_id=energy_sheet_id)
         campaign = self._visible_campaign(citizen_id, campaign_id)
-        if campaign.status is not CampaignStatus.OPEN:
+        today = self.clock()
+        if (
+            campaign.status is not CampaignStatus.OPEN
+            or not campaign.opening_date <= today <= campaign.closing_date
+        ):
             raise ConflictError(CAMPAIGN_NOT_OPEN_FOR_ENROLLMENT_MESSAGE)
         if package_id not in {package.id for package in campaign.packages}:
             raise InvalidDataError(PACKAGE_NOT_ADMITTED_MESSAGE, fields=["package_id"])
@@ -469,9 +479,10 @@ class CitizenController:
         if self.dao.enrollment_exists(energy_sheet_id, campaign_id):
             raise ConflictError(ALREADY_ENROLLED_MESSAGE, fields=["energy_sheet_id"])
 
+        enrollment_count = self.dao.count_campaign_enrollments([campaign_id]).get(campaign_id, 0)
         enrollment = self.dao.save_enrollment(
             Enrollment(
-                enrollment_date=self.clock(),
+                enrollment_date=today,
                 status=EnrollmentStatus.ACTIVE,
                 citizen_id=citizen_id,
                 campaign_id=campaign_id,
@@ -479,10 +490,9 @@ class CitizenController:
                 energy_sheet_id=energy_sheet_id,
             )
         )
-        counts = self.dao.count_campaign_enrollments([campaign_id])
         return {
             "enrollment_id": enrollment.id,
-            "enrollment_count": counts.get(campaign_id, 0),
+            "enrollment_count": enrollment_count + 1,
             "message": ENROLLMENT_MESSAGE,
         }
 
