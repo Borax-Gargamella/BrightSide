@@ -108,3 +108,27 @@ class CitizenDAO(CitizenDAOInterface):
                 return False
             session.delete(property)
         return True
+
+    def list_municipality_ids(self, citizen_id: int) -> list[int]:
+        """Return the municipalities of the citizen's properties, each once."""
+        query = (
+            select(Property.municipality_id)
+            .where(Property.citizen_id == citizen_id, Property.municipality_id.is_not(None))
+            .distinct()
+            .order_by(Property.municipality_id)
+        )
+        with reading(self.session):
+            return list(self.session.scalars(query))
+
+    def count_campaign_enrollments(self, campaign_ids: list[int]) -> dict[int, int]:
+        """Count the active enrollments of each campaign."""
+        query = (
+            select(Enrollment.campaign_id, func.count(Enrollment.id))
+            .where(
+                Enrollment.campaign_id.in_(campaign_ids),
+                Enrollment.status == EnrollmentStatus.ACTIVE,
+            )
+            .group_by(Enrollment.campaign_id)
+        )
+        with reading(self.session):
+            return {campaign_id: count for campaign_id, count in self.session.execute(query)}

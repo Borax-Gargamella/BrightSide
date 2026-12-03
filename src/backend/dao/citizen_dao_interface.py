@@ -125,3 +125,34 @@ class CitizenDAOInterface(ABC):
             DataPersistenceError: The database refused the write, for example because the
                 property has energy sheets; nothing is deleted.
         """
+
+    @abstractmethod
+    def list_municipality_ids(self, citizen_id: int) -> list[int]:
+        """Return the municipalities of a citizen's properties (RF_GCI_4).
+
+        The municipalities of a citizen are those of their properties (PMs, 02/12/2026); a
+        property without a municipality is left out.
+
+        Args:
+            citizen_id: The citizen.
+
+        Returns:
+            The ids of the municipalities, each once, in increasing order.
+
+        Raises:
+            DatabaseConnectionError: The database cannot be read.
+        """
+
+    @abstractmethod
+    def count_campaign_enrollments(self, campaign_ids: list[int]) -> dict[int, int]:
+        """Count the active enrollments of each campaign (RF_GCI_4, "Adesioni" of the app).
+
+        Args:
+            campaign_ids: The campaigns to count.
+
+        Returns:
+            `{campaign_id: number of active enrollments}`; a campaign with none is left out.
+
+        Raises:
+            DatabaseConnectionError: The database cannot be read.
+        """

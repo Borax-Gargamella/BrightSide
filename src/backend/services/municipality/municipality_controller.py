@@ -125,7 +125,7 @@ class MunicipalityController:
         return self.dao.list_open_campaigns_in_provinces(region_id, provinces)
 
     def get_campaign(self, campaign_id: int) -> Campaign | None:
-        """Return a campaign with its municipality, or None (UC_GI_1, step 4).
+        """Return a campaign with its municipality and packages, or None (UC_GI_1, RF_GCI_4).
 
         Raises:
             DatabaseConnectionError: The database cannot be read.
@@ -139,6 +139,31 @@ class MunicipalityController:
             DatabaseConnectionError: The database cannot be read.
         """
         return self.dao.list_lots(campaign_id)
+
+    def list_open_campaigns(self, municipality_ids: list[int]) -> list[Campaign]:
+        """Return the open campaigns of these municipalities (RF_GCI_4).
+
+        The caller brings the statuses up to date first, with `update_status`.
+
+        Args:
+            municipality_ids: The municipalities, for example those of a citizen's
+                properties; repeated ids count once.
+
+        Returns:
+            The campaigns with their municipality and packages, by closing date and then
+            name.
+
+        Raises:
+            DatabaseConnectionError: The database cannot be read.
+        """
+        campaigns = [
+            campaign
+            for municipality_id in dict.fromkeys(municipality_ids)
+            for campaign in self.dao.list_open_campaigns(municipality_id)
+        ]
+        return sorted(
+            campaigns, key=lambda campaign: (campaign.closing_date, campaign.name, campaign.id)
+        )
 
 
 def _describe(campaign: Campaign) -> dict:

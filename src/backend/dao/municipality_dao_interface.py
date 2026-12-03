@@ -81,7 +81,9 @@ class MunicipalityDAOInterface(ABC):
 
     @abstractmethod
     def get_campaign(self, campaign_id: int) -> Campaign | None:
-        """Return a campaign with its municipality, or None (UC_GI_1, step 4).
+        """Return a campaign with its municipality and packages, or None (UC_GI_1, step 4).
+
+        The packages are loaded too, for the campaign details of the app (RF_GCI_4).
 
         Raises:
             DatabaseConnectionError: The database cannot be read.
@@ -90,6 +92,21 @@ class MunicipalityDAOInterface(ABC):
     @abstractmethod
     def list_lots(self, campaign_id: int) -> list[Lot]:
         """Return the lots of a campaign with their packages, in the order they were formed.
+
+        Raises:
+            DatabaseConnectionError: The database cannot be read.
+        """
+
+    @abstractmethod
+    def list_open_campaigns(self, municipality_id: int) -> list[Campaign]:
+        """Return the open campaigns of a municipality (RF_GCI_4).
+
+        Args:
+            municipality_id: The municipality that published the campaigns.
+
+        Returns:
+            The campaigns with status `OPEN`, by closing date and then name, with their
+            municipality and their packages loaded.
 
         Raises:
             DatabaseConnectionError: The database cannot be read.

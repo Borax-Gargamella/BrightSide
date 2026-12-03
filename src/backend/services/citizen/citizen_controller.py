@@ -1,6 +1,7 @@
 """Facade of the Citizen Management subsystem.
 
-Registration and ISEE band (RF_GCI_12, RF_GCI_3), properties (RF_GCI_1).
+Registration and ISEE band (RF_GCI_12, RF_GCI_3), properties (RF_GCI_1), campaigns of the
+citizen's municipalities (RF_GCI_4).
 """
 
 import math
@@ -17,9 +18,12 @@ from errors import (
 )
 from external.map_service_client import MapServiceClient
 from external.map_service_client_interface import MapServiceClientInterface
+from models.campaign import Campaign, CampaignStatus
 from models.citizen import IseeBand
 from models.credentials import Role
 from models.property import Property
+from services.municipality.clock import Clock, today_in_rome
+from services.municipality.municipality_controller import MunicipalityController
 from services.region.region_controller import RegionController
 from services.user.user_controller import UserController
 
@@ -31,6 +35,16 @@ PASSWORD_MAX_LENGTH = 128
 """Longest password accepted: hashing a longer one would only cost CPU (PR #53 review)."""
 MAX_LENGTH = 255
 """Longest name or e-mail the database accepts (`String(255)`)."""
+
+CAMPAIGN_NOT_AVAILABLE_MESSAGE = "Campagna non disponibile nei tuoi Comuni"
+"""A campaign that does not exist, or of a municipality where the citizen owns no property."""
+
+CAMPAIGN_NOT_OPEN_MESSAGE = "Campagna non disponibile: non è aperta, tornare all'elenco"
+"""The details of a scheduled or cancelled campaign, as for the installers (issue #45)."""
+
+VISIBLE_STATUSES = (CampaignStatus.OPEN, CampaignStatus.CLOSED)
+"""Statuses whose details are shown: an open campaign, or one that closed while the citizen
+was reading the list (SCD_GCO_1)."""
 
 _EMAIL = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
 _LETTER = re.compile(r"[^\W\d_]")
@@ -53,13 +67,16 @@ ROOF_ORIENTATIONS = (
 
 
 class CitizenController:
-    """Registers citizens and keeps their ISEE band and their properties.
+    """Registers citizens, keeps their ISEE band and properties, shows them their campaigns.
 
     Attributes:
         dao: Persistence interface of the Citizen Management subsystem.
         user_controller: Creates and deletes the credentials of the citizen.
         region_controller: Reads the municipality of a property (Region Management).
         map_service: Finds the coordinates of the address of a property.
+        municipality_controller: Reads the campaigns, which belong to Municipality
+            Management (SDD 3.2.2), and brings their statuses up to date.
+        clock: Returns the date of today in Europe/Rome.
     """
 
     def __init__(
@@ -68,6 +85,8 @@ class CitizenController:
         user_controller: UserController,
         region_controller: RegionController | None = None,
         map_service: MapServiceClientInterface | None = None,
+        municipality_controller: MunicipalityController | None = None,
+        clock: Clock = today_in_rome,
     ) -> None:
         """Create the controller.
 
@@ -77,11 +96,20 @@ class CitizenController:
             region_controller: The `RegionController` of the municipalities; one on the
                 database of the request when None.
             map_service: The map service connector; `MapServiceClient` when None.
+            municipality_controller: The facade of Municipality Management; one on the
+                database of the request, with `clock`, when None.
+            clock: Returns the date of today; the tests pass one with a fixed date.
         """
         self.dao = dao
         self.user_controller = user_controller
         self.region_controller = region_controller or RegionController.default()
         self.map_service = map_service or MapServiceClient()
+        self.municipality_controller = (
+            municipality_controller
+            if municipality_controller is not None
+            else MunicipalityController.default(clock)
+        )
+        self.clock = clock
 
     def register(
         self,
@@ -314,6 +342,75 @@ class CitizenController:
             # Deleted by another request between the read and the delete.
             raise NotFoundError()
 
+    def list_campaigns(self, citizen_id: int) -> list[dict]:
+        """Return the open campaigns of the citizen's municipalities (RF_GCI_4).
+
+        The municipalities of a citizen are those of their properties (PMs, 02/12/2026).
+        The statuses of the campaigns are brought up to date first (SCD_GCO_1).
+
+        Args:
+            citizen_id: The `user_id` of the access token.
+
+        Returns:
+            `[{"id", "name", "municipality", "province", "opening_date", "closing_date",
+            "min_enrollments", "enrollment_count", "status", "packages"}]` by closing date
+            and then name; `packages` is `[{"id", "name", "description"}]` by id and
+            `enrollment_count` counts the active enrollments. Empty when the citizen has no
+            property with a municipality.
+
+        Raises:
+            DatabaseConnectionError: The database cannot be read.
+        """
+        municipality_ids = self.dao.list_municipality_ids(citizen_id)
+        if not municipality_ids:
+            return []
+        self.municipality_controller.update_status()
+        campaigns = self.municipality_controller.list_open_campaigns(municipality_ids)
+        counts = self._count_enrollments(campaigns)
+        return [_describe_campaign(campaign, counts.get(campaign.id, 0)) for campaign in campaigns]
+
+    def get_campaign(self, citizen_id: int, campaign_id: int) -> dict:
+        """Return a campaign of the citizen's municipalities (RF_GCI_4).
+
+        Args:
+            citizen_id: The `user_id` of the access token.
+            campaign_id: The campaign chosen from the list.
+
+        Returns:
+            The campaign as in `list_campaigns`.
+
+        Raises:
+            ForbiddenError: The campaign does not exist, is of a municipality where the
+                citizen owns no property, or is scheduled or cancelled.
+            DatabaseConnectionError: The database cannot be read.
+        """
+        campaign = self._visible_campaign(citizen_id, campaign_id)
+        if campaign.status not in VISIBLE_STATUSES:
+            raise ForbiddenError(CAMPAIGN_NOT_OPEN_MESSAGE)
+        counts = self._count_enrollments([campaign])
+        return _describe_campaign(campaign, counts.get(campaign.id, 0))
+
+    def _visible_campaign(self, citizen_id: int, campaign_id: int) -> Campaign:
+        """Return a campaign of the citizen's municipalities, with its status up to date.
+
+        Raises:
+            ForbiddenError: No such campaign in the citizen's municipalities.
+            DatabaseConnectionError: The database cannot be read.
+        """
+        self.municipality_controller.update_status()
+        campaign = self.municipality_controller.get_campaign(campaign_id)
+        if campaign is None or campaign.municipality_id not in self.dao.list_municipality_ids(
+            citizen_id
+        ):
+            raise ForbiddenError(CAMPAIGN_NOT_AVAILABLE_MESSAGE)
+        return campaign
+
+    def _count_enrollments(self, campaigns: list[Campaign]) -> dict[int, int]:
+        """Count the active enrollments of the campaigns."""
+        if not campaigns:
+            return {}
+        return self.dao.count_campaign_enrollments([campaign.id for campaign in campaigns])
+
 
 def _property_data(item: Property) -> dict:
     """Return the data of a property that its citizen sees."""
@@ -408,6 +505,25 @@ def _positive_number(value: object) -> float | None | object:
         return _INVALID
     number = float(value)
     return number if math.isfinite(number) and number > 0 else _INVALID
+
+
+def _describe_campaign(campaign: Campaign, enrollment_count: int) -> dict:
+    """Return the fields of a campaign shown to the citizen."""
+    return {
+        "id": campaign.id,
+        "name": campaign.name,
+        "municipality": campaign.municipality.name,
+        "province": campaign.municipality.province,
+        "opening_date": campaign.opening_date.isoformat(),
+        "closing_date": campaign.closing_date.isoformat(),
+        "min_enrollments": campaign.min_enrollments,
+        "enrollment_count": enrollment_count,
+        "status": campaign.status.name,
+        "packages": [
+            {"id": package.id, "name": package.name, "description": package.description}
+            for package in sorted(campaign.packages, key=lambda package: package.id)
+        ],
+    }
 
 
 def _clean(value: str | None) -> str | None:
