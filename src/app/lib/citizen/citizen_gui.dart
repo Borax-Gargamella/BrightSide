@@ -1,5 +1,6 @@
 /// Calls of the Citizen Management subsystem: registration and ISEE band
-/// (RF_GCI_12, RF_GCI_3), properties (RF_GCI_1).
+/// (RF_GCI_12, RF_GCI_3), properties (RF_GCI_1), campaigns of the citizen's
+/// municipalities and the enrollments in them (RF_GCI_4, RF_GCI_5).
 library;
 
 import 'package:brightside_core/brightside_core.dart';
@@ -210,8 +211,236 @@ class PropertyInput {
   };
 }
 
-/// Registers citizens, changes their ISEE band and keeps their properties
-/// through the REST API.
+/// Statuses of the `CampaignStatus` enum and the labels the citizen reads
+/// (`docs/conventions.md` section 2.2).
+abstract final class CampaignStatuses {
+  /// Enum name → label.
+  static const Map<String, String> labels = <String, String>{
+    'SCHEDULED': 'Programmata',
+    'OPEN': 'Aperta',
+    'CANCELLED': 'Annullata',
+    'CLOSED': 'Chiusa',
+  };
+
+  /// Name of the status of a campaign open to enrollments.
+  static const String open = 'OPEN';
+
+  /// Label of [status], or [status] itself when it is unknown.
+  static String labelOf(String status) => labels[status] ?? status;
+}
+
+/// Package that a campaign admits.
+class CampaignPackage {
+  /// Creates the package.
+  const CampaignPackage({
+    required this.id,
+    required this.name,
+    required this.description,
+  });
+
+  /// Reads `{"id", "name", "description"}`.
+  factory CampaignPackage.fromJson(Object? json) {
+    final Map<String, Object?> map = _map(json);
+    return CampaignPackage(
+      id: _int(map['id']),
+      name: _string(map['name']),
+      description: _string(map['description']),
+    );
+  }
+
+  /// Id of the package.
+  final int id;
+
+  /// Name, for example "Solo impianto".
+  final String name;
+
+  /// Description of the package.
+  final String description;
+}
+
+/// Open campaign of one of the citizen's municipalities (RF_GCI_4).
+class CitizenCampaign {
+  /// Creates the campaign.
+  const CitizenCampaign({
+    required this.id,
+    required this.name,
+    required this.municipalityId,
+    required this.municipality,
+    required this.province,
+    required this.openingDate,
+    required this.closingDate,
+    required this.minEnrollments,
+    required this.enrollmentCount,
+    required this.status,
+    required this.packages,
+  });
+
+  /// Reads a campaign of `GET /api/citizen/campaigns`.
+  factory CitizenCampaign.fromJson(Object? json) {
+    final Map<String, Object?> map = _map(json);
+    final Object? packages = map['packages'];
+    if (packages is! List) {
+      throw _invalidResponse;
+    }
+    return CitizenCampaign(
+      id: _int(map['id']),
+      name: _string(map['name']),
+      municipalityId: _int(map['municipalityId']),
+      municipality: _string(map['municipality']),
+      province: _string(map['province']),
+      openingDate: _date(map['openingDate']),
+      closingDate: _date(map['closingDate']),
+      minEnrollments: _int(map['minEnrollments']),
+      enrollmentCount: _int(map['enrollmentCount']),
+      status: _string(map['status']),
+      packages: packages.map(CampaignPackage.fromJson).toList(),
+    );
+  }
+
+  /// Id of the campaign.
+  final int id;
+
+  /// Name of the campaign.
+  final String name;
+
+  /// Id of the municipality that published it.
+  final int municipalityId;
+
+  /// Name of the municipality, for example "Cicciano".
+  final String municipality;
+
+  /// Code of the province, for example "NA".
+  final String province;
+
+  /// First day of enrollments.
+  final DateTime openingDate;
+
+  /// Last day of enrollments.
+  final DateTime closingDate;
+
+  /// Threshold of enrollments.
+  final int minEnrollments;
+
+  /// Active enrollments so far.
+  final int enrollmentCount;
+
+  /// Name of the `CampaignStatus`.
+  final String status;
+
+  /// Packages admitted by the campaign.
+  final List<CampaignPackage> packages;
+
+  /// Whether a citizen can still join it.
+  bool get isOpen => status == CampaignStatuses.open;
+
+  /// "Comune di Cicciano (NA)".
+  String get municipalityLabel => 'Comune di $municipality ($province)';
+
+  /// "42/50".
+  String get enrollmentsLabel => '$enrollmentCount/$minEnrollments';
+
+  /// "Solo impianto, Impianto + batteria".
+  String get packageNames =>
+      packages.map((CampaignPackage package) => package.name).join(', ');
+}
+
+/// Energy sheet of one of the citizen's properties (RF_GCI_5).
+class EnergySheetSummary {
+  /// Creates the summary.
+  const EnergySheetSummary({
+    required this.id,
+    required this.generationDate,
+    required this.systemSize,
+    required this.address,
+    this.annualConsumption,
+    this.municipalityId,
+    this.municipality,
+    this.province,
+  });
+
+  /// Reads a sheet of `GET /api/citizen/energy-sheets`.
+  ///
+  /// Every key of the response is checked, also `propertyId` and `recZone`,
+  /// which the app does not show (PR #64 review).
+  factory EnergySheetSummary.fromJson(Object? json) {
+    final Map<String, Object?> map = _map(json);
+    final Object? consumption = map['annualConsumption'];
+    final Object? municipalityId = map['municipalityId'];
+    final Object? municipality = map['municipality'];
+    final Object? province = map['province'];
+    final Object? recZone = map['recZone'];
+    if (map['propertyId'] is! int ||
+        (recZone != null && recZone is! String) ||
+        (consumption != null && consumption is! num) ||
+        (municipalityId != null && municipalityId is! int) ||
+        (municipality != null && municipality is! String) ||
+        (province != null && province is! String)) {
+      throw _invalidResponse;
+    }
+    return EnergySheetSummary(
+      id: _int(map['id']),
+      generationDate: _date(map['generationDate']),
+      systemSize: _number(map['systemSize']),
+      address: _string(map['address']),
+      annualConsumption: (consumption as num?)?.toDouble(),
+      municipalityId: municipalityId as int?,
+      municipality: municipality as String?,
+      province: province as String?,
+    );
+  }
+
+  /// Id of the sheet.
+  final int id;
+
+  /// Day the sheet was generated.
+  final DateTime generationDate;
+
+  /// Recommended size of the system, in kWp.
+  final double systemSize;
+
+  /// Address of the property.
+  final String address;
+
+  /// Annual consumption of the property, in kWh; null when not filled in.
+  final double? annualConsumption;
+
+  /// Id of the municipality of the property; null when it has none.
+  final int? municipalityId;
+
+  /// Name of the municipality of the property.
+  final String? municipality;
+
+  /// Code of the province of the property.
+  final String? province;
+}
+
+/// Outcome of `POST /api/citizen/enrollments` (RF_GCI_5).
+class EnrollmentOutcome {
+  /// Creates the outcome.
+  const EnrollmentOutcome({
+    required this.enrollmentId,
+    required this.enrollmentCount,
+    required this.message,
+  });
+
+  /// Id of the new enrollment.
+  final int enrollmentId;
+
+  /// Active enrollments of the campaign, the new one included.
+  final int enrollmentCount;
+
+  /// Success message of the API.
+  final String message;
+}
+
+/// Date as the citizen reads it: `GG/MM/AAAA` (`docs/conventions.md` 3.3).
+String formatDate(DateTime date) =>
+    '${date.day.toString().padLeft(2, '0')}/'
+    '${date.month.toString().padLeft(2, '0')}/'
+    '${date.year}';
+
+/// Registers citizens, changes their ISEE band, keeps their properties and
+/// joins them to the campaigns of their municipalities through the REST API.
 class CitizenGUI {
   /// Creates the component on [api], the same client of `UserGUI`, so that
   /// the calls after the login carry the token.
@@ -228,6 +457,15 @@ class CitizenGUI {
 
   /// Path of the municipalities a citizen can choose for a property.
   static const String municipalitiesPath = '/api/citizen/municipalities';
+
+  /// Path of the campaigns of the citizen's municipalities (RF_GCI_4).
+  static const String campaignsPath = '/api/citizen/campaigns';
+
+  /// Path of the enrollments of the citizen (RF_GCI_5).
+  static const String enrollmentsPath = '/api/citizen/enrollments';
+
+  /// Path of the energy sheets of the citizen (RF_GCI_5).
+  static const String energySheetsPath = '/api/citizen/energy-sheets';
 
   /// Client of the REST API.
   final ApiClient api;
@@ -352,4 +590,115 @@ class CitizenGUI {
     }
     return property;
   }
+
+  /// Returns the open campaigns of the municipalities of the citizen's
+  /// properties (RF_GCI_4).
+  ///
+  /// Throws [ApiException] with the message to show.
+  Future<List<CitizenCampaign>> listCampaigns() async {
+    final dynamic body = await api.get(campaignsPath);
+    return _list(body, CitizenCampaign.fromJson);
+  }
+
+  /// Returns the campaign [id], with its status and enrollments up to date.
+  ///
+  /// Throws [ApiException]: `FORBIDDEN` when it is no longer available.
+  Future<CitizenCampaign> getCampaign(int id) async {
+    final dynamic body = await api.get('$campaignsPath/$id');
+    return _parse(() => CitizenCampaign.fromJson(body));
+  }
+
+  /// Joins the campaign [campaignId] with [packageId] and the energy sheet
+  /// [energySheetId] (RF_GCI_5).
+  ///
+  /// Throws [ApiException]: `INVALID_DATA` or `CONFLICT` with the `fields`
+  /// to highlight, `FORBIDDEN` for a campaign no longer available.
+  Future<EnrollmentOutcome> joinCampaign({
+    required int campaignId,
+    required int packageId,
+    required int energySheetId,
+  }) async {
+    final dynamic body = await api.post(enrollmentsPath, <String, Object?>{
+      'campaignId': campaignId,
+      'packageId': packageId,
+      'energySheetId': energySheetId,
+    });
+    return _parse(() {
+      final Map<String, Object?> map = _map(body);
+      return EnrollmentOutcome(
+        enrollmentId: _int(map['enrollmentId']),
+        enrollmentCount: _int(map['enrollmentCount']),
+        message: _string(map['message']),
+      );
+    });
+  }
+
+  /// Returns the energy sheets of the citizen's properties, the latest first.
+  ///
+  /// Throws [ApiException] with the message to show.
+  Future<List<EnergySheetSummary>> listEnergySheets() async {
+    final dynamic body = await api.get(energySheetsPath);
+    return _list(body, EnergySheetSummary.fromJson);
+  }
+}
+
+/// Error of a response that does not have the expected shape.
+const ApiException _invalidResponse = ApiException(
+  ApiClient.internalErrorCode,
+  ApiClient.systemErrorMessage,
+);
+
+/// Runs [read], turning a malformed response into [_invalidResponse].
+T _parse<T>(T Function() read) {
+  try {
+    return read();
+  } on ApiException {
+    rethrow;
+  } on Object {
+    throw _invalidResponse;
+  }
+}
+
+/// Reads a JSON array with [read].
+List<T> _list<T>(Object? body, T Function(Object?) read) {
+  if (body is! List) {
+    throw _invalidResponse;
+  }
+  return _parse(() => body.map(read).toList());
+}
+
+Map<String, Object?> _map(Object? json) {
+  if (json is! Map<String, Object?>) {
+    throw _invalidResponse;
+  }
+  return json;
+}
+
+int _int(Object? value) {
+  if (value is! int) {
+    throw _invalidResponse;
+  }
+  return value;
+}
+
+double _number(Object? value) {
+  if (value is! num) {
+    throw _invalidResponse;
+  }
+  return value.toDouble();
+}
+
+String _string(Object? value) {
+  if (value is! String) {
+    throw _invalidResponse;
+  }
+  return value;
+}
+
+DateTime _date(Object? value) {
+  final DateTime? date = value is String ? DateTime.tryParse(value) : null;
+  if (date == null) {
+    throw _invalidResponse;
+  }
+  return date;
 }

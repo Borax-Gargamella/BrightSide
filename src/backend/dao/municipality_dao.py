@@ -112,11 +112,11 @@ class MunicipalityDAO(MunicipalityDAOInterface):
             return list(self.session.scalars(query))
 
     def get_campaign(self, campaign_id: int) -> Campaign | None:
-        """Return the campaign with its municipality, or None."""
+        """Return the campaign with its municipality and packages, or None."""
         query = (
             select(Campaign)
             .where(Campaign.id == campaign_id)
-            .options(joinedload(Campaign.municipality))
+            .options(joinedload(Campaign.municipality), selectinload(Campaign.packages))
         )
         with reading(self.session):
             return self.session.scalar(query)
@@ -128,6 +128,20 @@ class MunicipalityDAO(MunicipalityDAOInterface):
             .where(Lot.campaign_id == campaign_id)
             .options(selectinload(Lot.packages))
             .order_by(Lot.id)
+        )
+        with reading(self.session):
+            return list(self.session.scalars(query))
+
+    def list_open_campaigns(self, municipality_id: int) -> list[Campaign]:
+        """Return the open campaigns of the municipality with their packages."""
+        query = (
+            select(Campaign)
+            .where(
+                Campaign.municipality_id == municipality_id,
+                Campaign.status == CampaignStatus.OPEN,
+            )
+            .options(joinedload(Campaign.municipality), selectinload(Campaign.packages))
+            .order_by(Campaign.closing_date, Campaign.name, Campaign.id)
         )
         with reading(self.session):
             return list(self.session.scalars(query))

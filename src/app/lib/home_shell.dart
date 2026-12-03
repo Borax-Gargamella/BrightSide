@@ -51,8 +51,9 @@ class HomeShell extends StatefulWidget {
   /// Reads the citizen's data for the card of the "Profilo" page.
   final UserGUI? userGui;
 
-  /// Changes the ISEE band from the "Profilo" page (RF_GCI_3) and lists
-  /// the properties of the "Immobili" page (RF_GCI_1).
+  /// Changes the ISEE band from the "Profilo" page (RF_GCI_3), lists the
+  /// properties of the "Immobili" page (RF_GCI_1) and reads the campaigns of
+  /// the "Campagne" page (RF_GCI_4, RF_GCI_5).
   final CitizenGUI? citizenGui;
 
   /// Logs out and leaves the shell; when given, the citizen's card of the
@@ -72,16 +73,39 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   late HomeTab _tab = widget.initialTab;
 
+  /// Changes each time the citizen comes back to the "Campagne" tab, so that
+  /// [CampaignsView], kept alive by the [IndexedStack], reads the list again
+  /// (PR #64 review).
+  final ValueNotifier<int> _campaignsShown = ValueNotifier<int>(0);
+
   late final List<Widget> _pages = <Widget>[
     const HomeView(),
     MyPropertiesView(citizenGui: widget.citizenGui),
-    const CampaignsView(),
+    CampaignsView(
+      citizenGui: widget.citizenGui,
+      userGui: widget.userGui,
+      onOpenMyProperties: () => setState(() => _tab = HomeTab.myProperties),
+      shown: _campaignsShown,
+    ),
     ProfileView(
       userGui: widget.userGui,
       citizenGui: widget.citizenGui,
       onLogout: widget.onLogout,
     ),
   ];
+
+  void _select(HomeTab tab) {
+    if (tab == HomeTab.campaigns && _tab != HomeTab.campaigns) {
+      _campaignsShown.value++;
+    }
+    setState(() => _tab = tab);
+  }
+
+  @override
+  void dispose() {
+    _campaignsShown.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +116,7 @@ class _HomeShellState extends State<HomeShell> {
       bottomNavigationBar: _BottomTabBar(
         key: HomeShell.tabBarKey,
         selected: _tab,
-        onSelected: (HomeTab tab) => setState(() => _tab = tab),
+        onSelected: _select,
       ),
     );
   }

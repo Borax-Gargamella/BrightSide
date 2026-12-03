@@ -1,6 +1,7 @@
 """Facade of the Citizen Management subsystem.
 
-Registration and ISEE band (RF_GCI_12, RF_GCI_3), properties (RF_GCI_1).
+Registration and ISEE band (RF_GCI_12, RF_GCI_3), properties (RF_GCI_1), campaigns of the
+citizen's municipalities (RF_GCI_4) and the enrollments in them (RF_GCI_5).
 """
 
 import math
@@ -17,9 +18,14 @@ from errors import (
 )
 from external.map_service_client import MapServiceClient
 from external.map_service_client_interface import MapServiceClientInterface
+from models.campaign import Campaign, CampaignStatus
 from models.citizen import IseeBand
 from models.credentials import Role
+from models.energy_sheet import EnergySheet
+from models.enrollment import Enrollment, EnrollmentStatus
 from models.property import Property
+from services.municipality.clock import Clock, today_in_rome
+from services.municipality.municipality_controller import MunicipalityController
 from services.region.region_controller import RegionController
 from services.user.user_controller import UserController
 
@@ -31,6 +37,48 @@ PASSWORD_MAX_LENGTH = 128
 """Longest password accepted: hashing a longer one would only cost CPU (PR #53 review)."""
 MAX_LENGTH = 255
 """Longest name or e-mail the database accepts (`String(255)`)."""
+
+CAMPAIGN_NOT_AVAILABLE_MESSAGE = "Campagna non disponibile nei tuoi Comuni"
+"""A campaign that does not exist, or of a municipality where the citizen owns no property."""
+
+CAMPAIGN_NOT_OPEN_MESSAGE = "Campagna non disponibile: non è aperta, tornare all'elenco"
+"""The details of a scheduled or cancelled campaign, as for the installers (issue #45)."""
+
+CAMPAIGN_NOT_OPEN_FOR_ENROLLMENT_MESSAGE = "La campagna non è aperta alle adesioni"
+"""Joining a campaign that is not open (issue #39)."""
+
+ENROLLMENT_MESSAGE = "Adesione registrata con successo"
+"""Success message of RF_GCI_5 (issue #39)."""
+
+ALREADY_ENROLLED_MESSAGE = "Hai già aderito a questa campagna con questa scheda energetica"
+"""One enrollment per energy sheet and campaign (issue #39)."""
+
+ENROLLMENT_FIELDS_MESSAGE = "Selezionare un pacchetto e una scheda energetica"
+"""Package and energy sheet both missing or invalid."""
+
+ENROLLMENT_FIELD_MESSAGES = {
+    "campaign_id": "Campagna non valida, tornare all'elenco",
+    "package_id": "Selezionare un pacchetto",
+    "energy_sheet_id": "Selezionare una scheda energetica",
+}
+"""Message when only this field is missing or is not an id."""
+
+PACKAGE_NOT_ADMITTED_MESSAGE = (
+    "Pacchetto non ammesso dalla campagna, selezionarne uno tra quelli elencati"
+)
+"""A package that the campaign does not admit."""
+
+ENERGY_SHEET_NOT_FOUND_MESSAGE = "Scheda energetica non valida, selezionarne una tra le tue"
+"""An energy sheet that does not exist or belongs to another citizen."""
+
+ENERGY_SHEET_OTHER_MUNICIPALITY_MESSAGE = (
+    "La scheda energetica deve riguardare un immobile nel Comune della campagna"
+)
+"""An energy sheet of a property outside the municipality of the campaign (issue #39)."""
+
+VISIBLE_STATUSES = (CampaignStatus.OPEN, CampaignStatus.CLOSED)
+"""Statuses whose details are shown: an open campaign, or one that closed while the citizen
+was reading the list (SCD_GCO_1)."""
 
 _EMAIL = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
 _LETTER = re.compile(r"[^\W\d_]")
@@ -53,13 +101,16 @@ ROOF_ORIENTATIONS = (
 
 
 class CitizenController:
-    """Registers citizens and keeps their ISEE band and their properties.
+    """Registers citizens, keeps their ISEE band and properties, shows them their campaigns.
 
     Attributes:
         dao: Persistence interface of the Citizen Management subsystem.
         user_controller: Creates and deletes the credentials of the citizen.
         region_controller: Reads the municipality of a property (Region Management).
         map_service: Finds the coordinates of the address of a property.
+        municipality_controller: Reads the campaigns, which belong to Municipality
+            Management (SDD 3.2.2), and brings their statuses up to date.
+        clock: Returns the date of today in Europe/Rome.
     """
 
     def __init__(
@@ -68,6 +119,8 @@ class CitizenController:
         user_controller: UserController,
         region_controller: RegionController | None = None,
         map_service: MapServiceClientInterface | None = None,
+        municipality_controller: MunicipalityController | None = None,
+        clock: Clock = today_in_rome,
     ) -> None:
         """Create the controller.
 
@@ -77,11 +130,20 @@ class CitizenController:
             region_controller: The `RegionController` of the municipalities; one on the
                 database of the request when None.
             map_service: The map service connector; `MapServiceClient` when None.
+            municipality_controller: The facade of Municipality Management; one on the
+                database of the request, with `clock`, when None.
+            clock: Returns the date of today; the tests pass one with a fixed date.
         """
         self.dao = dao
         self.user_controller = user_controller
         self.region_controller = region_controller or RegionController.default()
         self.map_service = map_service or MapServiceClient()
+        self.municipality_controller = (
+            municipality_controller
+            if municipality_controller is not None
+            else MunicipalityController.default(clock)
+        )
+        self.clock = clock
 
     def register(
         self,
@@ -314,6 +376,203 @@ class CitizenController:
             # Deleted by another request between the read and the delete.
             raise NotFoundError()
 
+    def list_campaigns(self, citizen_id: int) -> list[dict]:
+        """Return the open campaigns of the citizen's municipalities (RF_GCI_4).
+
+        The municipalities of a citizen are those of their properties (PMs, 02/12/2026).
+        The statuses of the campaigns are brought up to date first (SCD_GCO_1).
+
+        Args:
+            citizen_id: The `user_id` of the access token.
+
+        Returns:
+            `[{"id", "name", "municipality_id", "municipality", "province", "opening_date",
+            "closing_date", "min_enrollments", "enrollment_count", "status", "packages"}]`,
+            by closing date and then name; `packages` is `[{"id", "name", "description"}]`
+            by id and `enrollment_count` counts the active enrollments. Empty when the
+            citizen has no property with a municipality.
+
+        Raises:
+            DatabaseConnectionError: The database cannot be read.
+        """
+        municipality_ids = self.dao.list_municipality_ids(citizen_id)
+        if not municipality_ids:
+            return []
+        self.municipality_controller.update_status()
+        campaigns = self.municipality_controller.list_open_campaigns(municipality_ids)
+        counts = self._count_enrollments(campaigns)
+        return [_describe_campaign(campaign, counts.get(campaign.id, 0)) for campaign in campaigns]
+
+    def get_campaign(self, citizen_id: int, campaign_id: int) -> dict:
+        """Return a campaign of the citizen's municipalities (RF_GCI_4).
+
+        Args:
+            citizen_id: The `user_id` of the access token.
+            campaign_id: The campaign chosen from the list.
+
+        Returns:
+            The campaign as in `list_campaigns`.
+
+        Raises:
+            ForbiddenError: The campaign does not exist, is of a municipality where the
+                citizen owns no property, or is scheduled or cancelled.
+            DatabaseConnectionError: The database cannot be read.
+        """
+        campaign = self._visible_campaign(citizen_id, campaign_id)
+        if campaign.status not in VISIBLE_STATUSES:
+            raise ForbiddenError(CAMPAIGN_NOT_OPEN_MESSAGE)
+        counts = self._count_enrollments([campaign])
+        return _describe_campaign(campaign, counts.get(campaign.id, 0))
+
+    def join_campaign(
+        self, citizen_id: int, campaign_id: object, package_id: object, energy_sheet_id: object
+    ) -> dict:
+        """Enroll the citizen in an open campaign with a package and an energy sheet (RF_GCI_5).
+
+        The checks run in this order: the ids, the campaign (of the citizen's municipalities,
+        then open after its status is brought up to date), the package (admitted by the
+        campaign), the energy sheet (of the citizen, of a property in the municipality of the
+        campaign, not already used in the campaign). The enrollment is `ACTIVE`, dated today.
+
+        The campaign must also be open by its dates, today between its opening and closing
+        dates: `update_status()` logs a failed update and goes on, so the stored status alone
+        could still say `OPEN` after the closing date (PR #64 review). The active enrollments
+        are counted before the enrollment is saved, so a failed count leaves nothing saved
+        (PR #64 review).
+
+        Args:
+            citizen_id: The `user_id` of the access token.
+            campaign_id: The campaign, a positive integer.
+            package_id: The chosen package, a positive integer.
+            energy_sheet_id: The energy sheet sent with the enrollment, a positive integer.
+
+        Returns:
+            `{"enrollment_id", "enrollment_count", "message"}`; `enrollment_count` counts the
+            active enrollments of the campaign, the new one included.
+
+        Raises:
+            InvalidDataError: An id is missing or not a positive integer, the package is not
+                admitted (`package_id`), or the energy sheet is not the citizen's or is of a
+                property in another municipality (`energy_sheet_id`).
+            ForbiddenError: The campaign does not exist or is not of the citizen's
+                municipalities.
+            ConflictError: The campaign is not open, by its status or by its dates, or the
+                energy sheet is already used in it (`energy_sheet_id`).
+            DatabaseConnectionError: The database cannot be read.
+            DataPersistenceError: The database refused the write.
+        """
+        _check_ids(campaign_id=campaign_id, package_id=package_id, energy_sheet_id=energy_sheet_id)
+        campaign = self._visible_campaign(citizen_id, campaign_id)
+        today = self.clock()
+        if (
+            campaign.status is not CampaignStatus.OPEN
+            or not campaign.opening_date <= today <= campaign.closing_date
+        ):
+            raise ConflictError(CAMPAIGN_NOT_OPEN_FOR_ENROLLMENT_MESSAGE)
+        if package_id not in {package.id for package in campaign.packages}:
+            raise InvalidDataError(PACKAGE_NOT_ADMITTED_MESSAGE, fields=["package_id"])
+        sheet = self._energy_sheet(citizen_id, energy_sheet_id)
+        if sheet.property.municipality_id != campaign.municipality_id:
+            raise InvalidDataError(
+                ENERGY_SHEET_OTHER_MUNICIPALITY_MESSAGE, fields=["energy_sheet_id"]
+            )
+        if self.dao.enrollment_exists(energy_sheet_id, campaign_id):
+            raise ConflictError(ALREADY_ENROLLED_MESSAGE, fields=["energy_sheet_id"])
+
+        enrollment_count = self.dao.count_campaign_enrollments([campaign_id]).get(campaign_id, 0)
+        enrollment = self.dao.save_enrollment(
+            Enrollment(
+                enrollment_date=today,
+                status=EnrollmentStatus.ACTIVE,
+                citizen_id=citizen_id,
+                campaign_id=campaign_id,
+                package_id=package_id,
+                energy_sheet_id=energy_sheet_id,
+            )
+        )
+        return {
+            "enrollment_id": enrollment.id,
+            "enrollment_count": enrollment_count + 1,
+            "message": ENROLLMENT_MESSAGE,
+        }
+
+    def list_enrollments(self, citizen_id: int) -> list[dict]:
+        """Return the enrollments of the citizen, the latest first (RF_GCI_5).
+
+        Args:
+            citizen_id: The `user_id` of the access token.
+
+        Returns:
+            `[{"id", "enrollment_date", "status", "campaign_id", "campaign", "package_id",
+            "package", "energy_sheet_id"}]`; `campaign` and `package` are names, `status`
+            the name of the `EnrollmentStatus`.
+
+        Raises:
+            DatabaseConnectionError: The database cannot be read.
+        """
+        return [
+            {
+                "id": enrollment.id,
+                "enrollment_date": enrollment.enrollment_date.isoformat(),
+                "status": enrollment.status.name,
+                "campaign_id": enrollment.campaign_id,
+                "campaign": enrollment.campaign.name,
+                "package_id": enrollment.package_id,
+                "package": enrollment.package.name,
+                "energy_sheet_id": enrollment.energy_sheet_id,
+            }
+            for enrollment in self.dao.list_enrollments(citizen_id)
+        ]
+
+    def list_energy_sheets(self, citizen_id: int) -> list[dict]:
+        """Return the energy sheets of the citizen, the latest first (RF_GCI_5).
+
+        Args:
+            citizen_id: The `user_id` of the access token.
+
+        Returns:
+            `[{"id", "generation_date", "system_size", "rec_zone", "property_id", "address",
+            "annual_consumption", "municipality_id", "municipality", "province"}]`; the
+            municipality fields are None for a property without a municipality.
+
+        Raises:
+            DatabaseConnectionError: The database cannot be read.
+        """
+        return [_describe_energy_sheet(sheet) for sheet in self.dao.list_energy_sheets(citizen_id)]
+
+    def _energy_sheet(self, citizen_id: int, energy_sheet_id: int) -> EnergySheet:
+        """Return an energy sheet of the citizen.
+
+        Raises:
+            InvalidDataError: The citizen has no sheet with this id (`energy_sheet_id`).
+            DatabaseConnectionError: The database cannot be read.
+        """
+        for sheet in self.dao.list_energy_sheets(citizen_id):
+            if sheet.id == energy_sheet_id:
+                return sheet
+        raise InvalidDataError(ENERGY_SHEET_NOT_FOUND_MESSAGE, fields=["energy_sheet_id"])
+
+    def _visible_campaign(self, citizen_id: int, campaign_id: int) -> Campaign:
+        """Return a campaign of the citizen's municipalities, with its status up to date.
+
+        Raises:
+            ForbiddenError: No such campaign in the citizen's municipalities.
+            DatabaseConnectionError: The database cannot be read.
+        """
+        self.municipality_controller.update_status()
+        campaign = self.municipality_controller.get_campaign(campaign_id)
+        if campaign is None or campaign.municipality_id not in self.dao.list_municipality_ids(
+            citizen_id
+        ):
+            raise ForbiddenError(CAMPAIGN_NOT_AVAILABLE_MESSAGE)
+        return campaign
+
+    def _count_enrollments(self, campaigns: list[Campaign]) -> dict[int, int]:
+        """Count the active enrollments of the campaigns."""
+        if not campaigns:
+            return {}
+        return self.dao.count_campaign_enrollments([campaign.id for campaign in campaigns])
+
 
 def _property_data(item: Property) -> dict:
     """Return the data of a property that its citizen sees."""
@@ -408,6 +667,61 @@ def _positive_number(value: object) -> float | None | object:
         return _INVALID
     number = float(value)
     return number if math.isfinite(number) and number > 0 else _INVALID
+
+
+def _check_ids(**ids: object) -> None:
+    """Check that every id is a positive integer.
+
+    Raises:
+        InvalidDataError: The invalid ids in `fields`, with the message of
+            `ENROLLMENT_FIELD_MESSAGES` when only one is invalid.
+    """
+    invalid = [name for name, value in ids.items() if not _is_positive_id(value)]
+    if not invalid:
+        return
+    if len(invalid) == 1:
+        raise InvalidDataError(ENROLLMENT_FIELD_MESSAGES[invalid[0]], fields=invalid)
+    if invalid == ["package_id", "energy_sheet_id"]:
+        raise InvalidDataError(ENROLLMENT_FIELDS_MESSAGE, fields=invalid)
+    raise InvalidDataError(fields=invalid)
+
+
+def _describe_energy_sheet(sheet: EnergySheet) -> dict:
+    """Return the fields of an energy sheet shown when joining a campaign."""
+    home = sheet.property
+    municipality = home.municipality
+    return {
+        "id": sheet.id,
+        "generation_date": sheet.generation_date.isoformat(),
+        "system_size": sheet.system_size,
+        "rec_zone": sheet.rec_zone,
+        "property_id": home.id,
+        "address": home.address,
+        "annual_consumption": home.annual_consumption,
+        "municipality_id": home.municipality_id,
+        "municipality": municipality.name if municipality is not None else None,
+        "province": municipality.province if municipality is not None else None,
+    }
+
+
+def _describe_campaign(campaign: Campaign, enrollment_count: int) -> dict:
+    """Return the fields of a campaign shown to the citizen."""
+    return {
+        "id": campaign.id,
+        "name": campaign.name,
+        "municipality_id": campaign.municipality_id,
+        "municipality": campaign.municipality.name,
+        "province": campaign.municipality.province,
+        "opening_date": campaign.opening_date.isoformat(),
+        "closing_date": campaign.closing_date.isoformat(),
+        "min_enrollments": campaign.min_enrollments,
+        "enrollment_count": enrollment_count,
+        "status": campaign.status.name,
+        "packages": [
+            {"id": package.id, "name": package.name, "description": package.description}
+            for package in sorted(campaign.packages, key=lambda package: package.id)
+        ],
+    }
 
 
 def _clean(value: str | None) -> str | None:
