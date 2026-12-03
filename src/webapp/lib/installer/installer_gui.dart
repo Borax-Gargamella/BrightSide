@@ -1,5 +1,6 @@
 /// Calls of the Installer Management subsystem: the open campaigns of the
-/// installer's operating area and their lots (RF_GI_1, UC_GI_1).
+/// installer's operating area and their lots (RF_GI_1, UC_GI_1), and the
+/// offer of the installer for a lot (RF_GI_2, UC_GI_2).
 library;
 
 import 'package:brightside_core/brightside_core.dart';
@@ -136,7 +137,203 @@ class CampaignLots {
   final List<InstallerLot> lots;
 }
 
-/// Reads the campaigns and lots of the installer through the REST API.
+/// Labels of the offer statuses (`docs/conventions.md` section 2.2).
+abstract final class OfferStatuses {
+  /// Name of the `OfferStatus` → label.
+  static const Map<String, String> labels = <String, String>{
+    'SUBMITTED': 'Presentata',
+    'WITHDRAWN': 'Ritirata',
+  };
+
+  /// Label of [status], or [status] itself when it is unknown.
+  static String labelOf(String status) => labels[status] ?? status;
+}
+
+/// The lot shown above the offer form (UC_GI_2, step 2).
+class OfferLot {
+  /// Creates the summary of the lot.
+  const OfferLot({
+    required this.id,
+    required this.name,
+    required this.campaign,
+    required this.municipality,
+    required this.memberCount,
+    required this.totalPowerKwp,
+    required this.packages,
+    required this.offersClosingDate,
+  });
+
+  /// Id of the lot.
+  final int id;
+
+  /// Name, e.g. "Lotto 2".
+  final String name;
+
+  /// Name of the campaign of the lot.
+  final String campaign;
+
+  /// Name of the municipality of the campaign.
+  final String municipality;
+
+  /// Number of homes in the lot.
+  final int memberCount;
+
+  /// Total power of the lot in kWp.
+  final double totalPowerKwp;
+
+  /// Names of the packages requested by the members.
+  final List<String> packages;
+
+  /// Last day of the offers.
+  final DateTime offersClosingDate;
+}
+
+/// The offer of the logged-in installer for a lot.
+class InstallerOffer {
+  /// Creates the offer.
+  const InstallerOffer({
+    required this.id,
+    required this.lotId,
+    required this.pricePerKwp,
+    required this.warrantyYears,
+    required this.installationDays,
+    required this.status,
+  });
+
+  /// Id of the offer.
+  final int id;
+
+  /// Id of the lot.
+  final int lotId;
+
+  /// Price per kWp, in euro.
+  final double pricePerKwp;
+
+  /// Years of warranty.
+  final int warrantyYears;
+
+  /// Days to install the plants.
+  final int installationDays;
+
+  /// Name of the `OfferStatus`: `SUBMITTED` or `WITHDRAWN`.
+  final String status;
+}
+
+/// What the offer form of a lot opens with (UC_GI_2, step 2).
+class OfferForm {
+  /// Creates the start of the form of [lot].
+  const OfferForm({required this.lot, this.offer, this.message});
+
+  /// The lot of the offer.
+  final OfferLot lot;
+
+  /// The offer the installer already submitted (flow 2.a1), or null.
+  final InstallerOffer? offer;
+
+  /// Message of flow 2.a1, or null.
+  final String? message;
+
+  /// Whether the installer already submitted an offer for the lot.
+  bool get alreadySubmitted => offer != null;
+}
+
+/// The data typed in the offer form (UC_GI_2, step 3).
+///
+/// A value is a number when the text is one, null when the field is empty,
+/// and the text itself otherwise: the backend checks every field and lists
+/// the wrong ones (flow 4.a1).
+class OfferInput {
+  /// Creates the data of the form.
+  const OfferInput({
+    required this.pricePerKwp,
+    required this.warrantyYears,
+    required this.installationDays,
+  });
+
+  /// Reads the texts of the form. The price accepts the Italian comma and
+  /// the thousands dot: "1.400" and "1400,50".
+  factory OfferInput.fromText({
+    required String pricePerKwp,
+    required String warrantyYears,
+    required String installationDays,
+  }) => OfferInput(
+    pricePerKwp: _price(pricePerKwp),
+    warrantyYears: _whole(warrantyYears),
+    installationDays: _whole(installationDays),
+  );
+
+  /// Price per kWp, in euro.
+  final Object? pricePerKwp;
+
+  /// Years of warranty.
+  final Object? warrantyYears;
+
+  /// Days to install the plants.
+  final Object? installationDays;
+
+  /// JSON keys of the fields, in the order of the form.
+  static const List<String> fields = <String>[
+    'pricePerKwp',
+    'warrantyYears',
+    'installationDays',
+  ];
+
+  /// Keys of the fields that are empty, not numbers or not > 0; the years and
+  /// days must also be whole numbers. The backend checks them again.
+  List<String> get invalidFields => <String>[
+    if (!_positive(pricePerKwp)) 'pricePerKwp',
+    if (!_positive(warrantyYears) || warrantyYears is! int) 'warrantyYears',
+    if (!_positive(installationDays) || installationDays is! int)
+      'installationDays',
+  ];
+
+  /// The body of the request (`docs/conventions.md` 3.2).
+  Map<String, Object?> toJson() => <String, Object?>{
+    'pricePerKwp': pricePerKwp,
+    'warrantyYears': warrantyYears,
+    'installationDays': installationDays,
+  };
+
+  static bool _positive(Object? value) => value is num && value > 0;
+
+  static Object? _price(String text) {
+    final String value = text.trim().replaceAll(' ', '');
+    if (value.isEmpty) {
+      return null;
+    }
+    final String number = value.contains(',')
+        ? value.replaceAll('.', '').replaceAll(',', '.')
+        : RegExp(r'^\d{1,3}(\.\d{3})+$').hasMatch(value)
+        ? value.replaceAll('.', '')
+        : value;
+    return num.tryParse(number) ?? value;
+  }
+
+  static Object? _whole(String text) {
+    final String value = text.trim();
+    if (value.isEmpty) {
+      return null;
+    }
+    return int.tryParse(value) ??
+        num.tryParse(value.replaceAll(',', '.')) ??
+        value;
+  }
+}
+
+/// The offer saved by the backend and the message to show.
+class OfferOutcome {
+  /// Creates the outcome.
+  const OfferOutcome({required this.offer, required this.message});
+
+  /// The offer as saved.
+  final InstallerOffer offer;
+
+  /// "Offerta presentata con successo" and the like.
+  final String message;
+}
+
+/// Reads the campaigns and lots of the installer through the REST API, and
+/// submits, changes and withdraws its offers.
 class InstallerGUI {
   /// Creates the component on [api], the same client of `UserGUI`, so that
   /// the calls carry the token of the logged-in installer.
@@ -198,6 +395,121 @@ class InstallerGUI {
     return CampaignLots(
       campaign: _campaign(body['campaign'], withLots: false),
       lots: lots.map(_lot).toList(),
+    );
+  }
+
+  /// Path of the offer of the installer for the lot [lotId]
+  /// (`docs/conventions.md` 3.1).
+  static String offerPath(int lotId) => '/api/installer/lots/$lotId/offer';
+
+  /// Opens the offer form of the lot [lotId] (UC_GI_2, step 2): its summary
+  /// and, when the installer already submitted one, the offer (flow 2.a1).
+  ///
+  /// Throws [ApiException]: `CONFLICT` for a lot no longer open (flow 2.b1),
+  /// `FORBIDDEN` for a lot outside the operating area.
+  Future<OfferForm> startOfferSubmission(int lotId) async {
+    final dynamic body = await api.get(offerPath(lotId));
+    if (body is! Map) {
+      throw _badResponse;
+    }
+    final dynamic offer = body['offer'];
+    final dynamic message = body['message'];
+    if (message is! String?) {
+      throw _badResponse;
+    }
+    return OfferForm(
+      lot: _offerLot(body['lot']),
+      offer: offer == null ? null : _offer(offer),
+      message: message,
+    );
+  }
+
+  /// Submits the offer [input] for the lot [lotId] (UC_GI_2, steps 6-7).
+  ///
+  /// Throws [ApiException]: `INVALID_DATA` with the wrong fields (flow 4.a1),
+  /// `CONFLICT` when the deadline has passed (4.b1) or the offer was already
+  /// submitted (2.a1), `PERSISTENCE_ERROR` (7.a1).
+  Future<OfferOutcome> submitOffer(int lotId, OfferInput input) async =>
+      _outcome(await api.post(offerPath(lotId), input.toJson()));
+
+  /// Changes the submitted offer of the lot [lotId], before the deadline
+  /// (RF_GI_2). Throws [ApiException] as [submitOffer].
+  Future<OfferOutcome> updateOffer(int lotId, OfferInput input) async =>
+      _outcome(await api.put(offerPath(lotId), input.toJson()));
+
+  /// Withdraws the submitted offer of the lot [lotId], before the deadline
+  /// (RF_GI_2). Throws [ApiException]: `CONFLICT` after the deadline.
+  Future<OfferOutcome> withdrawOffer(int lotId) async =>
+      _outcome(await api.delete(offerPath(lotId)));
+
+  static OfferOutcome _outcome(dynamic body) {
+    final dynamic message = body is Map ? body['message'] : null;
+    if (body is! Map || message is! String) {
+      throw _badResponse;
+    }
+    return OfferOutcome(offer: _offer(body['offer']), message: message);
+  }
+
+  static OfferLot _offerLot(dynamic item) {
+    if (item is! Map) {
+      throw _badResponse;
+    }
+    final dynamic id = item['id'];
+    final dynamic name = item['name'];
+    final dynamic campaign = item['campaign'];
+    final dynamic municipality = item['municipality'];
+    final dynamic memberCount = item['memberCount'];
+    final dynamic power = item['totalPowerKwp'];
+    final dynamic packages = item['packages'];
+    final DateTime? offersClosingDate = _date(item['offersClosingDate']);
+    if (id is! int ||
+        name is! String ||
+        campaign is! String ||
+        municipality is! String ||
+        memberCount is! int ||
+        power is! num ||
+        packages is! List ||
+        packages.any((dynamic package) => package is! String) ||
+        offersClosingDate == null) {
+      throw _badResponse;
+    }
+    return OfferLot(
+      id: id,
+      name: name,
+      campaign: campaign,
+      municipality: municipality,
+      memberCount: memberCount,
+      totalPowerKwp: power.toDouble(),
+      packages: packages.cast<String>(),
+      offersClosingDate: offersClosingDate,
+    );
+  }
+
+  static InstallerOffer _offer(dynamic item) {
+    if (item is! Map) {
+      throw _badResponse;
+    }
+    final dynamic id = item['id'];
+    final dynamic lotId = item['lotId'];
+    final dynamic price = item['pricePerKwp'];
+    final dynamic warrantyYears = item['warrantyYears'];
+    final dynamic installationDays = item['installationDays'];
+    final dynamic status = item['status'];
+    if (id is! int ||
+        lotId is! int ||
+        price is! num ||
+        warrantyYears is! int ||
+        installationDays is! int ||
+        status is! String) {
+      throw _badResponse;
+    }
+    return InstallerOffer(
+      id: id,
+      lotId: lotId,
+      pricePerKwp: price.toDouble(),
+      warrantyYears: warrantyYears,
+      installationDays: installationDays,
+      status: status,
     );
   }
 
