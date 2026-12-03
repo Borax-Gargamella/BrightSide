@@ -93,6 +93,7 @@ def test_rf_gci_4_citizen_sees_the_open_campaigns_of_their_municipality(seeded):
         {
             "id": _one(seeded, Campaign, name="Cicciano Solare").id,
             "name": "Cicciano Solare",
+            "municipality_id": _one(seeded, Municipality, name="Cicciano").id,
             "municipality": "Cicciano",
             "province": "NA",
             "opening_date": "2026-11-01",

@@ -47,6 +47,7 @@ def test_rf_gci_4_list_campaigns_in_camel_case(client, seeded):
     assert {key: campaign[key] for key in campaign if key != "packages"} == {
         "id": campaign_id(seeded, "Cicciano Solare"),
         "name": "Cicciano Solare",
+        "municipalityId": campaign["municipalityId"],
         "municipality": "Cicciano",
         "province": "NA",
         "openingDate": "2026-11-01",

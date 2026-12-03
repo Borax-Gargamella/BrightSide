@@ -4,6 +4,8 @@ from abc import ABC, abstractmethod
 
 from models.citizen import Citizen, IseeBand
 from models.credentials import Credentials
+from models.energy_sheet import EnergySheet
+from models.enrollment import Enrollment
 from models.property import Property
 
 
@@ -152,6 +154,64 @@ class CitizenDAOInterface(ABC):
 
         Returns:
             `{campaign_id: number of active enrollments}`; a campaign with none is left out.
+
+        Raises:
+            DatabaseConnectionError: The database cannot be read.
+        """
+
+    @abstractmethod
+    def list_energy_sheets(self, citizen_id: int) -> list[EnergySheet]:
+        """Return the energy sheets of a citizen, the latest first (RF_GCI_5).
+
+        Args:
+            citizen_id: The citizen.
+
+        Returns:
+            The sheets with their property and its municipality loaded.
+
+        Raises:
+            DatabaseConnectionError: The database cannot be read.
+        """
+
+    @abstractmethod
+    def enrollment_exists(self, energy_sheet_id: int, campaign_id: int) -> bool:
+        """Tell whether an energy sheet is already in an active enrollment of a campaign.
+
+        Args:
+            energy_sheet_id: The energy sheet.
+            campaign_id: The campaign.
+
+        Returns:
+            True when an active enrollment of the campaign uses the sheet.
+
+        Raises:
+            DatabaseConnectionError: The database cannot be read.
+        """
+
+    @abstractmethod
+    def save_enrollment(self, enrollment: Enrollment) -> Enrollment:
+        """Save a new enrollment (RF_GCI_5).
+
+        Args:
+            enrollment: The unsaved enrollment, with citizen, campaign, package and energy
+                sheet ids, date and status.
+
+        Returns:
+            The saved enrollment, with its id.
+
+        Raises:
+            DataPersistenceError: The database refused the write.
+        """
+
+    @abstractmethod
+    def list_enrollments(self, citizen_id: int) -> list[Enrollment]:
+        """Return the enrollments of a citizen, the latest first (RF_GCI_5).
+
+        Args:
+            citizen_id: The citizen.
+
+        Returns:
+            The enrollments with their campaign and package loaded.
 
         Raises:
             DatabaseConnectionError: The database cannot be read.

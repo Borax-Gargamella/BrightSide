@@ -1,7 +1,7 @@
 """Endpoints of the Citizen Management subsystem.
 
 Registration and ISEE band (RF_GCI_12, RF_GCI_3), properties (RF_GCI_1), campaigns of the
-citizen's municipalities (RF_GCI_4).
+citizen's municipalities (RF_GCI_4) and the enrollments in them (RF_GCI_5).
 """
 
 from collections.abc import Callable
@@ -36,6 +36,15 @@ _CAMEL_CASE = {
     "closing_date": "closingDate",
     "min_enrollments": "minEnrollments",
     "enrollment_count": "enrollmentCount",
+    "enrollment_id": "enrollmentId",
+    "enrollment_date": "enrollmentDate",
+    "campaign_id": "campaignId",
+    "package_id": "packageId",
+    "energy_sheet_id": "energySheetId",
+    "generation_date": "generationDate",
+    "system_size": "systemSize",
+    "rec_zone": "recZone",
+    "property_id": "propertyId",
 }
 
 _PROPERTY_FIELDS = (
@@ -60,8 +69,9 @@ def list_campaigns() -> Response:
     """Return the open campaigns of the municipalities of the citizen's properties (RF_GCI_4).
 
     Returns:
-        Status 200 with `[{"id", "name", "municipality", "province", "openingDate",
-        "closingDate", "minEnrollments", "enrollmentCount", "status", "packages"}]`;
+        Status 200 with `[{"id", "name", "municipalityId", "municipality", "province",
+        "openingDate", "closingDate", "minEnrollments", "enrollmentCount", "status",
+        "packages"}]`;
         `packages` is `[{"id", "name", "description"}]`.
     """
     campaigns = _in_camel_case(lambda: citizen_controller().list_campaigns(g.user["user_id"]))
@@ -81,6 +91,57 @@ def get_campaign(campaign_id: int) -> Response:
         lambda: citizen_controller().get_campaign(g.user["user_id"], campaign_id)
     )
     return jsonify(campaign)
+
+
+@citizen_blueprint.post("/enrollments")
+@role_required(Role.CITIZEN)
+def join_campaign() -> tuple[Response, int]:
+    """Enroll the citizen in an open campaign (RF_GCI_5).
+
+    Request body: `{"campaignId", "packageId", "energySheetId"}`, positive integers. Other
+    keys are ignored: the citizen is the one of the token.
+
+    Returns:
+        Status 201 with `{"enrollmentId", "enrollmentCount", "message"}`; 400 `INVALID_DATA`
+        with `fields`, 403 `FORBIDDEN` for a campaign outside the citizen's municipalities,
+        409 `CONFLICT` for a campaign that is not open or an energy sheet already used.
+    """
+    body = _body()
+    result = _in_camel_case(
+        lambda: citizen_controller().join_campaign(
+            g.user["user_id"],
+            body.get("campaignId"),
+            body.get("packageId"),
+            body.get("energySheetId"),
+        )
+    )
+    return jsonify(result), 201
+
+
+@citizen_blueprint.get("/enrollments")
+@role_required(Role.CITIZEN)
+def list_enrollments() -> Response:
+    """Return the enrollments of the citizen, the latest first (RF_GCI_5).
+
+    Returns:
+        Status 200 with `[{"id", "enrollmentDate", "status", "campaignId", "campaign",
+        "packageId", "package", "energySheetId"}]`.
+    """
+    enrollments = _in_camel_case(lambda: citizen_controller().list_enrollments(g.user["user_id"]))
+    return jsonify(enrollments)
+
+
+@citizen_blueprint.get("/energy-sheets")
+@role_required(Role.CITIZEN)
+def list_energy_sheets() -> Response:
+    """Return the energy sheets of the citizen, the latest first (RF_GCI_5).
+
+    Returns:
+        Status 200 with `[{"id", "generationDate", "systemSize", "recZone", "propertyId",
+        "address", "annualConsumption", "municipalityId", "municipality", "province"}]`.
+    """
+    sheets = _in_camel_case(lambda: citizen_controller().list_energy_sheets(g.user["user_id"]))
+    return jsonify(sheets)
 
 
 @citizen_blueprint.post("/registration")

@@ -1,13 +1,14 @@
 """SQLAlchemy implementation of `CitizenDAOInterface`."""
 
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session, scoped_session
+from sqlalchemy.orm import Session, joinedload, scoped_session
 
 from dao.base import reading, transaction
 from dao.citizen_dao_interface import CitizenDAOInterface
 from extensions import db
 from models.citizen import Citizen, IseeBand
 from models.credentials import Credentials
+from models.energy_sheet import EnergySheet
 from models.enrollment import Enrollment, EnrollmentStatus
 from models.package import Package
 from models.property import Property
@@ -132,3 +133,41 @@ class CitizenDAO(CitizenDAOInterface):
         )
         with reading(self.session):
             return {campaign_id: count for campaign_id, count in self.session.execute(query)}
+
+    def list_energy_sheets(self, citizen_id: int) -> list[EnergySheet]:
+        """Return the citizen's energy sheets with their property, the latest first."""
+        query = (
+            select(EnergySheet)
+            .where(EnergySheet.citizen_id == citizen_id)
+            .options(joinedload(EnergySheet.property).joinedload(Property.municipality))
+            .order_by(EnergySheet.generation_date.desc(), EnergySheet.id.desc())
+        )
+        with reading(self.session):
+            return list(self.session.scalars(query))
+
+    def enrollment_exists(self, energy_sheet_id: int, campaign_id: int) -> bool:
+        """Tell whether an active enrollment of the campaign uses the energy sheet."""
+        query = select(Enrollment.id).where(
+            Enrollment.energy_sheet_id == energy_sheet_id,
+            Enrollment.campaign_id == campaign_id,
+            Enrollment.status == EnrollmentStatus.ACTIVE,
+        )
+        with reading(self.session):
+            return self.session.scalars(query).first() is not None
+
+    def save_enrollment(self, enrollment: Enrollment) -> Enrollment:
+        """Save the enrollment in one transaction."""
+        with transaction(self.session) as session:
+            session.add(enrollment)
+        return enrollment
+
+    def list_enrollments(self, citizen_id: int) -> list[Enrollment]:
+        """Return the citizen's enrollments with campaign and package, the latest first."""
+        query = (
+            select(Enrollment)
+            .where(Enrollment.citizen_id == citizen_id)
+            .options(joinedload(Enrollment.campaign), joinedload(Enrollment.package))
+            .order_by(Enrollment.enrollment_date.desc(), Enrollment.id.desc())
+        )
+        with reading(self.session):
+            return list(self.session.scalars(query))
