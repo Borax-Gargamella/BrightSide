@@ -171,3 +171,18 @@ class CitizenDAO(CitizenDAOInterface):
         )
         with reading(self.session):
             return list(self.session.scalars(query))
+
+    def list_campaign_enrollments(self, campaign_id: int) -> list[Enrollment]:
+        """Return every enrollment of the campaign with its relations, the latest first."""
+        query = (
+            select(Enrollment)
+            .where(Enrollment.campaign_id == campaign_id)
+            .options(
+                joinedload(Enrollment.package),
+                joinedload(Enrollment.citizen),
+                joinedload(Enrollment.energy_sheet).joinedload(EnergySheet.property),
+            )
+            .order_by(Enrollment.enrollment_date.desc(), Enrollment.id.desc())
+        )
+        with reading(self.session):
+            return list(self.session.scalars(query))
