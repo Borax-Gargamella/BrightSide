@@ -151,6 +151,9 @@ class OfferSubmissionService:
     def update_offer(self, installer_id: int, lot_id: int, offer_data: dict) -> dict:
         """Change the submitted offer of the installer, before the deadline (RF_GI_2).
 
+        The lot and the offer are checked before the fields: without a submitted offer the
+        answer is the 409 of `NO_OFFER_MESSAGE`, even with wrong data.
+
         Args:
             installer_id: The `user_id` of the installer's token.
             lot_id: The lot of the offer.
@@ -166,12 +169,11 @@ class OfferSubmissionService:
             InvalidDataError: Missing or invalid fields, all in `fields`.
             DataPersistenceError: The offer could not be saved; it is unchanged.
         """
-        lot = self._lot_of_area(installer_id, lot_id)
-        _check_not_closed(lot)
-        self.validator.validate_offer(offer_data, lot, self.now())
+        lot = self._open_lot(installer_id, lot_id)
         offer = self._submitted_offer(installer_id, lot_id)
         if offer is None:
             raise ConflictError(NO_OFFER_MESSAGE)
+        self.validator.validate_offer(offer_data, lot, self.now())
         _fill(offer, offer_data)
         return {"offer": _offer_data(self._save(offer)), "message": UPDATED_MESSAGE}
 

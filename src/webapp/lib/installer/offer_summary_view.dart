@@ -44,8 +44,8 @@ class OfferSummaryView extends StatelessWidget {
 
   /// Line under the title.
   static const String subtitle =
-      "Controlla i dati e conferma: l'offerta sarà inviata al Comune alla "
-      'scadenza.';
+      "Controlla i dati e conferma: l'offerta viene salvata subito e potrai "
+      'modificarla o ritirarla fino alla scadenza.';
 
   /// Label of the lot.
   static const String lotLabel = 'Lotto';

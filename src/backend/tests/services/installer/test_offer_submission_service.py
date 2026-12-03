@@ -369,6 +369,7 @@ def test_rf_gi_2_update_or_withdraw_without_a_submitted_offer(service, dao, offe
 
     for call in (
         lambda: service.update_offer(VESUVIANA, LOT_2, VALID),
+        lambda: service.update_offer(VESUVIANA, LOT_2, VALID | {"warranty_years": 2.5}),
         lambda: service.withdraw_offer(VESUVIANA, LOT_2),
     ):
         with pytest.raises(ConflictError) as error:

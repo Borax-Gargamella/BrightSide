@@ -332,5 +332,6 @@ void main() {
       'pricePerKwp',
       'installationDays',
     ]);
+    expect(read('1e9999', '10', '30').invalidFields, <String>['pricePerKwp']);
   });
 }

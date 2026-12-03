@@ -237,6 +237,8 @@ def test_rf_gi_2_offer_of_another_installer_is_not_seen_or_changed(client, vesuv
     edit = client.put(path, json=BODY, headers=vesuviana)
     assert edit.status_code == 409
     assert edit.get_json()["error"]["message"] == NO_OFFER_MESSAGE
+    wrong_edit = client.put(path, json=BODY | {"warrantyYears": 0}, headers=vesuviana)
+    assert wrong_edit.status_code == 409
     assert client.delete(path, headers=vesuviana).status_code == 409
 
     seeded.session.expire_all()

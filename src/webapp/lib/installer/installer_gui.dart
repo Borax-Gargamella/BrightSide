@@ -278,8 +278,8 @@ class OfferInput {
     'installationDays',
   ];
 
-  /// Keys of the fields that are empty, not numbers or not > 0; the years and
-  /// days must also be whole numbers. The backend checks them again.
+  /// Keys of the fields that are empty, not finite numbers or not > 0; the
+  /// years and days must also be whole numbers. The backend checks them again.
   List<String> get invalidFields => <String>[
     if (!_positive(pricePerKwp)) 'pricePerKwp',
     if (!_positive(warrantyYears) || warrantyYears is! int) 'warrantyYears',
@@ -294,7 +294,8 @@ class OfferInput {
     'installationDays': installationDays,
   };
 
-  static bool _positive(Object? value) => value is num && value > 0;
+  static bool _positive(Object? value) =>
+      value is num && value.isFinite && value > 0;
 
   static Object? _price(String text) {
     final String value = text.trim().replaceAll(' ', '');

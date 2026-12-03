@@ -189,6 +189,8 @@ void main() {
     final FakeInstallerGui gui = await openOffer(tester);
     await fillIn(tester);
     expect(find.text(OfferSummaryView.title), findsOneWidget);
+    expect(find.text(OfferSummaryView.subtitle), findsOneWidget);
+    expect(OfferSummaryView.subtitle, contains('modificarla o ritirarla'));
     expect(find.text('1.400 €/kWp'), findsOneWidget);
 
     await tap(tester, OfferSummaryView.cancelKey);
