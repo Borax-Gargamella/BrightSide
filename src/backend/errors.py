@@ -84,6 +84,14 @@ class ForbiddenError(BrightSideError):
     message = "Operazione non consentita"
 
 
+class NotFoundError(BrightSideError):
+    """Data that does not exist, for example an unknown id in the path."""
+
+    status = 404
+    code = "NOT_FOUND"
+    message = "Risorsa non trovata"
+
+
 class ConflictError(BrightSideError):
     """Data that clashes with data already saved, for example an e-mail already registered."""
 

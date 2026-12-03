@@ -18,6 +18,9 @@ INSTALLER_KEYS = (
 )
 """What the list of the installers shows of each one: no credentials (issue #35)."""
 
+MUNICIPALITY_KEYS = ("id", "name", "province")
+"""What a citizen sees of a municipality when choosing it for a property (issue #15)."""
+
 
 class RegionController:
     """Entry point of the Region Management subsystem for the endpoints and other subsystems.
@@ -54,6 +57,30 @@ class RegionController:
             municipality_id: The `user_id` of the access token (`flask.g.user`).
         """
         return self.dao.get_authenticated_municipality(municipality_id)
+
+    def get_municipality(self, municipality_id: int) -> Municipality | None:
+        """Return the municipality with this id, or None (issue #15).
+
+        The citizens' properties use it: the map service needs the name of the municipality.
+
+        Args:
+            municipality_id: The id of the municipality.
+        """
+        return self.dao.get_authenticated_municipality(municipality_id)
+
+    def list_municipalities(self) -> list[dict]:
+        """Return every municipality, by name, for the "Comune" list of a property (issue #15).
+
+        Returns:
+            `[{"id", "name", "province"}]`; no e-mail or credentials.
+
+        Raises:
+            DatabaseConnectionError: The database cannot be reached.
+        """
+        return [
+            {key: getattr(municipality, key) for key in MUNICIPALITY_KEYS}
+            for municipality in self.dao.list_municipalities()
+        ]
 
     def register_installer(self, installer_data: dict, region_id: int) -> dict:
         """Register an installer of the region and generate its credentials (UC_GR_4).

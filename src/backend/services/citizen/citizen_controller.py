@@ -1,11 +1,26 @@
-"""Facade of the Citizen Management subsystem: registration and ISEE band (RF_GCI_12, RF_GCI_3)."""
+"""Facade of the Citizen Management subsystem.
 
+Registration and ISEE band (RF_GCI_12, RF_GCI_3), properties (RF_GCI_1).
+"""
+
+import math
 import re
 
 from dao.citizen_dao_interface import CitizenDAOInterface
-from errors import ConflictError, DataPersistenceError, InvalidDataError, UnauthorizedError
+from errors import (
+    ConflictError,
+    DataPersistenceError,
+    ForbiddenError,
+    InvalidDataError,
+    NotFoundError,
+    UnauthorizedError,
+)
+from external.map_service_client import MapServiceClient
+from external.map_service_client_interface import MapServiceClientInterface
 from models.citizen import IseeBand
 from models.credentials import Role
+from models.property import Property
+from services.region.region_controller import RegionController
 from services.user.user_controller import UserController
 
 DUPLICATE_EMAIL_MESSAGE = "Indirizzo e-mail già registrato"
@@ -21,24 +36,52 @@ _EMAIL = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
 _LETTER = re.compile(r"[^\W\d_]")
 _DIGIT = re.compile(r"\d")
 
+ROOF_TYPES = ("a falda", "piano", "a shed")
+"""Values of `Property.roof_type` (issue #15, the ones `external/pvgis_client.py` accepts)."""
+
+ROOF_ORIENTATIONS = (
+    "nord",
+    "nord-est",
+    "est",
+    "sud-est",
+    "sud",
+    "sud-ovest",
+    "ovest",
+    "nord-ovest",
+)
+"""Values of `Property.roof_orientation` (issue #15, accepted by `external/pvgis_client.py`)."""
+
 
 class CitizenController:
-    """Registers citizens and keeps their ISEE band.
+    """Registers citizens and keeps their ISEE band and their properties.
 
     Attributes:
         dao: Persistence interface of the Citizen Management subsystem.
         user_controller: Creates and deletes the credentials of the citizen.
+        region_controller: Reads the municipality of a property (Region Management).
+        map_service: Finds the coordinates of the address of a property.
     """
 
-    def __init__(self, dao: CitizenDAOInterface, user_controller: UserController) -> None:
+    def __init__(
+        self,
+        dao: CitizenDAOInterface,
+        user_controller: UserController,
+        region_controller: RegionController | None = None,
+        map_service: MapServiceClientInterface | None = None,
+    ) -> None:
         """Create the controller.
 
         Args:
             dao: Where the citizens are saved.
             user_controller: The `UserController` that owns the credentials (SDD 3.2.2).
+            region_controller: The `RegionController` of the municipalities; one on the
+                database of the request when None.
+            map_service: The map service connector; `MapServiceClient` when None.
         """
         self.dao = dao
         self.user_controller = user_controller
+        self.region_controller = region_controller or RegionController.default()
+        self.map_service = map_service or MapServiceClient()
 
     def register(
         self,
@@ -151,6 +194,220 @@ class CitizenController:
         if not lot_ids:
             return {}
         return self.dao.count_lot_enrollments(lot_ids)
+
+    def list_properties(self, citizen_id: int) -> list[dict]:
+        """Return the properties of a citizen (RF_GCI_1).
+
+        Args:
+            citizen_id: The id of the logged-in citizen.
+
+        Returns:
+            One dictionary per property, in the order they were added: `{"id", "address",
+            "roof_type", "roof_orientation", "available_area", "contracted_power",
+            "annual_consumption", "latitude", "longitude"}`. Data not filled in are None.
+        """
+        return [_property_data(item) for item in self.dao.list_properties(citizen_id)]
+
+    def add_property(self, citizen_id: int, property_data: dict) -> dict:
+        """Add a property of the citizen, with the coordinates of its address (RF_GCI_1).
+
+        Args:
+            citizen_id: The id of the logged-in citizen.
+            property_data: `{"address", "municipality_id", "roof_type", "roof_orientation",
+                "available_area", "contracted_power"}`, checked as in
+                `_validated_property_data`.
+
+        Returns:
+            The saved property, as one item of `list_properties`.
+
+        Raises:
+            InvalidDataError: Invalid fields, a municipality that does not exist (on
+                `municipality_id`), or an address the map service does not find ("Indirizzo
+                non trovato" on `address`); nothing is saved.
+            ExternalServiceError: The map service does not answer; nothing is saved.
+            DataPersistenceError: The database refused the write.
+        """
+        data = _validated_property_data(property_data)
+        latitude, longitude = self._coordinates(data)
+        item = Property(**data, latitude=latitude, longitude=longitude, citizen_id=citizen_id)
+        return _property_data(self.dao.save_property(item))
+
+    def update_property(self, citizen_id: int, property_id: int, property_data: dict) -> dict:
+        """Change a property of the citizen (RF_GCI_1).
+
+        The data replace the saved ones: a key that is missing clears that datum. The yearly
+        consumption is not changed (issue #16). The address is geocoded again only when it or
+        the municipality changes, or when the property has no coordinates yet.
+
+        Args:
+            citizen_id: The id of the logged-in citizen.
+            property_id: The id of the property.
+            property_data: As in `add_property`.
+
+        Returns:
+            The saved property, as one item of `list_properties`.
+
+        Raises:
+            NotFoundError: No property has this id.
+            ForbiddenError: The property belongs to another citizen; nothing is changed.
+            InvalidDataError, ExternalServiceError, DataPersistenceError: As in
+                `add_property`; nothing is changed.
+        """
+        item = self._own_property(citizen_id, property_id)
+        data = _validated_property_data(property_data)
+        moved = (
+            data["address"] != item.address
+            or data["municipality_id"] != item.municipality_id
+            or item.latitude is None
+            or item.longitude is None
+        )
+        if moved:
+            item.latitude, item.longitude = self._coordinates(data)
+        else:
+            self._municipality_name(data["municipality_id"])
+        for key, value in data.items():
+            setattr(item, key, value)
+        return _property_data(self.dao.save_property(item))
+
+    def _own_property(self, citizen_id: int, property_id: int) -> Property:
+        """Return the property, if it belongs to the citizen.
+
+        Raises:
+            NotFoundError: No property has this id.
+            ForbiddenError: The property belongs to another citizen.
+        """
+        item = self.dao.get_property(property_id)
+        if item is None:
+            raise NotFoundError()
+        if item.citizen_id != citizen_id:
+            raise ForbiddenError()
+        return item
+
+    def _municipality_name(self, municipality_id: int) -> str:
+        """Return the name of the municipality, or raise `InvalidDataError` on it."""
+        municipality = self.region_controller.get_municipality(municipality_id)
+        if municipality is None:
+            raise InvalidDataError(fields=["municipality_id"])
+        return municipality.name
+
+    def _coordinates(self, data: dict) -> tuple[float, float]:
+        """Return the latitude and longitude of the address of checked property data."""
+        return self.map_service.geocode(
+            data["address"], self._municipality_name(data["municipality_id"])
+        )
+
+    def remove_property(self, citizen_id: int, property_id: int) -> None:
+        """Delete a property of the citizen (RF_GCI_1).
+
+        Args:
+            citizen_id: The id of the logged-in citizen.
+            property_id: The id of the property.
+
+        Raises:
+            NotFoundError: No property has this id.
+            ForbiddenError: The property belongs to another citizen; nothing is deleted.
+            DataPersistenceError: The database refused the delete, for example because
+                energy sheets were generated from the property.
+        """
+        self._own_property(citizen_id, property_id)
+        if not self.dao.delete_property(property_id):
+            # Deleted by another request between the read and the delete.
+            raise NotFoundError()
+
+
+def _property_data(item: Property) -> dict:
+    """Return the data of a property that its citizen sees."""
+    return {
+        "id": item.id,
+        "address": item.address,
+        "municipality_id": item.municipality_id,
+        "roof_type": item.roof_type,
+        "roof_orientation": item.roof_orientation,
+        "available_area": item.available_area,
+        "contracted_power": item.contracted_power,
+        "annual_consumption": item.annual_consumption,
+        "latitude": item.latitude,
+        "longitude": item.longitude,
+    }
+
+
+def _validated_property_data(property_data: dict) -> dict:
+    """Check the data of a property and return them in the form they are saved (RF_GCI_1).
+
+    `address` and `municipality_id` are required (the municipality is needed to geocode the
+    address, PR #59); the other data may be filled in later (`docs/conventions.md` 2.2,
+    UC_GCI_15 2.a1), but when given they must be valid. The roof values are compared
+    without case, spaces or hyphens, so "A falda" and "Sud Est" are accepted, and saved as
+    written in `ROOF_TYPES` and `ROOF_ORIENTATIONS`. Every invalid field is reported at once.
+
+    Args:
+        property_data: `{"address", "municipality_id", "roof_type", "roof_orientation",
+            "available_area", "contracted_power"}`; missing keys count as not filled in.
+
+    Returns:
+        The same keys: `address` without the spaces around it, the roof values in their
+        standard spelling, the numbers as `float`, and None for the data not filled in.
+
+    Raises:
+        InvalidDataError: Missing or too long address, municipality that is not a whole
+            number > 0, roof value outside the lists, or area or power that is not a number
+            greater than zero; the fields are in `fields`.
+    """
+    address = _clean(property_data.get("address"))
+    municipality_id = property_data.get("municipality_id")
+    data = {
+        "address": address,
+        "municipality_id": municipality_id,
+        "roof_type": _choice(property_data.get("roof_type"), ROOF_TYPES),
+        "roof_orientation": _choice(property_data.get("roof_orientation"), ROOF_ORIENTATIONS),
+        "available_area": _positive_number(property_data.get("available_area")),
+        "contracted_power": _positive_number(property_data.get("contracted_power")),
+    }
+    invalid = [] if address and len(address) <= MAX_LENGTH else ["address"]
+    if not _is_positive_id(municipality_id):
+        invalid.append("municipality_id")
+    invalid += [
+        field
+        for field in ("roof_type", "roof_orientation", "available_area", "contracted_power")
+        if data[field] is _INVALID
+    ]
+    if invalid:
+        raise InvalidDataError(fields=invalid)
+    return data
+
+
+_INVALID = object()
+"""Marks a value that was given but is not valid."""
+
+
+def _is_positive_id(value: object) -> bool:
+    """Tell whether the value is a whole number greater than zero (not a bool or a float)."""
+    return isinstance(value, int) and not isinstance(value, bool) and value > 0
+
+
+def _choice(value: object, allowed: tuple[str, ...]) -> str | None | object:
+    """Return the allowed value that matches, None when not given, or `_INVALID`."""
+    if value is None:
+        return None
+    if isinstance(value, str):
+        by_key = {_compact(option): option for option in allowed}
+        return by_key.get(_compact(value), _INVALID)
+    return _INVALID
+
+
+def _compact(value: str) -> str:
+    """Return the text in lower case, without spaces or hyphens."""
+    return "".join(value.lower().replace("-", " ").split())
+
+
+def _positive_number(value: object) -> float | None | object:
+    """Return the value as a float when it is a finite number > 0, None when not given."""
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        return _INVALID
+    number = float(value)
+    return number if math.isfinite(number) and number > 0 else _INVALID
 
 
 def _clean(value: str | None) -> str | None:

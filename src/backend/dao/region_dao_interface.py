@@ -25,6 +25,14 @@ class RegionDAOInterface(ABC):
         """
 
     @abstractmethod
+    def list_municipalities(self) -> list[Municipality]:
+        """Return every municipality, by name (issue #15: the "Comune" list of a property).
+
+        Raises:
+            DatabaseConnectionError: The database cannot be reached.
+        """
+
+    @abstractmethod
     def vat_number_exists(self, vat_number: str) -> bool:
         """Tell whether an installer with this VAT number is already registered (UC_GR_4, step 4).
 

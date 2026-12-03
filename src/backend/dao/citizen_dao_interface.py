@@ -4,6 +4,7 @@ from abc import ABC, abstractmethod
 
 from models.citizen import Citizen, IseeBand
 from models.credentials import Credentials
+from models.property import Property
 
 
 class CitizenDAOInterface(ABC):
@@ -72,4 +73,55 @@ class CitizenDAOInterface(ABC):
 
         Raises:
             DatabaseConnectionError: The database cannot be read (UC_GI_1, flow 2.b1).
+        """
+
+    @abstractmethod
+    def list_properties(self, citizen_id: int) -> list[Property]:
+        """Return the properties of a citizen (RF_GCI_1).
+
+        Args:
+            citizen_id: The id of the citizen.
+
+        Returns:
+            The properties in the order they were added; empty when there are none.
+        """
+
+    @abstractmethod
+    def get_property(self, property_id: int) -> Property | None:
+        """Return a property, whoever owns it (RF_GCI_1).
+
+        Args:
+            property_id: The id of the property.
+
+        Returns:
+            The property, or None when no property has this id.
+        """
+
+    @abstractmethod
+    def save_property(self, property: Property) -> Property:
+        """Save a new property, or the changes of one read with `get_property` (RF_GCI_1).
+
+        Args:
+            property: The property to save.
+
+        Returns:
+            The saved property, with its id.
+
+        Raises:
+            DataPersistenceError: The database refused the write; nothing is saved.
+        """
+
+    @abstractmethod
+    def delete_property(self, property_id: int) -> bool:
+        """Delete a property (RF_GCI_1).
+
+        Args:
+            property_id: The id of the property.
+
+        Returns:
+            False when no property has this id.
+
+        Raises:
+            DataPersistenceError: The database refused the write, for example because the
+                property has energy sheets; nothing is deleted.
         """

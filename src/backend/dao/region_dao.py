@@ -42,6 +42,15 @@ class RegionDAO(RegionDAOInterface):
         """Return the municipality with this id, or None."""
         return self.session.get(Municipality, municipality_id)
 
+    def list_municipalities(self) -> list[Municipality]:
+        """Return every municipality, by name (ignoring case), then by id."""
+        query = select(Municipality).order_by(func.lower(Municipality.name), Municipality.id)
+        try:
+            return list(self.session.scalars(query))
+        except _CONNECTION_ERRORS as error:
+            self._rollback_quietly()
+            raise DatabaseConnectionError() from error
+
     def vat_number_exists(self, vat_number: str) -> bool:
         """Tell whether an installer already has this VAT number."""
         query = select(Installer.id).where(Installer.vat_number == vat_number).limit(1)
