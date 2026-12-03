@@ -51,8 +51,9 @@ class HomeShell extends StatefulWidget {
   /// Reads the citizen's data for the card of the "Profilo" page.
   final UserGUI? userGui;
 
-  /// Changes the ISEE band from the "Profilo" page (RF_GCI_3) and lists
-  /// the properties of the "Immobili" page (RF_GCI_1).
+  /// Changes the ISEE band from the "Profilo" page (RF_GCI_3), lists the
+  /// properties of the "Immobili" page (RF_GCI_1) and reads the campaigns of
+  /// the "Campagne" page (RF_GCI_4, RF_GCI_5).
   final CitizenGUI? citizenGui;
 
   /// Logs out and leaves the shell; when given, the citizen's card of the
@@ -75,7 +76,11 @@ class _HomeShellState extends State<HomeShell> {
   late final List<Widget> _pages = <Widget>[
     const HomeView(),
     MyPropertiesView(citizenGui: widget.citizenGui),
-    const CampaignsView(),
+    CampaignsView(
+      citizenGui: widget.citizenGui,
+      userGui: widget.userGui,
+      onOpenMyProperties: () => setState(() => _tab = HomeTab.myProperties),
+    ),
     ProfileView(
       userGui: widget.userGui,
       citizenGui: widget.citizenGui,
