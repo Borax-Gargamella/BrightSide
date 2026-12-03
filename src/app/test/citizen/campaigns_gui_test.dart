@@ -145,6 +145,32 @@ void main() {
     expect(sheets.last.municipalityId, isNull);
   });
 
+  test('RF_GCI_5 an energy sheet without a valid propertyId or recZone is a '
+      'system error', () {
+    final Map<String, Object?> sheet = <String, Object?>{
+      'id': 5,
+      'generationDate': '2026-11-20',
+      'systemSize': 2.5,
+      'recZone': 'CER Cicciano',
+      'propertyId': 1,
+      'address': 'Via Roma 10, 80033 Cicciano (NA)',
+      'annualConsumption': 3200,
+      'municipalityId': 3,
+      'municipality': 'Cicciano',
+      'province': 'NA',
+    };
+    for (final Map<String, Object?> malformed in <Map<String, Object?>>[
+      <String, Object?>{...sheet}..remove('propertyId'),
+      <String, Object?>{...sheet, 'propertyId': '1'},
+      <String, Object?>{...sheet, 'recZone': 7},
+    ]) {
+      expect(
+        CitizenGUI(FakeApiClient(<Object?>[malformed])).listEnergySheets(),
+        systemError,
+      );
+    }
+  });
+
   test('RF_GCI_4 a malformed answer is a system error', () {
     expect(
       CitizenGUI(FakeApiClient(<String, Object?>{})).listCampaigns(),

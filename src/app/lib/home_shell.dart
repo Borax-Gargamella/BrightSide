@@ -73,6 +73,11 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   late HomeTab _tab = widget.initialTab;
 
+  /// Changes each time the citizen comes back to the "Campagne" tab, so that
+  /// [CampaignsView], kept alive by the [IndexedStack], reads the list again
+  /// (PR #64 review).
+  final ValueNotifier<int> _campaignsShown = ValueNotifier<int>(0);
+
   late final List<Widget> _pages = <Widget>[
     const HomeView(),
     MyPropertiesView(citizenGui: widget.citizenGui),
@@ -80,6 +85,7 @@ class _HomeShellState extends State<HomeShell> {
       citizenGui: widget.citizenGui,
       userGui: widget.userGui,
       onOpenMyProperties: () => setState(() => _tab = HomeTab.myProperties),
+      shown: _campaignsShown,
     ),
     ProfileView(
       userGui: widget.userGui,
@@ -87,6 +93,19 @@ class _HomeShellState extends State<HomeShell> {
       onLogout: widget.onLogout,
     ),
   ];
+
+  void _select(HomeTab tab) {
+    if (tab == HomeTab.campaigns && _tab != HomeTab.campaigns) {
+      _campaignsShown.value++;
+    }
+    setState(() => _tab = tab);
+  }
+
+  @override
+  void dispose() {
+    _campaignsShown.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -97,7 +116,7 @@ class _HomeShellState extends State<HomeShell> {
       bottomNavigationBar: _BottomTabBar(
         key: HomeShell.tabBarKey,
         selected: _tab,
-        onSelected: (HomeTab tab) => setState(() => _tab = tab),
+        onSelected: _select,
       ),
     );
   }

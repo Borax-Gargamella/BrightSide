@@ -13,13 +13,15 @@ import 'empty_state_card.dart';
 /// Without [citizenGui] (the widget tests of the shell) it shows only the
 /// empty state. "Seleziona Campagna" opens [CampaignDetailsView]; when the
 /// citizen comes back, the list is read again, so that the enrollments are
-/// up to date.
+/// up to date. It is read again also each time [shown] changes, when the
+/// citizen comes back to the tab (PR #64 review).
 class CampaignsView extends StatefulWidget {
   const CampaignsView({
     super.key,
     this.citizenGui,
     this.userGui,
     this.onOpenMyProperties,
+    this.shown,
   });
 
   /// Title of the page in the app bar and label of the tab.
@@ -50,6 +52,10 @@ class CampaignsView extends StatefulWidget {
   /// Opens the "Immobili" tab, where the energy sheets are prepared.
   final VoidCallback? onOpenMyProperties;
 
+  /// Notifies when the "Campagne" tab is shown again; the list is then read
+  /// again.
+  final Listenable? shown;
+
   @override
   State<CampaignsView> createState() => _CampaignsViewState();
 }
@@ -61,6 +67,22 @@ class _CampaignsViewState extends State<CampaignsView> {
   void initState() {
     super.initState();
     _campaigns = _load();
+    widget.shown?.addListener(_reload);
+  }
+
+  @override
+  void didUpdateWidget(CampaignsView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.shown != widget.shown) {
+      oldWidget.shown?.removeListener(_reload);
+      widget.shown?.addListener(_reload);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.shown?.removeListener(_reload);
+    super.dispose();
   }
 
   Future<List<CitizenCampaign>>? _load() {
@@ -68,7 +90,11 @@ class _CampaignsViewState extends State<CampaignsView> {
     if (gui == null) {
       return null;
     }
-    return _read(gui);
+    // A reload can fail before the FutureBuilder listens to the new future:
+    // the error is shown by the builder, not reported as unhandled.
+    final Future<List<CitizenCampaign>> campaigns = _read(gui);
+    campaigns.ignore();
+    return campaigns;
   }
 
   Future<List<CitizenCampaign>> _read(CitizenGUI gui) async {

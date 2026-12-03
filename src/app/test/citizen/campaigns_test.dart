@@ -455,4 +455,26 @@ void main() {
     expect(find.text(expired), findsOneWidget);
     expect(find.byType(CampaignsView), findsNothing);
   });
+
+  testWidgets('RF_GCI_4 coming back to the "Campagne" tab reads the list '
+      'again', (WidgetTester tester) async {
+    final FakeCampaignsGui gui = FakeCampaignsGui();
+    await pumpCampaigns(tester, gui);
+    expect(gui.listCalls, 1);
+
+    Finder tab(HomeTab item) => find.descendant(
+      of: find.byKey(HomeShell.tabBarKey),
+      matching: find.text(item.label),
+    );
+    await tester.tap(tab(HomeTab.home));
+    await tester.pumpAndSettle();
+    expect(gui.listCalls, 1);
+    await tester.tap(tab(HomeTab.campaigns));
+    await tester.pumpAndSettle();
+    expect(gui.listCalls, 2);
+    // Tapping the tab that is already shown does not read the list again.
+    await tester.tap(tab(HomeTab.campaigns));
+    await tester.pumpAndSettle();
+    expect(gui.listCalls, 2);
+  });
 }

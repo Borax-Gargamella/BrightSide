@@ -359,13 +359,19 @@ class EnergySheetSummary {
   });
 
   /// Reads a sheet of `GET /api/citizen/energy-sheets`.
+  ///
+  /// Every key of the response is checked, also `propertyId` and `recZone`,
+  /// which the app does not show (PR #64 review).
   factory EnergySheetSummary.fromJson(Object? json) {
     final Map<String, Object?> map = _map(json);
     final Object? consumption = map['annualConsumption'];
     final Object? municipalityId = map['municipalityId'];
     final Object? municipality = map['municipality'];
     final Object? province = map['province'];
-    if ((consumption != null && consumption is! num) ||
+    final Object? recZone = map['recZone'];
+    if (map['propertyId'] is! int ||
+        (recZone != null && recZone is! String) ||
+        (consumption != null && consumption is! num) ||
         (municipalityId != null && municipalityId is! int) ||
         (municipality != null && municipality is! String) ||
         (province != null && province is! String)) {
