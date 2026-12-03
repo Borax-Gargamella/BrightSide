@@ -34,9 +34,13 @@ class PropertyData {
     this.availableArea,
     this.contractedPower,
     this.annualConsumption,
+    this.latitude,
+    this.longitude,
   });
 
   /// Reads a property of the API, or returns null when [json] is not one.
+  /// Every key of the response is checked, the coordinates too (PR #55
+  /// review).
   static PropertyData? fromJson(Object? json) {
     if (json is! Map) {
       return null;
@@ -57,6 +61,8 @@ class PropertyData {
       json['availableArea'],
       json['contractedPower'],
       json['annualConsumption'],
+      json['latitude'],
+      json['longitude'],
     ];
     if (numbers.any((Object? value) => value != null && value is! num)) {
       return null;
@@ -70,6 +76,8 @@ class PropertyData {
       availableArea: (numbers[0] as num?)?.toDouble(),
       contractedPower: (numbers[1] as num?)?.toDouble(),
       annualConsumption: (numbers[2] as num?)?.toDouble(),
+      latitude: (numbers[3] as num?)?.toDouble(),
+      longitude: (numbers[4] as num?)?.toDouble(),
     );
   }
 
@@ -97,6 +105,13 @@ class PropertyData {
 
   /// Yearly consumption, in kWh (issue #16).
   final double? annualConsumption;
+
+  /// Latitude found by the map service; null when the address was not
+  /// geocoded yet.
+  final double? latitude;
+
+  /// Longitude found by the map service; null as [latitude].
+  final double? longitude;
 }
 
 /// Allowed values of the roof of a property, the same as the backend
@@ -121,7 +136,11 @@ abstract final class RoofValues {
 /// A municipality the citizen can choose for a property, as
 /// `GET /api/citizen/municipalities` returns it (issue #15).
 class MunicipalityData {
-  const MunicipalityData({required this.id, required this.name, this.province});
+  const MunicipalityData({
+    required this.id,
+    required this.name,
+    required this.province,
+  });
 
   /// Reads a municipality of the API, or returns null when [json] is not one.
   static MunicipalityData? fromJson(Object? json) {
@@ -131,12 +150,10 @@ class MunicipalityData {
     final Object? id = json['id'];
     final Object? name = json['name'];
     final Object? province = json['province'];
-    if (id is! int ||
-        name is! String ||
-        (province != null && province is! String)) {
+    if (id is! int || name is! String || province is! String) {
       return null;
     }
-    return MunicipalityData(id: id, name: name, province: province as String?);
+    return MunicipalityData(id: id, name: name, province: province);
   }
 
   /// Id of the municipality.
@@ -145,11 +162,11 @@ class MunicipalityData {
   /// Name, for example "Cicciano".
   final String name;
 
-  /// Province, for example "NA"; null when the API does not send it.
-  final String? province;
+  /// Code of the province, for example "NA".
+  final String province;
 
-  /// "Cicciano (NA)", or only the name without the province.
-  String get label => province == null ? name : '$name ($province)';
+  /// "Cicciano (NA)".
+  String get label => '$name ($province)';
 }
 
 /// The data of a property that the citizen fills in the form; null means not

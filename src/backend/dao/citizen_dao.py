@@ -89,9 +89,21 @@ class CitizenDAO(CitizenDAOInterface):
         return property
 
     def delete_property(self, property_id: int) -> bool:
-        """Delete a property; False when it does not exist."""
+        """Delete a property; False when it does not exist.
+
+        The row is read again from the database with `SELECT ... FOR UPDATE`, not taken
+        from the objects already in the session: a property deleted by another request
+        after the service read it gives False (404), not a delete of no rows (PR #55
+        review). A property with energy sheets is still refused (`DataPersistenceError`).
+        """
+        query = (
+            select(Property)
+            .where(Property.id == property_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
         with transaction(self.session) as session:
-            property = session.get(Property, property_id)
+            property = session.scalar(query)
             if property is None:
                 return False
             session.delete(property)

@@ -201,6 +201,7 @@ void main() {
       });
       expect(saved.id, 7);
       expect(saved.availableArea, 25.5);
+      expect((saved.latitude, saved.longitude), (40.96, 14.54));
     });
 
     test('updateProperty puts the data on the property', () async {
@@ -224,7 +225,7 @@ void main() {
       final RecordingApiClient api = RecordingApiClient()
         ..answer = <Object?>[
           <String, Object?>{'id': 1, 'name': 'Cicciano', 'province': 'NA'},
-          <String, Object?>{'id': 2, 'name': 'Nola'},
+          <String, Object?>{'id': 2, 'name': 'Nola', 'province': 'NA'},
         ];
 
       final List<MunicipalityData> list = await CitizenGUI(api)
@@ -233,7 +234,7 @@ void main() {
       expect(api.requests, <String>['GET /api/citizen/municipalities']);
       expect(list.map((MunicipalityData m) => m.label), <String>[
         'Cicciano (NA)',
-        'Nola',
+        'Nola (NA)',
       ]);
       expect(list.first.id, 1);
     });
@@ -250,7 +251,10 @@ void main() {
       null,
       <String, Object?>{'id': 1, 'name': 'Cicciano'},
       <Object?>[
-        <String, Object?>{'id': '1', 'name': 'Cicciano'},
+        <String, Object?>{'id': '1', 'name': 'Cicciano', 'province': 'NA'},
+      ],
+      <Object?>[
+        <String, Object?>{'id': 1, 'name': 'Cicciano'},
       ],
     ]) {
       test('an unexpected list of municipalities: $answer', () async {
@@ -265,6 +269,16 @@ void main() {
 
       await expectLater(CitizenGUI(api).addProperty(input), systemError);
     });
+
+    test(
+      'a saved property with wrong coordinates gives the system error',
+      () async {
+        final RecordingApiClient api = RecordingApiClient()
+          ..answer = <String, Object?>{...savedJson, 'latitude': '40,96'};
+
+        await expectLater(CitizenGUI(api).addProperty(input), systemError);
+      },
+    );
   });
 
   group('PropertyFormView', () {

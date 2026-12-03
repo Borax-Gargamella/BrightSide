@@ -411,7 +411,6 @@ Services raise a subclass of `BrightSideError` (`errors.py`), which has `status`
 | `ForbiddenError` | 403 | `FORBIDDEN` | "Operazione non consentita". Login of a disabled account: "Account disabilitato" (issue #12) |
 | `ConflictError` | 409 | `CONFLICT` | "Dati già presenti nel sistema". Registration with an e-mail already used: "Indirizzo e-mail già registrato" (issue #13). Installer whose PEC is already a username: "PEC aziendale già registrata nel sistema" (issue #35) |
 | `NotFoundError` | 404 | `NOT_FOUND` | "Risorsa non trovata" (issue #15) |
-| `ConflictError` | 409 | `CONFLICT` | "Dati già presenti nel sistema". Registration with an e-mail already used: "Indirizzo e-mail già registrato" (issue #13) |
 | `DataPersistenceError` | 500 | `DATA_PERSISTENCE_ERROR` | "Errore di sistema, riprovare più tardi" |
 | `UngroundedAnswerError` | 502 | `UNGROUNDED_ANSWER` | "Informazione non disponibile, contattare gli uffici competenti" |
 | `DatabaseConnectionError` | 503 | `DATABASE_CONNECTION_ERROR` | "Impossibile connettersi al database, riprovare più tardi" |

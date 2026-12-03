@@ -7,7 +7,6 @@ import math
 import re
 
 from dao.citizen_dao_interface import CitizenDAOInterface
-from dao.region_dao import RegionDAO
 from errors import (
     ConflictError,
     DataPersistenceError,
@@ -81,7 +80,7 @@ class CitizenController:
         """
         self.dao = dao
         self.user_controller = user_controller
-        self.region_controller = region_controller or RegionController(RegionDAO(), user_controller)
+        self.region_controller = region_controller or RegionController.default()
         self.map_service = map_service or MapServiceClient()
 
     def register(

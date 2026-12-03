@@ -1,6 +1,7 @@
 """Part 1 of issue #15: the property methods of CitizenDAO (SQLite)."""
 
 import pytest
+from sqlalchemy import text
 
 from dao.citizen_dao import CitizenDAO
 from errors import DataPersistenceError
@@ -93,6 +94,17 @@ def test_rf_gci_1_delete_property(giulia):
 
 def test_rf_gci_1_delete_unknown_property(seeded):
     assert CitizenDAO().delete_property(999_999) is False
+
+
+def test_rf_gci_1_property_deleted_by_another_request_is_not_found(giulia, seeded):
+    dao = CitizenDAO()
+    saved_id = dao.save_property(Property(address="Via Napoli 2", citizen_id=giulia)).id
+    home = dao.get_property(saved_id)  # read by the service, as in remove_property
+    with seeded.engine.begin() as other_request:
+        other_request.execute(text("DELETE FROM property WHERE id = :id"), {"id": saved_id})
+
+    assert dao.delete_property(saved_id) is False
+    assert home is not None
 
 
 def test_rf_gci_1_property_with_energy_sheets_is_not_deleted(seeded):
