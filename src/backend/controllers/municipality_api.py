@@ -1,4 +1,8 @@
-"""Endpoints of the Municipality Management subsystem: campaign creation (RF_GCO_1, UC_GCO_1)."""
+"""Endpoints of the Municipality Management subsystem.
+
+Campaign creation (RF_GCO_1, UC_GCO_1), the campaigns of the municipality and their
+enrollments (RF_GCO_4).
+"""
 
 from collections.abc import Callable
 from typing import Any
@@ -19,6 +23,8 @@ _CAMEL_CASE = {
     "closing_date": "closingDate",
     "min_enrollments": "minEnrollments",
     "package_ids": "packageIds",
+    "enrollment_date": "enrollmentDate",
+    "isee_band": "iseeBand",
 }
 _FROM_CAMEL_CASE = {"name": "name"} | {value: key for key, value in _CAMEL_CASE.items()}
 _CAMPAIGN_FIELDS = ("name", "openingDate", "closingDate", "minEnrollments", "packageIds")
@@ -71,6 +77,23 @@ def list_campaigns() -> Response:
     """
     campaigns = municipality_controller().list_campaigns(g.user["user_id"])
     return jsonify([_camel_case_keys(campaign) for campaign in campaigns])
+
+
+@municipality_blueprint.get("/campaigns/<int:campaign_id>/enrollments")
+@role_required(Role.MUNICIPALITY)
+def list_enrollments(campaign_id: int) -> Response:
+    """Return every enrollment of a campaign of the logged-in municipality (RF_GCO_4).
+
+    No request body. Enrollments of any status, the latest first; no names or e-mails of
+    the citizens.
+
+    Returns:
+        Status 200 with `[{"enrollmentDate", "status", "package", "address", "iseeBand"}]`;
+        `address` is "" without an energy sheet, `iseeBand` null when not given. Status 403
+        for a campaign that does not exist or belongs to another municipality.
+    """
+    enrollments = municipality_controller().list_enrollments(g.user["user_id"], campaign_id)
+    return jsonify([_camel_case_keys(enrollment) for enrollment in enrollments])
 
 
 def _body() -> dict:

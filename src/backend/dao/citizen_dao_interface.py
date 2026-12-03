@@ -216,3 +216,22 @@ class CitizenDAOInterface(ABC):
         Raises:
             DatabaseConnectionError: The database cannot be read.
         """
+
+    @abstractmethod
+    def list_campaign_enrollments(self, campaign_id: int) -> list[Enrollment]:
+        """Return every enrollment of a campaign, the latest first (RF_GCO_4).
+
+        Enrollments of any status are returned, ordered by enrollment date and then id,
+        both descending.
+
+        Args:
+            campaign_id: The campaign.
+
+        Returns:
+            The enrollments with their package, citizen, energy sheet and the property of
+            the sheet loaded; an enrollment without an energy sheet is kept. Empty when the
+            campaign has none.
+
+        Raises:
+            DatabaseConnectionError: The database cannot be read.
+        """

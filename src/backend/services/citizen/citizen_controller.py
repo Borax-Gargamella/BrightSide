@@ -555,6 +555,30 @@ class CitizenController:
             for enrollment in self.dao.list_enrollments(citizen_id)
         ]
 
+    def list_campaign_enrollments(self, campaign_id: int) -> list[dict]:
+        """Return every enrollment of a campaign for its municipality (RF_GCO_4).
+
+        The caller checks that the campaign belongs to the municipality. Names and e-mails
+        of the citizens are not returned.
+
+        Args:
+            campaign_id: The campaign.
+
+        Returns:
+            `[{"enrollment_date", "status", "package", "address", "isee_band"}]`, the latest
+            first, of any status: `status` is the name of the `EnrollmentStatus`, `package`
+            the name of the package, `address` that of the property of the energy sheet (""
+            without an energy sheet), `isee_band` the name of the citizen's `IseeBand` or
+            None.
+
+        Raises:
+            DatabaseConnectionError: The database cannot be read.
+        """
+        return [
+            _describe_campaign_enrollment(enrollment)
+            for enrollment in self.dao.list_campaign_enrollments(campaign_id)
+        ]
+
     def list_energy_sheets(self, citizen_id: int) -> list[dict]:
         """Return the energy sheets of the citizen, the latest first (RF_GCI_5).
 
@@ -739,6 +763,19 @@ def _describe_energy_sheet(sheet: EnergySheet) -> dict:
         "municipality_id": home.municipality_id,
         "municipality": municipality.name if municipality is not None else None,
         "province": municipality.province if municipality is not None else None,
+    }
+
+
+def _describe_campaign_enrollment(enrollment: Enrollment) -> dict:
+    """Return the fields of an enrollment shown to the municipality, without personal data."""
+    sheet = enrollment.energy_sheet
+    band = enrollment.citizen.isee_band
+    return {
+        "enrollment_date": enrollment.enrollment_date.isoformat(),
+        "status": enrollment.status.name,
+        "package": enrollment.package.name,
+        "address": sheet.property.address if sheet is not None else "",
+        "isee_band": band.name if band is not None else None,
     }
 
 

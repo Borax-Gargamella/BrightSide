@@ -4,6 +4,7 @@ library;
 import 'package:brightside_core/brightside_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'admin/admin_gui.dart';
 import 'installer/installer_gui.dart';
 import 'municipality/municipality_gui.dart';
 import 'region/region_gui.dart';
@@ -21,19 +22,21 @@ const String apiBaseUrl = String.fromEnvironment(
 class WebApp extends StatelessWidget {
   /// Creates the web app for [session]; [userGui] logs in and out through
   /// the API at [apiBaseUrl] when not given, and [municipalityGui],
-  /// [regionGui] and [installerGui] use the same client, with the token of
-  /// the session.
+  /// [regionGui], [installerGui] and [adminGui] use the same client, with the
+  /// token of the session.
   WebApp({
     required this.session,
     UserGUI? userGui,
     MunicipalityGUI? municipalityGui,
     RegionGUI? regionGui,
     InstallerGUI? installerGui,
+    AdminGUI? adminGui,
     super.key,
   }) : userGui = userGui ?? UserGUI(ApiClient(baseUrl: apiBaseUrl), session) {
     this.municipalityGui = municipalityGui ?? MunicipalityGUI(this.userGui.api);
     this.regionGui = regionGui ?? RegionGUI(this.userGui.api);
     this.installerGui = installerGui ?? InstallerGUI(this.userGui.api);
+    this.adminGui = adminGui ?? AdminGUI(this.userGui.api);
   }
 
   /// Session of the logged-in user.
@@ -50,6 +53,9 @@ class WebApp extends StatelessWidget {
 
   /// Calls of the Installer Management subsystem (UC_GI_1).
   late final InstallerGUI installerGui;
+
+  /// Calls of the Admin Management subsystem (RF_GA_1).
+  late final AdminGUI adminGui;
 
   @override
   Widget build(BuildContext context) {
@@ -77,6 +83,7 @@ class WebApp extends StatelessWidget {
           municipalityGui,
           regionGui,
           installerGui,
+          adminGui,
         ),
       ],
       onGenerateRoute: (settings) => Routes.onGenerateRoute(
@@ -86,6 +93,7 @@ class WebApp extends StatelessWidget {
         municipalityGui,
         regionGui,
         installerGui,
+        adminGui,
       ),
     );
   }
