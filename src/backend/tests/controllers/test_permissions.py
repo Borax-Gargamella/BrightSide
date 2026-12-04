@@ -70,6 +70,7 @@ ROUTES: dict[tuple[str, str], str | frozenset[Role]] = {
     ("POST", "/api/municipality/campaigns"): MUNICIPALITY,
     ("GET", "/api/municipality/campaigns"): MUNICIPALITY,
     ("GET", "/api/municipality/campaigns/<int:campaign_id>/enrollments"): MUNICIPALITY,
+    ("GET", "/api/municipality/campaigns/<int:campaign_id>/map"): MUNICIPALITY,
     ("GET", "/api/municipality/campaigns/<int:campaign_id>/lots"): MUNICIPALITY,
     ("POST", "/api/municipality/campaigns/<int:campaign_id>/lots"): MUNICIPALITY,
     ("PUT", "/api/municipality/lots/<int:lot_id>"): MUNICIPALITY,
@@ -184,6 +185,11 @@ OWNERSHIP: dict[tuple[str, str], tuple[str, Callable, str]] = {
         PROPERTY_NOT_OWNED_MESSAGE,
     ),
     ("GET", "/api/municipality/campaigns/<int:campaign_id>/enrollments"): (
+        "comune.ottaviano@example.com",
+        _cicciano_solare,
+        CAMPAIGN_NOT_OWNED_MESSAGE,
+    ),
+    ("GET", "/api/municipality/campaigns/<int:campaign_id>/map"): (
         "comune.ottaviano@example.com",
         _cicciano_solare,
         CAMPAIGN_NOT_OWNED_MESSAGE,
