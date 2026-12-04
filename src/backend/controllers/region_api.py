@@ -1,4 +1,7 @@
-"""Endpoints of the Region Management subsystem: installer credentials (RF_GR_4, UC_GR_4)."""
+"""Endpoints of the Region Management subsystem: installer and municipality credentials.
+
+Installers: RF_GR_4, UC_GR_4 (issue #35). Municipalities: RF_GR_5 (issue #37).
+"""
 
 from collections.abc import Callable
 from typing import Any
@@ -20,6 +23,7 @@ _CAMEL_CASE = {
     "certified_email": "certifiedEmail",
     "contact_person": "contactPerson",
     "operating_area": "operatingArea",
+    "municipality_id": "municipalityId",
 }
 _INSTALLER_FIELDS = (
     "companyName",
@@ -68,6 +72,40 @@ def list_installers() -> Response:
     """
     installers = region_controller().list_installers(g.user["user_id"])
     return jsonify([_camel_case_keys(installer) for installer in installers])
+
+
+@region_blueprint.post("/municipalities")
+@role_required(Role.REGION)
+def create_municipality() -> tuple[Response, int]:
+    """Register a municipality of the logged-in region and generate its credentials (RF_GR_5).
+
+    Request body: `{"name", "province", "email"}`, the province as its two-letter code
+    (e.g. "NA"). Other keys, a region among them, are ignored: the region comes from the
+    token.
+
+    Returns:
+        Status 201 with `{"municipalityId", "username", "password", "message"}`. The
+        password is in clear text only in this response: the database keeps its salted hash.
+    """
+    body = _body()
+    result = _in_camel_case(
+        lambda: region_controller().create_municipality(
+            body.get("name"), body.get("province"), body.get("email"), g.user["user_id"]
+        )
+    )
+    return jsonify(result), 201
+
+
+@region_blueprint.get("/municipalities")
+@role_required(Role.REGION)
+def list_municipalities() -> Response:
+    """Return the municipalities registered by the logged-in region, by name (RF_GR_5).
+
+    Returns:
+        Status 200 with `[{"id", "name", "province", "email"}]`.
+    """
+    municipalities = region_controller().list_region_municipalities(g.user["user_id"])
+    return jsonify([_camel_case_keys(municipality) for municipality in municipalities])
 
 
 def _body() -> dict:
