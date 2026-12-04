@@ -15,13 +15,16 @@ class MunicipalityDashboardView extends StatefulWidget {
   /// message of a campaign just created (SD_GCO_1, step 5.7).
   /// [onSessionExpired] gets the message of a 401 and opens the login page.
   /// [onOpenCampaign], when given, opens the monitoring of the campaign whose
-  /// name (table) or card is tapped (RF_GCO_4).
+  /// name (table) or card is tapped (RF_GCO_4). [onManageLots], when given,
+  /// adds the "Lotti" column, or a button on each card, with "Gestisci lotti"
+  /// (RF_GCO_6).
   const MunicipalityDashboardView({
     required this.gui,
     required this.onNewCampaign,
     required this.onSessionExpired,
     this.confirmation,
     this.onOpenCampaign,
+    this.onManageLots,
     super.key,
   });
 
@@ -42,6 +45,19 @@ class MunicipalityDashboardView extends StatefulWidget {
   /// Opens `EnrollmentMonitoringView` for a campaign; the campaigns are not
   /// tappable when null.
   final ValueChanged<CampaignSummary>? onOpenCampaign;
+
+  /// Opens `LotManagementView` for a campaign; no "Gestisci lotti" when
+  /// null.
+  final ValueChanged<CampaignSummary>? onManageLots;
+
+  /// Header of the column with "Gestisci lotti" (RF_GCO_6).
+  static const String lotsHeader = 'Lotti';
+
+  /// Label of the button that opens the lots of a campaign (RF_GCO_6).
+  static const String manageLotsLabel = 'Gestisci lotti';
+
+  /// Key of "Gestisci lotti" of the campaign [id].
+  static Key manageLotsKey(int id) => ValueKey<String>('manage-lots-$id');
 
   /// Title of the content (web UI spec, page 2).
   static const String title = 'CAMPAGNE DI ACQUISTO DI GRUPPO';
@@ -214,10 +230,12 @@ class MunicipalityDashboardViewState extends State<MunicipalityDashboardView> {
                   ? _CampaignCards(
                       campaigns: campaigns,
                       onOpenCampaign: widget.onOpenCampaign,
+                      onManageLots: widget.onManageLots,
                     )
                   : _CampaignTable(
                       campaigns: campaigns,
                       onOpenCampaign: widget.onOpenCampaign,
+                      onManageLots: widget.onManageLots,
                     );
             },
           ),
@@ -267,19 +285,41 @@ class NewCampaignButton extends StatelessWidget {
 
 /// Table of the campaigns (web UI spec, page 2).
 class _CampaignTable extends StatelessWidget {
-  const _CampaignTable({required this.campaigns, this.onOpenCampaign});
+  const _CampaignTable({
+    required this.campaigns,
+    this.onOpenCampaign,
+    this.onManageLots,
+  });
 
   final List<CampaignSummary> campaigns;
 
   /// Opens the monitoring of a campaign; null when not tappable.
   final ValueChanged<CampaignSummary>? onOpenCampaign;
 
+  /// Opens the lots of a campaign; no "Lotti" column when null.
+  final ValueChanged<CampaignSummary>? onManageLots;
+
   /// Widths of the web UI spec. When the page is wider than their sum, the
   /// columns grow in the same proportions and the table fills the page;
   /// when it is narrower, the table keeps them and scrolls sideways.
-  static const List<double> _widths = <double>[160, 112, 112, 143, 143, 282];
+  static const List<double> _specWidths = <double>[
+    160,
+    112,
+    112,
+    143,
+    143,
+    282,
+  ];
 
-  static final double _minWidth = _widths.reduce((a, b) => a + b);
+  /// Width of the "Lotti" column (RF_GCO_6, issue #46).
+  static const double _lotsWidth = 120;
+
+  List<double> get _widths => <double>[
+    ..._specWidths,
+    if (onManageLots != null) _lotsWidth,
+  ];
+
+  double get _minWidth => _widths.reduce((a, b) => a + b);
 
   @override
   Widget build(BuildContext context) {
@@ -322,6 +362,8 @@ class _CampaignTable extends StatelessWidget {
     Color border, {
     required bool fill,
   }) {
+    final List<double> widths = _widths;
+    final ValueChanged<CampaignSummary>? manageLots = onManageLots;
     return Container(
       decoration: BoxDecoration(
         border: Border.all(color: border),
@@ -330,10 +372,8 @@ class _CampaignTable extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: Table(
         columnWidths: <int, TableColumnWidth>{
-          for (int i = 0; i < _widths.length; i++)
-            i: fill
-                ? FlexColumnWidth(_widths[i])
-                : FixedColumnWidth(_widths[i]),
+          for (int i = 0; i < widths.length; i++)
+            i: fill ? FlexColumnWidth(widths[i]) : FixedColumnWidth(widths[i]),
         },
         defaultVerticalAlignment: TableCellVerticalAlignment.middle,
         border: TableBorder(
@@ -354,6 +394,11 @@ class _CampaignTable extends StatelessWidget {
                   first: i == 0,
                   height: 86,
                 ),
+              if (manageLots != null)
+                _cell(
+                  Text(MunicipalityDashboardView.lotsHeader, style: header),
+                  height: 86,
+                ),
             ],
           ),
           for (final CampaignSummary campaign in campaigns)
@@ -366,6 +411,13 @@ class _CampaignTable extends StatelessWidget {
                 _cell(Text(italianDate(campaign.closingDate), style: cell)),
                 _cell(Text('${campaign.minEnrollments}', style: cell)),
                 _cell(Text(campaign.packages.join(', '), style: cell)),
+                if (manageLots != null)
+                  _cell(
+                    _ManageLotsButton(
+                      key: MunicipalityDashboardView.manageLotsKey(campaign.id),
+                      onPressed: () => manageLots(campaign),
+                    ),
+                  ),
               ],
             ),
         ],
@@ -400,12 +452,19 @@ class _CampaignTable extends StatelessWidget {
 /// The campaigns as cards, one under the other, for a narrow page: the
 /// same fields as the columns of the table.
 class _CampaignCards extends StatelessWidget {
-  const _CampaignCards({required this.campaigns, this.onOpenCampaign});
+  const _CampaignCards({
+    required this.campaigns,
+    this.onOpenCampaign,
+    this.onManageLots,
+  });
 
   final List<CampaignSummary> campaigns;
 
   /// Opens the monitoring of a campaign; null when not tappable.
   final ValueChanged<CampaignSummary>? onOpenCampaign;
+
+  /// Opens the lots of a campaign; no button when null.
+  final ValueChanged<CampaignSummary>? onManageLots;
 
   @override
   Widget build(BuildContext context) {
@@ -484,11 +543,51 @@ class _CampaignCards extends StatelessWidget {
                   field(3, italianDate(campaign.closingDate)),
                   field(4, '${campaign.minEnrollments}'),
                   field(5, campaign.packages.join(', ')),
+                  if (onManageLots case final manageLots?) ...[
+                    const SizedBox(height: 10),
+                    Align(
+                      alignment: Alignment.bottomRight,
+                      child: _ManageLotsButton(
+                        key: MunicipalityDashboardView.manageLotsKey(
+                          campaign.id,
+                        ),
+                        onPressed: () => manageLots(campaign),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
           ),
       ],
+    );
+  }
+}
+
+/// "Gestisci lotti": amber outlined button that opens the lots of a
+/// campaign (RF_GCO_6).
+class _ManageLotsButton extends StatelessWidget {
+  /// Creates the button.
+  const _ManageLotsButton({required this.onPressed, super.key});
+
+  /// Opens `LotManagementView`.
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return OutlinedButton(
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(
+        foregroundColor: brightSideAmber,
+        side: const BorderSide(color: brightSideAmber, width: 2),
+        minimumSize: const Size(0, 32),
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(12)),
+        ),
+        textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+      ),
+      child: const Text(MunicipalityDashboardView.manageLotsLabel),
     );
   }
 }

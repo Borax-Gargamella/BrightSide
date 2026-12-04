@@ -53,7 +53,7 @@ def test_rf_gci_4_list_campaigns_in_camel_case(client, seeded):
         "openingDate": "2026-11-01",
         "closingDate": "2027-01-31",
         "minEnrollments": 50,
-        "enrollmentCount": 1,
+        "enrollmentCount": 10,
         "status": "OPEN",
     }
     assert [package["name"] for package in campaign["packages"]] == [

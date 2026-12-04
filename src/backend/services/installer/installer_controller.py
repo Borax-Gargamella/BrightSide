@@ -23,6 +23,7 @@ class InstallerController:
     Attributes:
         campaign_lot_view_service: Lists the campaigns and lots of the area (UC_GI_1).
         offer_submission_service: Submits, edits and withdraws the offers (UC_GI_2).
+        dao: Persistence interface of the Installer Management subsystem (offers).
     """
 
     def __init__(
@@ -39,14 +40,16 @@ class InstallerController:
             region_controller: Facade of Region Management (installers, municipalities).
             municipality_controller: Facade of Municipality Management (campaigns, lots).
             citizen_controller: Facade of Citizen Management (enrollments).
-            dao: Persistence of the offers; an `InstallerDAO` when None.
+            dao: Persistence of the offers; an `InstallerDAO` on the database of the request
+                when None (issues #46, #47).
             now: Returns the current date and time in Europe/Rome, for the deadlines.
         """
         self.campaign_lot_view_service = CampaignLotViewService(
             region_controller, municipality_controller, citizen_controller
         )
+        self.dao = dao if dao is not None else InstallerDAO()
         self.offer_submission_service = OfferSubmissionService(
-            dao if dao is not None else InstallerDAO(),
+            self.dao,
             region_controller,
             municipality_controller,
             now=now,
@@ -130,3 +133,13 @@ class InstallerController:
                 `OfferSubmissionService.withdraw_offer`.
         """
         return self.offer_submission_service.withdraw_offer(installer_id, lot_id)
+
+    def lot_has_offers(self, lot_id: int) -> bool:
+        """Tell whether a lot has received an offer, withdrawn ones included (RF_GCO_6).
+
+        The municipality may change or delete a lot only while this is False.
+
+        Raises:
+            DatabaseConnectionError: The database cannot be read.
+        """
+        return self.dao.count_offers(lot_id) > 0

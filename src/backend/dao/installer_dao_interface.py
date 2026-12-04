@@ -23,6 +23,17 @@ class InstallerDAOInterface(ABC):
         """
 
     @abstractmethod
+    def count_offers(self, lot_id: int) -> int:
+        """Return how many offers a lot has received, of any status (RF_GCO_6).
+
+        Withdrawn offers count too: a lot that has received an offer can no longer be
+        changed by its municipality.
+
+        Raises:
+            DatabaseConnectionError: The database cannot be read.
+        """
+
+    @abstractmethod
     def save_offer(self, offer: Offer) -> Offer:
         """Save a new offer, or the changes of one read with `get_offer` (UC_GI_2, step 7).
 

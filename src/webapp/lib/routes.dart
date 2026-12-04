@@ -11,6 +11,7 @@ import 'installer/installer_gui.dart';
 import 'installer/lot_details_view.dart';
 import 'municipality/campaign_creation_form_view.dart';
 import 'municipality/enrollment_monitoring_view.dart';
+import 'municipality/lot_management_view.dart';
 import 'municipality/municipality_dashboard_view.dart';
 import 'municipality/municipality_gui.dart';
 import 'region/installer_management_view.dart';
@@ -56,6 +57,11 @@ abstract final class Routes {
     '/municipality/enrollments',
     'Monitoraggio Adesioni',
   );
+
+  /// Municipality: lots of a campaign (`LotManagementView`, RF_GCO_6),
+  /// opened by "Gestisci lotti" with the [CampaignSummary] as the argument;
+  /// not a menu item.
+  static const lotManagement = AppRoute('/municipality/lots', 'Gestione Lotti');
 
   /// Region: management of the municipalities.
   static const municipalities = AppRoute(
@@ -106,6 +112,7 @@ abstract final class Routes {
   /// are open.
   static const List<(AppRoute, AppRoute)> _subpages = [
     (newCampaign, municipalityDashboard),
+    (lotManagement, municipalityDashboard),
     (newInstaller, installers),
     (lotDetails, installerCampaigns),
   ];
@@ -236,6 +243,9 @@ abstract final class Routes {
         Navigator.of(context).pushReplacementNamed(newCampaign.path);
     void openMonitoring(CampaignSummary campaign) => Navigator.of(context)
         .pushReplacementNamed(enrollmentMonitoring.path, arguments: campaign);
+    void openLotManagement(CampaignSummary campaign) =>
+        Navigator.of(context)
+            .pushReplacementNamed(lotManagement.path, arguments: campaign);
     void openInstallers() =>
         Navigator.of(context).pushReplacementNamed(installers.path);
     void openInstallerForm() =>
@@ -266,6 +276,7 @@ abstract final class Routes {
         onSessionExpired: backToLogin,
         confirmation: arguments is String ? arguments : null,
         onOpenCampaign: openMonitoring,
+        onManageLots: openLotManagement,
       ),
       '/municipality/new-campaign' => CampaignCreationFormView(
         gui: municipalityGui,
@@ -277,6 +288,12 @@ abstract final class Routes {
       '/municipality/enrollments' => EnrollmentMonitoringView(
         gui: municipalityGui,
         campaign: arguments is CampaignSummary ? arguments : null,
+        onSessionExpired: backToLogin,
+      ),
+      '/municipality/lots' => LotManagementView(
+        gui: municipalityGui,
+        campaign: arguments is CampaignSummary ? arguments : null,
+        onBack: openDashboard,
         onSessionExpired: backToLogin,
       ),
       '/region/installers' => InstallerManagementView(

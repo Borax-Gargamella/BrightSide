@@ -1,6 +1,7 @@
 """Issue #40: `GET /api/municipality/campaigns/<id>/enrollments` (RF_GCO_4) on the seed data.
 
-"Cicciano Solare" (Cicciano) has one enrollment, Giulia Esposito's, with an energy sheet;
+"Cicciano Solare" (Cicciano) has ten enrollments with an energy sheet, the latest Giulia
+Esposito's (nine added by issue #46);
 "Ottaviano Solare 2027" (Ottaviano) 26 without; "Battipaglia Sole" (Battipaglia) none.
 """
 
@@ -9,7 +10,7 @@ from unittest.mock import patch
 import pytest
 from sqlalchemy.exc import OperationalError
 
-from models import Campaign
+from models import Campaign, Enrollment
 from seed import SEED_PASSWORD, seed_database
 
 KEYS = {"enrollmentDate", "status", "package", "address", "iseeBand"}
@@ -38,19 +39,35 @@ def url(name):
     return f"/api/municipality/campaigns/{campaign_id}/enrollments"
 
 
-def test_rf_gco_4_api_lists_enrollments_in_camel_case(client, cicciano):
+def _expected_order(database, name):
+    """Return `(date, package, address)` of every enrollment of the campaign, read from the
+    database and sorted as the DAO query sorts them: `enrollment_date`, then id, both
+    descending ("latest first")."""
+    campaign_id = database.session.query(Campaign).filter_by(name=name).one().id
+    rows = database.session.query(Enrollment).filter_by(campaign_id=campaign_id).all()
+    rows.sort(key=lambda row: (row.enrollment_date, row.id), reverse=True)
+    return [
+        (row.enrollment_date.isoformat(), row.package.name, row.energy_sheet.property.address)
+        for row in rows
+    ]
+
+
+def test_rf_gco_4_api_lists_enrollments_in_camel_case(client, seeded, cicciano):
     response = client.get(url("Cicciano Solare"), headers=cicciano)
 
     assert response.status_code == 200
-    assert response.get_json() == [
-        {
-            "enrollmentDate": "2026-11-21",
-            "status": "ACTIVE",
-            "package": "Impianto + batteria",
-            "address": "Via Roma 10, 80033 Cicciano (NA)",
-            "iseeBand": "LOWER_MIDDLE",
-        }
-    ]
+    enrollments = response.get_json()
+    assert len(enrollments) == 10
+    assert enrollments[0] == {
+        "enrollmentDate": "2026-11-21",
+        "status": "ACTIVE",
+        "package": "Impianto + batteria",
+        "address": "Via Roma 10, 80033 Cicciano (NA)",
+        "iseeBand": "LOWER_MIDDLE",
+    }
+    assert [
+        (item["enrollmentDate"], item["package"], item["address"]) for item in enrollments
+    ] == _expected_order(seeded, "Cicciano Solare")
 
 
 def test_rf_gco_4_api_enrollments_without_energy_sheet(client, seeded):
@@ -98,7 +115,7 @@ def test_rf_gco_4_api_no_personal_identifiers(client, cicciano):
     response = client.get(url("Cicciano Solare"), headers=cicciano)
 
     enrollments = response.get_json()
-    assert [set(item) for item in enrollments] == [KEYS]
+    assert [set(item) for item in enrollments] == [KEYS] * 10
     for identifier in ("Giulia", "Esposito", "giulia@example.com"):
         assert identifier not in response.get_data(as_text=True)
 

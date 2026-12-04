@@ -1,6 +1,6 @@
 """SQLAlchemy implementation of `InstallerDAOInterface`."""
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session, scoped_session
 
 from dao.base import reading, transaction
@@ -31,6 +31,12 @@ class InstallerDAO(InstallerDAOInterface):
         query = select(Offer).where(Offer.installer_id == installer_id, Offer.lot_id == lot_id)
         with reading(self.session):
             return self.session.scalar(query)
+
+    def count_offers(self, lot_id: int) -> int:
+        """Return how many offers the lot has, withdrawn ones included."""
+        query = select(func.count()).select_from(Offer).where(Offer.lot_id == lot_id)
+        with reading(self.session):
+            return self.session.scalar(query) or 0
 
     def save_offer(self, offer: Offer) -> Offer:
         """Save the offer inside `transaction()` and return it."""
