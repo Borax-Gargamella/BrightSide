@@ -16,6 +16,7 @@ import 'municipality/municipality_dashboard_view.dart';
 import 'municipality/municipality_gui.dart';
 import 'region/installer_management_view.dart';
 import 'region/installer_registration_form_view.dart';
+import 'region/municipality_management_view.dart';
 import 'region/region_gui.dart';
 import 'shell/app_shell.dart';
 import 'shell/empty_page.dart';
@@ -63,7 +64,8 @@ abstract final class Routes {
   /// not a menu item.
   static const lotManagement = AppRoute('/municipality/lots', 'Gestione Lotti');
 
-  /// Region: management of the municipalities.
+  /// Region: the municipalities it registered and the creation of their
+  /// accounts (`MunicipalityManagementView`, RF_GR_5).
   static const municipalities = AppRoute(
     '/region/municipalities',
     'Gestione Comuni',
@@ -294,6 +296,10 @@ abstract final class Routes {
         gui: municipalityGui,
         campaign: arguments is CampaignSummary ? arguments : null,
         onBack: openDashboard,
+        onSessionExpired: backToLogin,
+      ),
+      '/region/municipalities' => MunicipalityManagementView(
+        gui: regionGui,
         onSessionExpired: backToLogin,
       ),
       '/region/installers' => InstallerManagementView(
