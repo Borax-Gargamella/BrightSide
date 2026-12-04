@@ -1,6 +1,7 @@
 /// Calls of the Citizen Management subsystem: registration and ISEE band
-/// (RF_GCI_12, RF_GCI_3), properties (RF_GCI_1), campaigns of the citizen's
-/// municipalities and the enrollments in them (RF_GCI_4, RF_GCI_5).
+/// (RF_GCI_12, RF_GCI_3), properties (RF_GCI_1), yearly consumption
+/// (RF_GCI_2), campaigns of the citizen's municipalities and the enrollments
+/// in them (RF_GCI_4, RF_GCI_5).
 library;
 
 import 'package:brightside_core/brightside_core.dart';
@@ -560,6 +561,33 @@ class CitizenGUI {
   /// Throws [ApiException] with the message to show.
   Future<void> removeProperty(int id) async {
     await api.delete('$propertiesPath/$id');
+  }
+
+  /// Path of the yearly consumption of the property [propertyId] (issue #16).
+  static String consumptionPath(int propertyId) =>
+      '$propertiesPath/$propertyId/consumption';
+
+  /// Saves the yearly consumption of a property, in kWh, and returns the
+  /// property with the new value (RF_GCI_2).
+  ///
+  /// Throws [ApiException]: `INVALID_DATA` on `annualConsumption` for a value
+  /// that is not > 0 and <= 100,000; `FORBIDDEN` or `NOT_FOUND` for a
+  /// property the citizen cannot change; the system error for a response
+  /// that is not a property or has no consumption, since it was just saved
+  /// (PR #57 review).
+  Future<PropertyData> updateConsumption(int propertyId, double value) async {
+    final PropertyData property = _property(
+      await api.put(consumptionPath(propertyId), <String, Object?>{
+        'annualConsumption': value,
+      }),
+    );
+    if (property.annualConsumption == null) {
+      throw const ApiException(
+        ApiClient.internalErrorCode,
+        ApiClient.systemErrorMessage,
+      );
+    }
+    return property;
   }
 
   /// Returns the municipalities a citizen can choose for a property.

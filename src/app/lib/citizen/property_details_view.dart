@@ -3,14 +3,17 @@ import 'package:material_ui/material_ui.dart';
 
 import '../assistant/assistant_access_button.dart';
 import 'citizen_gui.dart';
+import 'consumption_view.dart';
 import 'my_properties_view.dart';
 import 'property_form_view.dart';
 
 /// Details of a property, opened from "I miei immobili" (RF_GCI_1,
 /// issue #15).
 ///
-/// "Modifica" opens [PropertyFormView] and shows the saved data; "Rimuovi"
-/// asks for confirmation, deletes the property and goes back to the list.
+/// "Modifica" opens [PropertyFormView] and shows the saved data; "Inserisci
+/// consumi" / "Modifica consumi" opens [ConsumptionView] and shows the new
+/// value (RF_GCI_2, issue #16); "Rimuovi" asks for confirmation, deletes the
+/// property and goes back to the list.
 /// "Genera scheda" stays disabled until IMP-30.
 class PropertyDetailsView extends StatefulWidget {
   const PropertyDetailsView({
@@ -68,6 +71,17 @@ class _PropertyDetailsViewState extends State<PropertyDetailsView> {
           property: _property,
         ),
       ),
+    );
+    if (saved != null && mounted) {
+      setState(() => _property = saved);
+    }
+  }
+
+  Future<void> _editConsumption() async {
+    final PropertyData? saved = await openConsumption(
+      context,
+      widget.citizenGui,
+      _property,
     );
     if (saved != null && mounted) {
       setState(() => _property = saved);
@@ -184,6 +198,12 @@ class _PropertyDetailsViewState extends State<PropertyDetailsView> {
             onPressed: _removing ? null : _edit,
             icon: const Icon(Icons.edit_outlined),
             label: const Text(PropertyDetailsView.editLabel),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: _removing ? null : _editConsumption,
+            icon: const Icon(Icons.bolt_outlined),
+            label: Text(consumptionButtonLabel(property)),
           ),
           const SizedBox(height: 12),
           OutlinedButton.icon(

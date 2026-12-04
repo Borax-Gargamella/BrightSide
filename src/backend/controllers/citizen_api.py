@@ -1,7 +1,8 @@
 """Endpoints of the Citizen Management subsystem.
 
-Registration and ISEE band (RF_GCI_12, RF_GCI_3), properties (RF_GCI_1), campaigns of the
-citizen's municipalities (RF_GCI_4) and the enrollments in them (RF_GCI_5).
+Registration and ISEE band (RF_GCI_12, RF_GCI_3), properties (RF_GCI_1), yearly
+consumption (RF_GCI_2), campaigns of the citizen's municipalities (RF_GCI_4) and the
+enrollments in them (RF_GCI_5).
 """
 
 from collections.abc import Callable
@@ -238,6 +239,24 @@ def update_property(property_id: int) -> Response:
     data = _property_body()
     result = _in_camel_case(
         lambda: citizen_controller().update_property(g.user["user_id"], property_id, data)
+    )
+    return jsonify(result)
+
+
+@citizen_blueprint.put("/properties/<int:property_id>/consumption")
+@role_required(Role.CITIZEN)
+def update_consumption(property_id: int) -> Response:
+    """Save the yearly consumption of a property of the logged-in citizen (RF_GCI_2).
+
+    Request body: `{"annualConsumption"}`, kWh per year, greater than 0 and at most 100,000.
+
+    Returns:
+        Status 200 with the property, as in `GET /api/citizen/properties`. 400 on
+        `annualConsumption`, 403 for a property of another citizen, 404 for an unknown id.
+    """
+    value = _body().get("annualConsumption")
+    result = _in_camel_case(
+        lambda: citizen_controller().update_consumption(g.user["user_id"], property_id, value)
     )
     return jsonify(result)
 

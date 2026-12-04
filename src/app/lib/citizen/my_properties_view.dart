@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../coming_soon.dart';
 import 'citizen_gui.dart';
+import 'consumption_view.dart';
 import 'empty_state_card.dart';
 import 'property_details_view.dart';
 import 'property_form_view.dart';
@@ -38,6 +39,12 @@ class MyPropertiesView extends StatefulWidget {
   /// Shown instead of the consumption until the citizen fills it in.
   static const String missingConsumptionLabel = 'Consumi da inserire';
 
+  /// Button of a property card without consumption (issue #16).
+  static const String insertConsumptionLabel = 'Inserisci consumi';
+
+  /// Button of a property card with its consumption (issue #16).
+  static const String editConsumptionLabel = 'Modifica consumi';
+
   /// Shown instead of the area until the citizen fills it in.
   static const String missingAreaLabel = 'Superficie da inserire';
 
@@ -72,6 +79,19 @@ class _MyPropertiesViewState extends State<MyPropertiesView> {
         builder: (BuildContext context) => PropertyFormView(citizenGui: gui),
       ),
     );
+    if (saved != null && mounted) {
+      _retry();
+    }
+  }
+
+  /// Opens the consumption of [property] and reloads the list when it was
+  /// saved, so that the card shows the new value.
+  Future<void> _openConsumption(PropertyData property) async {
+    final CitizenGUI? gui = widget.citizenGui;
+    if (gui == null) {
+      return;
+    }
+    final PropertyData? saved = await openConsumption(context, gui, property);
     if (saved != null && mounted) {
       _retry();
     }
@@ -120,7 +140,12 @@ class _MyPropertiesViewState extends State<MyPropertiesView> {
             if (list.isEmpty) {
               return _empty(context);
             }
-            return _PropertyList(properties: list, onAdd: _add, onOpen: _open);
+            return _PropertyList(
+              properties: list,
+              onAdd: _add,
+              onOpen: _open,
+              onConsumption: _openConsumption,
+            );
           },
     );
   }
@@ -145,11 +170,15 @@ class _PropertyList extends StatelessWidget {
     required this.properties,
     required this.onAdd,
     required this.onOpen,
+    required this.onConsumption,
   });
 
   final List<PropertyData> properties;
   final VoidCallback onAdd;
   final ValueChanged<PropertyData> onOpen;
+
+  /// Opens the consumption of a property.
+  final ValueChanged<PropertyData> onConsumption;
 
   @override
   Widget build(BuildContext context) {
@@ -158,7 +187,11 @@ class _PropertyList extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
       children: <Widget>[
         for (final PropertyData property in properties) ...<Widget>[
-          _PropertyCard(property: property, onTap: () => onOpen(property)),
+          _PropertyCard(
+            property: property,
+            onTap: () => onOpen(property),
+            onConsumption: () => onConsumption(property),
+          ),
           const SizedBox(height: 12),
         ],
         const SizedBox(height: 8),
@@ -172,10 +205,15 @@ class _PropertyList extends StatelessWidget {
 }
 
 class _PropertyCard extends StatelessWidget {
-  const _PropertyCard({required this.property, required this.onTap});
+  const _PropertyCard({
+    required this.property,
+    required this.onTap,
+    required this.onConsumption,
+  });
 
   final PropertyData property;
   final VoidCallback onTap;
+  final VoidCallback onConsumption;
 
   @override
   Widget build(BuildContext context) {
@@ -222,6 +260,13 @@ class _PropertyCard extends StatelessWidget {
                           ? MyPropertiesView.missingConsumptionLabel
                           : '${formatNumber(consumption)} kWh/anno',
                       style: detail,
+                    ),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton(
+                        onPressed: onConsumption,
+                        child: Text(consumptionButtonLabel(property)),
+                      ),
                     ),
                   ],
                 ),

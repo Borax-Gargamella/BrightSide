@@ -1,8 +1,8 @@
 """Facade of the Citizen Management subsystem.
 
-Registration and ISEE band (RF_GCI_12, RF_GCI_3), properties (RF_GCI_1), campaigns of the
-citizen's municipalities (RF_GCI_4) and the enrollments in them (RF_GCI_5), read by the
-municipality too (RF_GCO_4, RF_GCO_6).
+Registration and ISEE band (RF_GCI_12, RF_GCI_3), properties (RF_GCI_1), yearly
+consumption (RF_GCI_2), campaigns of the citizen's municipalities (RF_GCI_4) and the
+enrollments in them (RF_GCI_5), read by the municipality too (RF_GCO_4, RF_GCO_6).
 """
 
 import math
@@ -38,6 +38,8 @@ PASSWORD_MAX_LENGTH = 128
 """Longest password accepted: hashing a longer one would only cost CPU (PR #53 review)."""
 MAX_LENGTH = 255
 """Longest name or e-mail the database accepts (`String(255)`)."""
+MAX_CONSUMPTION = 100_000
+"""Highest yearly consumption accepted, in kWh (issue #16)."""
 
 CAMPAIGN_NOT_AVAILABLE_MESSAGE = "Campagna non disponibile nei tuoi Comuni"
 """A campaign that does not exist, or of a municipality where the citizen owns no property."""
@@ -330,6 +332,34 @@ class CitizenController:
             self._municipality_name(data["municipality_id"])
         for key, value in data.items():
             setattr(item, key, value)
+        return _property_data(self.dao.save_property(item))
+
+    def update_consumption(
+        self, citizen_id: int, property_id: int, annual_consumption: object
+    ) -> dict:
+        """Save the yearly consumption of a property of the citizen (RF_GCI_2).
+
+        Args:
+            citizen_id: The id of the logged-in citizen.
+            property_id: The id of the property.
+            annual_consumption: kWh per year, a number greater than 0 and at most
+                `MAX_CONSUMPTION`.
+
+        Returns:
+            The data of the property, as `list_properties` gives them, with the new value.
+
+        Raises:
+            NotFoundError: No property has this id.
+            ForbiddenError: The property belongs to another citizen; nothing changes.
+            InvalidDataError: The value is missing, not a number, not greater than 0 or
+                greater than `MAX_CONSUMPTION` (`fields == ["annual_consumption"]`).
+            DataPersistenceError: The database refused the write.
+        """
+        item = self._own_property(citizen_id, property_id)
+        value = _positive_number(annual_consumption)
+        if value is None or value is _INVALID or value > MAX_CONSUMPTION:
+            raise InvalidDataError(fields=["annual_consumption"])
+        item.annual_consumption = value
         return _property_data(self.dao.save_property(item))
 
     def _own_property(self, citizen_id: int, property_id: int) -> Property:
@@ -709,12 +739,19 @@ def _compact(value: str) -> str:
 
 
 def _positive_number(value: object) -> float | None | object:
-    """Return the value as a float when it is a finite number > 0, None when not given."""
+    """Return the value as a float when it is a finite number > 0, None when not given.
+
+    An integer too large for a float, such as 10**400, is invalid too, not a 500 (PR #57
+    review).
+    """
     if value is None:
         return None
     if isinstance(value, bool) or not isinstance(value, int | float):
         return _INVALID
-    number = float(value)
+    try:
+        number = float(value)
+    except OverflowError:
+        return _INVALID
     return number if math.isfinite(number) and number > 0 else _INVALID
 
 
