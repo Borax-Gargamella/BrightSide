@@ -6,8 +6,11 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:brightside_core/brightside_core.dart';
+import 'package:brightside_webapp/app.dart';
 import 'package:brightside_webapp/municipality/lot_management_view.dart';
+import 'package:brightside_webapp/municipality/municipality_dashboard_view.dart';
 import 'package:brightside_webapp/municipality/municipality_gui.dart';
+import 'package:brightside_webapp/routes.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -870,5 +873,59 @@ void main() {
       find.text('Cicciano Solare · Annullata · Chiusura adesioni 31/01/2027'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('RF_GCO_6 "Gestisci lotti" on the dashboard opens the page, '
+      'and back returns', (tester) async {
+    tester.view.physicalSize = const Size(1920, 2600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final FakeMunicipalityGui gui = FakeMunicipalityGui(
+      campaigns: <CampaignSummary>[campaign],
+    )..lotsData = lotsData();
+    await tester.pumpWidget(
+      WebApp(
+        session: Session(token: 't', role: 'MUNICIPALITY'),
+        municipalityGui: gui,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(MunicipalityDashboardView.lotsHeader), findsOneWidget);
+    await tester.tap(find.text(MunicipalityDashboardView.manageLotsLabel));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(LotManagementView), findsOneWidget);
+    expect(gui.lotsCalls, <int>[3]);
+    final Finder dashboardItem = find.byKey(
+      ValueKey<String>('menu-${Routes.municipalityDashboard.path}'),
+    );
+    expect(tester.widget<ListTile>(dashboardItem).selected, isTrue);
+
+    await tester.tap(find.byKey(LotManagementView.backKey));
+    await tester.pumpAndSettle();
+    expect(find.text(MunicipalityDashboardView.title), findsOneWidget);
+  });
+
+  testWidgets('RF_GCO_6 "Gestisci lotti" is on the cards of a narrow '
+      'dashboard too', (tester) async {
+    tester.view.physicalSize = const Size(500, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final FakeMunicipalityGui gui = FakeMunicipalityGui(
+      campaigns: <CampaignSummary>[campaign],
+    )..lotsData = lotsData();
+    await tester.pumpWidget(
+      WebApp(
+        session: Session(token: 't', role: 'MUNICIPALITY'),
+        municipalityGui: gui,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(MunicipalityDashboardView.manageLotsLabel));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(LotManagementView), findsOneWidget);
   });
 }
