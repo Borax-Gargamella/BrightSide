@@ -383,39 +383,42 @@ void main() {
       return (box.decoration as BoxDecoration).color!;
     }
 
-    testWidgets('a point colour replaces the gold and the muted grey', (
+    testWidgets(
+      'RF_GCO_6 a point colour replaces the gold and the muted grey',
+      (tester) async {
+        const blue = MapPoint(
+          40.9584,
+          14.5402,
+          'Lotto 1 · Via Roma 10',
+          color: Color(0xFF0072B2),
+        );
+        const mutedGreen = MapPoint(
+          40.8506,
+          14.4797,
+          'Lotto 2 · Piazza Municipio',
+          muted: true,
+          color: Color(0xFF009E73),
+        );
+        await tester.pumpWidget(
+          host(
+            MapWidget(
+              points: const [blue, mutedGreen, ottaviano],
+              client: silentTiles(),
+            ),
+          ),
+        );
+
+        expect(colourOf(tester, blue.label), const Color(0xFF0072B2));
+        expect(colourOf(tester, mutedGreen.label), const Color(0xFF009E73));
+        expect(colourOf(tester, ottaviano.label), const Color(0xFFF9B234));
+        expect(ottaviano.color, isNull);
+        expect(ottaviano.text, isNull);
+      },
+    );
+
+    testWidgets('RF_GCO_6 a point text is drawn inside its marker', (
       tester,
     ) async {
-      const blue = MapPoint(
-        40.9584,
-        14.5402,
-        'Lotto 1 · Via Roma 10',
-        color: Color(0xFF0072B2),
-      );
-      const mutedGreen = MapPoint(
-        40.8506,
-        14.4797,
-        'Lotto 2 · Piazza Municipio',
-        muted: true,
-        color: Color(0xFF009E73),
-      );
-      await tester.pumpWidget(
-        host(
-          MapWidget(
-            points: const [blue, mutedGreen, ottaviano],
-            client: silentTiles(),
-          ),
-        ),
-      );
-
-      expect(colourOf(tester, blue.label), const Color(0xFF0072B2));
-      expect(colourOf(tester, mutedGreen.label), const Color(0xFF009E73));
-      expect(colourOf(tester, ottaviano.label), const Color(0xFFF9B234));
-      expect(ottaviano.color, isNull);
-      expect(ottaviano.text, isNull);
-    });
-
-    testWidgets('a point text is drawn inside its marker', (tester) async {
       const member = MapPoint(40.9584, 14.5402, 'Lotto 1', text: '1');
       const centre = MapPoint(40.8506, 14.4797, 'Centro Lotto 1', text: 'C1');
       await tester.pumpWidget(
@@ -447,7 +450,7 @@ void main() {
       );
     });
 
-    testWidgets('with onPointTap a tap gives the index of the point', (
+    testWidgets('RF_GCO_6 with onPointTap a tap gives the index of the point', (
       tester,
     ) async {
       final tapped = <int>[];
@@ -482,7 +485,7 @@ void main() {
       await tester.pump(const Duration(seconds: 2));
     });
 
-    testWidgets('without onPointTap a tap still shows the tooltip', (
+    testWidgets('RF_GCO_6 without onPointTap a tap still shows the tooltip', (
       tester,
     ) async {
       await tester.pumpWidget(

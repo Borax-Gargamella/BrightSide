@@ -413,7 +413,7 @@ class _CampaignTable extends StatelessWidget {
                 _cell(Text(campaign.packages.join(', '), style: cell)),
                 if (manageLots != null)
                   _cell(
-                    ManageLotsButton(
+                    _ManageLotsButton(
                       key: MunicipalityDashboardView.manageLotsKey(campaign.id),
                       onPressed: () => manageLots(campaign),
                     ),
@@ -547,7 +547,7 @@ class _CampaignCards extends StatelessWidget {
                     const SizedBox(height: 10),
                     Align(
                       alignment: Alignment.bottomRight,
-                      child: ManageLotsButton(
+                      child: _ManageLotsButton(
                         key: MunicipalityDashboardView.manageLotsKey(
                           campaign.id,
                         ),
@@ -566,9 +566,9 @@ class _CampaignCards extends StatelessWidget {
 
 /// "Gestisci lotti": amber outlined button that opens the lots of a
 /// campaign (RF_GCO_6).
-class ManageLotsButton extends StatelessWidget {
+class _ManageLotsButton extends StatelessWidget {
   /// Creates the button.
-  const ManageLotsButton({required this.onPressed, super.key});
+  const _ManageLotsButton({required this.onPressed, super.key});
 
   /// Opens `LotManagementView`.
   final VoidCallback onPressed;

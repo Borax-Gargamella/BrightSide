@@ -20,7 +20,8 @@ DateTime _today() {
 /// "Crea lotto". A lot can be changed ("Modifica") or deleted ("Elimina")
 /// while it is open and has no offer; otherwise the card says why. The
 /// colours of the map always come with a text: the lot number inside the
-/// marker, the label of the marker and the legend (`RNF_US_3`).
+/// marker, the label of the marker and the legend (accessibility: colour is
+/// never the only cue, as in #45).
 class LotManagementView extends StatefulWidget {
   /// Creates the lot management of [campaign] on [gui].
   ///
@@ -191,9 +192,10 @@ class LotManagementView extends StatefulWidget {
   static String withoutLocationMessage(int count) =>
       '$count adesioni senza posizione sulla mappa';
 
-  /// Colours of the lots, by their index: the Okabe–Ito palette, which
-  /// colour-blind users tell apart; after the sixth lot they repeat, and the
-  /// number in the marker still tells the lots apart.
+  /// Colours of the lots, by their index, based on the Okabe–Ito palette,
+  /// which colour-blind users tell apart (the purple is not part of it);
+  /// after the sixth lot they repeat, and the number in the marker still
+  /// tells the lots apart.
   static const List<Color> lotColours = <Color>[
     Color(0xFF0072B2),
     Color(0xFF009E73),
@@ -1251,12 +1253,17 @@ class LotManagementViewState extends State<LotManagementView> {
             child: MapWidget(
               points: points,
               zoom: 14,
-              onPointTap: (int index) {
-                final LotEnrollment? enrollment = targets[index].enrollment;
-                if (enrollment != null) {
-                  toggleEnrollment(enrollment);
-                }
-              },
+              // Without the form nothing can be chosen: a tap only shows
+              // the tooltip of the marker.
+              onPointTap: _formShown(data)
+                  ? (int index) {
+                      final LotEnrollment? enrollment =
+                          targets[index].enrollment;
+                      if (enrollment != null) {
+                        toggleEnrollment(enrollment);
+                      }
+                    }
+                  : null,
             ),
           ),
         ),
@@ -1452,11 +1459,14 @@ class _LotCard extends StatelessWidget {
 }
 
 /// A round dot like a marker of the map, with an optional [text] inside.
+///
+/// An [outlined] dot has no fill: its border and text have [colour].
 class _Dot extends StatelessWidget {
-  const _Dot({required this.colour, this.text});
+  const _Dot({required this.colour, this.text, this.outlined = false});
 
   final Color colour;
   final String? text;
+  final bool outlined;
 
   @override
   Widget build(BuildContext context) {
@@ -1466,9 +1476,12 @@ class _Dot extends StatelessWidget {
       height: 22,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: colour,
+        color: outlined ? Colors.transparent : colour,
         shape: BoxShape.circle,
-        border: Border.all(color: brightSideBlack, width: 2),
+        border: Border.all(
+          color: outlined ? colour : brightSideBlack,
+          width: 2,
+        ),
       ),
       child: text == null
           ? null
@@ -1476,7 +1489,9 @@ class _Dot extends StatelessWidget {
               child: Text(
                 text,
                 style: TextStyle(
-                  color: colour.computeLuminance() > 0.4
+                  color: outlined
+                      ? colour
+                      : colour.computeLuminance() > 0.4
                       ? brightSideBlack
                       : Colors.white,
                   fontSize: 9,
@@ -1489,7 +1504,9 @@ class _Dot extends StatelessWidget {
   }
 }
 
-/// Legend of the map: every colour with its text (`RNF_US_3`).
+/// Legend of the map: every colour with its text (accessibility: colour is
+/// never the only cue, as in #45). The lot centres have a neutral outlined
+/// dot, because a grey fill means a free enrollment.
 class _MapLegend extends StatelessWidget {
   const _MapLegend({required this.lots, required this.numbers});
 
@@ -1503,10 +1520,15 @@ class _MapLegend extends StatelessWidget {
       fontSize: 13,
       fontWeight: FontWeight.w600,
     );
-    Widget entry(Color colour, String? mark, String label) => Row(
+    Widget entry(
+      Color colour,
+      String? mark,
+      String label, {
+      bool outlined = false,
+    }) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _Dot(colour: colour, text: mark),
+        _Dot(colour: colour, text: mark, outlined: outlined),
         const SizedBox(width: 6),
         Text(label, style: text),
       ],
@@ -1532,6 +1554,7 @@ class _MapLegend extends StatelessWidget {
           BrightSideColors.of(context).textSecondary,
           'C',
           LotManagementView.centreLegend,
+          outlined: true,
         ),
       ],
     );

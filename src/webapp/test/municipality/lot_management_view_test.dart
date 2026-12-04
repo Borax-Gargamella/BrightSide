@@ -875,6 +875,56 @@ void main() {
     );
   });
 
+  testWidgets('RF_GCO_6 a cancelled campaign map does not select on tap', (
+    tester,
+  ) async {
+    final FakeMunicipalityGui gui = FakeMunicipalityGui()
+      ..lotsData = lotsData(status: 'CANCELLED');
+    await pumpLots(tester, gui);
+
+    expect(theMap(tester).onPointTap, isNull);
+    final Finder marker = find.byWidgetPredicate(
+      (Widget w) =>
+          w is RawTooltip &&
+          (w.semanticsTooltip ?? '').startsWith('Libera · Via Garibaldi 2'),
+    );
+    await tester.ensureVisible(marker);
+    await tester.tap(marker, warnIfMissed: false);
+    await tester.pump(const Duration(milliseconds: 200));
+
+    // The tap shows the tooltip and chooses nothing.
+    expect(
+      find.text('Libera · Via Garibaldi 2 · Solo impianto'),
+      findsOneWidget,
+    );
+    expect(isChecked(tester, 22), isFalse);
+    expect(find.byType(SnackBar), findsNothing);
+    await tester.pumpAndSettle(const Duration(seconds: 2));
+  });
+
+  testWidgets('RF_GCO_6 the lot centres have a neutral outlined dot in the '
+      'legend', (tester) async {
+    await pumpLots(tester, fakeGui());
+
+    final Finder entry = find.ancestor(
+      of: inside(
+        LotManagementView.mapLegendKey,
+        find.text(LotManagementView.centreLegend),
+      ),
+      matching: find.byType(Row),
+    );
+    final Container dot = tester.widget<Container>(
+      find.descendant(of: entry.first, matching: find.byType(Container)).first,
+    );
+    final BoxDecoration decoration = dot.decoration! as BoxDecoration;
+    expect(decoration.color, Colors.transparent);
+    expect(decoration.color, isNot(MapWidget.mutedColor));
+    expect(
+      find.descendant(of: entry.first, matching: find.text('C')),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('RF_GCO_6 "Gestisci lotti" on the dashboard opens the page, '
       'and back returns', (tester) async {
     tester.view.physicalSize = const Size(1920, 2600);
