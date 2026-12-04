@@ -14,6 +14,8 @@ from dao.citizen_dao import CitizenDAO
 from dao.municipality_dao import MunicipalityDAO
 from dao.municipality_dao_interface import (
     ENROLLMENT_IN_ANOTHER_LOT_MESSAGE,
+    LOT_CLOSED_MESSAGE,
+    LOT_HAS_OFFERS_MESSAGE,
     MunicipalityDAOInterface,
 )
 from dao.region_dao import RegionDAO
@@ -44,8 +46,6 @@ LOT_CREATED_MESSAGE = "Lotto creato con successo"
 LOT_UPDATED_MESSAGE = "Lotto aggiornato con successo"
 LOT_NOT_OWNED_MESSAGE = "Lotto non disponibile per il tuo Comune"
 """A lot that does not exist or is of a campaign of another municipality."""
-LOT_CLOSED_MESSAGE = "Lotto non modificabile: le offerte sono chiuse"
-LOT_HAS_OFFERS_MESSAGE = "Lotto non modificabile: ha già ricevuto offerte"
 CAMPAIGN_CANCELLED_MESSAGE = "Campagna annullata: non è possibile creare lotti"
 LOT_NAME_MISSING_MESSAGE = "Inserire il nome del lotto"
 LOT_NAME_TOO_LONG_MESSAGE = "Il nome del lotto può avere al massimo 255 caratteri"

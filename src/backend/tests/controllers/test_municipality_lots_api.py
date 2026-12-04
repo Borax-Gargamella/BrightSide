@@ -17,11 +17,15 @@ from models import (
     EnergySheet,
     Enrollment,
     EnrollmentStatus,
+    Installer,
     Lot,
+    Offer,
+    OfferStatus,
     Package,
     Property,
 )
 from seed import SEED_PASSWORD, seed_database
+from services.installer.installer_controller import InstallerController
 
 FUTURE = "2099-01-20"
 LOT_KEYS = {
@@ -356,3 +360,42 @@ def test_rf_gco_6_api_database_error_gives_503(client, seeded, cicciano):
 
     assert response.status_code == 503
     assert response.get_json()["error"]["code"] == "DATABASE_CONNECTION_ERROR"
+
+
+def test_rf_gco_6_api_offer_arrived_after_the_pre_check_gives_409(client, seeded, cicciano):
+    giulia = _giulia_enrollment_id()
+    other = _enroll(seeded)
+    created = _post(client, cicciano, [giulia]).get_json()
+    installer = Installer.query.filter_by(vat_number="07345120631").one()
+    seeded.session.add(
+        Offer(
+            price_per_kwp=1400.0,
+            warranty_years=10,
+            installation_days=30,
+            status=OfferStatus.SUBMITTED,
+            lot_id=created["id"],
+            installer=installer,
+        )
+    )
+    seeded.session.commit()
+    body = {"enrollmentIds": [other], "offersClosingDate": "2099-02-01"}
+
+    # The controller's pre-check does not see the offer, as if it arrived just after it.
+    with patch.object(InstallerController, "lot_has_offers", return_value=False):
+        updated = client.put(lot_url(created["id"]), headers=cicciano, json=body)
+        deleted = client.delete(lot_url(created["id"]), headers=cicciano)
+
+    expected = {
+        "error": {
+            "code": "CONFLICT",
+            "message": "Lotto non modificabile: ha già ricevuto offerte",
+            "fields": [],
+        }
+    }
+    assert (updated.status_code, updated.get_json()) == (409, expected)
+    assert (deleted.status_code, deleted.get_json()) == (409, expected)
+    seeded.session.expire_all()
+    lot = seeded.session.get(Lot, created["id"])
+    assert (lot.member_count, lot.offers_closing_date) == (1, datetime.date(2099, 1, 20))
+    assert seeded.session.get(Enrollment, giulia).lot_id == created["id"]
+    assert seeded.session.get(Enrollment, other).lot_id is None

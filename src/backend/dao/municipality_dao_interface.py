@@ -11,6 +11,12 @@ from models.package import Package
 ENROLLMENT_IN_ANOTHER_LOT_MESSAGE = "Adesione già inserita in un altro lotto"
 """An enrollment that is already in another lot (RF_GCO_6, issue #46)."""
 
+LOT_CLOSED_MESSAGE = "Lotto non modificabile: le offerte sono chiuse"
+"""A lot whose offers are closed cannot be changed or deleted (RF_GCO_6, issue #46)."""
+
+LOT_HAS_OFFERS_MESSAGE = "Lotto non modificabile: ha già ricevuto offerte"
+"""A lot that has received an offer cannot be changed or deleted (RF_GCO_6, issue #46)."""
+
 
 class MunicipalityDAOInterface(ABC):
     """Operations of `MunicipalityController` on its entities.
@@ -130,7 +136,8 @@ class MunicipalityDAOInterface(ABC):
         The `lot_package` rows follow `lot.packages`. The enrollments of the lot that are not
         in `enrollment_ids` leave it (`lot_id` back to None); those in `enrollment_ids` join
         it. An enrollment joins only if it is of the lot's campaign, `ACTIVE`, and in no lot
-        or already in this one.
+        or already in this one. For a lot that is already saved, the lot row is locked and the
+        lot must still be `OPEN` and without offers before anything is written.
 
         Args:
             lot: The lot, new or read with `get_lot`, with every value already computed.
@@ -142,7 +149,9 @@ class MunicipalityDAOInterface(ABC):
         Raises:
             ConflictError: An enrollment can no longer join the lot, for example because
                 another lot took it after the caller's checks (`ENROLLMENT_IN_ANOTHER_LOT_
-                MESSAGE`, on `enrollment_ids`); nothing is saved.
+                MESSAGE`, on `enrollment_ids`); a saved lot that is no longer `OPEN`
+                (`LOT_CLOSED_MESSAGE`) or has received an offer (`LOT_HAS_OFFERS_MESSAGE`).
+                Nothing is saved.
             DataPersistenceError: The database refused the writes; nothing is saved.
         """
 
@@ -150,9 +159,13 @@ class MunicipalityDAOInterface(ABC):
     def delete_lot(self, lot_id: int) -> bool:
         """Delete a lot and its `lot_package` rows; its enrollments leave it (RF_GCO_6).
 
+        The lot row is locked first, and the lot must still be `OPEN` and without offers.
+
         Returns:
             True when the lot was deleted, False when it does not exist.
 
         Raises:
+            ConflictError: The lot is no longer `OPEN` (`LOT_CLOSED_MESSAGE`) or has received
+                an offer (`LOT_HAS_OFFERS_MESSAGE`); nothing is deleted.
             DataPersistenceError: The database refused the writes; nothing is deleted.
         """

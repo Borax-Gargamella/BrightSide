@@ -12,15 +12,22 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import OperationalError
 
 from dao.municipality_dao import MunicipalityDAO
-from dao.municipality_dao_interface import ENROLLMENT_IN_ANOTHER_LOT_MESSAGE
+from dao.municipality_dao_interface import (
+    ENROLLMENT_IN_ANOTHER_LOT_MESSAGE,
+    LOT_CLOSED_MESSAGE,
+    LOT_HAS_OFFERS_MESSAGE,
+)
 from errors import ConflictError, DatabaseConnectionError, DataPersistenceError
 from models import (
     Campaign,
     Citizen,
     Enrollment,
     EnrollmentStatus,
+    Installer,
     Lot,
     LotStatus,
+    Offer,
+    OfferStatus,
     Package,
 )
 from models.associations import lot_package
@@ -238,3 +245,137 @@ def test_rf_gco_6_delete_lot_rolls_back_when_the_commit_fails(seeded, mocker):
     seeded.session.expire_all()
     assert seeded.session.get(Lot, lot_id) is not None
     assert _lot_ids(seeded, first) == [lot_id]
+
+
+# Guard under the lot row lock (PR #67 review): an offer or a closure that arrives after
+# the controller's checks still stops the change.
+
+
+def _saved_lot(database):
+    """Save a lot of "Cicciano Solare" with two enrollments; return its id and theirs."""
+    campaign = _campaign(database)
+    first, second = _enroll(database, campaign), _enroll(database, campaign)
+    lot_id = MunicipalityDAO().save_lot(_new_lot(database, campaign), [first, second]).id
+    return lot_id, first, second
+
+
+def _add_offer(database, lot_id, status=OfferStatus.SUBMITTED):
+    installer = database.session.query(Installer).filter_by(vat_number="07345120631").one()
+    database.session.add(
+        Offer(
+            price_per_kwp=1400.0,
+            warranty_years=10,
+            installation_days=30,
+            status=status,
+            lot_id=lot_id,
+            installer=installer,
+        )
+    )
+    database.session.commit()
+
+
+def _close(database, lot_id):
+    database.session.get(Lot, lot_id).status = LotStatus.CLOSED
+    database.session.commit()
+
+
+def _snapshot(database, lot_id, *enrollment_ids):
+    database.session.expire_all()
+    lot = database.session.get(Lot, lot_id)
+    return (
+        lot is not None and (lot.member_count, lot.total_power_kwp, lot.offers_closing_date),
+        sorted(package.name for package in lot.packages) if lot is not None else None,
+        _count(database, lot_package),
+        _lot_ids(database, *enrollment_ids),
+    )
+
+
+def _changed(database, dao, lot_id):
+    lot = dao.get_lot(lot_id)
+    lot.member_count = 1
+    lot.total_power_kwp = 99.0
+    lot.offers_closing_date = datetime.date(2027, 1, 30)
+    lot.packages = [_package(database), _package(database, "Impianto + batteria")]
+    return lot
+
+
+@pytest.mark.parametrize("status", [OfferStatus.SUBMITTED, OfferStatus.WITHDRAWN])
+def test_rf_gco_6_save_lot_refuses_a_lot_with_an_offer(seeded, status):
+    lot_id, first, second = _saved_lot(seeded)
+    _add_offer(seeded, lot_id, status)
+    before = _snapshot(seeded, lot_id, first, second)
+    dao = MunicipalityDAO()
+
+    with pytest.raises(ConflictError) as raised:
+        dao.save_lot(_changed(seeded, dao, lot_id), [second])
+
+    assert raised.value.message == LOT_HAS_OFFERS_MESSAGE
+    assert _snapshot(seeded, lot_id, first, second) == before
+    assert _lot_ids(seeded, first, second) == [lot_id, lot_id]
+
+
+def test_rf_gco_6_save_lot_refuses_a_closed_lot(seeded):
+    lot_id, first, second = _saved_lot(seeded)
+    _close(seeded, lot_id)
+    before = _snapshot(seeded, lot_id, first, second)
+    dao = MunicipalityDAO()
+
+    with pytest.raises(ConflictError) as raised:
+        dao.save_lot(_changed(seeded, dao, lot_id), [second])
+
+    assert raised.value.message == LOT_CLOSED_MESSAGE
+    assert _snapshot(seeded, lot_id, first, second) == before
+
+
+def test_rf_gco_6_delete_lot_refuses_a_lot_with_an_offer(seeded):
+    lot_id, first, second = _saved_lot(seeded)
+    _add_offer(seeded, lot_id)
+    before = _snapshot(seeded, lot_id, first, second)
+
+    with pytest.raises(ConflictError) as raised:
+        MunicipalityDAO().delete_lot(lot_id)
+
+    assert raised.value.message == LOT_HAS_OFFERS_MESSAGE
+    assert _snapshot(seeded, lot_id, first, second) == before
+    assert seeded.session.get(Lot, lot_id) is not None
+
+
+def test_rf_gco_6_delete_lot_refuses_a_closed_lot(seeded):
+    lot_id, first, second = _saved_lot(seeded)
+    _close(seeded, lot_id)
+    before = _snapshot(seeded, lot_id, first, second)
+
+    with pytest.raises(ConflictError) as raised:
+        MunicipalityDAO().delete_lot(lot_id)
+
+    assert raised.value.message == LOT_CLOSED_MESSAGE
+    assert _snapshot(seeded, lot_id, first, second) == before
+
+
+def test_rf_gco_6_new_lot_is_saved_while_another_lot_has_an_offer(seeded):
+    lot_id, _, _ = _saved_lot(seeded)
+    _add_offer(seeded, lot_id)
+    campaign = _campaign(seeded)
+    third = _enroll(seeded, campaign)
+
+    lot = MunicipalityDAO().save_lot(_new_lot(seeded, campaign, "Lotto Sud"), [third])
+
+    assert _lot_ids(seeded, third) == [lot.id]
+    assert lot.id != lot_id
+
+
+def test_rf_gco_6_guard_locks_the_lot_row_for_update(seeded):
+    lot_id, first, second = _saved_lot(seeded)
+    dao = MunicipalityDAO()
+    statements = []
+    original = seeded.session.scalar
+
+    def recording(statement, *args, **kwargs):
+        statements.append(statement)
+        return original(statement, *args, **kwargs)
+
+    with patch.object(seeded.session, "scalar", side_effect=recording):
+        assert dao.delete_lot(lot_id) is True
+
+    assert statements[0]._for_update_arg is not None
+    assert _lot_ids(seeded, first, second) == [None, None]

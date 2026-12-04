@@ -2,20 +2,23 @@
 
 import datetime
 
-from sqlalchemy import or_, select, update
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.orm import Session, joinedload, scoped_session, selectinload
 
 from dao.base import reading, transaction
 from dao.municipality_dao_interface import (
     ENROLLMENT_IN_ANOTHER_LOT_MESSAGE,
+    LOT_CLOSED_MESSAGE,
+    LOT_HAS_OFFERS_MESSAGE,
     MunicipalityDAOInterface,
 )
 from errors import ConflictError, DataPersistenceError
 from extensions import db
 from models.campaign import Campaign, CampaignStatus
 from models.enrollment import Enrollment, EnrollmentStatus
-from models.lot import Lot
+from models.lot import Lot, LotStatus
 from models.municipality import Municipality
+from models.offer import Offer
 from models.package import Package
 
 
@@ -23,8 +26,9 @@ class MunicipalityDAO(MunicipalityDAOInterface):
     """Database access of the Municipality Management subsystem.
 
     Entities (SDD 3.2.2): `Campaign`, `Lot`, `Package`. `save_lot` and `delete_lot` also
-    write `Enrollment.lot_id`, so that a lot and its members change in one transaction
-    (issue #46, `docs/conventions.md` 1.1).
+    write `Enrollment.lot_id`, so that a lot and its members change in one transaction, and
+    count the offers of a saved lot under a lock on its row (issue #46,
+    `docs/conventions.md` 1.1).
 
     Attributes:
         session: The SQLAlchemy session used for every query.
@@ -166,6 +170,9 @@ class MunicipalityDAO(MunicipalityDAOInterface):
         """Save the lot, its packages and the `lot_id` of its enrollments in one transaction."""
         ids = list(dict.fromkeys(enrollment_ids))
         with transaction(self.session) as session:
+            if lot.id is not None:
+                # An update: lock and check before the flush writes the changed values.
+                _lock_changeable_lot(session, lot.id)
             session.add(lot)
             session.flush()
             session.execute(
@@ -191,12 +198,43 @@ class MunicipalityDAO(MunicipalityDAOInterface):
     def delete_lot(self, lot_id: int) -> bool:
         """Free the enrollments of the lot, then delete it with its `lot_package` rows."""
         with transaction(self.session) as session:
-            lot = session.get(Lot, lot_id)
-            if lot is None:
+            if not _lock_changeable_lot(session, lot_id):
                 return False
+            lot = session.get(Lot, lot_id)
             session.execute(
                 update(Enrollment).where(Enrollment.lot_id == lot_id).values(lot_id=None)
             )
             lot.packages.clear()
             session.delete(lot)
         return True
+
+
+def _lock_changeable_lot(session: Session | scoped_session, lot_id: int) -> bool:
+    """Lock the row of a saved lot and check that it can still be changed (RF_GCO_6).
+
+    The row is read `FOR UPDATE`, then the offers of the lot are counted, any status, in the
+    same transaction and before anything is written. On PostgreSQL an offer insert takes a
+    `FOR KEY SHARE` lock on the lot row through the `offer.lot_id` foreign key, which
+    conflicts with `FOR UPDATE`: an offer and a change of its lot are therefore serialized,
+    and the offer code needs no change. SQLite ignores `FOR UPDATE` but runs one write
+    transaction at a time. Autoflush is off, so the changed values of the lot are not
+    written before the check.
+
+    Returns:
+        False when the lot does not exist, True when it can be changed.
+
+    Raises:
+        ConflictError: The lot is no longer `OPEN`, or has received an offer.
+    """
+    with session.no_autoflush:
+        status = session.scalar(select(Lot.status).where(Lot.id == lot_id).with_for_update())
+        if status is None:
+            return False
+        if status is not LotStatus.OPEN:
+            raise ConflictError(LOT_CLOSED_MESSAGE)
+        offers = session.scalar(
+            select(func.count()).select_from(Offer).where(Offer.lot_id == lot_id)
+        )
+        if offers:
+            raise ConflictError(LOT_HAS_OFFERS_MESSAGE)
+    return True
