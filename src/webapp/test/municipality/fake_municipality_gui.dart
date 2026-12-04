@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:brightside_core/brightside_core.dart';
 import 'package:brightside_webapp/municipality/municipality_gui.dart';
 
@@ -104,4 +106,89 @@ class FakeMunicipalityGui extends MunicipalityGUI {
     }
     return enrollmentMap;
   }
+
+  // --- Lots (RF_GCO_6, issue #46) ------------------------------------------
+
+  /// Data returned by [listCampaignLots]; tests change it between calls.
+  CampaignLotsData? lotsData;
+
+  /// When not null, [listCampaignLots] waits for it before answering.
+  Completer<void>? lotsGate;
+
+  /// Error thrown by [listCampaignLots], when not null.
+  ApiException? lotsError;
+
+  /// Ids of the campaigns of every call of [listCampaignLots].
+  final List<int> lotsCalls = <int>[];
+
+  /// Campaign id and data of every call of [createLot].
+  final List<(int, LotData)> createdLots = <(int, LotData)>[];
+
+  /// Lot id and data of every call of [updateLot].
+  final List<(int, LotData)> updatedLots = <(int, LotData)>[];
+
+  /// Lot ids of every call of [deleteLot].
+  final List<int> deletedLots = <int>[];
+
+  /// Error thrown by [createLot], when not null.
+  ApiException? createLotError;
+
+  /// Error thrown by [updateLot], when not null.
+  ApiException? updateLotError;
+
+  /// Error thrown by [deleteLot], when not null.
+  ApiException? deleteLotError;
+
+  @override
+  Future<CampaignLotsData> listCampaignLots(int campaignId) async {
+    lotsCalls.add(campaignId);
+    final Completer<void>? gate = lotsGate;
+    if (gate != null) {
+      await gate.future;
+    }
+    if (lotsError != null) {
+      throw lotsError!;
+    }
+    return lotsData!;
+  }
+
+  @override
+  Future<LotSaved> createLot(int campaignId, LotData data) async {
+    createdLots.add((campaignId, data));
+    if (createLotError != null) {
+      throw createLotError!;
+    }
+    return LotSaved(_savedLot(99, data), 'Lotto creato con successo');
+  }
+
+  @override
+  Future<LotSaved> updateLot(int lotId, LotData data) async {
+    updatedLots.add((lotId, data));
+    if (updateLotError != null) {
+      throw updateLotError!;
+    }
+    return LotSaved(_savedLot(lotId, data), 'Lotto aggiornato con successo');
+  }
+
+  @override
+  Future<void> deleteLot(int lotId) async {
+    deletedLots.add(lotId);
+    if (deleteLotError != null) {
+      throw deleteLotError!;
+    }
+  }
+
+  static ManagedLot _savedLot(int id, LotData data) => ManagedLot(
+    id: id,
+    name: data.name,
+    memberCount: data.enrollmentIds.length,
+    totalPowerKwp: 0,
+    latitude: 40.96,
+    longitude: 14.54,
+    status: 'OPEN',
+    offersClosingDate: data.offersClosingDate ?? DateTime(2027),
+    packages: const <PackageOption>[],
+    hasOffers: false,
+    enrollmentIds: data.enrollmentIds,
+  );
 }
