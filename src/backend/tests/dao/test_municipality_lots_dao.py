@@ -1,0 +1,240 @@
+"""Issue #46: lot reads and writes of `MunicipalityDAO` (RF_GCO_6) on the seed data (SQLite).
+
+"Cicciano Solare" has one active enrollment, Giulia's, in no lot; each test adds the
+enrollments it needs. "Lotto 1" of "Ottaviano Solare 2027" has 8 enrollments and an offer.
+"""
+
+import datetime
+from unittest.mock import patch
+
+import pytest
+from sqlalchemy import func, select
+from sqlalchemy.exc import OperationalError
+
+from dao.municipality_dao import MunicipalityDAO
+from dao.municipality_dao_interface import ENROLLMENT_IN_ANOTHER_LOT_MESSAGE
+from errors import ConflictError, DatabaseConnectionError, DataPersistenceError
+from models import (
+    Campaign,
+    Citizen,
+    Enrollment,
+    EnrollmentStatus,
+    Lot,
+    LotStatus,
+    Package,
+)
+from models.associations import lot_package
+from seed import seed_database
+
+
+@pytest.fixture
+def seeded(database):
+    seed_database()
+    return database
+
+
+def _campaign(database, name="Cicciano Solare"):
+    return database.session.query(Campaign).filter_by(name=name).one()
+
+
+def _package(database, name="Solo impianto"):
+    return database.session.query(Package).filter_by(name=name).one()
+
+
+def _enroll(database, campaign, status=EnrollmentStatus.ACTIVE, lot=None):
+    giulia = database.session.query(Citizen).filter_by(email="giulia@example.com").one()
+    enrollment = Enrollment(
+        enrollment_date=datetime.date(2026, 11, 25),
+        status=status,
+        citizen=giulia,
+        campaign=campaign,
+        package=_package(database),
+        lot=lot,
+    )
+    database.session.add(enrollment)
+    database.session.commit()
+    return enrollment.id
+
+
+def _new_lot(database, campaign, name="Lotto Centro"):
+    return Lot(
+        name=name,
+        member_count=2,
+        total_power_kwp=5.5,
+        latitude=40.96,
+        longitude=14.54,
+        status=LotStatus.OPEN,
+        offers_closing_date=datetime.date(2027, 1, 20),
+        campaign=campaign,
+        packages=[_package(database)],
+    )
+
+
+def _lot_ids(database, *enrollment_ids):
+    database.session.expire_all()
+    return [database.session.get(Enrollment, item).lot_id for item in enrollment_ids]
+
+
+def _count(database, table_or_model):
+    return database.session.scalar(select(func.count()).select_from(table_or_model))
+
+
+def test_rf_gco_6_save_lot_saves_the_lot_its_packages_and_enrollments(seeded):
+    campaign = _campaign(seeded)
+    first, second = _enroll(seeded, campaign), _enroll(seeded, campaign)
+
+    lot = MunicipalityDAO().save_lot(_new_lot(seeded, campaign), [first, second])
+
+    seeded.session.expire_all()
+    saved = seeded.session.get(Lot, lot.id)
+    assert (saved.name, saved.campaign_id, saved.status) == (
+        "Lotto Centro",
+        campaign.id,
+        LotStatus.OPEN,
+    )
+    assert [package.name for package in saved.packages] == ["Solo impianto"]
+    assert _lot_ids(seeded, first, second) == [lot.id, lot.id]
+
+
+def test_rf_gco_6_save_lot_on_update_releases_the_enrollments_left_out(seeded):
+    campaign = _campaign(seeded)
+    first, second, third = (_enroll(seeded, campaign) for _ in range(3))
+    dao = MunicipalityDAO()
+    lot = dao.save_lot(_new_lot(seeded, campaign), [first, second])
+
+    lot = dao.get_lot(lot.id)
+    lot.member_count = 2
+    dao.save_lot(lot, [second, third])
+
+    assert _lot_ids(seeded, first, second, third) == [None, lot.id, lot.id]
+
+
+def test_rf_gco_6_save_lot_refuses_an_enrollment_of_another_lot(seeded):
+    campaign = _campaign(seeded)
+    first, second = _enroll(seeded, campaign), _enroll(seeded, campaign)
+    dao = MunicipalityDAO()
+    other = dao.save_lot(_new_lot(seeded, campaign, "Lotto Nord"), [first])
+    lots = _count(seeded, Lot)
+
+    with pytest.raises(ConflictError) as raised:
+        dao.save_lot(_new_lot(seeded, campaign), [first, second])
+
+    assert raised.value.message == ENROLLMENT_IN_ANOTHER_LOT_MESSAGE
+    assert raised.value.fields == ["enrollment_ids"]
+    assert _count(seeded, Lot) == lots
+    assert _lot_ids(seeded, first, second) == [other.id, None]
+
+
+@pytest.mark.parametrize("case", ["withdrawn", "other_campaign"])
+def test_rf_gco_6_save_lot_refuses_an_enrollment_that_cannot_join(seeded, case):
+    campaign = _campaign(seeded)
+    free = _enroll(seeded, campaign)
+    if case == "withdrawn":
+        refused = _enroll(seeded, campaign, EnrollmentStatus.WITHDRAWN)
+    else:
+        refused = _enroll(seeded, _campaign(seeded, "Battipaglia Sole"))
+    lots, links = _count(seeded, Lot), _count(seeded, lot_package)
+
+    with pytest.raises(ConflictError):
+        MunicipalityDAO().save_lot(_new_lot(seeded, campaign), [free, refused])
+
+    assert (_count(seeded, Lot), _count(seeded, lot_package)) == (lots, links)
+    assert _lot_ids(seeded, free, refused) == [None, None]
+
+
+def test_rf_gco_6_save_lot_counts_a_repeated_id_once(seeded):
+    campaign = _campaign(seeded)
+    first = _enroll(seeded, campaign)
+
+    lot = MunicipalityDAO().save_lot(_new_lot(seeded, campaign), [first, first])
+
+    assert _lot_ids(seeded, first) == [lot.id]
+
+
+def test_rf_gco_6_save_lot_rolls_back_when_the_commit_fails(seeded, mocker):
+    campaign = _campaign(seeded)
+    first = _enroll(seeded, campaign)
+    lots = _count(seeded, Lot)
+    mocker.patch.object(
+        seeded.session,
+        "commit",
+        side_effect=OperationalError("COMMIT", {}, Exception("connection lost")),
+    )
+
+    with pytest.raises(DataPersistenceError):
+        MunicipalityDAO().save_lot(_new_lot(seeded, campaign), [first])
+
+    mocker.stopall()
+    assert _count(seeded, Lot) == lots
+    assert _lot_ids(seeded, first) == [None]
+
+
+def test_rf_gco_6_get_lot_returns_the_lot_with_campaign_and_packages(seeded):
+    lot_id = seeded.session.query(Lot).filter_by(name="Lotto 2").one().id
+    seeded.session.expire_all()
+
+    lot = MunicipalityDAO().get_lot(lot_id)
+
+    assert lot.name == "Lotto 2"
+    assert lot.campaign.name == "Ottaviano Solare 2027"
+    assert sorted(package.name for package in lot.packages) == [
+        "Impianto + batteria",
+        "Solo impianto",
+    ]
+
+
+def test_rf_gco_6_get_lot_of_an_unknown_id_is_none(seeded):
+    assert MunicipalityDAO().get_lot(999999) is None
+
+
+def test_rf_gco_6_get_lot_database_error(seeded):
+    dao = MunicipalityDAO()
+    error = OperationalError("SELECT", {}, Exception("connection lost"))
+
+    with (
+        patch.object(dao.session, "scalar", side_effect=error),
+        pytest.raises(DatabaseConnectionError),
+    ):
+        dao.get_lot(1)
+
+
+def test_rf_gco_6_delete_lot_frees_its_enrollments_and_packages(seeded):
+    campaign = _campaign(seeded)
+    first, second = _enroll(seeded, campaign), _enroll(seeded, campaign)
+    dao = MunicipalityDAO()
+    lot = dao.save_lot(_new_lot(seeded, campaign), [first, second])
+    lot_id = lot.id
+    lots, links = _count(seeded, Lot), _count(seeded, lot_package)
+
+    assert dao.delete_lot(lot_id) is True
+
+    assert (_count(seeded, Lot), _count(seeded, lot_package)) == (lots - 1, links - 1)
+    assert seeded.session.get(Lot, lot_id) is None
+    assert _lot_ids(seeded, first, second) == [None, None]
+
+
+def test_rf_gco_6_delete_lot_of_an_unknown_id_is_false(seeded):
+    lots = _count(seeded, Lot)
+
+    assert MunicipalityDAO().delete_lot(999999) is False
+    assert _count(seeded, Lot) == lots
+
+
+def test_rf_gco_6_delete_lot_rolls_back_when_the_commit_fails(seeded, mocker):
+    campaign = _campaign(seeded)
+    first = _enroll(seeded, campaign)
+    dao = MunicipalityDAO()
+    lot_id = dao.save_lot(_new_lot(seeded, campaign), [first]).id
+    mocker.patch.object(
+        seeded.session,
+        "commit",
+        side_effect=OperationalError("COMMIT", {}, Exception("connection lost")),
+    )
+
+    with pytest.raises(DataPersistenceError):
+        dao.delete_lot(lot_id)
+
+    mocker.stopall()
+    seeded.session.expire_all()
+    assert seeded.session.get(Lot, lot_id) is not None
+    assert _lot_ids(seeded, first) == [lot_id]
