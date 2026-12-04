@@ -1,36 +1,80 @@
 """Facade of the Municipality Management subsystem.
 
 Campaign creation (RF_GCO_1), the campaigns of a municipality and their enrollments
-(RF_GCO_4).
+(RF_GCO_4), and the lots formed from those enrollments (RF_GCO_6).
 """
 
 from __future__ import annotations
 
+import datetime
 import logging
 from typing import TYPE_CHECKING
 
 from dao.citizen_dao import CitizenDAO
 from dao.municipality_dao import MunicipalityDAO
-from dao.municipality_dao_interface import MunicipalityDAOInterface
+from dao.municipality_dao_interface import (
+    ENROLLMENT_IN_ANOTHER_LOT_MESSAGE,
+    MunicipalityDAOInterface,
+)
 from dao.region_dao import RegionDAO
 from dao.user_dao import UserDAO
-from errors import DataPersistenceError, ForbiddenError
-from models.campaign import Campaign
-from models.lot import Lot
+from errors import ConflictError, DataPersistenceError, ForbiddenError, InvalidDataError
+from models.campaign import Campaign, CampaignStatus
+from models.enrollment import EnrollmentStatus
+from models.lot import Lot, LotStatus
 from services.municipality.campaign_creation_service import CampaignCreationService
 from services.municipality.campaign_status_manager import CampaignStatusManager
+from services.municipality.campaign_validator import parse_date
 from services.municipality.clock import Clock, today_in_rome
 from services.region.region_controller import RegionController
 from services.user.user_controller import UserController
 
 if TYPE_CHECKING:
     from services.citizen.citizen_controller import CitizenController
+    from services.installer.installer_controller import InstallerController
 
 CREATED_MESSAGE = "Campagna creata con successo"
 """Message of step 5 of UC_GCO_1."""
 
 CAMPAIGN_NOT_OWNED_MESSAGE = "Campagna non disponibile per il tuo Comune"
 """A campaign that does not exist or belongs to another municipality (issue #40)."""
+
+# Lot management (RF_GCO_6, issue #46; docs/conventions.md 4.2).
+LOT_CREATED_MESSAGE = "Lotto creato con successo"
+LOT_UPDATED_MESSAGE = "Lotto aggiornato con successo"
+LOT_NOT_OWNED_MESSAGE = "Lotto non disponibile per il tuo Comune"
+"""A lot that does not exist or is of a campaign of another municipality."""
+LOT_CLOSED_MESSAGE = "Lotto non modificabile: le offerte sono chiuse"
+LOT_HAS_OFFERS_MESSAGE = "Lotto non modificabile: ha già ricevuto offerte"
+CAMPAIGN_CANCELLED_MESSAGE = "Campagna annullata: non è possibile creare lotti"
+LOT_NAME_MISSING_MESSAGE = "Inserire il nome del lotto"
+LOT_NAME_TOO_LONG_MESSAGE = "Il nome del lotto può avere al massimo 255 caratteri"
+ENROLLMENTS_MISSING_MESSAGE = "Selezionare almeno un'adesione da inserire nel lotto"
+OFFERS_CLOSING_DATE_MESSAGE = "Inserire una data valida per la scadenza delle offerte"
+OFFERS_CLOSING_DATE_PAST_MESSAGE = (
+    "La scadenza delle offerte deve essere successiva alla data odierna"
+)
+LOT_FIELDS_MESSAGE = (
+    "Compilare tutti i campi obbligatori: nome del lotto, almeno un'adesione "
+    "e una scadenza delle offerte futura."
+)
+"""More than one field of a new lot missing or invalid."""
+LOT_UPDATE_FIELDS_MESSAGE = (
+    "Compilare tutti i campi obbligatori: almeno un'adesione e una scadenza delle offerte futura."
+)
+"""Both fields of a lot update missing or invalid."""
+ENROLLMENT_NOT_OF_CAMPAIGN_MESSAGE = (
+    "Adesione non valida: selezionare le adesioni di questa campagna"
+)
+ENROLLMENT_WITHDRAWN_MESSAGE = "Adesione ritirata: non può essere inserita in un lotto"
+NO_COORDINATES_MESSAGE = (
+    "Nessuna delle adesioni selezionate ha la posizione dell'immobile: "
+    "impossibile calcolare il centro del lotto"
+)
+LOT_NAME_MAX_LENGTH = 255
+"""Longest name the `Lot.name` column accepts."""
+LOT_FIELDS = ("name", "enrollment_ids", "offers_closing_date")
+"""Fields of the lot form, in its order."""
 
 logger = logging.getLogger(__name__)
 
@@ -44,6 +88,10 @@ class MunicipalityController:
         status_manager: Applies the time transitions of the campaigns (SCD_GCO_1).
         citizen_controller: Reads the enrollments, which belong to Citizen Management
             (SDD 3.2.2); built on first use when not given.
+        installer_controller: Tells whether a lot has offers, which belong to Installer
+            Management (SDD 3.2.2); built on first use when not given (issue #46).
+        region_controller: The `RegionController` that owns the municipalities.
+        clock: Returns the date of today in Europe/Rome.
     """
 
     def __init__(
@@ -52,6 +100,7 @@ class MunicipalityController:
         region_controller: RegionController,
         clock: Clock = today_in_rome,
         citizen_controller: CitizenController | None = None,
+        installer_controller: InstallerController | None = None,
     ) -> None:
         """Create the controller.
 
@@ -62,11 +111,17 @@ class MunicipalityController:
             citizen_controller: The facade of Citizen Management; one on the database of
                 the request, that uses this controller, when None. It is built on first use,
                 because `CitizenController` imports this module.
+            installer_controller: The facade of Installer Management; one on the database of
+                the request, that uses this controller, when None. It is built on first use,
+                because `InstallerController` imports this module.
         """
         self.dao = dao
         self.creation_service = CampaignCreationService(dao, region_controller, clock)
         self.status_manager = CampaignStatusManager(dao, clock)
         self.citizen_controller = citizen_controller
+        self.installer_controller = installer_controller
+        self.region_controller = region_controller
+        self.clock = clock
 
     @classmethod
     def default(cls, clock: Clock = today_in_rome) -> MunicipalityController:
@@ -158,6 +213,308 @@ class MunicipalityController:
             )
         return self.citizen_controller
 
+    def _installer(self) -> InstallerController:
+        """Return the `InstallerController`, built on the database of the request on first use.
+
+        The one built uses this controller and its `CitizenController`, so that it does not
+        build other ones.
+        """
+        if self.installer_controller is None:
+            from services.installer.installer_controller import InstallerController
+
+            self.installer_controller = InstallerController(
+                self.region_controller, self, self._citizen()
+            )
+        return self.installer_controller
+
+    def get_lot(self, lot_id: int) -> Lot | None:
+        """Return a lot with its campaign and packages, or None (RF_GCO_6, UC_GI_2).
+
+        No ownership check: the caller decides who may see the lot.
+
+        Raises:
+            DatabaseConnectionError: The database cannot be read.
+        """
+        return self.dao.get_lot(lot_id)
+
+    def list_campaign_lots(self, municipality_id: int, campaign_id: int) -> dict:
+        """Return the lots of a campaign of the municipality and its enrollments (RF_GCO_6).
+
+        The statuses of the campaigns and lots are not brought up to date first.
+
+        Args:
+            municipality_id: The `user_id` of the access token.
+            campaign_id: The campaign chosen from the dashboard.
+
+        Returns:
+            `{"campaign": {"id", "name", "status", "closing_date"}, "lots": [lot],
+            "enrollments": [{"id", "enrollment_date", "package_id", "package", "address",
+            "lot_id", "latitude", "longitude", "system_size"}]}`: the lots in the order they
+            were formed, each as `create_lot` returns it without `message`; only the active
+            enrollments, without personal data.
+
+        Raises:
+            ForbiddenError: The campaign does not exist or belongs to another municipality.
+            DatabaseConnectionError: The database cannot be read.
+        """
+        campaign = self._own_campaign(municipality_id, campaign_id)
+        lots = self.dao.list_lots(campaign_id)
+        enrollments = [
+            item
+            for item in self._citizen().list_campaign_enrollment_details(campaign_id)
+            if item["status"] == EnrollmentStatus.ACTIVE.name
+        ]
+        return {
+            "campaign": {
+                "id": campaign.id,
+                "name": campaign.name,
+                "status": campaign.status.name,
+                "closing_date": campaign.closing_date.isoformat(),
+            },
+            "lots": [
+                _describe_lot(
+                    lot,
+                    self._installer().lot_has_offers(lot.id),
+                    [item["id"] for item in enrollments if item["lot_id"] == lot.id],
+                )
+                for lot in lots
+            ],
+            "enrollments": [
+                {key: value for key, value in item.items() if key != "status"}
+                for item in enrollments
+            ],
+        }
+
+    def create_lot(
+        self,
+        municipality_id: int,
+        campaign_id: int,
+        name: str,
+        enrollment_ids: list[int],
+        offers_closing_date: str | datetime.date,
+    ) -> dict:
+        """Form a lot of a campaign of the municipality from its enrollments (RF_GCO_6).
+
+        Checks in this order: the campaign of the municipality, not cancelled; the fields;
+        the enrollments of the campaign, active and in no lot. Then the values of the lot
+        are computed from the enrollments: `member_count`, `total_power_kwp` (sum of the
+        `system_size` of the energy sheets, 0 without one), `latitude` and `longitude` (mean
+        of the properties that have both) and the distinct packages. The lot is `OPEN`.
+
+        Args:
+            municipality_id: The `user_id` of the access token.
+            campaign_id: The campaign of the lot.
+            name: The name of the lot, at most 255 characters.
+            enrollment_ids: The ids of the enrollments; a repeated id counts once.
+            offers_closing_date: The deadline of the offers, a date or ISO text after today.
+
+        Returns:
+            The lot: `{"id", "name", "member_count", "total_power_kwp", "latitude",
+            "longitude", "status", "offers_closing_date", "packages": [{"id", "name"}],
+            "has_offers", "enrollment_ids", "message"}`.
+
+        Raises:
+            ForbiddenError: The campaign does not exist or belongs to another municipality.
+            ConflictError: The campaign is cancelled, or an enrollment is already in a lot.
+            InvalidDataError: Missing or invalid fields, or enrollments that are not of the
+                campaign, are withdrawn, or have no property coordinates at all.
+            DataPersistenceError: The database refused the writes.
+            DatabaseConnectionError: The database cannot be read.
+        """
+        campaign = self._own_campaign(municipality_id, campaign_id)
+        if campaign.status is CampaignStatus.CANCELLED:
+            raise ConflictError(CAMPAIGN_CANCELLED_MESSAGE)
+        name, ids, closing_date = self._lot_fields(
+            enrollment_ids, offers_closing_date, name=name, with_name=True
+        )
+        values = self._lot_values(campaign, ids, lot_id=None)
+        lot = Lot(
+            name=name,
+            status=LotStatus.OPEN,
+            offers_closing_date=closing_date,
+            campaign=campaign,
+            **values,
+        )
+        lot = self.dao.save_lot(lot, ids)
+        return _describe_lot(lot, False, sorted(ids)) | {"message": LOT_CREATED_MESSAGE}
+
+    def update_lot(
+        self,
+        municipality_id: int,
+        lot_id: int,
+        enrollment_ids: list[int],
+        offers_closing_date: str | datetime.date,
+    ) -> dict:
+        """Change the enrollments and the offers deadline of a lot (RF_GCO_6).
+
+        Only while the lot is `OPEN` and has no offer. The name does not change. The values
+        of the lot are computed again, as in `create_lot`; the enrollments left out leave
+        the lot.
+
+        Args:
+            municipality_id: The `user_id` of the access token.
+            lot_id: The lot.
+            enrollment_ids: The ids of every enrollment of the lot after the change.
+            offers_closing_date: The deadline of the offers, a date or ISO text after today.
+
+        Returns:
+            The lot, as `create_lot` returns it, with "Lotto aggiornato con successo".
+
+        Raises:
+            ForbiddenError: The lot does not exist or is of another municipality.
+            ConflictError: The lot is closed or has offers, or an enrollment is in another
+                lot.
+            InvalidDataError, DataPersistenceError, DatabaseConnectionError: As
+                `create_lot`.
+        """
+        lot = self._changeable_lot(municipality_id, lot_id)
+        _, ids, closing_date = self._lot_fields(enrollment_ids, offers_closing_date)
+        campaign = self.dao.get_campaign(lot.campaign_id)
+        values = self._lot_values(campaign, ids, lot_id=lot.id)
+        for key, value in values.items():
+            setattr(lot, key, value)
+        lot.offers_closing_date = closing_date
+        lot = self.dao.save_lot(lot, ids)
+        return _describe_lot(lot, False, sorted(ids)) | {"message": LOT_UPDATED_MESSAGE}
+
+    def delete_lot(self, municipality_id: int, lot_id: int) -> None:
+        """Delete a lot; its enrollments are in no lot again (RF_GCO_6).
+
+        Only while the lot is `OPEN` and has no offer.
+
+        Args:
+            municipality_id: The `user_id` of the access token.
+            lot_id: The lot.
+
+        Raises:
+            ForbiddenError: The lot does not exist or is of another municipality.
+            ConflictError: The lot is closed or has offers.
+            DataPersistenceError: The database refused the writes.
+            DatabaseConnectionError: The database cannot be read.
+        """
+        self._changeable_lot(municipality_id, lot_id)
+        if not self.dao.delete_lot(lot_id):
+            raise ForbiddenError(LOT_NOT_OWNED_MESSAGE)
+
+    def _own_campaign(self, municipality_id: int, campaign_id: int) -> Campaign:
+        """Return a campaign of the municipality.
+
+        Raises:
+            ForbiddenError: The campaign does not exist or belongs to another municipality.
+            DatabaseConnectionError: The database cannot be read.
+        """
+        campaign = self.dao.get_campaign(campaign_id)
+        if campaign is None or campaign.municipality_id != municipality_id:
+            raise ForbiddenError(CAMPAIGN_NOT_OWNED_MESSAGE)
+        return campaign
+
+    def _changeable_lot(self, municipality_id: int, lot_id: int) -> Lot:
+        """Return a lot of the municipality that is open and has no offers.
+
+        Raises:
+            ForbiddenError: The lot does not exist or is of another municipality.
+            ConflictError: The lot is closed or has offers.
+            DatabaseConnectionError: The database cannot be read.
+        """
+        lot = self.dao.get_lot(lot_id)
+        if lot is None or lot.campaign.municipality_id != municipality_id:
+            raise ForbiddenError(LOT_NOT_OWNED_MESSAGE)
+        if lot.status is not LotStatus.OPEN:
+            raise ConflictError(LOT_CLOSED_MESSAGE)
+        if self._installer().lot_has_offers(lot_id):
+            raise ConflictError(LOT_HAS_OFFERS_MESSAGE)
+        return lot
+
+    def _lot_fields(
+        self,
+        enrollment_ids: object,
+        offers_closing_date: object,
+        name: object = None,
+        with_name: bool = False,
+    ) -> tuple[str | None, list[int], datetime.date]:
+        """Check the fields of the lot form; every invalid one is reported at once.
+
+        Returns:
+            The name without the spaces around it (None without `with_name`), the ids
+            without repetitions and the deadline of the offers.
+
+        Raises:
+            InvalidDataError: The invalid fields in `fields`, with the message of the field
+                when only one is invalid.
+        """
+        messages: dict[str, str] = {}
+        if with_name:
+            name = name.strip() if isinstance(name, str) else ""
+            if not name:
+                messages["name"] = LOT_NAME_MISSING_MESSAGE
+            elif len(name) > LOT_NAME_MAX_LENGTH:
+                messages["name"] = LOT_NAME_TOO_LONG_MESSAGE
+        ids = _ids(enrollment_ids)
+        if not ids:
+            messages["enrollment_ids"] = ENROLLMENTS_MISSING_MESSAGE
+        closing_date = parse_date(offers_closing_date)
+        if closing_date is None:
+            messages["offers_closing_date"] = OFFERS_CLOSING_DATE_MESSAGE
+        elif closing_date <= self.clock():
+            messages["offers_closing_date"] = OFFERS_CLOSING_DATE_PAST_MESSAGE
+        if messages:
+            fields = [field for field in LOT_FIELDS if field in messages]
+            if len(fields) == 1:
+                message = messages[fields[0]]
+            else:
+                message = LOT_FIELDS_MESSAGE if with_name else LOT_UPDATE_FIELDS_MESSAGE
+            raise InvalidDataError(message, fields=fields)
+        return (name if with_name else None), ids, closing_date
+
+    def _lot_values(self, campaign: Campaign, ids: list[int], lot_id: int | None) -> dict:
+        """Check the enrollments of a lot and compute its values from them.
+
+        Args:
+            campaign: The campaign of the lot, with its packages.
+            ids: The ids of the enrollments, without repetitions.
+            lot_id: The lot being changed; None for a new lot.
+
+        Returns:
+            `{"member_count", "total_power_kwp", "latitude", "longitude", "packages"}`.
+
+        Raises:
+            InvalidDataError: An enrollment is not of the campaign or is withdrawn, or none
+                has the coordinates of its property (on `enrollment_ids`).
+            ConflictError: An enrollment is in another lot (on `enrollment_ids`).
+            DatabaseConnectionError: The database cannot be read.
+        """
+        details = {
+            item["id"]: item
+            for item in self._citizen().list_campaign_enrollment_details(campaign.id)
+        }
+        fields = ["enrollment_ids"]
+        if any(item not in details for item in ids):
+            raise InvalidDataError(ENROLLMENT_NOT_OF_CAMPAIGN_MESSAGE, fields=fields)
+        chosen = [details[item] for item in ids]
+        if any(item["status"] != EnrollmentStatus.ACTIVE.name for item in chosen):
+            raise InvalidDataError(ENROLLMENT_WITHDRAWN_MESSAGE, fields=fields)
+        if any(item["lot_id"] not in (None, lot_id) for item in chosen):
+            raise ConflictError(ENROLLMENT_IN_ANOTHER_LOT_MESSAGE, fields=fields)
+        located = [
+            item
+            for item in chosen
+            if item["latitude"] is not None and item["longitude"] is not None
+        ]
+        if not located:
+            raise InvalidDataError(NO_COORDINATES_MESSAGE, fields=fields)
+        package_ids = {item["package_id"] for item in chosen}
+        return {
+            "member_count": len(chosen),
+            "total_power_kwp": round(sum(item["system_size"] or 0 for item in chosen), 2),
+            "latitude": round(sum(item["latitude"] for item in located) / len(located), 6),
+            "longitude": round(sum(item["longitude"] for item in located) / len(located), 6),
+            "packages": [
+                package
+                for package in sorted(campaign.packages, key=_package_id)
+                if package.id in package_ids
+            ],
+        }
+
     def update_status(self) -> None:
         """Bring the statuses of the campaigns up to date before a list (SCD_GCO_1).
 
@@ -244,3 +601,35 @@ def _describe(campaign: Campaign) -> dict:
 def _package_id(package: object) -> int:
     """Sort key of the packages."""
     return package.id
+
+
+def _ids(value: object) -> list[int]:
+    """Return the enrollment ids without repetitions, or [] when they are not valid.
+
+    Valid ids are a non-empty list of integers greater than zero (not `True` or `False`).
+    """
+    if not isinstance(value, list) or not value:
+        return []
+    if not all(isinstance(item, int) and not isinstance(item, bool) and item > 0 for item in value):
+        return []
+    return list(dict.fromkeys(value))
+
+
+def _describe_lot(lot: Lot, has_offers: bool, enrollment_ids: list[int]) -> dict:
+    """Return the fields of a lot shown to its municipality."""
+    return {
+        "id": lot.id,
+        "name": lot.name,
+        "member_count": lot.member_count,
+        "total_power_kwp": lot.total_power_kwp,
+        "latitude": lot.latitude,
+        "longitude": lot.longitude,
+        "status": lot.status.name,
+        "offers_closing_date": lot.offers_closing_date.isoformat(),
+        "packages": [
+            {"id": package.id, "name": package.name}
+            for package in sorted(lot.packages, key=_package_id)
+        ],
+        "has_offers": has_offers,
+        "enrollment_ids": enrollment_ids,
+    }
