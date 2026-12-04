@@ -140,7 +140,7 @@ Names come from the RAD class diagram and sequence diagrams (`AGENTS.md`, SDD 3.
 | Constant | `UPPER_CASE` | `lowerCamelCase` |
 | Acronym | one word: `vat_number`, `total_power_kwp`, `LlmClient` | `vatNumber`, `totalPowerKwp`, `LlmClient` |
 | File | `campaign_creation_service.py` | `campaign_creation_form_view.dart` |
-| Test | `test_tc_<uc>_<k>_<short>` (`MAP.md`); for a requirement with no test cases yet, `test_rf_<code>_<n>_<short>` (issue #12) | `'TC_<UC>_<k> <short>'` (`MAP.md`); for a requirement with no test cases yet, `'RF_<CODE>_<N> <short>'` |
+| Test | `test_tc_<uc>_<k>_<short>` (`MAP.md`); for a requirement with no test cases yet, `test_rf_<code>_<n>_<short>` (issue #12); for a non-functional requirement, `test_rnf_<code>_<n>_<short>` (issue #34) | `'TC_<UC>_<k> <short>'` (`MAP.md`); for a requirement with no test cases yet, `'RF_<CODE>_<N> <short>'`; for a non-functional requirement, `'RNF_<CODE>_<N> <short>'` (issue #34) |
 
 The tables below use the Python spelling. Dart uses the same words in `lowerCamelCase` (`opening_date` → `openingDate`).
 
@@ -480,6 +480,15 @@ Fixed (issue #12):
 - `active` is checked at login only. A disabled account keeps its tokens until they expire.
 - Known limit, accepted for the university demo: the deny list is empty again after every restart. On the free plan of Render this happens after every deploy and after 15 minutes without requests, so a logged-out token can work again.
 - In the endpoints, `@login_required` reads the token and stores `{"credentials_id", "role", "user_id"}` in `flask.g.user`. `@role_required(Role.MUNICIPALITY, ...)` also checks the role and raises `ForbiddenError` (403) for another one (`controllers/auth.py`).
+
+### 3.5 Public routes and role checks
+
+Fixed (issue #34, `RNF_AF_2`):
+
+- The public routes, called with no token, are only `GET /api/health`, `POST /api/user/login` and `POST /api/citizen/registration`.
+- Every other route has `@role_required(...)` with the roles that may call it, or `@login_required` for `POST /api/user/logout` and `GET /api/user/me`, which every role may call. No token, or a token that is not valid, gets 401 `UNAUTHORIZED`; a token of another role gets 403 `FORBIDDEN` "Operazione non consentita" (4.1).
+- The ownership checks (a campaign, property or lot of someone else) are in the services, not in the decorators: they answer 403 `FORBIDDEN` with their own message (4.2), except the property checks of RF_GCI_1 and RF_GCI_2 (a property and its yearly consumption), which use the default message "Operazione non consentita", or 404 `NOT_FOUND` for an unknown property (3.1).
+- `tests/controllers/test_permissions.py` calls every route of `app.url_map` with no token and with a token of each role, and fails for a route that is not in its tables. A pull request that adds a route adds its row to `ROUTES` (the roles allowed, or `PUBLIC`), and, when the path has an id, its row to `OWNERSHIP` (an account and a resource of someone else, which must get 403).
 
 ---
 
