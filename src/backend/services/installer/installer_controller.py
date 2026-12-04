@@ -1,6 +1,8 @@
 """Facade of the Installer Management subsystem (SDD 3.2.2)."""
 
 from dao.citizen_dao import CitizenDAO
+from dao.installer_dao import InstallerDAO
+from dao.installer_dao_interface import InstallerDAOInterface
 from dao.user_dao import UserDAO
 from services.citizen.citizen_controller import CitizenController
 from services.installer.campaign_lot_view_service import CampaignLotViewService
@@ -15,6 +17,7 @@ class InstallerController:
 
     Attributes:
         campaign_lot_view_service: Lists the campaigns and lots of the area (UC_GI_1).
+        dao: Persistence interface of the Installer Management subsystem (offers).
     """
 
     def __init__(
@@ -22,6 +25,7 @@ class InstallerController:
         region_controller: RegionController,
         municipality_controller: MunicipalityController,
         citizen_controller: CitizenController,
+        dao: InstallerDAOInterface | None = None,
     ) -> None:
         """Create the controller on the facades of the subsystems it reads.
 
@@ -29,10 +33,13 @@ class InstallerController:
             region_controller: Facade of Region Management (installers, municipalities).
             municipality_controller: Facade of Municipality Management (campaigns, lots).
             citizen_controller: Facade of Citizen Management (enrollments).
+            dao: Where the offers are read; an `InstallerDAO` on the database of the request
+                when None (issue #46).
         """
         self.campaign_lot_view_service = CampaignLotViewService(
             region_controller, municipality_controller, citizen_controller
         )
+        self.dao = dao if dao is not None else InstallerDAO()
 
     @classmethod
     def default(cls, clock: Clock = today_in_rome) -> "InstallerController":
@@ -73,3 +80,13 @@ class InstallerController:
                 `CampaignLotViewService.get_campaign_lots`.
         """
         return self.campaign_lot_view_service.get_campaign_lots(installer_id, campaign_id)
+
+    def lot_has_offers(self, lot_id: int) -> bool:
+        """Tell whether a lot has received an offer, withdrawn ones included (RF_GCO_6).
+
+        The municipality may change or delete a lot only while this is False.
+
+        Raises:
+            DatabaseConnectionError: The database cannot be read.
+        """
+        return self.dao.count_offers(lot_id) > 0
