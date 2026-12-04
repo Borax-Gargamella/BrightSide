@@ -33,6 +33,10 @@ class ApiClient {
   /// out (`docs/conventions.md` section 4.1).
   static const unauthorizedCode = 'UNAUTHORIZED';
 
+  /// Code of the 403 error: an operation the user may not perform, such as
+  /// a route of another role (`docs/conventions.md` sections 3.5 and 4.1).
+  static const forbiddenCode = 'FORBIDDEN';
+
   /// Code used when an error response has no valid error body.
   static const internalErrorCode = 'INTERNAL_ERROR';
 
@@ -48,6 +52,11 @@ class ApiClient {
   /// Access token sent as `Authorization: Bearer <token>`; null when nobody
   /// is logged in.
   String? token;
+
+  /// Called with every [ApiException] just before it is thrown, so that a
+  /// client can handle an error once for every page (RNF_AF_2); null by
+  /// default.
+  void Function(ApiException error)? onError;
 
   /// Sends a GET request to [path] and returns the decoded JSON body.
   Future<dynamic> get(String path) =>
@@ -87,20 +96,26 @@ class ApiClient {
   };
 
   Future<dynamic> _send(Future<http.Response> Function() request) async {
-    final http.Response response;
     try {
-      response = await request().timeout(timeout);
-    } on http.ClientException {
-      throw const ApiException(networkErrorCode, networkErrorMessage);
-    } on TimeoutException {
-      throw const ApiException(networkErrorCode, networkErrorMessage);
-    }
+      final http.Response response;
+      try {
+        response = await request().timeout(timeout);
+      } on http.ClientException {
+        throw const ApiException(networkErrorCode, networkErrorMessage);
+      } on TimeoutException {
+        throw const ApiException(networkErrorCode, networkErrorMessage);
+      }
 
-    final dynamic body = _decode(response);
-    if (response.statusCode >= 200 && response.statusCode < 300) {
-      return body;
+      final dynamic body = _decode(response);
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        return body;
+      }
+      throw _toException(body);
+    } on ApiException catch (error) {
+      // Every error of the request reaches the listener, then the caller.
+      onError?.call(error);
+      rethrow;
     }
-    throw _toException(body);
   }
 
   dynamic _decode(http.Response response) {
