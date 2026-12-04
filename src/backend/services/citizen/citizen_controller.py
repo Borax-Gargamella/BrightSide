@@ -1,7 +1,8 @@
 """Facade of the Citizen Management subsystem.
 
 Registration and ISEE band (RF_GCI_12, RF_GCI_3), properties (RF_GCI_1), campaigns of the
-citizen's municipalities (RF_GCI_4) and the enrollments in them (RF_GCI_5).
+citizen's municipalities (RF_GCI_4) and the enrollments in them (RF_GCI_5), read by the
+municipality too (RF_GCO_4, RF_GCO_6).
 """
 
 import math
@@ -548,6 +549,30 @@ class CitizenController:
             for enrollment in self.dao.list_campaign_enrollments(campaign_id)
         ]
 
+    def list_campaign_enrollment_details(self, campaign_id: int) -> list[dict]:
+        """Return every enrollment of a campaign with what lot management needs (RF_GCO_6).
+
+        The caller checks that the campaign belongs to the municipality. Names, e-mails and
+        ISEE bands of the citizens are not returned.
+
+        Args:
+            campaign_id: The campaign.
+
+        Returns:
+            `[{"id", "enrollment_date", "status", "package_id", "package", "address",
+            "lot_id", "latitude", "longitude", "system_size"}]`, in the order of
+            `list_campaign_enrollments`, of any status. `address`, `latitude` and
+            `longitude` are those of the property of the energy sheet, `system_size` that of
+            the sheet; without an energy sheet `address` is "" and the other three are None.
+
+        Raises:
+            DatabaseConnectionError: The database cannot be read.
+        """
+        return [
+            _describe_lot_enrollment(enrollment)
+            for enrollment in self.dao.list_campaign_enrollments(campaign_id)
+        ]
+
     def list_energy_sheets(self, citizen_id: int) -> list[dict]:
         """Return the energy sheets of the citizen, the latest first (RF_GCI_5).
 
@@ -738,6 +763,24 @@ def _describe_campaign_enrollment(enrollment: Enrollment) -> dict:
         "package": enrollment.package.name,
         "address": sheet.property.address if sheet is not None else "",
         "isee_band": band.name if band is not None else None,
+    }
+
+
+def _describe_lot_enrollment(enrollment: Enrollment) -> dict:
+    """Return the fields of an enrollment used to form lots, without personal data."""
+    sheet = enrollment.energy_sheet
+    home = sheet.property if sheet is not None else None
+    return {
+        "id": enrollment.id,
+        "enrollment_date": enrollment.enrollment_date.isoformat(),
+        "status": enrollment.status.name,
+        "package_id": enrollment.package_id,
+        "package": enrollment.package.name,
+        "address": home.address if home is not None else "",
+        "lot_id": enrollment.lot_id,
+        "latitude": home.latitude if home is not None else None,
+        "longitude": home.longitude if home is not None else None,
+        "system_size": sheet.system_size if sheet is not None else None,
     }
 
 
