@@ -25,9 +25,10 @@ class WebApp extends StatelessWidget {
   /// [regionGui], [installerGui] and [adminGui] use the same client, with the
   /// token of the session.
   ///
-  /// A 403 of another role on any call of the client is shown once, by
-  /// [Routes.onApiError] (RNF_AF_2): the web app takes over
-  /// `userGui.api.onError`, so any listener set before is replaced.
+  /// A 403 of another role on any call is shown once, by
+  /// [Routes.onApiError] (RNF_AF_2): the web app takes over `api.onError` of
+  /// [userGui] and of every other GUI, which may have a client of its own,
+  /// so any listener set before is replaced.
   WebApp({
     required this.session,
     UserGUI? userGui,
@@ -41,8 +42,19 @@ class WebApp extends StatelessWidget {
     this.regionGui = regionGui ?? RegionGUI(this.userGui.api);
     this.installerGui = installerGui ?? InstallerGUI(this.userGui.api);
     this.adminGui = adminGui ?? AdminGUI(this.userGui.api);
-    this.userGui.api.onError = (error) =>
+    void showError(ApiException error) =>
         Routes.onApiError(session, navigatorKey, error);
+    // One listener on every client: the GUIs given from outside may not share
+    // userGui.api.
+    for (final ApiClient api in {
+      this.userGui.api,
+      this.municipalityGui.api,
+      this.regionGui.api,
+      this.installerGui.api,
+      this.adminGui.api,
+    }) {
+      api.onError = showError;
+    }
   }
 
   /// Navigator of the web app, whose context shows the errors of

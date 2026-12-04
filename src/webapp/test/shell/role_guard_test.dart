@@ -186,6 +186,27 @@ void main() {
     },
   );
 
+  testWidgets('RNF_AF_2 a 403 on a GUI with its own client shows '
+      '"Operazione non consentita"', (tester) async {
+    final Session session = Session(token: 't', role: 'MUNICIPALITY');
+    await pumpApp(
+      tester,
+      WebApp(
+        session: session,
+        userGui: LogoutCounter(session),
+        // A client that is not userGui.api: the web app must listen to it
+        // too.
+        municipalityGui: _ForbiddenGui(
+          ApiClient(baseUrl: 'http://other.test'),
+          Routes.forbiddenMessage,
+        ),
+      ),
+    );
+
+    expect(snackBarText('Operazione non consentita'), findsOneWidget);
+    expect(session.isLoggedIn, isTrue);
+  });
+
   testWidgets(
     'RNF_AF_2 an ownership 403 does not add "Operazione non consentita"',
     (tester) async {
