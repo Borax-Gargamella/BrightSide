@@ -4,12 +4,14 @@ import 'package:material_ui/material_ui.dart';
 import '../assistant/assistant_access_button.dart';
 import 'citizen_gui.dart';
 import 'my_properties_view.dart';
+import 'property_details_view.dart';
 
 /// Yearly consumption of a property (RF_GCI_2, issue #16).
 ///
-/// Opened from the property card with "Inserisci consumi" or "Modifica
-/// consumi". On success it closes and returns the property with the new
-/// value; the errors of the API go under the field or in a message.
+/// Opened from the property details ([PropertyDetailsView]) and from the
+/// property card with "Inserisci consumi" or "Modifica consumi". On success it
+/// closes and returns the property with the new value; the errors of the API
+/// go under the field or in a message.
 class ConsumptionView extends StatefulWidget {
   const ConsumptionView({
     super.key,
@@ -167,7 +169,8 @@ Future<PropertyData?> openConsumption(
   );
 }
 
-/// Label of the button that opens [ConsumptionView] from a property card.
+/// Label of the button that opens [ConsumptionView] from the details or the
+/// card of a property.
 String consumptionButtonLabel(PropertyData property) =>
     property.annualConsumption == null
     ? MyPropertiesView.insertConsumptionLabel

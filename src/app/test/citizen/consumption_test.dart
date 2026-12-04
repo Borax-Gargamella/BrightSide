@@ -1,6 +1,7 @@
 import 'package:brightside_app/citizen/citizen_gui.dart';
 import 'package:brightside_app/citizen/consumption_view.dart';
 import 'package:brightside_app/citizen/my_properties_view.dart';
+import 'package:brightside_app/citizen/property_details_view.dart';
 import 'package:brightside_core/brightside_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -82,49 +83,50 @@ Future<void> typeAndSave(WidgetTester tester, String text) async {
 }
 
 void main() {
-  test('CitizenGUI.updateConsumption puts the value in camelCase', () async {
-    final FakeApiClient api = FakeApiClient()
-      ..answer = <String, Object?>{
-        'id': 1,
-        'address': 'Via Roma 10',
-        'annualConsumption': 3200.0,
-      };
-
-    final PropertyData saved = await CitizenGUI(api).updateConsumption(1, 3200);
-
-    expect(api.requests, hasLength(1));
-    expect(api.requests.single.$1, '/api/citizen/properties/1/consumption');
-    expect(api.requests.single.$2, <String, Object?>{
-      'annualConsumption': 3200.0,
-    });
-    expect(saved.annualConsumption, 3200.0);
-  });
-
   test(
-    'CitizenGUI.updateConsumption: an unexpected body is a system error',
+    'RF_GCI_2 CitizenGUI.updateConsumption puts the value in camelCase',
     () async {
-      for (final Object? answer in <Object?>[
-        <Object?>[],
-        <String, Object?>{'id': 1, 'address': 'Via Roma 10'},
-      ]) {
-        final FakeApiClient api = FakeApiClient()..answer = answer;
+      final FakeApiClient api = FakeApiClient()
+        ..answer = <String, Object?>{
+          'id': 1,
+          'address': 'Via Roma 10',
+          'annualConsumption': 3200.0,
+        };
 
-        await expectLater(
-          CitizenGUI(api).updateConsumption(1, 3200),
-          throwsA(
-            isA<ApiException>().having(
-              (ApiException e) => e.code,
-              'code',
-              ApiClient.internalErrorCode,
-            ),
-          ),
-          reason: '$answer',
-        );
-      }
+      final PropertyData saved = await CitizenGUI(api)
+          .updateConsumption(1, 3200);
+
+      expect(api.requests, hasLength(1));
+      expect(api.requests.single.$1, '/api/citizen/properties/1/consumption');
+      expect(api.requests.single.$2, <String, Object?>{
+        'annualConsumption': 3200.0,
+      });
+      expect(saved.annualConsumption, 3200.0);
     },
   );
 
-  testWidgets('save: back to the list with the new value', (
+  test('RF_GCI_2 CitizenGUI.updateConsumption: an unexpected body is a system error', () async {
+    for (final Object? answer in <Object?>[
+      <Object?>[],
+      <String, Object?>{'id': 1, 'address': 'Via Roma 10'},
+    ]) {
+      final FakeApiClient api = FakeApiClient()..answer = answer;
+
+      await expectLater(
+        CitizenGUI(api).updateConsumption(1, 3200),
+        throwsA(
+          isA<ApiException>().having(
+            (ApiException e) => e.code,
+            'code',
+            ApiClient.internalErrorCode,
+          ),
+        ),
+        reason: '$answer',
+      );
+    }
+  });
+
+  testWidgets('RF_GCI_2 save: back to the list with the new value', (
     WidgetTester tester,
   ) async {
     final FakeCitizenGui gui = FakeCitizenGui(<PropertyData>[home]);
@@ -147,7 +149,33 @@ void main() {
     );
   });
 
-  testWidgets('"Modifica consumi" shows the saved value', (
+  testWidgets('RF_GCI_2 save: back to the details with the new value', (
+    WidgetTester tester,
+  ) async {
+    final FakeCitizenGui gui = FakeCitizenGui(<PropertyData>[home]);
+    await showList(tester, gui);
+    await tester.tap(find.text(home.address));
+    await tester.pumpAndSettle();
+    expect(find.byType(PropertyDetailsView), findsOneWidget);
+
+    final Finder insert = find.text(MyPropertiesView.insertConsumptionLabel);
+    await tester.ensureVisible(insert);
+    await tester.tap(insert);
+    await tester.pumpAndSettle();
+    await typeAndSave(tester, '3200,5');
+
+    expect(gui.updates, <(int, double)>[(1, 3200.5)]);
+    expect(find.byType(ConsumptionView), findsNothing);
+    expect(find.byType(PropertyDetailsView), findsOneWidget);
+    expect(find.text('3.200,5 kWh/anno'), findsOneWidget);
+    expect(find.text(MyPropertiesView.editConsumptionLabel), findsOneWidget);
+    expect(
+      find.widgetWithText(SnackBar, ConsumptionView.successMessage),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('RF_GCI_2 "Modifica consumi" shows the saved value', (
     WidgetTester tester,
   ) async {
     final FakeCitizenGui gui = FakeCitizenGui(<PropertyData>[
@@ -166,7 +194,7 @@ void main() {
     expect(field.controller!.text, '3200');
   });
 
-  testWidgets('field error from the API goes under the field', (
+  testWidgets('RF_GCI_2 field error from the API goes under the field', (
     WidgetTester tester,
   ) async {
     const String message = 'Dati non validi, controllare i campi evidenziati';
@@ -185,7 +213,7 @@ void main() {
     expect(find.text(message), findsOneWidget);
   });
 
-  testWidgets('a value that is not a number is not sent', (
+  testWidgets('RF_GCI_2 a value that is not a number is not sent', (
     WidgetTester tester,
   ) async {
     final FakeCitizenGui gui = FakeCitizenGui(<PropertyData>[home]);
@@ -199,9 +227,8 @@ void main() {
     expect(find.text(ConsumptionView.notANumberMessage), findsOneWidget);
   });
 
-  testWidgets('another error is shown in a message and the page stays', (
-    WidgetTester tester,
-  ) async {
+  testWidgets('RF_GCI_2 another error is shown in a message and the page '
+      'stays', (WidgetTester tester) async {
     final FakeCitizenGui gui = FakeCitizenGui(<PropertyData>[home])
       ..error = const ApiException(
         ApiClient.networkErrorCode,

@@ -232,8 +232,8 @@ Suffixes: a `Service` coordinates a use case; a `Validator`, `Classifier`, `Retr
 |---|---|---|
 | `MyPropertiesView` | app · citizen | UC_GCI_15 |
 | `PropertyFormView` | app · citizen; adds or changes a property: Indirizzo and Comune required, tipologia and orientamento del tetto, superficie disponibile and potenza impegnata optional. Saving goes back with the saved property (issue #15) | UC_GCI_15 |
-| `PropertyDetailsView` | app · citizen; details of a property, opened by a tap on its card in `MyPropertiesView`: "Modifica" (opens `PropertyFormView`), "Rimuovi" (with confirmation) and "Genera scheda", disabled until IMP-30 (issue #15) | UC_GCI_15 |
-| `ConsumptionView` | app · citizen; yearly consumption of a property, opened from its card with "Inserisci consumi" / "Modifica consumi" | none (RF_GCI_2, issue #16, not in the RAD) |
+| `PropertyDetailsView` | app · citizen; details of a property, opened by a tap on its card in `MyPropertiesView`: "Modifica" (opens `PropertyFormView`), "Rimuovi" (with confirmation) and "Genera scheda", disabled until IMP-30 (issue #15); "Inserisci consumi" / "Modifica consumi" opens `ConsumptionView` (issue #16) | UC_GCI_15 |
+| `ConsumptionView` | app · citizen; yearly consumption of a property, opened with "Inserisci consumi" / "Modifica consumi" from `PropertyDetailsView`, which then shows the new value, and from the property card in `MyPropertiesView` | none (RF_GCI_2, issue #16, not in the RAD) |
 | `EnergySheetGenerationView` | app · citizen | UC_GCI_15 |
 | `AssistantAccessButton` | app · assistant; on every screen after the login, never on a screen where the citizen is not logged in yet (login, registration, "Arrivederci!"), and as a help icon next to form fields | UC_AI_1 |
 | `AssistantConversationView` | app · assistant | UC_AI_1 |
