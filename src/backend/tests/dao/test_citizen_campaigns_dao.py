@@ -83,7 +83,7 @@ def test_rf_gci_4_count_campaign_enrollments_counts_the_active_ones(seeded):
         [cicciano_solare.id, ottaviano.id, battipaglia.id]
     )
 
-    assert counts == {cicciano_solare.id: 1, ottaviano.id: 25}
+    assert counts == {cicciano_solare.id: 10, ottaviano.id: 25}
 
 
 def test_rf_gci_4_list_open_campaigns_of_a_municipality(seeded):

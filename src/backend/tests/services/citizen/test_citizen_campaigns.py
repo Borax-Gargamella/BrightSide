@@ -99,7 +99,7 @@ def test_rf_gci_4_citizen_sees_the_open_campaigns_of_their_municipality(seeded):
             "opening_date": "2026-11-01",
             "closing_date": "2027-01-31",
             "min_enrollments": 50,
-            "enrollment_count": 1,
+            "enrollment_count": 10,
             "status": "OPEN",
             "packages": [
                 {"id": solo.id, "name": solo.name, "description": solo.description},

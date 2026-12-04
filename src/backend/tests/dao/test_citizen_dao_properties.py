@@ -108,7 +108,11 @@ def test_rf_gci_1_property_deleted_by_another_request_is_not_found(giulia, seede
 
 
 def test_rf_gci_1_property_with_energy_sheets_is_not_deleted(seeded):
-    sheet = seeded.session.query(EnergySheet).one()
+    sheet = (
+        seeded.session.query(EnergySheet)
+        .filter(EnergySheet.citizen.has(email="giulia@example.com"))
+        .one()
+    )
     sheet_id, property_id = sheet.id, sheet.property_id
 
     with pytest.raises(DataPersistenceError):

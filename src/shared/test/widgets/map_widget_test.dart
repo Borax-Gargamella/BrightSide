@@ -371,4 +371,146 @@ void main() {
       expect(message, findsOneWidget);
     },
   );
+
+  group('point colours, text and taps (issue #46)', () {
+    Color colourOf(WidgetTester tester, String label) {
+      final marker = find.byWidgetPredicate(
+        (widget) => widget is RawTooltip && widget.semanticsTooltip == label,
+      );
+      final DecoratedBox box = tester.widget(
+        find.descendant(of: marker, matching: find.byType(DecoratedBox)).last,
+      );
+      return (box.decoration as BoxDecoration).color!;
+    }
+
+    testWidgets(
+      'RF_GCO_6 a point colour replaces the gold and the muted grey',
+      (tester) async {
+        const blue = MapPoint(
+          40.9584,
+          14.5402,
+          'Lotto 1 · Via Roma 10',
+          color: Color(0xFF0072B2),
+        );
+        const mutedGreen = MapPoint(
+          40.8506,
+          14.4797,
+          'Lotto 2 · Piazza Municipio',
+          muted: true,
+          color: Color(0xFF009E73),
+        );
+        await tester.pumpWidget(
+          host(
+            MapWidget(
+              points: const [blue, mutedGreen, ottaviano],
+              client: silentTiles(),
+            ),
+          ),
+        );
+
+        expect(colourOf(tester, blue.label), const Color(0xFF0072B2));
+        expect(colourOf(tester, mutedGreen.label), const Color(0xFF009E73));
+        expect(colourOf(tester, ottaviano.label), const Color(0xFFF9B234));
+        expect(ottaviano.color, isNull);
+        expect(ottaviano.text, isNull);
+      },
+    );
+
+    testWidgets('RF_GCO_6 a point text is drawn inside its marker', (
+      tester,
+    ) async {
+      const member = MapPoint(40.9584, 14.5402, 'Lotto 1', text: '1');
+      const centre = MapPoint(40.8506, 14.4797, 'Centro Lotto 1', text: 'C1');
+      await tester.pumpWidget(
+        host(
+          MapWidget(
+            points: const [member, centre, cicciano],
+            client: silentTiles(),
+          ),
+        ),
+      );
+
+      for (final point in [member, centre]) {
+        final marker = find.byWidgetPredicate(
+          (widget) =>
+              widget is RawTooltip && widget.semanticsTooltip == point.label,
+        );
+        expect(
+          find.descendant(of: marker, matching: find.text(point.text!)),
+          findsOneWidget,
+        );
+      }
+      final plain = find.byWidgetPredicate(
+        (widget) =>
+            widget is RawTooltip && widget.semanticsTooltip == cicciano.label,
+      );
+      expect(
+        find.descendant(of: plain, matching: find.byType(Text)),
+        findsNothing,
+      );
+    });
+
+    testWidgets('RF_GCO_6 with onPointTap a tap gives the index of the point', (
+      tester,
+    ) async {
+      final tapped = <int>[];
+      await tester.pumpWidget(
+        host(
+          MapWidget(
+            points: const [cicciano, ottaviano],
+            client: silentTiles(),
+            onPointTap: tapped.add,
+          ),
+        ),
+      );
+
+      final markers = find.byType(RawTooltip);
+      await tester.tap(markers.at(1), warnIfMissed: false);
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.tap(markers.at(0), warnIfMissed: false);
+      await tester.pump(const Duration(milliseconds: 200));
+
+      expect(tapped, [1, 0]);
+      // A tap selects the point: the tooltip waits for a long press.
+      expect(find.text(cicciano.label), findsNothing);
+      expect(
+        tester.widget<RawTooltip>(markers.at(0)).triggerMode,
+        TooltipTriggerMode.longPress,
+      );
+
+      await tester.longPress(markers.at(0), warnIfMissed: false);
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.text(cicciano.label), findsOneWidget);
+      expect(tapped, [1, 0]);
+      await tester.pump(const Duration(seconds: 2));
+    });
+
+    testWidgets('RF_GCO_6 without onPointTap a tap still shows the tooltip', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        host(
+          MapWidget(
+            points: const [MapPoint(40.9584, 14.5402, 'Lotto 1', text: '1')],
+            client: silentTiles(),
+          ),
+        ),
+      );
+
+      final marker = find.byType(RawTooltip);
+      expect(
+        tester.widget<RawTooltip>(marker).triggerMode,
+        TooltipTriggerMode.tap,
+      );
+      expect(
+        find.descendant(of: marker, matching: find.byType(GestureDetector)),
+        findsNothing,
+      );
+      await tester.tap(marker);
+      await tester.pump(const Duration(milliseconds: 200));
+
+      expect(find.text('Lotto 1'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 2));
+    });
+  });
 }

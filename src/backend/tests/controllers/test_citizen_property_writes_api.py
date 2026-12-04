@@ -34,6 +34,15 @@ def geocoded(monkeypatch):
     return calls
 
 
+def giulia_home(seeded):
+    """Return Giulia's only property; the other seed properties belong to other citizens."""
+    return (
+        seeded.session.query(Property)
+        .filter(Property.citizen.has(email="giulia@example.com"))
+        .one()
+    )
+
+
 def bearer(client, username, password=SEED_PASSWORD):
     response = client.post("/api/user/login", json={"username": username, "password": password})
     return {"Authorization": f"Bearer {response.get_json()['token']}"}
@@ -93,7 +102,7 @@ def test_rf_gci_1_add_with_invalid_data_lists_the_fields_in_camel_case(client, s
     assert response.status_code == 400
     assert response.get_json()["error"]["fields"] == ["municipalityId"]
     assert geocoded == []
-    assert seeded.session.query(Property).count() == 1
+    assert seeded.session.query(Property).count() == 10
 
 
 def test_rf_gci_1_address_not_found_saves_nothing(client, seeded, monkeypatch):
@@ -108,7 +117,7 @@ def test_rf_gci_1_address_not_found_saves_nothing(client, seeded, monkeypatch):
     assert response.status_code == 400
     assert response.get_json()["error"]["message"] == "Indirizzo non trovato"
     assert response.get_json()["error"]["fields"] == ["address"]
-    assert seeded.session.query(Property).count() == 1
+    assert seeded.session.query(Property).count() == 10
 
 
 def test_rf_gci_1_map_service_down_gives_503_and_saves_nothing(client, seeded, monkeypatch):
@@ -121,11 +130,11 @@ def test_rf_gci_1_map_service_down_gives_503_and_saves_nothing(client, seeded, m
     response = client.post(PROPERTIES, json=body, headers=bearer(client, "giulia@example.com"))
 
     assert response.status_code == 503
-    assert seeded.session.query(Property).count() == 1
+    assert seeded.session.query(Property).count() == 10
 
 
 def test_rf_gci_1_citizen_changes_a_property(client, seeded, geocoded):
-    home_id = seeded.session.query(Property).one().id
+    home_id = giulia_home(seeded).id
     cicciano = municipality_id(seeded, "Cicciano")
     body = {
         "address": "Via Roma 10, 80033 Cicciano (NA)",
@@ -152,7 +161,7 @@ def test_rf_gci_1_citizen_changes_a_property(client, seeded, geocoded):
 
 
 def test_rf_gci_1_a_new_address_is_geocoded_again(client, seeded, geocoded):
-    home_id = seeded.session.query(Property).one().id
+    home_id = giulia_home(seeded).id
     body = {"address": "Via Napoli 2", "municipalityId": municipality_id(seeded, "Cicciano")}
 
     response = client.put(
@@ -165,7 +174,7 @@ def test_rf_gci_1_a_new_address_is_geocoded_again(client, seeded, geocoded):
 
 
 def test_rf_gci_1_another_citizen_cannot_change_it_and_unknown_id_404(client, seeded, geocoded):
-    home_id = seeded.session.query(Property).one().id
+    home_id = giulia_home(seeded).id
     body = {"address": "Via Napoli 2", "municipalityId": municipality_id(seeded, "Cicciano")}
     headers = mario(client)
 
@@ -190,7 +199,7 @@ def test_rf_gci_1_citizen_lists_the_municipalities(client, seeded):
 
 
 def test_rf_gci_1_writes_and_municipalities_need_a_citizen_token(client, seeded):
-    home_id = seeded.session.query(Property).one().id
+    home_id = giulia_home(seeded).id
     municipality = bearer(client, "comune.cicciano@example.com")
 
     for method, path in (

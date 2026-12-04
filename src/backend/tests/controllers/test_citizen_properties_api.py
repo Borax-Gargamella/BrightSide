@@ -14,13 +14,22 @@ def seeded(database):
     return database
 
 
+def giulia_home(seeded):
+    """Return Giulia's only property; the other seed properties belong to other citizens."""
+    return (
+        seeded.session.query(Property)
+        .filter(Property.citizen.has(email="giulia@example.com"))
+        .one()
+    )
+
+
 def bearer(client, username, password=SEED_PASSWORD):
     response = client.post("/api/user/login", json={"username": username, "password": password})
     return {"Authorization": f"Bearer {response.get_json()['token']}"}
 
 
 def test_rf_gci_1_citizen_lists_the_properties_in_camel_case(client, seeded):
-    home = seeded.session.query(Property).one()
+    home = giulia_home(seeded)
     cicciano = seeded.session.query(Municipality).filter_by(name="Cicciano").one()
 
     response = client.get(PROPERTIES, headers=bearer(client, "giulia@example.com"))
@@ -65,7 +74,7 @@ def test_rf_gci_1_list_needs_a_citizen_token(client, seeded):
 
 
 def giulia_id(seeded):
-    return seeded.session.query(Property).one().citizen_id
+    return giulia_home(seeded).citizen_id
 
 
 def test_rf_gci_1_citizen_removes_a_property(client, seeded):
@@ -87,7 +96,7 @@ def test_rf_gci_1_citizen_removes_a_property(client, seeded):
 
 
 def test_rf_gci_1_another_citizen_cannot_remove_it_and_unknown_id_404(client, seeded):
-    home_id = seeded.session.query(Property).one().id
+    home_id = giulia_home(seeded).id
     registration = {
         "firstName": "Mario",
         "lastName": "Rossi",
@@ -104,7 +113,7 @@ def test_rf_gci_1_another_citizen_cannot_remove_it_and_unknown_id_404(client, se
 
 
 def test_rf_gci_1_remove_needs_a_citizen_token(client, seeded):
-    home_id = seeded.session.query(Property).one().id
+    home_id = giulia_home(seeded).id
     municipality = bearer(client, "comune.cicciano@example.com")
 
     assert client.delete(f"{PROPERTIES}/{home_id}").status_code == 401
