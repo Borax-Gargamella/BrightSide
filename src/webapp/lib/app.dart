@@ -24,6 +24,10 @@ class WebApp extends StatelessWidget {
   /// the API at [apiBaseUrl] when not given, and [municipalityGui],
   /// [regionGui], [installerGui] and [adminGui] use the same client, with the
   /// token of the session.
+  ///
+  /// A 403 of another role on any call of the client is shown once, by
+  /// [Routes.onApiError] (RNF_AF_2): the web app takes over
+  /// `userGui.api.onError`, so any listener set before is replaced.
   WebApp({
     required this.session,
     UserGUI? userGui,
@@ -37,7 +41,13 @@ class WebApp extends StatelessWidget {
     this.regionGui = regionGui ?? RegionGUI(this.userGui.api);
     this.installerGui = installerGui ?? InstallerGUI(this.userGui.api);
     this.adminGui = adminGui ?? AdminGUI(this.userGui.api);
+    this.userGui.api.onError = (error) =>
+        Routes.onApiError(session, navigatorKey, error);
   }
+
+  /// Navigator of the web app, whose context shows the errors of
+  /// [Routes.onApiError].
+  final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
   /// Session of the logged-in user.
   final Session session;
@@ -61,6 +71,7 @@ class WebApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final first = Routes.forRole(session.role).firstOrNull;
     return MaterialApp(
+      navigatorKey: navigatorKey,
       title: 'BrightSide',
       // Colours of the UI specs, as in the app; the web app follows the
       // system setting too.

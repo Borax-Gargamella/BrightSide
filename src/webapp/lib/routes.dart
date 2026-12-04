@@ -131,6 +131,10 @@ abstract final class Routes {
   /// "Arrivederci!" page, shown after the logout (RF_GU_4).
   static const goodbyePath = '/goodbye';
 
+  /// Message of the 403 of a route of another role (`@role_required`,
+  /// docs/conventions.md 4.1), shown once for every page (RNF_AF_2).
+  static const forbiddenMessage = 'Operazione non consentita';
+
   /// Roles that may use the web app; citizens use the Android app.
   static const allowedRoles = {'MUNICIPALITY', 'REGION', 'INSTALLER', 'ADMIN'};
 
@@ -223,6 +227,28 @@ abstract final class Routes {
         },
       ),
     );
+  }
+
+  /// Listener of the errors of the API (`ApiClient.onError`): a 403 of
+  /// another role ([forbiddenMessage]) shows "Operazione non consentita" as
+  /// an error on the page of [navigatorKey] while [session] is logged in.
+  ///
+  /// The 403s of the ownership checks have their own message, which the page
+  /// shows, and 401s go back to the login page through `onSessionExpired`.
+  static void onApiError(
+    Session session,
+    GlobalKey<NavigatorState> navigatorKey,
+    ApiException error,
+  ) {
+    if (error.code != ApiClient.forbiddenCode ||
+        error.message != forbiddenMessage ||
+        !session.isLoggedIn) {
+      return;
+    }
+    final context = navigatorKey.currentContext;
+    if (context != null && context.mounted) {
+      showOutcome(context, forbiddenMessage, isError: true);
+    }
   }
 
   /// The login page; after the login it opens the first page of the role
