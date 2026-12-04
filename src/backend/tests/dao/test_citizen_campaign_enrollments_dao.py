@@ -77,6 +77,13 @@ def test_rf_gco_4_dao_includes_withdrawn_latest_first(seeded):
         (withdrawn_id, EnrollmentStatus.WITHDRAWN),
         (seed_enrollment_id, EnrollmentStatus.ACTIVE),
     ]
+    # The whole list, not only the first three: `enrollment_date`, then id, both descending.
+    all_ids = {
+        row.id for row in seeded.session.query(Enrollment).filter_by(campaign_id=campaign_id)
+    }
+    order = [(item.enrollment_date, item.id) for item in enrollments]
+    assert {item.id for item in enrollments} == all_ids
+    assert order == sorted(order, reverse=True)
 
 
 def test_rf_gco_4_dao_keeps_enrollments_without_energy_sheet(seeded):

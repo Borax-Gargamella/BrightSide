@@ -10,7 +10,7 @@ from unittest.mock import patch
 import pytest
 from sqlalchemy.exc import OperationalError
 
-from models import Campaign
+from models import Campaign, Enrollment
 from seed import SEED_PASSWORD, seed_database
 
 KEYS = {"enrollmentDate", "status", "package", "address", "iseeBand"}
@@ -39,7 +39,20 @@ def url(name):
     return f"/api/municipality/campaigns/{campaign_id}/enrollments"
 
 
-def test_rf_gco_4_api_lists_enrollments_in_camel_case(client, cicciano):
+def _expected_order(database, name):
+    """Return `(date, package, address)` of every enrollment of the campaign, read from the
+    database and sorted as the DAO query sorts them: `enrollment_date`, then id, both
+    descending ("latest first")."""
+    campaign_id = database.session.query(Campaign).filter_by(name=name).one().id
+    rows = database.session.query(Enrollment).filter_by(campaign_id=campaign_id).all()
+    rows.sort(key=lambda row: (row.enrollment_date, row.id), reverse=True)
+    return [
+        (row.enrollment_date.isoformat(), row.package.name, row.energy_sheet.property.address)
+        for row in rows
+    ]
+
+
+def test_rf_gco_4_api_lists_enrollments_in_camel_case(client, seeded, cicciano):
     response = client.get(url("Cicciano Solare"), headers=cicciano)
 
     assert response.status_code == 200
@@ -52,6 +65,9 @@ def test_rf_gco_4_api_lists_enrollments_in_camel_case(client, cicciano):
         "address": "Via Roma 10, 80033 Cicciano (NA)",
         "iseeBand": "LOWER_MIDDLE",
     }
+    assert [
+        (item["enrollmentDate"], item["package"], item["address"]) for item in enrollments
+    ] == _expected_order(seeded, "Cicciano Solare")
 
 
 def test_rf_gco_4_api_enrollments_without_energy_sheet(client, seeded):
