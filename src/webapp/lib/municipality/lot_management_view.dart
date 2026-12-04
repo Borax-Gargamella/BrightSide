@@ -327,6 +327,7 @@ class LotManagementViewState extends State<LotManagementView> {
   String? _packageFilter;
   int? _lotFilter;
   bool _sending = false;
+  int? _deletingLotId;
   Map<String, String> _fieldErrors = <String, String>{};
   String? _formError;
   bool _sessionExpired = false;
@@ -625,7 +626,10 @@ class LotManagementViewState extends State<LotManagementView> {
     if (!confirmed || !mounted) {
       return;
     }
-    setState(() => _sending = true);
+    setState(() {
+      _sending = true;
+      _deletingLotId = lot.id;
+    });
     try {
       await widget.gui.deleteLot(lot.id);
       if (!mounted) {
@@ -650,7 +654,10 @@ class LotManagementViewState extends State<LotManagementView> {
       }
     } finally {
       if (mounted) {
-        setState(() => _sending = false);
+        setState(() {
+          _sending = false;
+          _deletingLotId = null;
+        });
       }
     }
   }
@@ -823,6 +830,7 @@ class LotManagementViewState extends State<LotManagementView> {
             lot: lot,
             number: numbers[lot.id]!,
             enabled: !_sending,
+            deleting: _deletingLotId == lot.id,
             onEdit: () => startEdit(lot),
             onDelete: () => confirmDelete(lot),
           ),
@@ -1275,7 +1283,8 @@ class LotManagementViewState extends State<LotManagementView> {
           ),
         ],
         const SizedBox(height: 8),
-        _MapLegend(lots: data.lots, numbers: numbers),
+        // Only the lots shown on the map, with their own numbers and colours.
+        _MapLegend(lots: data.lots.where(_lotShown).toList(), numbers: numbers),
       ],
     );
   }
@@ -1313,11 +1322,15 @@ class _LotCard extends StatelessWidget {
     required this.enabled,
     required this.onEdit,
     required this.onDelete,
+    this.deleting = false,
   });
 
   final ManagedLot lot;
   final int number;
   final bool enabled;
+
+  /// Whether this lot is being deleted: "Elimina" shows a spinner.
+  final bool deleting;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
@@ -1448,7 +1461,17 @@ class _LotCard extends StatelessWidget {
                     borderRadius: BorderRadius.all(Radius.circular(12)),
                   ),
                 ),
-                child: const Text(LotManagementView.deleteLabel),
+                // A delete in progress shows a spinner in its button, also
+                // when the form, with its own spinner, is hidden (RNF_US_1).
+                child: deleting
+                    ? const SizedBox.square(
+                        dimension: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: brightSideError,
+                        ),
+                      )
+                    : const Text(LotManagementView.deleteLabel),
               ),
             ],
           ),

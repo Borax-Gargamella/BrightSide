@@ -139,6 +139,9 @@ class FakeMunicipalityGui extends MunicipalityGUI {
   /// Error thrown by [deleteLot], when not null.
   ApiException? deleteLotError;
 
+  /// When not null, [deleteLot] waits for it before answering.
+  Completer<void>? deleteGate;
+
   @override
   Future<CampaignLotsData> listCampaignLots(int campaignId) async {
     lotsCalls.add(campaignId);
@@ -173,6 +176,10 @@ class FakeMunicipalityGui extends MunicipalityGUI {
   @override
   Future<void> deleteLot(int lotId) async {
     deletedLots.add(lotId);
+    final Completer<void>? gate = deleteGate;
+    if (gate != null) {
+      await gate.future;
+    }
     if (deleteLotError != null) {
       throw deleteLotError!;
     }

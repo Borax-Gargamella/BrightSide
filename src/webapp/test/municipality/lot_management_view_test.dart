@@ -925,6 +925,105 @@ void main() {
     );
   });
 
+  testWidgets('RF_GCO_6 deleting a lot shows progress until it completes', (
+    tester,
+  ) async {
+    // A cancelled campaign: the form, with its own spinner, is hidden.
+    final FakeMunicipalityGui gui = FakeMunicipalityGui()
+      ..lotsData = lotsData(status: 'CANCELLED')
+      ..deleteGate = Completer<void>();
+    await pumpLots(tester, gui);
+    expect(find.byKey(LotManagementView.submitKey), findsNothing);
+    final Finder deleteButton = find.byKey(LotManagementView.deleteKey(1));
+    Finder spinnerIn(Finder button) => find.descendant(
+      of: button,
+      matching: find.byType(CircularProgressIndicator),
+    );
+    expect(spinnerIn(deleteButton), findsNothing);
+
+    await tapKey(tester, LotManagementView.deleteKey(1));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text(LotManagementView.deleteLabel),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(gui.deletedLots, <int>[1]);
+    expect(spinnerIn(deleteButton), findsOneWidget);
+    expect(
+      find.descendant(
+        of: deleteButton,
+        matching: find.text(LotManagementView.deleteLabel),
+      ),
+      findsNothing,
+    );
+    expect(tester.widget<OutlinedButton>(deleteButton).onPressed, isNull);
+    // Only the lot being deleted shows the spinner.
+    expect(spinnerIn(find.byKey(LotManagementView.deleteKey(2))), findsNothing);
+
+    gui.deleteGate!.complete();
+    await tester.pumpAndSettle();
+
+    expect(spinnerIn(deleteButton), findsNothing);
+    expect(inSnackBar(LotManagementView.deletedMessage), findsOneWidget);
+  });
+
+  testWidgets('RF_GCO_6 the legend lists only the lots shown on the map', (
+    tester,
+  ) async {
+    await pumpLots(tester, fakeGui());
+    Finder inLegend(String text) =>
+        inside(LotManagementView.mapLegendKey, find.text(text));
+    const List<String> fixed = <String>[
+      LotManagementView.freeLegend,
+      LotManagementView.selectedLegend,
+      LotManagementView.centreLegend,
+    ];
+
+    await chooseFilter(tester, LotManagementView.lotFilterKey, '#2 Lotto Sud');
+    expect(inLegend('#2 Lotto Sud'), findsOneWidget);
+    expect(inLegend('#1 Lotto Nord'), findsNothing);
+    expect(inLegend('#3 Lotto Est'), findsNothing);
+    for (final String entry in fixed) {
+      expect(inLegend(entry), findsOneWidget, reason: entry);
+    }
+    // The lot keeps its own number and colour.
+    final Finder entry = find.ancestor(
+      of: inLegend('#2 Lotto Sud'),
+      matching: find.byType(Row),
+    );
+    expect(
+      find.descendant(of: entry.first, matching: find.text('2')),
+      findsOneWidget,
+    );
+    final Container dot = tester.widget<Container>(
+      find.descendant(of: entry.first, matching: find.byType(Container)).first,
+    );
+    expect(
+      (dot.decoration! as BoxDecoration).color,
+      LotManagementView.lotColours[1],
+    );
+
+    await chooseFilter(
+      tester,
+      LotManagementView.lotFilterKey,
+      LotManagementView.freeOnly,
+    );
+    for (final String lot in <String>[
+      '#1 Lotto Nord',
+      '#2 Lotto Sud',
+      '#3 Lotto Est',
+    ]) {
+      expect(inLegend(lot), findsNothing, reason: lot);
+    }
+    for (final String entry in fixed) {
+      expect(inLegend(entry), findsOneWidget, reason: entry);
+    }
+  });
+
   testWidgets('RF_GCO_6 "Gestisci lotti" on the dashboard opens the page, '
       'and back returns', (tester) async {
     tester.view.physicalSize = const Size(1920, 2600);
