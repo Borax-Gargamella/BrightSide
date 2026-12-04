@@ -1,8 +1,8 @@
 """Issue #46: lot endpoints of the municipality API (RF_GCO_6) on the seed data (SQLite).
 
-"Cicciano Solare" (Cicciano) has Giulia's enrollment, geocoded and in no lot; each test adds
-the enrollments it needs. "Lotto 1" of "Ottaviano Solare 2027" (Ottaviano) has an offer,
-"Lotto 2" none.
+"Cicciano Solare" (Cicciano) has ten geocoded enrollments in no lot, Giulia's and nine of
+other citizens; each test adds the enrollments it needs. "Lotto 1" of "Ottaviano Solare 2027"
+(Ottaviano) has an offer, "Lotto 2" none.
 """
 
 import datetime
@@ -119,7 +119,8 @@ def _enroll(database, campaign_name="Cicciano Solare", system_size=3.0, coordina
 
 
 def _giulia_enrollment_id():
-    return Enrollment.query.filter_by(campaign_id=_campaign().id).one().id
+    giulia = Citizen.query.filter_by(email="giulia@example.com").one()
+    return Enrollment.query.filter_by(campaign_id=_campaign().id, citizen_id=giulia.id).one().id
 
 
 def _post(client, headers, ids, name="Lotto Centro", deadline=FUTURE):

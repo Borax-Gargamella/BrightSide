@@ -1,7 +1,8 @@
 """Issue #40: `CitizenController.list_campaign_enrollments` (RF_GCO_4) on the seed data (SQLite).
 
-"Cicciano Solare" has one enrollment: Giulia Esposito's, with the energy sheet of her home in
-Cicciano, the package "Impianto + batteria" and the ISEE band `LOWER_MIDDLE`.
+"Cicciano Solare" has ten enrollments. The latest is Giulia Esposito's, with the energy sheet of
+her home in Cicciano, the package "Impianto + batteria" and the ISEE band `LOWER_MIDDLE`; the
+other nine (issue #46) are of citizens without an ISEE band.
 """
 
 import pytest
@@ -30,15 +31,17 @@ def _list(database, name):
 
 
 def test_rf_gco_4_citizen_controller_describes_enrollments(seeded):
-    assert _list(seeded, "Cicciano Solare") == [
-        {
-            "enrollment_date": "2026-11-21",
-            "status": "ACTIVE",
-            "package": "Impianto + batteria",
-            "address": "Via Roma 10, 80033 Cicciano (NA)",
-            "isee_band": "LOWER_MIDDLE",
-        }
-    ]
+    result = _list(seeded, "Cicciano Solare")
+
+    assert len(result) == 10
+    assert result[0] == {
+        "enrollment_date": "2026-11-21",
+        "status": "ACTIVE",
+        "package": "Impianto + batteria",
+        "address": "Via Roma 10, 80033 Cicciano (NA)",
+        "isee_band": "LOWER_MIDDLE",
+    }
+    assert {item["isee_band"] for item in result[1:]} == {None}
 
 
 def test_rf_gco_4_no_personal_identifiers(seeded):
@@ -46,6 +49,6 @@ def test_rf_gco_4_no_personal_identifiers(seeded):
 
     assert [set(item) for item in result] == [
         {"enrollment_date", "status", "package", "address", "isee_band"}
-    ]
+    ] * 10
     for identifier in ("Giulia", "Esposito", "giulia@example.com"):
         assert identifier not in str(result)

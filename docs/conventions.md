@@ -697,6 +697,7 @@ The data are in `src/backend/seed.py` and are loaded with `flask --app app seed`
 | Installer | `vesuviana@example.com` | Fotovoltaica Vesuviana S.r.l., contact "Roberto", VAT number `07345120631` (the precondition of the test plan, TC_GR_4_5; issue #35), area "Napoli" (SC_GI_2) |
 | Citizen | `giulia@example.com` | Giulia Esposito, Cicciano, ISEE band `LOWER_MIDDLE` (SC_GCI_15) |
 | Citizen | `aderente01@example.com` … `aderente26@example.com` | the 26 members of the lots of "Ottaviano Solare 2027", no ISEE band, no property (issue #45) |
+| Citizen | `aderente27@example.com` … `aderente35@example.com` | 9 fictional citizens of Cicciano enrolled in "Cicciano Solare" and in no lot, each with one home and one energy sheet, no ISEE band (RF_GCO_6, issue #46) |
 
 **Other data.**
 
@@ -713,6 +714,7 @@ The data are in `src/backend/seed.py` and are loaded with `flask --app app seed`
 | Property | Giulia's home, Via Roma 10, Cicciano: pitched roof facing south, 30 m², 3 kW, 3,200 kWh per year (SC_GCI_15; other values issue #5) |
 | Energy sheet | from Giulia's home, 20/11/2026, 2.5 kWp, REC zone "CER Cicciano" (issue #5) |
 | Enrollment | Giulia in "Cicciano Solare" with "Impianto + batteria" and her energy sheet (SC_GCI_15) |
+| Enrollments in no lot | 9 more active enrollments in "Cicciano Solare", of `aderente27` … `aderente35`, in no lot, to form lots from: 5 "Solo impianto" and 4 "Impianto + batteria", dated 12–16/11/2026 (before Giulia's). Each has a home in Cicciano with coordinates around 40.96, 14.54 (pitched roof facing south) and an energy sheet of 2.5 to 6 kWp, 35.3 kWp in all (RF_GCO_6, issue #46) |
 | Assistant | 2 office contacts, 2 static FAQs, 1 knowledge base content without embedding (issue #17 adds the embeddings). No conversations |
 
 > TODO (team members): confirm the values marked "issue #5".

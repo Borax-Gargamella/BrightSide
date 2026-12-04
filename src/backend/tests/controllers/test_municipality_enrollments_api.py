@@ -1,6 +1,7 @@
 """Issue #40: `GET /api/municipality/campaigns/<id>/enrollments` (RF_GCO_4) on the seed data.
 
-"Cicciano Solare" (Cicciano) has one enrollment, Giulia Esposito's, with an energy sheet;
+"Cicciano Solare" (Cicciano) has ten enrollments with an energy sheet, the latest Giulia
+Esposito's (nine added by issue #46);
 "Ottaviano Solare 2027" (Ottaviano) 26 without; "Battipaglia Sole" (Battipaglia) none.
 """
 
@@ -42,15 +43,15 @@ def test_rf_gco_4_api_lists_enrollments_in_camel_case(client, cicciano):
     response = client.get(url("Cicciano Solare"), headers=cicciano)
 
     assert response.status_code == 200
-    assert response.get_json() == [
-        {
-            "enrollmentDate": "2026-11-21",
-            "status": "ACTIVE",
-            "package": "Impianto + batteria",
-            "address": "Via Roma 10, 80033 Cicciano (NA)",
-            "iseeBand": "LOWER_MIDDLE",
-        }
-    ]
+    enrollments = response.get_json()
+    assert len(enrollments) == 10
+    assert enrollments[0] == {
+        "enrollmentDate": "2026-11-21",
+        "status": "ACTIVE",
+        "package": "Impianto + batteria",
+        "address": "Via Roma 10, 80033 Cicciano (NA)",
+        "iseeBand": "LOWER_MIDDLE",
+    }
 
 
 def test_rf_gco_4_api_enrollments_without_energy_sheet(client, seeded):
@@ -98,7 +99,7 @@ def test_rf_gco_4_api_no_personal_identifiers(client, cicciano):
     response = client.get(url("Cicciano Solare"), headers=cicciano)
 
     enrollments = response.get_json()
-    assert [set(item) for item in enrollments] == [KEYS]
+    assert [set(item) for item in enrollments] == [KEYS] * 10
     for identifier in ("Giulia", "Esposito", "giulia@example.com"):
         assert identifier not in response.get_data(as_text=True)
 

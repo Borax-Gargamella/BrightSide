@@ -70,7 +70,7 @@ def test_rf_gci_5_join_gives_201_in_camel_case(client, seeded):
     body = response.get_json()
     assert body == {
         "enrollmentId": body["enrollmentId"],
-        "enrollmentCount": 1,
+        "enrollmentCount": 10,
         "message": "Adesione registrata con successo",
     }
     saved = seeded.session.get(Enrollment, body["enrollmentId"])

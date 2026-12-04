@@ -538,7 +538,7 @@ def test_rf_gco_6_list_campaign_lots_lists_only_active_enrollments(controller, s
 
     assert result["lots"] == []
     ids = [item["id"] for item in result["enrollments"]]
-    assert len(ids) == 2
+    assert len(ids) == 11
     assert active in ids
     assert {item["lot_id"] for item in result["enrollments"]} == {None}
 

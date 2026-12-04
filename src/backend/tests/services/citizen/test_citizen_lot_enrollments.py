@@ -1,6 +1,6 @@
 """Issue #46: `CitizenController.list_campaign_enrollment_details` (RF_GCO_6) on the seed data.
 
-"Cicciano Solare" has one enrollment, Giulia's, with the energy sheet of her home in
+"Cicciano Solare" has ten enrollments with an energy sheet, the latest Giulia's, of her home in
 Cicciano; "Ottaviano Solare 2027" has 26 without an energy sheet, each in a lot.
 """
 
@@ -8,7 +8,7 @@ import pytest
 
 from dao.citizen_dao import CitizenDAO
 from dao.user_dao import UserDAO
-from models import Campaign, Enrollment, Lot
+from models import Campaign, Citizen, Enrollment, Lot
 from seed import seed_database
 from services.citizen.citizen_controller import CitizenController
 from services.user.user_controller import UserController
@@ -43,13 +43,17 @@ def _details(database, name):
 
 
 def test_rf_gco_6_enrollment_details_of_an_enrollment_with_energy_sheet(seeded):
+    giulia = seeded.session.query(Citizen).filter_by(email="giulia@example.com").one()
     enrollment = (
         seeded.session.query(Enrollment)
-        .filter_by(campaign_id=_campaign_id(seeded, "Cicciano Solare"))
+        .filter_by(campaign_id=_campaign_id(seeded, "Cicciano Solare"), citizen_id=giulia.id)
         .one()
     )
 
-    assert _details(seeded, "Cicciano Solare") == [
+    result = _details(seeded, "Cicciano Solare")
+
+    assert len(result) == 10
+    assert result[:1] == [
         {
             "id": enrollment.id,
             "enrollment_date": "2026-11-21",
@@ -80,6 +84,6 @@ def test_rf_gco_6_enrollment_details_without_energy_sheet_and_in_a_lot(seeded):
 def test_rf_gco_6_enrollment_details_have_no_personal_data(seeded):
     result = _details(seeded, "Cicciano Solare")
 
-    assert [set(item) for item in result] == [KEYS]
+    assert [set(item) for item in result] == [KEYS] * 10
     for identifier in ("Giulia", "Esposito", "giulia@example.com", "LOWER_MIDDLE"):
         assert identifier not in str(result)

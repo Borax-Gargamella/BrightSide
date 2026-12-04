@@ -109,7 +109,7 @@ def test_rf_gci_5_join_an_open_campaign(seeded):
 
     assert result == {
         "enrollment_id": result["enrollment_id"],
-        "enrollment_count": 2,
+        "enrollment_count": 11,
         "message": ENROLLMENT_MESSAGE,
     }
     assert ENROLLMENT_MESSAGE == "Adesione registrata con successo"
@@ -132,7 +132,7 @@ def test_rf_gci_5_works_with_the_energy_sheet_of_the_test_data(seeded):
 
     result = _join(seeded, giulia, "Cicciano Solare", "Impianto + batteria", sheet)
 
-    assert result["enrollment_count"] == 1
+    assert result["enrollment_count"] == 10
     assert result["message"] == ENROLLMENT_MESSAGE
 
 
@@ -219,7 +219,7 @@ def test_rf_gci_5_two_properties_in_the_municipality_may_join_once_each(seeded):
     _join(seeded, citizen_id, "Cicciano Solare", "Solo impianto", first)
     result = _join(seeded, citizen_id, "Cicciano Solare", "Solo impianto", second)
 
-    assert result["enrollment_count"] == 3
+    assert result["enrollment_count"] == 12
 
 
 def test_rf_gci_5_campaign_outside_the_citizen_municipalities_is_forbidden(seeded):

@@ -1,8 +1,8 @@
 """Issue #40: `MunicipalityController.list_enrollments` (RF_GCO_4).
 
 The ownership checks use an autospec DAO and `CitizenController`; the lists use the seed
-data (SQLite): "Cicciano Solare" has one enrollment with an energy sheet, "Ottaviano Solare
-2027" 26 without, "Battipaglia Sole" none.
+data (SQLite): "Cicciano Solare" has ten enrollments with an energy sheet, Giulia's the latest
+(nine added by issue #46), "Ottaviano Solare 2027" 26 without, "Battipaglia Sole" none.
 """
 
 from types import SimpleNamespace
@@ -54,15 +54,17 @@ def _list(database, name):
 
 
 def test_rf_gco_4_list_enrollments_of_own_campaign(seeded):
-    assert _list(seeded, "Cicciano Solare") == [
-        {
-            "enrollment_date": "2026-11-21",
-            "status": "ACTIVE",
-            "package": "Impianto + batteria",
-            "address": "Via Roma 10, 80033 Cicciano (NA)",
-            "isee_band": "LOWER_MIDDLE",
-        }
-    ]
+    result = _list(seeded, "Cicciano Solare")
+
+    assert len(result) == 10
+    assert result[0] == {
+        "enrollment_date": "2026-11-21",
+        "status": "ACTIVE",
+        "package": "Impianto + batteria",
+        "address": "Via Roma 10, 80033 Cicciano (NA)",
+        "isee_band": "LOWER_MIDDLE",
+    }
+    assert {item["status"] for item in result} == {"ACTIVE"}
 
 
 def test_rf_gco_4_enrollment_without_energy_sheet_has_empty_address(seeded):

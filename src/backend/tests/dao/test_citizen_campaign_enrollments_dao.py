@@ -1,6 +1,7 @@
 """Issue #40: `CitizenDAO.list_campaign_enrollments` (RF_GCO_4) on the seed data (SQLite).
 
-"Cicciano Solare" has one enrollment, Giulia's, with an energy sheet; "Ottaviano Solare 2027"
+"Cicciano Solare" has ten enrollments: Giulia's, the latest, and nine of other citizens (issue
+#46), each with an energy sheet; "Ottaviano Solare 2027"
 has the 26 enrollments of the lot members, without energy sheets; "Battipaglia Sole" has none.
 """
 
@@ -34,9 +35,12 @@ def test_rf_gco_4_dao_lists_campaign_enrollments_with_relations(seeded):
     campaign_id = _campaign_id(seeded, "Cicciano Solare")
     seeded.session.expunge_all()
 
-    [enrollment] = CitizenDAO().list_campaign_enrollments(campaign_id)
+    enrollments = CitizenDAO().list_campaign_enrollments(campaign_id)
 
     seeded.session.expunge_all()
+    assert len(enrollments) == 10
+    enrollment = enrollments[0]
+    assert enrollment.citizen.email == "giulia@example.com"
     assert enrollment.enrollment_date == datetime.date(2026, 11, 21)
     assert enrollment.status is EnrollmentStatus.ACTIVE
     assert enrollment.package.name == "Impianto + batteria"
@@ -48,7 +52,8 @@ def test_rf_gco_4_dao_includes_withdrawn_latest_first(seeded):
     campaign_id = _campaign_id(seeded, "Cicciano Solare")
     citizen_id = _one(seeded, Citizen, email="aderente01@example.com").id
     package_id = _one(seeded, Package, name="Solo impianto").id
-    seed_enrollment_id = _one(seeded, Enrollment, campaign_id=campaign_id).id
+    giulia_id = _one(seeded, Citizen, email="giulia@example.com").id
+    seed_enrollment_id = _one(seeded, Enrollment, campaign_id=campaign_id, citizen_id=giulia_id).id
     later = [
         Enrollment(
             enrollment_date=datetime.date(2026, 11, 25),
@@ -66,7 +71,8 @@ def test_rf_gco_4_dao_includes_withdrawn_latest_first(seeded):
 
     enrollments = CitizenDAO().list_campaign_enrollments(campaign_id)
 
-    assert [(item.id, item.status) for item in enrollments] == [
+    assert len(enrollments) == 12
+    assert [(item.id, item.status) for item in enrollments[:3]] == [
         (active_id, EnrollmentStatus.ACTIVE),
         (withdrawn_id, EnrollmentStatus.WITHDRAWN),
         (seed_enrollment_id, EnrollmentStatus.ACTIVE),
