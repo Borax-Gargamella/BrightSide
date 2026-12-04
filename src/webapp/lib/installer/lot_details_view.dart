@@ -1,5 +1,6 @@
 /// "Dettaglio lotti": the lots of a campaign with their members, power,
-/// requested packages and position on the map (RF_GI_1, UC_GI_1 step 4).
+/// requested packages and position on the map (RF_GI_1, UC_GI_1 step 4), and
+/// "Presenta offerta" of the open lots (RF_GI_2, UC_GI_2).
 library;
 
 import 'package:brightside_core/brightside_core.dart';
@@ -7,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../municipality/municipality_gui.dart' show italianDate;
 import 'installer_gui.dart';
+import 'offer_submission_form_view.dart';
 
 /// The lots of [campaign] and the map of their positions.
 ///
@@ -72,11 +74,12 @@ class LotDetailsView extends StatefulWidget {
   /// Label of the closing date of the offers.
   static const String offersClosingLabel = 'Scadenza offerte';
 
-  /// Label of the button of the open lots (UC_GI_2).
+  /// Label of the button of the open lots: it opens
+  /// [OfferSubmissionFormView] (UC_GI_2).
   static const String offerLabel = 'Presenta offerta';
 
-  /// Shown by [offerLabel] until UC_GI_2 is ready.
-  static const String comingSoonMessage = LoginView.comingSoonMessage;
+  /// Mark of a lot with an offer submitted from this page (UC_GI_2, step 7).
+  static const String offerSubmittedLabel = 'Offerta presentata';
 
   /// [kwp] in Italian, without decimals when it has none: "54 kWp".
   static String power(double kwp) {
@@ -129,6 +132,12 @@ class LotDetailsView extends StatefulWidget {
 class LotDetailsViewState extends State<LotDetailsView> {
   Future<CampaignLots>? _lots;
 
+  /// The lot whose offer pages are open, or null for the list of the lots.
+  InstallerLot? _offerLot;
+
+  /// Ids of the lots with an offer submitted from this page.
+  final Set<int> _submitted = <int>{};
+
   @override
   void initState() {
     super.initState();
@@ -140,6 +149,21 @@ class LotDetailsViewState extends State<LotDetailsView> {
 
   /// Returns to the list of the campaigns.
   void backToCampaigns() => widget.onBack();
+
+  /// Opens the offer pages of [lot] (UC_GI_2, step 1).
+  void openOffer(InstallerLot lot) => setState(() => _offerLot = lot);
+
+  void _closeOffer({bool? submitted}) {
+    setState(() {
+      final int id = _offerLot!.id;
+      if (submitted == true) {
+        _submitted.add(id);
+      } else if (submitted == false) {
+        _submitted.remove(id);
+      }
+      _offerLot = null;
+    });
+  }
 
   Future<CampaignLots> _load(int id) async {
     try {
@@ -208,6 +232,19 @@ class LotDetailsViewState extends State<LotDetailsView> {
     if (campaign == null) {
       return [Text(LotDetailsView.noCampaignMessage, style: text)];
     }
+    final InstallerLot? offerLot = _offerLot;
+    if (offerLot != null) {
+      return [
+        OfferSubmissionFormView(
+          key: ValueKey<String>('offer-${offerLot.id}'),
+          gui: widget.gui,
+          lot: offerLot,
+          onBack: _closeOffer,
+          onSaved: (submitted) => _closeOffer(submitted: submitted),
+          onSessionExpired: widget.onSessionExpired,
+        ),
+      ];
+    }
     return [
       Text(
         LotDetailsView.title(campaign.name),
@@ -257,7 +294,12 @@ class LotDetailsViewState extends State<LotDetailsView> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (int i = 0; i < lots.length; i++)
-          _LotCard(index: i + 1, lot: lots[i]),
+          _LotCard(
+            index: i + 1,
+            lot: lots[i],
+            offerSubmitted: _submitted.contains(lots[i].id),
+            onOffer: () => openOffer(lots[i]),
+          ),
       ],
     );
     final Widget map = SizedBox(
@@ -301,12 +343,20 @@ class LotDetailsViewState extends State<LotDetailsView> {
 }
 
 /// A lot: members, power, packages, offers deadline, status and "Presenta
-/// offerta" for an open lot (UC_GI_1 mockup, page 2).
+/// offerta" for an open lot (UC_GI_1 mockup, page 2), with "Offerta
+/// presentata" after the offer (UC_GI_2, step 7).
 class _LotCard extends StatelessWidget {
-  const _LotCard({required this.index, required this.lot});
+  const _LotCard({
+    required this.index,
+    required this.lot,
+    required this.offerSubmitted,
+    required this.onOffer,
+  });
 
   final int index;
   final InstallerLot lot;
+  final bool offerSubmitted;
+  final VoidCallback onOffer;
 
   @override
   Widget build(BuildContext context) {
@@ -373,24 +423,33 @@ class _LotCard extends StatelessWidget {
           ),
           if (lot.isOpen) ...[
             const SizedBox(height: 14),
-            Align(
-              alignment: Alignment.centerRight,
-              child: FilledButton(
-                onPressed: () =>
-                    showOutcome(context, LotDetailsView.comingSoonMessage),
-                style: FilledButton.styleFrom(
-                  backgroundColor: brightSideAmber,
-                  foregroundColor: brightSideBlack,
-                  shape: const RoundedRectangleBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(12)),
+            Wrap(
+              alignment: WrapAlignment.end,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 12,
+              runSpacing: 8,
+              children: [
+                if (offerSubmitted)
+                  Text(
+                    '✓ ${LotDetailsView.offerSubmittedLabel}',
+                    style: value.copyWith(color: brightSideAmber),
                   ),
-                  textStyle: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
+                FilledButton(
+                  onPressed: onOffer,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: brightSideAmber,
+                    foregroundColor: brightSideBlack,
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(12)),
+                    ),
+                    textStyle: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
+                  child: const Text(LotDetailsView.offerLabel),
                 ),
-                child: const Text(LotDetailsView.offerLabel),
-              ),
+              ],
             ),
           ],
         ],

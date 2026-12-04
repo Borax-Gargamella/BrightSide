@@ -596,23 +596,6 @@ void main() {
     );
   });
 
-  testWidgets('RF_GI_1 "Presenta offerta" is coming with UC_GI_2', (
-    tester,
-  ) async {
-    await pumpCampaigns(tester);
-    await openLots(tester, 'Ottaviano Solare 2027');
-
-    final Finder offer = find.descendant(
-      of: find.byKey(const ValueKey<int>(1)),
-      matching: find.text(LotDetailsView.offerLabel),
-    );
-    await tester.ensureVisible(offer);
-    await tester.tap(offer);
-    await tester.pump();
-
-    expect(find.text('In arrivo'), findsOneWidget);
-  });
-
   testWidgets('RF_GI_1 an error on the lots shows its message and "Riprova"', (
     tester,
   ) async {

@@ -123,7 +123,9 @@ class MunicipalityDAOInterface(ABC):
 
     @abstractmethod
     def get_lot(self, lot_id: int) -> Lot | None:
-        """Return a lot with its campaign and packages, or None (RF_GCO_6, UC_GI_2).
+        """Return a lot with its packages, campaign and municipality, or None (RF_GCO_6, UC_GI_2).
+
+        UC_GI_2 reads the municipality of the campaign to check the operating area.
 
         Raises:
             DatabaseConnectionError: The database cannot be read.

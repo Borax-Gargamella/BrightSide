@@ -76,6 +76,16 @@ const String outsideAreaMessage =
     'Napoli). Modificare o rimuovere il filtro.';
 const String databaseMessage =
     'Impossibile connettersi al database, riprovare più tardi';
+const String deadlineMessage =
+    'Il termine per la presentazione delle offerte è scaduto';
+const String alreadySubmittedMessage =
+    "Hai già presentato un'offerta per questo lotto. Puoi modificarla o "
+    'ritirarla fino alla chiusura';
+const String submittedMessage = 'Offerta presentata con successo';
+const String updatedMessage = 'Offerta modificata con successo';
+const String withdrawnMessage = 'Offerta ritirata con successo';
+const String saveFailedMessage =
+    "Impossibile salvare l'offerta, riprovare più tardi";
 
 /// [InstallerGUI] without a backend, with the answers of the seed data for
 /// Fotovoltaica Vesuviana (area: province of Napoli) and the test plan.
@@ -85,6 +95,10 @@ const String databaseMessage =
 /// campaign and an empty filter with both campaigns; [listLots] answers with
 /// the lots of [ottaviano] or none. [campaignsError] and [lotsError], when
 /// set, are thrown instead.
+///
+/// The offers (UC_GI_2) are kept in [offers], by lot id: [startOfferSubmission]
+/// throws [startError] when set, [submitOffer], [updateOffer] and
+/// [withdrawOffer] throw [saveError]; every call is in [offerCalls].
 class FakeInstallerGui extends InstallerGUI {
   FakeInstallerGui() : super(ApiClient(baseUrl: 'http://localhost'));
 
@@ -149,5 +163,101 @@ class FakeInstallerGui extends InstallerGUI {
     return campaignId == ottaviano.id
         ? CampaignLots(campaign: ottaviano, lots: ottavianoLots)
         : CampaignLots(campaign: cicciano, lots: const <InstallerLot>[]);
+  }
+
+  /// Submitted offers of the installer, by lot id.
+  final Map<int, InstallerOffer> offers = <int, InstallerOffer>{};
+
+  /// Calls of the offer methods: "start 2", "submit 2", "update 2",
+  /// "withdraw 2".
+  final List<String> offerCalls = <String>[];
+
+  /// Inputs of every [submitOffer] and [updateOffer].
+  final List<OfferInput> inputs = <OfferInput>[];
+
+  /// Error thrown by [startOfferSubmission], when not null.
+  ApiException? startError;
+
+  /// Error thrown by the saves, when not null.
+  ApiException? saveError;
+
+  @override
+  Future<OfferForm> startOfferSubmission(int lotId) async {
+    offerCalls.add('start $lotId');
+    final ApiException? error = startError;
+    if (error != null) {
+      throw error;
+    }
+    final InstallerLot lot = ottavianoLots.firstWhere(
+      (InstallerLot lot) => lot.id == lotId,
+    );
+    final InstallerOffer? offer = offers[lotId];
+    return OfferForm(
+      lot: OfferLot(
+        id: lot.id,
+        name: lot.name,
+        campaign: ottaviano.name,
+        municipality: ottaviano.municipality,
+        memberCount: lot.memberCount,
+        totalPowerKwp: lot.totalPowerKwp,
+        packages: lot.packages.map((LotPackage p) => p.name).toList(),
+        offersClosingDate: lot.offersClosingDate,
+      ),
+      offer: offer,
+      message: offer == null ? null : alreadySubmittedMessage,
+    );
+  }
+
+  @override
+  Future<OfferOutcome> submitOffer(int lotId, OfferInput input) =>
+      _save('submit', lotId, input, submittedMessage);
+
+  @override
+  Future<OfferOutcome> updateOffer(int lotId, OfferInput input) =>
+      _save('update', lotId, input, updatedMessage);
+
+  @override
+  Future<OfferOutcome> withdrawOffer(int lotId) async {
+    offerCalls.add('withdraw $lotId');
+    final ApiException? error = saveError;
+    if (error != null) {
+      throw error;
+    }
+    final InstallerOffer offer = offers.remove(lotId)!;
+    return OfferOutcome(
+      offer: InstallerOffer(
+        id: offer.id,
+        lotId: lotId,
+        pricePerKwp: offer.pricePerKwp,
+        warrantyYears: offer.warrantyYears,
+        installationDays: offer.installationDays,
+        status: 'WITHDRAWN',
+      ),
+      message: withdrawnMessage,
+    );
+  }
+
+  Future<OfferOutcome> _save(
+    String call,
+    int lotId,
+    OfferInput input,
+    String message,
+  ) async {
+    offerCalls.add('$call $lotId');
+    inputs.add(input);
+    final ApiException? error = saveError;
+    if (error != null) {
+      throw error;
+    }
+    final InstallerOffer offer = InstallerOffer(
+      id: 10,
+      lotId: lotId,
+      pricePerKwp: (input.pricePerKwp! as num).toDouble(),
+      warrantyYears: input.warrantyYears! as int,
+      installationDays: input.installationDays! as int,
+      status: 'SUBMITTED',
+    );
+    offers[lotId] = offer;
+    return OfferOutcome(offer: offer, message: message);
   }
 }
