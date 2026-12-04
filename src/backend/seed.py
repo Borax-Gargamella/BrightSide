@@ -116,6 +116,86 @@ def _lot_enrollments(
     return enrollments
 
 
+# Enrollments of "Cicciano Solare" in no lot yet, to form lots from (RF_GCO_6, issue #46):
+# name, surname, address, latitude, longitude, system size (kWp), with a battery or not.
+FREE_MEMBERS = (
+    ("Alfonso", "Carbone", "Via Garibaldi 4, 80033 Cicciano (NA)", 40.9641, 14.5352, 3.0, False),
+    ("Elena", "Marino", "Via Nazionale 21, 80033 Cicciano (NA)", 40.9587, 14.5419, 4.5, True),
+    (
+        "Roberto",
+        "Santoro",
+        "Via Vittorio Veneto 8, 80033 Cicciano (NA)",
+        40.9665,
+        14.5401,
+        2.8,
+        False,
+    ),
+    (
+        "Silvana",
+        "Picone",
+        "Via Cesare Battisti 15, 80033 Cicciano (NA)",
+        40.9603,
+        14.5326,
+        6.0,
+        True,
+    ),
+    ("Marco", "D'Avanzo", "Via San Barbato 3, 80033 Cicciano (NA)", 40.9558, 14.5367, 3.5, False),
+    ("Paola", "Tufano", "Via Roma 52, 80033 Cicciano (NA)", 40.9631, 14.5394, 5.2, True),
+    ("Nicola", "Ferraro", "Via Camposano 11, 80033 Cicciano (NA)", 40.9679, 14.5448, 4.0, False),
+    ("Daniela", "Russo", "Via Tavernanova 6, 80033 Cicciano (NA)", 40.9572, 14.5463, 2.5, True),
+    ("Stefano", "Vitale", "Via Fontanelle 19, 80033 Cicciano (NA)", 40.9619, 14.5481, 3.8, False),
+)
+
+
+def _free_enrollments(
+    campaign: Campaign, solo: Package, battery: Package, password_hash: str, first: int
+) -> list:
+    """Build the citizens of `FREE_MEMBERS` with their home, energy sheet and enrollment.
+
+    Each enrollment is active, in "Cicciano Solare" and in no lot; the e-mails continue the
+    numbering of `LOT_MEMBERS` from `first`.
+
+    Returns:
+        The properties, energy sheets and enrollments, ready to add to the session.
+    """
+    rows = []
+    for index, member in enumerate(FREE_MEMBERS, start=first):
+        first_name, last_name, address, latitude, longitude, system_size, with_battery = member
+        email = f"aderente{index + 1:02d}@example.com"
+        citizen = Citizen(
+            first_name=first_name,
+            last_name=last_name,
+            email=email,
+            isee_band=None,
+            credentials=Credentials(username=email, password_hash=password_hash, role=Role.CITIZEN),
+        )
+        home = Property(
+            address=address,
+            roof_type="a falda",
+            roof_orientation="sud",
+            latitude=latitude,
+            longitude=longitude,
+            citizen=citizen,
+            municipality=campaign.municipality,
+        )
+        sheet = EnergySheet(
+            generation_date=datetime.date(2026, 11, 10) + datetime.timedelta(days=index % 5),
+            system_size=system_size,
+            property=home,
+            citizen=citizen,
+        )
+        enrollment = Enrollment(
+            enrollment_date=datetime.date(2026, 11, 12) + datetime.timedelta(days=index % 5),
+            status=EnrollmentStatus.ACTIVE,
+            citizen=citizen,
+            campaign=campaign,
+            package=battery if with_battery else solo,
+            energy_sheet=sheet,
+        )
+        rows += [home, sheet, enrollment]
+    return rows
+
+
 def clear_database() -> None:
     """Delete every row of every table, children first."""
     for table in reversed(db.metadata.sorted_tables):
@@ -317,6 +397,11 @@ def seed_database() -> None:
             energy_sheet=sheet,
         )
         session.add_all([home, sheet, enrollment])
+
+        # RF_GCO_6 (issue #46): geocoded enrollments of Cicciano in no lot.
+        session.add_all(
+            _free_enrollments(cicciano_solare, solo, battery, member_hash, len(LOT_MEMBERS))
+        )
 
         session.add_all(
             [

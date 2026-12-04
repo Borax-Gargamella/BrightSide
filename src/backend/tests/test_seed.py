@@ -10,6 +10,7 @@ from models import (
     Credentials,
     EnergySheet,
     Enrollment,
+    EnrollmentStatus,
     Installer,
     IseeBand,
     KnowledgeBaseContent,
@@ -31,18 +32,18 @@ from models import (
 from seed import SEED_PASSWORD, seed_database
 
 EXPECTED_ROWS = {
-    Credentials: 35,
+    Credentials: 44,
     Region: 1,
     Municipality: 4,
     Installer: 2,
-    Citizen: 27,
+    Citizen: 36,
     Package: 2,
     Campaign: 4,
     Lot: 3,
     Offer: 1,
-    Property: 1,
-    EnergySheet: 1,
-    Enrollment: 27,
+    Property: 10,
+    EnergySheet: 10,
+    Enrollment: 36,
     OfficeContact: 2,
     StaticFaq: 2,
     KnowledgeBaseContent: 1,
@@ -96,7 +97,8 @@ def test_seed_contains_the_rad_scenarios(database):
     assert (lot.member_count, lot.total_power_kwp) == (12, 54.0)
     assert lot.campaign.name == "Ottaviano Solare 2027"
     giulia = database.session.query(Citizen).filter_by(email="giulia@example.com").one()
-    assert database.session.query(Property).one().annual_consumption == 3200.0
+    home = database.session.query(Property).filter_by(citizen_id=giulia.id).one()
+    assert home.annual_consumption == 3200.0
     assert giulia.isee_band is IseeBand.LOWER_MIDDLE
 
 
@@ -147,3 +149,52 @@ def test_rf_gi_1_seed_lot_members_match_their_enrollments(database):
         for enrollment in database.session.query(Enrollment).filter_by(lot_id=lot_2.id)
     ]
     assert (packages.count("Solo impianto"), packages.count("Impianto + batteria")) == (5, 7)
+
+
+def _free_cicciano_enrollments(database):
+    campaign = database.session.query(Campaign).filter_by(name="Cicciano Solare").one()
+    giulia = database.session.query(Citizen).filter_by(email="giulia@example.com").one()
+    return (
+        database.session.query(Enrollment)
+        .filter(Enrollment.campaign_id == campaign.id, Enrollment.citizen_id != giulia.id)
+        .all()
+    )
+
+
+def test_rf_gco_6_seed_has_nine_free_enrollments_in_cicciano(database):
+    seed_database()
+
+    enrollments = _free_cicciano_enrollments(database)
+
+    assert len(enrollments) == 9
+    assert {enrollment.status for enrollment in enrollments} == {EnrollmentStatus.ACTIVE}
+    assert {enrollment.lot_id for enrollment in enrollments} == {None}
+    assert len({enrollment.citizen_id for enrollment in enrollments}) == 9
+    packages = [enrollment.package.name for enrollment in enrollments]
+    assert (packages.count("Solo impianto"), packages.count("Impianto + batteria")) == (5, 4)
+
+
+def test_rf_gco_6_seed_free_enrollments_have_sheets_and_coordinates(database):
+    seed_database()
+
+    for enrollment in _free_cicciano_enrollments(database):
+        sheet = enrollment.energy_sheet
+        assert sheet is not None
+        assert 2.5 <= sheet.system_size <= 6.0
+        assert sheet.citizen_id == enrollment.citizen_id
+        home = sheet.property
+        assert home.citizen_id == enrollment.citizen_id
+        assert home.municipality.name == "Cicciano"
+        assert abs(home.latitude - 40.96) < 0.02
+        assert abs(home.longitude - 14.54) < 0.02
+
+
+def test_rf_gco_6_seed_free_citizens_have_example_accounts(database):
+    seed_database()
+
+    for enrollment in _free_cicciano_enrollments(database):
+        citizen = enrollment.citizen
+        assert citizen.email.endswith("@example.com")
+        assert citizen.credentials.username == citizen.email
+        assert citizen.credentials.role is Role.CITIZEN
+        assert citizen.isee_band is None

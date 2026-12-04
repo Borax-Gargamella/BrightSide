@@ -1,5 +1,6 @@
 /// Calls of the Municipality Management subsystem: campaign creation
-/// (RF_GCO_1, UC_GCO_1) and monitoring of the enrollments (RF_GCO_4).
+/// (RF_GCO_1, UC_GCO_1), monitoring of the enrollments (RF_GCO_4) and manual
+/// lot management (RF_GCO_6).
 library;
 
 import 'package:brightside_core/brightside_core.dart';
@@ -252,6 +253,207 @@ class EnrollmentMapPoint {
   final String status;
 }
 
+/// The campaign whose lots are managed (RF_GCO_6).
+class LotCampaign {
+  /// Creates the campaign.
+  const LotCampaign({
+    required this.id,
+    required this.name,
+    required this.status,
+    required this.closingDate,
+  });
+
+  /// Id of the campaign.
+  final int id;
+
+  /// Name of the campaign.
+  final String name;
+
+  /// Name of the `CampaignStatus`, e.g. `OPEN`.
+  final String status;
+
+  /// Closing date of the enrollments.
+  final DateTime closingDate;
+
+  /// Label of [status], e.g. "Aperta".
+  String get statusLabel => CampaignStatuses.labelOf(status);
+
+  /// Whether the campaign is cancelled: it accepts no new lots.
+  bool get isCancelled => status == 'CANCELLED';
+}
+
+/// An active enrollment of the campaign, in a lot or free (RF_GCO_6).
+class LotEnrollment {
+  /// Creates the enrollment.
+  const LotEnrollment({
+    required this.id,
+    required this.enrollmentDate,
+    required this.packageId,
+    required this.package,
+    required this.address,
+    required this.lotId,
+    required this.latitude,
+    required this.longitude,
+    required this.systemSize,
+  });
+
+  /// Id to send in `enrollmentIds`.
+  final int id;
+
+  /// Date of the enrollment.
+  final DateTime enrollmentDate;
+
+  /// Id of the chosen package.
+  final int packageId;
+
+  /// Name of the chosen package.
+  final String package;
+
+  /// Address of the property; empty without an energy sheet.
+  final String address;
+
+  /// Id of the lot of the enrollment, or null when it is in no lot.
+  final int? lotId;
+
+  /// Latitude of the property, or null when it has none.
+  final double? latitude;
+
+  /// Longitude of the property, or null when it has none.
+  final double? longitude;
+
+  /// Power of the system of the energy sheet in kWp, or null without one.
+  final double? systemSize;
+
+  /// Whether the enrollment is in no lot.
+  bool get isFree => lotId == null;
+
+  /// Whether the property has a position on the map.
+  bool get hasLocation => latitude != null && longitude != null;
+}
+
+/// A lot of the campaign, as the municipality manages it (RF_GCO_6).
+class ManagedLot {
+  /// Creates the lot.
+  const ManagedLot({
+    required this.id,
+    required this.name,
+    required this.memberCount,
+    required this.totalPowerKwp,
+    required this.latitude,
+    required this.longitude,
+    required this.status,
+    required this.offersClosingDate,
+    required this.packages,
+    required this.hasOffers,
+    required this.enrollmentIds,
+  });
+
+  /// Id of the lot.
+  final int id;
+
+  /// Name, e.g. "Lotto Nord".
+  final String name;
+
+  /// Number of members saved with the lot.
+  final int memberCount;
+
+  /// Total power of the lot in kWp.
+  final double totalPowerKwp;
+
+  /// Latitude of the centre of the lot.
+  final double latitude;
+
+  /// Longitude of the centre of the lot.
+  final double longitude;
+
+  /// Name of the `LotStatus`: `OPEN` or `CLOSED`.
+  final String status;
+
+  /// Last day of the offers.
+  final DateTime offersClosingDate;
+
+  /// Packages requested by the members.
+  final List<PackageOption> packages;
+
+  /// Whether an installer has submitted an offer, withdrawn ones too.
+  final bool hasOffers;
+
+  /// Ids of the active enrollments of the lot.
+  final List<int> enrollmentIds;
+
+  /// Whether the lot accepts offers.
+  bool get isOpen => status == 'OPEN';
+
+  /// Whether the lot can still be changed or deleted: open and without
+  /// offers.
+  bool get isEditable => isOpen && !hasOffers;
+}
+
+/// The lots of a campaign and its active enrollments (RF_GCO_6).
+class CampaignLotsData {
+  /// Creates the data of the lots page.
+  const CampaignLotsData({
+    required this.campaign,
+    required this.lots,
+    required this.enrollments,
+  });
+
+  /// The campaign.
+  final LotCampaign campaign;
+
+  /// The lots, in the order they were formed.
+  final List<ManagedLot> lots;
+
+  /// The active enrollments, in a lot or free.
+  final List<LotEnrollment> enrollments;
+}
+
+/// Data of the lot form (RF_GCO_6).
+class LotData {
+  /// Creates the data of a lot.
+  const LotData({
+    required this.name,
+    required this.enrollmentIds,
+    required this.offersClosingDate,
+  });
+
+  /// Name of the lot; it is sent only when the lot is created.
+  final String name;
+
+  /// Ids of the chosen enrollments.
+  final List<int> enrollmentIds;
+
+  /// Last day of the offers; null when not chosen.
+  final DateTime? offersClosingDate;
+
+  /// JSON body of `POST /api/municipality/campaigns/<id>/lots`.
+  Map<String, Object?> toJson() => <String, Object?>{
+    'name': name,
+    ...toUpdateJson(),
+  };
+
+  /// JSON body of `PUT /api/municipality/lots/<id>`: the name does not
+  /// change.
+  Map<String, Object?> toUpdateJson() => <String, Object?>{
+    'enrollmentIds': enrollmentIds,
+    'offersClosingDate': offersClosingDate == null
+        ? null
+        : isoDate(offersClosingDate!),
+  };
+}
+
+/// Outcome of a created or changed lot.
+class LotSaved {
+  /// Creates the outcome.
+  const LotSaved(this.lot, this.message);
+
+  /// The lot, with the values computed by the backend.
+  final ManagedLot lot;
+
+  /// "Lotto creato con successo" or "Lotto aggiornato con successo".
+  final String message;
+}
+
 /// `YYYY-MM-DD` of [date] (`docs/conventions.md` section 3.3).
 String isoDate(DateTime date) =>
     '${date.year.toString().padLeft(4, '0')}-'
@@ -276,6 +478,9 @@ class MunicipalityGUI {
 
   /// Path of the campaigns of the municipality.
   static const String campaignsPath = '/api/municipality/campaigns';
+
+  /// Path of the lots of the municipality (RF_GCO_6).
+  static const String lotsPath = '/api/municipality/lots';
 
   /// Client of the REST API.
   final ApiClient api;
@@ -376,6 +581,162 @@ class MunicipalityGUI {
     return EnrollmentMap(
       points: points.map(_mapPoint).toList(),
       withoutLocation: withoutLocation,
+    );
+  }
+
+  /// Returns the campaign [campaignId], its lots and its active enrollments
+  /// (RF_GCO_6).
+  ///
+  /// Throws [ApiException] with the message to show.
+  Future<CampaignLotsData> listCampaignLots(int campaignId) async {
+    final dynamic body = await api.get('$campaignsPath/$campaignId/lots');
+    final dynamic campaign = body is Map ? body['campaign'] : null;
+    final dynamic lots = body is Map ? body['lots'] : null;
+    final dynamic enrollments = body is Map ? body['enrollments'] : null;
+    if (campaign is! Map || lots is! List || enrollments is! List) {
+      throw _badResponse;
+    }
+    final dynamic id = campaign['id'];
+    final dynamic name = campaign['name'];
+    final dynamic status = campaign['status'];
+    final DateTime? closing = _date(campaign['closingDate']);
+    if (id is! int || name is! String || status is! String || closing == null) {
+      throw _badResponse;
+    }
+    return CampaignLotsData(
+      campaign: LotCampaign(
+        id: id,
+        name: name,
+        status: status,
+        closingDate: closing,
+      ),
+      lots: lots.map(_lot).toList(),
+      enrollments: enrollments.map(_lotEnrollment).toList(),
+    );
+  }
+
+  /// Forms a lot of the campaign [campaignId] (RF_GCO_6).
+  ///
+  /// Throws [ApiException]: `INVALID_DATA` with the invalid `fields`,
+  /// `CONFLICT` for a cancelled campaign or an enrollment already in a lot.
+  Future<LotSaved> createLot(int campaignId, LotData data) async {
+    final dynamic body = await api.post(
+      '$campaignsPath/$campaignId/lots',
+      data.toJson(),
+    );
+    return _saved(body);
+  }
+
+  /// Changes the enrollments and the offers deadline of the lot [lotId]; the
+  /// name does not change (RF_GCO_6).
+  ///
+  /// Throws [ApiException]: as [createLot], and `CONFLICT` for a closed lot
+  /// or a lot with offers.
+  Future<LotSaved> updateLot(int lotId, LotData data) async {
+    final dynamic body = await api.put('$lotsPath/$lotId', data.toUpdateJson());
+    return _saved(body);
+  }
+
+  /// Deletes the lot [lotId]: its enrollments are free again (RF_GCO_6).
+  ///
+  /// Throws [ApiException]: `CONFLICT` for a closed lot or a lot with offers.
+  Future<void> deleteLot(int lotId) async {
+    await api.delete('$lotsPath/$lotId');
+  }
+
+  static LotSaved _saved(dynamic body) {
+    final dynamic message = body is Map ? body['message'] : null;
+    if (message is! String) {
+      throw _badResponse;
+    }
+    return LotSaved(_lot(body), message);
+  }
+
+  static ManagedLot _lot(dynamic item) {
+    if (item is! Map) {
+      throw _badResponse;
+    }
+    final dynamic id = item['id'];
+    final dynamic name = item['name'];
+    final dynamic memberCount = item['memberCount'];
+    final dynamic power = item['totalPowerKwp'];
+    final dynamic latitude = item['latitude'];
+    final dynamic longitude = item['longitude'];
+    final dynamic status = item['status'];
+    final DateTime? deadline = _date(item['offersClosingDate']);
+    final dynamic packages = item['packages'];
+    final dynamic hasOffers = item['hasOffers'];
+    final dynamic enrollmentIds = item['enrollmentIds'];
+    if (id is! int ||
+        name is! String ||
+        memberCount is! int ||
+        power is! num ||
+        latitude is! num ||
+        longitude is! num ||
+        status is! String ||
+        deadline == null ||
+        packages is! List ||
+        hasOffers is! bool ||
+        enrollmentIds is! List ||
+        enrollmentIds.any((dynamic value) => value is! int)) {
+      throw _badResponse;
+    }
+    return ManagedLot(
+      id: id,
+      name: name,
+      memberCount: memberCount,
+      totalPowerKwp: power.toDouble(),
+      latitude: latitude.toDouble(),
+      longitude: longitude.toDouble(),
+      status: status,
+      offersClosingDate: deadline,
+      packages: packages.map((dynamic package) {
+        final dynamic packageId = package is Map ? package['id'] : null;
+        final dynamic packageName = package is Map ? package['name'] : null;
+        if (packageId is! int || packageName is! String) {
+          throw _badResponse;
+        }
+        return PackageOption(packageId, packageName);
+      }).toList(),
+      hasOffers: hasOffers,
+      enrollmentIds: enrollmentIds.cast<int>(),
+    );
+  }
+
+  static LotEnrollment _lotEnrollment(dynamic item) {
+    if (item is! Map) {
+      throw _badResponse;
+    }
+    final dynamic id = item['id'];
+    final DateTime? date = _date(item['enrollmentDate']);
+    final dynamic packageId = item['packageId'];
+    final dynamic package = item['package'];
+    final dynamic address = item['address'];
+    final dynamic lotId = item['lotId'];
+    final dynamic latitude = item['latitude'];
+    final dynamic longitude = item['longitude'];
+    final dynamic systemSize = item['systemSize'];
+    if (id is! int ||
+        date == null ||
+        packageId is! int ||
+        package is! String ||
+        (address != null && address is! String) ||
+        (lotId != null && lotId is! int) ||
+        (latitude != null && latitude is! num) ||
+        (longitude != null && longitude is! num) ||
+        (systemSize != null && systemSize is! num)) {
+      throw _badResponse;
+    }
+    return LotEnrollment(
+      id: id,
+      enrollmentDate: date,
+      packageId: packageId,
+      package: package,
+      address: address as String? ?? '',
+      lotId: lotId as int?,
+      latitude: (latitude as num?)?.toDouble(),
+      longitude: (longitude as num?)?.toDouble(),
+      systemSize: (systemSize as num?)?.toDouble(),
     );
   }
 

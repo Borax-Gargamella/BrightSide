@@ -1,8 +1,8 @@
 """Issue #40: `MunicipalityController.list_enrollments` (RF_GCO_4).
 
 The ownership checks use an autospec DAO and `CitizenController`; the lists use the seed
-data (SQLite): "Cicciano Solare" has one enrollment with an energy sheet, "Ottaviano Solare
-2027" 26 without, "Battipaglia Sole" none.
+data (SQLite): "Cicciano Solare" has ten enrollments with an energy sheet, Giulia's the latest
+(nine added by issue #46), "Ottaviano Solare 2027" 26 without, "Battipaglia Sole" none.
 """
 
 from types import SimpleNamespace
@@ -12,7 +12,7 @@ import pytest
 
 from dao.municipality_dao_interface import MunicipalityDAOInterface
 from errors import ForbiddenError
-from models import Campaign
+from models import Campaign, Enrollment
 from seed import seed_database
 from services.citizen.citizen_controller import CitizenController
 from services.municipality.municipality_controller import (
@@ -53,16 +53,34 @@ def _list(database, name):
     return MunicipalityController.default().list_enrollments(campaign.municipality_id, campaign.id)
 
 
-def test_rf_gco_4_list_enrollments_of_own_campaign(seeded):
-    assert _list(seeded, "Cicciano Solare") == [
-        {
-            "enrollment_date": "2026-11-21",
-            "status": "ACTIVE",
-            "package": "Impianto + batteria",
-            "address": "Via Roma 10, 80033 Cicciano (NA)",
-            "isee_band": "LOWER_MIDDLE",
-        }
+def _expected_order(database, name):
+    """Return `(date, package, address)` of every enrollment of the campaign, read from the
+    database and sorted as the DAO query sorts them: `enrollment_date`, then id, both
+    descending ("latest first")."""
+    campaign_id = database.session.query(Campaign).filter_by(name=name).one().id
+    rows = database.session.query(Enrollment).filter_by(campaign_id=campaign_id).all()
+    rows.sort(key=lambda row: (row.enrollment_date, row.id), reverse=True)
+    return [
+        (row.enrollment_date.isoformat(), row.package.name, row.energy_sheet.property.address)
+        for row in rows
     ]
+
+
+def test_rf_gco_4_list_enrollments_of_own_campaign(seeded):
+    result = _list(seeded, "Cicciano Solare")
+
+    assert len(result) == 10
+    assert result[0] == {
+        "enrollment_date": "2026-11-21",
+        "status": "ACTIVE",
+        "package": "Impianto + batteria",
+        "address": "Via Roma 10, 80033 Cicciano (NA)",
+        "isee_band": "LOWER_MIDDLE",
+    }
+    assert {item["status"] for item in result} == {"ACTIVE"}
+    assert [
+        (item["enrollment_date"], item["package"], item["address"]) for item in result
+    ] == _expected_order(seeded, "Cicciano Solare")
 
 
 def test_rf_gco_4_enrollment_without_energy_sheet_has_empty_address(seeded):
