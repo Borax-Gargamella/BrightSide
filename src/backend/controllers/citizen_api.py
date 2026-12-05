@@ -15,11 +15,9 @@ from controllers.auth import role_required
 from dao.citizen_dao import CitizenDAO
 from dao.user_dao import UserDAO
 from errors import BrightSideError, InvalidDataError
-from external.pvgis_client import PvgisClient
 from models.credentials import Role
 from services.citizen.citizen_controller import CitizenController
 from services.citizen.energy_sheet_generation_service import EnergySheetGenerationService
-from services.citizen.plant_calculation_service import PlantCalculationService
 from services.region.region_controller import RegionController
 from services.user.user_controller import UserController
 
@@ -75,9 +73,7 @@ def citizen_controller() -> CitizenController:
 
 def energy_sheet_service() -> EnergySheetGenerationService:
     """Return an `EnergySheetGenerationService` for the citizen of the token (UC_GCI_15)."""
-    return EnergySheetGenerationService(
-        CitizenDAO(), PlantCalculationService(PvgisClient()), g.user["user_id"]
-    )
+    return EnergySheetGenerationService(CitizenDAO(), g.user["user_id"])
 
 
 @citizen_blueprint.get("/campaigns")

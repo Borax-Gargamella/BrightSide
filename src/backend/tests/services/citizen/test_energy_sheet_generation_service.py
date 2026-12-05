@@ -88,7 +88,9 @@ def plant():
 
 @pytest.fixture
 def service(giulia, plant):
-    return EnergySheetGenerationService(CitizenDAO(), plant, giulia, clock=lambda: NOVEMBER_26)
+    return EnergySheetGenerationService(
+        CitizenDAO(), giulia, plant_calculation=plant, clock=lambda: NOVEMBER_26
+    )
 
 
 class FailingDAO(CitizenDAO):
@@ -197,7 +199,7 @@ def test_rf_gci_15_check_data_completeness(service):
 def test_rf_gci_15_property_of_another_citizen_is_forbidden(
     seeded, plant, frame_property, other_citizen
 ):
-    service = EnergySheetGenerationService(CitizenDAO(), plant, other_citizen)
+    service = EnergySheetGenerationService(CitizenDAO(), other_citizen, plant_calculation=plant)
 
     with pytest.raises(ForbiddenError):
         service.start_sheet_generation(frame_property())
@@ -222,7 +224,9 @@ def test_tc_gci_15_7_cancel_saves_nothing(seeded, service, frame_property, plant
 def test_tc_gci_15_8_save_failure_saves_nothing(seeded, giulia, plant, frame_property):
     property_id = frame_property()
     before = count_sheets(seeded)
-    service = EnergySheetGenerationService(FailingDAO(), plant, giulia, clock=lambda: NOVEMBER_26)
+    service = EnergySheetGenerationService(
+        FailingDAO(), giulia, plant_calculation=plant, clock=lambda: NOVEMBER_26
+    )
     summary = service.start_sheet_generation(property_id)["property_data"]
 
     with pytest.raises(DataPersistenceError) as error:
@@ -295,7 +299,7 @@ def test_rf_gci_15_generate_reads_the_property_again(seeded, service, frame_prop
 def test_rf_gci_15_generate_for_a_property_of_another_citizen_is_forbidden(
     seeded, plant, frame_property, other_citizen
 ):
-    service = EnergySheetGenerationService(CitizenDAO(), plant, other_citizen)
+    service = EnergySheetGenerationService(CitizenDAO(), other_citizen, plant_calculation=plant)
     before = count_sheets(seeded)
 
     with pytest.raises(ForbiddenError):
@@ -316,7 +320,7 @@ def test_rf_gci_15_citizen_that_no_longer_exists_is_unauthorized(seeded, plant, 
     dao = CitizenDAO()
     dao.get_authenticated_citizen = lambda citizen_id: None
     home_owner = seeded.session.get(Property, property_id).citizen_id
-    service = EnergySheetGenerationService(dao, plant, home_owner)
+    service = EnergySheetGenerationService(dao, home_owner, plant_calculation=plant)
 
     with pytest.raises(UnauthorizedError):
         service.generate_energy_sheet({"id": property_id})
@@ -327,7 +331,7 @@ def test_rf_gci_15_pvgis_down_saves_nothing(seeded, giulia, seed_home):
         ExternalServiceError("pvgis", "Il servizio di calcolo non risponde, riprovare più tardi")
     )
     service = EnergySheetGenerationService(
-        CitizenDAO(), PlantCalculationService(pvgis), giulia, clock=lambda: NOVEMBER_26
+        CitizenDAO(), giulia, PlantCalculationService(pvgis), clock=lambda: NOVEMBER_26
     )
     before = count_sheets(seeded)
 
@@ -339,10 +343,16 @@ def test_rf_gci_15_pvgis_down_saves_nothing(seeded, giulia, seed_home):
 
 def test_rf_gci_15_size_from_the_plant_calculation(seeded, giulia, seed_home):
     service = EnergySheetGenerationService(
-        CitizenDAO(), PlantCalculationService(FakePvgis()), giulia, clock=lambda: NOVEMBER_26
+        CitizenDAO(), giulia, PlantCalculationService(FakePvgis()), clock=lambda: NOVEMBER_26
     )
 
     result = service.generate_energy_sheet({"id": seed_home})
 
     seeded.session.expire_all()
     assert seeded.session.get(EnergySheet, result["energy_sheet_id"]).system_size == 2.0
+
+
+def test_rf_gci_15_default_plant_calculation_uses_pvgis(giulia):
+    service = EnergySheetGenerationService(CitizenDAO(), giulia)
+
+    assert isinstance(service.plant_calculation, PlantCalculationService)

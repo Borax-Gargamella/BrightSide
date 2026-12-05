@@ -22,7 +22,7 @@ class FakePvgis:
 @pytest.fixture(autouse=True)
 def fake_pvgis(monkeypatch):
     FakePvgis.error = None
-    monkeypatch.setattr("controllers.citizen_api.PvgisClient", FakePvgis)
+    monkeypatch.setattr("services.citizen.energy_sheet_generation_service.PvgisClient", FakePvgis)
 
 
 @pytest.fixture

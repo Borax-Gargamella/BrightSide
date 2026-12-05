@@ -9,6 +9,7 @@ from errors import (
     NotFoundError,
     UnauthorizedError,
 )
+from external.pvgis_client import PvgisClient
 from models.property import Property
 from services.citizen.plant_calculation_service import PlantCalculationService
 from services.municipality.clock import Clock, today_in_rome
@@ -41,29 +42,30 @@ class EnergySheetGenerationService:
 
     Attributes:
         dao: Persistence interface of the Citizen Management subsystem.
-        plant_calculation: Gives the size of the photovoltaic system (RF_GCI_7).
         citizen_id: The `user_id` of the access token, the authenticated citizen.
+        plant_calculation: Gives the size of the photovoltaic system (RF_GCI_7).
         clock: Returns the date of today in Europe/Rome, the generation date.
     """
 
     def __init__(
         self,
         dao: CitizenDAOInterface,
-        plant_calculation: PlantCalculationService,
         citizen_id: int,
+        plant_calculation: PlantCalculationService | None = None,
         clock: Clock = today_in_rome,
     ) -> None:
         """Create the service for the authenticated citizen.
 
         Args:
             dao: The citizen DAO.
-            plant_calculation: The calculation of RF_GCI_7, mocked in the tests.
             citizen_id: The `user_id` of the access token.
+            plant_calculation: The calculation of RF_GCI_7, mocked in the tests; when None,
+                one on `PvgisClient`, as in `CitizenController`.
             clock: The date of today; the tests pass one with a fixed date.
         """
         self.dao = dao
-        self.plant_calculation = plant_calculation
         self.citizen_id = citizen_id
+        self.plant_calculation = plant_calculation or PlantCalculationService(PvgisClient())
         self.clock = clock
 
     def start_sheet_generation(self, property_id: int) -> dict:
