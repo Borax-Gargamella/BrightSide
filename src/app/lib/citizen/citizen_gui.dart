@@ -1,7 +1,8 @@
 /// Calls of the Citizen Management subsystem: registration and ISEE band
 /// (RF_GCI_12, RF_GCI_3), properties (RF_GCI_1), yearly consumption
-/// (RF_GCI_2), size of the photovoltaic system (RF_GCI_7), campaigns of the
-/// citizen's municipalities and the enrollments in them (RF_GCI_4, RF_GCI_5).
+/// (RF_GCI_2), size of the photovoltaic system (RF_GCI_7), energy sheet
+/// generation (UC_GCI_15), campaigns of the citizen's municipalities and the
+/// enrollments in them (RF_GCI_4, RF_GCI_5).
 library;
 
 import 'package:brightside_core/brightside_core.dart';
@@ -406,6 +407,7 @@ class EnergySheetSummary {
     required this.generationDate,
     required this.systemSize,
     required this.address,
+    this.propertyId,
     this.annualConsumption,
     this.municipalityId,
     this.municipality,
@@ -436,6 +438,7 @@ class EnergySheetSummary {
       generationDate: _date(map['generationDate']),
       systemSize: _number(map['systemSize']),
       address: _string(map['address']),
+      propertyId: map['propertyId']! as int,
       annualConsumption: (consumption as num?)?.toDouble(),
       municipalityId: municipalityId as int?,
       municipality: municipality as String?,
@@ -454,6 +457,11 @@ class EnergySheetSummary {
 
   /// Address of the property.
   final String address;
+
+  /// Id of the property of the sheet (issue #48: the sheets of a property in
+  /// its details). Always set by [EnergySheetSummary.fromJson]; null only for
+  /// a summary built without the API.
+  final int? propertyId;
 
   /// Annual consumption of the property, in kWh; null when not filled in.
   final double? annualConsumption;
@@ -485,6 +493,103 @@ class EnrollmentOutcome {
 
   /// Success message of the API.
   final String message;
+}
+
+/// Summary of the data of a property before its energy sheet is generated
+/// (UC_GCI_15, step 2), as
+/// `GET /api/citizen/properties/<id>/energy-sheet/summary` returns it.
+class SheetGenerationSummary {
+  /// Creates the summary.
+  const SheetGenerationSummary({required this.propertyData});
+
+  /// Reads `{"propertyData": {...}}`, or returns null when [json] is not one.
+  static SheetGenerationSummary? fromJson(Object? json) {
+    if (json is! Map) {
+      return null;
+    }
+    final PropertyData? data = PropertyData.fromJson(json['propertyData']);
+    return data == null ? null : SheetGenerationSummary(propertyData: data);
+  }
+
+  /// Address, roof type and orientation, available area, contracted power
+  /// and annual consumption of the property, all filled in.
+  final PropertyData propertyData;
+}
+
+/// Outcome of `POST /api/citizen/properties/<id>/energy-sheet` (UC_GCI_15,
+/// step 4).
+class EnergySheetSaved {
+  /// Creates the outcome.
+  const EnergySheetSaved({required this.energySheetId, required this.message});
+
+  /// Id of the new energy sheet.
+  final int energySheetId;
+
+  /// "Scheda energetica salvata con successo".
+  final String message;
+}
+
+/// An energy sheet of the citizen, as `GET /api/citizen/energy-sheets/<id>`
+/// returns it (issue #48).
+class EnergySheetDetails {
+  /// Creates the sheet.
+  const EnergySheetDetails({
+    required this.id,
+    required this.generationDate,
+    required this.systemSize,
+    required this.propertyId,
+    required this.address,
+    this.batteryBenefit,
+    this.incentives,
+    this.recZone,
+  });
+
+  /// Reads a sheet of the API; every key is checked.
+  factory EnergySheetDetails.fromJson(Object? json) {
+    final Map<String, Object?> map = _map(json);
+    final List<Object?> texts = <Object?>[
+      map['batteryBenefit'],
+      map['incentives'],
+      map['recZone'],
+    ];
+    if (texts.any((Object? value) => value != null && value is! String)) {
+      throw _invalidResponse;
+    }
+    return EnergySheetDetails(
+      id: _int(map['id']),
+      generationDate: _date(map['generationDate']),
+      systemSize: _number(map['systemSize']),
+      propertyId: _int(map['propertyId']),
+      address: _string(map['address']),
+      batteryBenefit: texts[0] as String?,
+      incentives: texts[1] as String?,
+      recZone: texts[2] as String?,
+    );
+  }
+
+  /// Id of the sheet.
+  final int id;
+
+  /// Day the sheet was generated.
+  final DateTime generationDate;
+
+  /// Recommended size of the system, in kWp.
+  final double systemSize;
+
+  /// Id of the property of the sheet.
+  final int propertyId;
+
+  /// Address of the property.
+  final String address;
+
+  /// Benefit of a battery; null when not available.
+  final String? batteryBenefit;
+
+  /// Incentives the citizen can ask for; null when not available.
+  final String? incentives;
+
+  /// Zone of the renewable energy community; null when not available.
+  final String? recZone;
 }
 
 /// Date as the citizen reads it: `GG/MM/AAAA` (`docs/conventions.md` 3.3).
@@ -662,6 +767,59 @@ class CitizenGUI {
       );
     }
     return result;
+  }
+
+  /// Path of the summary before the energy sheet of the property
+  /// [propertyId] (issue #48).
+  static String sheetSummaryPath(int propertyId) =>
+      '$propertiesPath/$propertyId/energy-sheet/summary';
+
+  /// Path that generates the energy sheet of the property [propertyId].
+  static String sheetGenerationPath(int propertyId) =>
+      '$propertiesPath/$propertyId/energy-sheet';
+
+  /// Returns the data of a property before its energy sheet is generated
+  /// (UC_GCI_15, steps 1-2).
+  ///
+  /// Throws [ApiException]: `INVALID_DATA` with the missing data in `fields`
+  /// (camelCase, flow 2.a1), `FORBIDDEN` or `NOT_FOUND` for a property the
+  /// citizen cannot use.
+  Future<SheetGenerationSummary> startSheetGeneration(int propertyId) async {
+    final SheetGenerationSummary? summary = SheetGenerationSummary.fromJson(
+      await api.get(sheetSummaryPath(propertyId)),
+    );
+    if (summary == null) {
+      throw _invalidResponse;
+    }
+    return summary;
+  }
+
+  /// Generates and saves the energy sheet of a property (UC_GCI_15, step 4).
+  ///
+  /// Throws [ApiException]: `INVALID_DATA` with the missing data in `fields`,
+  /// `DATA_PERSISTENCE_ERROR` (flow 4.b1), `EXTERNAL_SERVICE_ERROR` when
+  /// PVGIS does not answer.
+  Future<EnergySheetSaved> generateEnergySheet(int propertyId) async {
+    final dynamic body = await api.post(
+      sheetGenerationPath(propertyId),
+      <String, Object?>{},
+    );
+    return _parse(() {
+      final Map<String, Object?> map = _map(body);
+      return EnergySheetSaved(
+        energySheetId: _int(map['energySheetId']),
+        message: _string(map['message']),
+      );
+    });
+  }
+
+  /// Returns the energy sheet [id] of the citizen (issue #48).
+  ///
+  /// Throws [ApiException]: `FORBIDDEN` or `NOT_FOUND` for a sheet the
+  /// citizen cannot read.
+  Future<EnergySheetDetails> getEnergySheet(int id) async {
+    final dynamic body = await api.get('$energySheetsPath/$id');
+    return _parse(() => EnergySheetDetails.fromJson(body));
   }
 
   /// Returns the municipalities a citizen can choose for a property.

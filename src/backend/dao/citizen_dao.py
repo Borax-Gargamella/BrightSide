@@ -83,6 +83,46 @@ class CitizenDAO(CitizenDAOInterface):
         """Return a property, or None when no property has this id."""
         return self.session.get(Property, property_id)
 
+    def get_property_data(self, property_id: int) -> Property | None:
+        """Return the property whose energy sheet is generated, or None (SD_GCI_15)."""
+        return self.get_property(property_id)
+
+    def get_authenticated_citizen(self, citizen_id: int) -> Citizen | None:
+        """Return the citizen of the access token, or None (SD_GCI_15, 4.1)."""
+        with reading(self.session):
+            return self.session.get(Citizen, citizen_id)
+
+    def save_energy_sheet(
+        self, property_data: dict, property: Property, citizen: Citizen
+    ) -> EnergySheet:
+        """Save a new energy sheet of the property and the citizen in one transaction.
+
+        The sheet is linked by the ids, so that a refused write leaves nothing in the
+        `energy_sheets` of the property.
+        """
+        sheet = EnergySheet(
+            generation_date=property_data["generation_date"],
+            system_size=property_data["system_size"],
+            battery_benefit=None,
+            incentives=None,
+            rec_zone=None,
+            property_id=property.id,
+            citizen_id=citizen.id,
+        )
+        with transaction(self.session) as session:
+            session.add(sheet)
+        return sheet
+
+    def get_energy_sheet(self, energy_sheet_id: int) -> EnergySheet | None:
+        """Return an energy sheet with its property, or None."""
+        query = (
+            select(EnergySheet)
+            .where(EnergySheet.id == energy_sheet_id)
+            .options(joinedload(EnergySheet.property))
+        )
+        with reading(self.session):
+            return self.session.scalars(query).first()
+
     def save_property(self, property: Property) -> Property:
         """Save a new property, or the changes of one read with `get_property`."""
         with transaction(self.session) as session:
