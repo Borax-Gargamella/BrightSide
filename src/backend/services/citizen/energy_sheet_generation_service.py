@@ -156,6 +156,38 @@ class EnergySheetGenerationService:
         goes back to `MyPropertiesView` (`redirectToUserArea()`) without calling the server.
         """
 
+    def get_energy_sheet(self, energy_sheet_id: int) -> dict:
+        """Return an energy sheet of the citizen, as `EnergySheetView` shows it (issue #48).
+
+        Args:
+            energy_sheet_id: The id of the energy sheet.
+
+        Returns:
+            `{"id", "generation_date"` (ISO date), `"system_size"` (kWp),
+            `"battery_benefit", "incentives", "rec_zone"` (None when empty),
+            `"property_id", "address"}`.
+
+        Raises:
+            NotFoundError: No energy sheet has this id.
+            ForbiddenError: The energy sheet belongs to another citizen.
+            DatabaseConnectionError: The database cannot be read.
+        """
+        sheet = self.dao.get_energy_sheet(energy_sheet_id)
+        if sheet is None:
+            raise NotFoundError()
+        if sheet.citizen_id != self.citizen_id:
+            raise ForbiddenError()
+        return {
+            "id": sheet.id,
+            "generation_date": sheet.generation_date.isoformat(),
+            "system_size": sheet.system_size,
+            "battery_benefit": sheet.battery_benefit,
+            "incentives": sheet.incentives,
+            "rec_zone": sheet.rec_zone,
+            "property_id": sheet.property_id,
+            "address": sheet.property.address,
+        }
+
     def _require_complete(self, property_data: dict) -> None:
         """Raise `InvalidDataError` with the missing fields, if any (flow 2.a1)."""
         missing = self.check_data_completeness(property_data)

@@ -2,7 +2,8 @@
 
 import pytest
 
-from models import Property
+from errors import DataPersistenceError, ExternalServiceError
+from models import EnergySheet, Property
 from seed import SEED_PASSWORD, seed_database
 from services.citizen.energy_sheet_generation_service import INCOMPLETE_DATA_MESSAGE
 
@@ -111,3 +112,133 @@ def test_rf_gci_15_needs_a_citizen_token(client, home):
 
     assert summary(client, home.id, {}).status_code == 401
     assert summary(client, home.id, municipality).status_code == 403
+
+
+def generate(client, property_id, headers):
+    return client.post(
+        f"/api/citizen/properties/{property_id}/energy-sheet", json={}, headers=headers
+    )
+
+
+def sheet(client, energy_sheet_id, headers):
+    return client.get(f"/api/citizen/energy-sheets/{energy_sheet_id}", headers=headers)
+
+
+def count_sheets(seeded) -> int:
+    return seeded.session.query(EnergySheet).count()
+
+
+def test_tc_gci_15_9_generate_returns_201(client, seeded, home):
+    before = count_sheets(seeded)
+
+    response = generate(client, home.id, bearer(client, "giulia@example.com"))
+
+    assert response.status_code == 201
+    body = response.get_json()
+    assert set(body) == {"energySheetId", "message"}
+    assert body["message"] == "Scheda energetica salvata con successo"
+    assert count_sheets(seeded) == before + 1
+    saved = seeded.session.get(EnergySheet, body["energySheetId"])
+    assert (saved.property_id, saved.citizen_id, saved.system_size) == (
+        home.id,
+        home.citizen_id,
+        2.0,
+    )
+
+
+def test_tc_gci_15_8_save_failure_gives_500(client, seeded, home, monkeypatch):
+    def refuse(self, property_data, property, citizen):
+        raise DataPersistenceError()
+
+    monkeypatch.setattr("dao.citizen_dao.CitizenDAO.save_energy_sheet", refuse)
+    before = count_sheets(seeded)
+
+    response = generate(client, home.id, bearer(client, "giulia@example.com"))
+
+    assert response.status_code == 500
+    assert response.get_json() == {
+        "error": {
+            "code": "DATA_PERSISTENCE_ERROR",
+            "message": "Errore di sistema, riprovare più tardi",
+            "fields": [],
+        }
+    }
+    assert count_sheets(seeded) == before
+
+
+def test_rf_gci_15_pvgis_down_gives_503_and_saves_nothing(client, seeded, home):
+    FakePvgis.error = ExternalServiceError(
+        "pvgis", "Il servizio di calcolo non risponde, riprovare più tardi"
+    )
+    before = count_sheets(seeded)
+
+    response = generate(client, home.id, bearer(client, "giulia@example.com"))
+
+    assert response.status_code == 503
+    assert response.get_json()["error"]["message"] == (
+        "Il servizio di calcolo non risponde, riprovare più tardi"
+    )
+    assert count_sheets(seeded) == before
+
+
+def test_rf_gci_15_generate_with_missing_data_gives_400(client, seeded, home):
+    home.annual_consumption = None
+    seeded.session.commit()
+    before = count_sheets(seeded)
+
+    response = generate(client, home.id, bearer(client, "giulia@example.com"))
+
+    assert response.status_code == 400
+    assert response.get_json()["error"]["fields"] == ["annualConsumption"]
+    assert count_sheets(seeded) == before
+
+
+def test_rf_gci_15_generate_for_another_citizen_gets_403_and_unknown_id_404(client, seeded, home):
+    other = bearer(client, "aderente27@example.com")
+    before = count_sheets(seeded)
+
+    assert generate(client, home.id, other).status_code == 403
+    assert generate(client, 999_999, other).status_code == 404
+    assert count_sheets(seeded) == before
+
+
+def test_rf_gci_15_get_energy_sheet(client, home):
+    giulia = bearer(client, "giulia@example.com")
+    energy_sheet_id = generate(client, home.id, giulia).get_json()["energySheetId"]
+
+    response = sheet(client, energy_sheet_id, giulia)
+
+    assert response.status_code == 200
+    body = response.get_json()
+    assert body == {
+        "id": energy_sheet_id,
+        "generationDate": body["generationDate"],
+        "systemSize": 2.0,
+        "batteryBenefit": None,
+        "incentives": None,
+        "recZone": None,
+        "propertyId": home.id,
+        "address": "Via Roma 10, 80033 Cicciano (NA)",
+    }
+    assert len(body["generationDate"]) == 10
+
+
+def test_rf_gci_15_sheet_of_another_citizen_gets_403_and_unknown_id_404(client, seeded):
+    giulia_sheet = (
+        seeded.session.query(EnergySheet)
+        .filter(EnergySheet.citizen.has(email="giulia@example.com"))
+        .one()
+    )
+    other = bearer(client, "aderente27@example.com")
+
+    assert sheet(client, giulia_sheet.id, other).status_code == 403
+    assert sheet(client, 999_999, other).status_code == 404
+
+
+def test_rf_gci_15_generation_and_reading_need_a_citizen_token(client, home):
+    municipality = bearer(client, "comune.cicciano@example.com")
+
+    assert generate(client, home.id, {}).status_code == 401
+    assert generate(client, home.id, municipality).status_code == 403
+    assert sheet(client, 1, {}).status_code == 401
+    assert sheet(client, 1, municipality).status_code == 403

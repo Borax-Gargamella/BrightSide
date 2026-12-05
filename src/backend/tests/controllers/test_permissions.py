@@ -12,7 +12,7 @@ from collections.abc import Callable
 
 import pytest
 
-from models import Campaign, Lot, LotStatus, Property
+from models import Campaign, EnergySheet, Lot, LotStatus, Property
 from models.credentials import Role
 from seed import SEED_PASSWORD, seed_database
 from services.citizen.citizen_controller import CAMPAIGN_NOT_AVAILABLE_MESSAGE
@@ -66,6 +66,8 @@ ROUTES: dict[tuple[str, str], str | frozenset[Role]] = {
     ("PUT", "/api/citizen/properties/<int:property_id>/consumption"): CITIZEN,
     ("GET", "/api/citizen/properties/<int:property_id>/plant"): CITIZEN,
     ("GET", "/api/citizen/properties/<int:property_id>/energy-sheet/summary"): CITIZEN,
+    ("POST", "/api/citizen/properties/<int:property_id>/energy-sheet"): CITIZEN,
+    ("GET", "/api/citizen/energy-sheets/<int:energy_sheet_id>"): CITIZEN,
     ("GET", "/api/citizen/municipalities"): CITIZEN,
     # municipality
     ("GET", "/api/municipality/packages"): MUNICIPALITY,
@@ -122,6 +124,15 @@ def _lot_id(session, name: str) -> int:
 
 def _giulia_home_id(session) -> int:
     return session.query(Property).filter(Property.citizen.has(email="giulia@example.com")).one().id
+
+
+def _giulia_sheet_id(session) -> int:
+    return (
+        session.query(EnergySheet)
+        .filter(EnergySheet.citizen.has(email="giulia@example.com"))
+        .one()
+        .id
+    )
 
 
 def _cicciano_solare(session) -> int:
@@ -196,6 +207,16 @@ OWNERSHIP: dict[tuple[str, str], tuple[str, Callable, str]] = {
     ("GET", "/api/citizen/properties/<int:property_id>/energy-sheet/summary"): (
         "aderente27@example.com",
         _giulia_home_id,
+        PROPERTY_NOT_OWNED_MESSAGE,
+    ),
+    ("POST", "/api/citizen/properties/<int:property_id>/energy-sheet"): (
+        "aderente27@example.com",
+        _giulia_home_id,
+        PROPERTY_NOT_OWNED_MESSAGE,
+    ),
+    ("GET", "/api/citizen/energy-sheets/<int:energy_sheet_id>"): (
+        "aderente27@example.com",
+        _giulia_sheet_id,
         PROPERTY_NOT_OWNED_MESSAGE,
     ),
     ("GET", "/api/municipality/campaigns/<int:campaign_id>/enrollments"): (
