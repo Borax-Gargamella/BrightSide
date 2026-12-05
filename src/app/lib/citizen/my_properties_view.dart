@@ -5,6 +5,7 @@ import '../coming_soon.dart';
 import 'citizen_gui.dart';
 import 'consumption_view.dart';
 import 'empty_state_card.dart';
+import 'energy_sheet_generation_view.dart';
 import 'plant_calculation_view.dart';
 import 'property_details_view.dart';
 import 'property_form_view.dart';
@@ -16,8 +17,10 @@ import 'property_form_view.dart';
 /// "Riprova", and without properties the empty state of the UI spec
 /// (page 7). "Aggiungi immobile" opens [PropertyFormView], a tap on a
 /// property opens [PropertyDetailsView]; back on the list, the properties
-/// are loaded again. Without [citizenGui] it shows only the empty state, and
-/// its button says "In arrivo".
+/// are loaded again. "Genera scheda" on a card starts UC_GCI_15
+/// ([MyPropertiesViewState.selectProperty]); incomplete data get
+/// [showIncompleteDataWarning] (flow 2.a1). Without [citizenGui] it shows
+/// only the empty state, and its button says "In arrivo".
 class MyPropertiesView extends StatefulWidget {
   const MyPropertiesView({super.key, this.citizenGui});
 
@@ -52,12 +55,109 @@ class MyPropertiesView extends StatefulWidget {
   /// Shown instead of the area until the citizen fills it in.
   static const String missingAreaLabel = 'Superficie da inserire';
 
+  /// Button of a property card that starts the energy sheet (UC_GCI_15).
+  static const String generateSheetLabel = 'Genera scheda';
+
+  /// Title of the warning of flow 2.a1.
+  static const String incompleteDataTitle = 'Dati dell\'immobile incompleti';
+
+  /// Line before the labels of the missing data.
+  static const String missingDataIntro = 'Dati mancanti:';
+
+  /// Button of the warning that opens the property form.
+  static const String completePropertyLabel = 'Completa dati immobile';
+
+  /// Button of the warning that opens the consumption screen.
+  static const String completeConsumptionLabel = 'Inserisci consumi annui';
+
+  /// Button that closes the warning.
+  static const String closeLabel = 'Chiudi';
+
+  /// 2.a1: tells the citizen which data of [property] are missing, as
+  /// listed in the `fields` of [error], and offers to complete them: the
+  /// property form ([PropertyFormView]) for the data of the property, the
+  /// consumption screen for the annual consumption.
+  ///
+  /// Returns the property as saved there, or null.
+  static Future<PropertyData?> showIncompleteDataWarning(
+    BuildContext context,
+    CitizenGUI gui,
+    PropertyData property,
+    ApiException error,
+  ) async {
+    final List<String> missing = error.fields;
+    final bool needsConsumption = missing.contains('annualConsumption');
+    final bool needsProperty = missing.any(
+      (String field) => field != 'annualConsumption',
+    );
+    final String? choice = await showDialog<String>(
+      context: context,
+      builder: (BuildContext context) => AlertDialog(
+        title: const Text(incompleteDataTitle),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(error.message),
+            const SizedBox(height: 12),
+            const Text(missingDataIntro),
+            for (final String field in missing)
+              Text(
+                '• ${EnergySheetGenerationView.fieldLabels[field] ?? field}',
+              ),
+          ],
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text(closeLabel),
+          ),
+          if (needsProperty)
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(completePropertyLabel),
+              child: const Text(completePropertyLabel),
+            ),
+          if (needsConsumption)
+            TextButton(
+              onPressed: () =>
+                  Navigator.of(context).pop(completeConsumptionLabel),
+              child: const Text(completeConsumptionLabel),
+            ),
+        ],
+      ),
+    );
+    if (!context.mounted) {
+      return null;
+    }
+    if (choice == completePropertyLabel) {
+      return Navigator.of(context).push(
+        MaterialPageRoute<PropertyData>(
+          builder: (BuildContext context) =>
+              PropertyFormView(citizenGui: gui, property: property),
+        ),
+      );
+    }
+    if (choice == completeConsumptionLabel) {
+      return openConsumption(context, gui, property);
+    }
+    return null;
+  }
+
+  /// 1.a3, 3.a2: back to the main screen of the citizen's area, the shell
+  /// with "I miei immobili", closing the pages opened on top of it.
+  static void redirectToUserArea(BuildContext context) {
+    Navigator.of(context).popUntil((Route<dynamic> route) => route.isFirst);
+  }
+
   @override
-  State<MyPropertiesView> createState() => _MyPropertiesViewState();
+  State<MyPropertiesView> createState() => MyPropertiesViewState();
 }
 
-class _MyPropertiesViewState extends State<MyPropertiesView> {
+/// State of [MyPropertiesView], with `selectProperty` of SD_GCI_15.
+class MyPropertiesViewState extends State<MyPropertiesView> {
   Future<List<PropertyData>>? _properties;
+  List<PropertyData> _loaded = <PropertyData>[];
+  int? _starting;
 
   @override
   void initState() {
@@ -67,7 +167,39 @@ class _MyPropertiesViewState extends State<MyPropertiesView> {
 
   void _load() {
     final CitizenGUI? gui = widget.citizenGui;
-    _properties = gui?.listProperties();
+    _properties = gui?.listProperties().then((List<PropertyData> list) {
+      _loaded = list;
+      return list;
+    });
+  }
+
+  /// Step 1 of UC_GCI_15: starts the energy sheet of the property
+  /// [propertyId] of the list ([openSheetGeneration]). The buttons are
+  /// disabled, with a progress indicator on the chosen one, until the
+  /// summary arrives; when the flow ends the list is loaded again.
+  Future<void> selectProperty(int propertyId) async {
+    final CitizenGUI? gui = widget.citizenGui;
+    final PropertyData? property = _loaded
+        .where((PropertyData item) => item.id == propertyId)
+        .firstOrNull;
+    if (gui == null || property == null || _starting != null) {
+      return;
+    }
+    void answered() {
+      if (mounted) {
+        setState(() => _starting = null);
+      }
+    }
+
+    setState(() => _starting = propertyId);
+    try {
+      await openSheetGeneration(context, gui, property, onAnswered: answered);
+    } finally {
+      answered();
+    }
+    if (mounted) {
+      _retry();
+    }
   }
 
   void _retry() => setState(_load);
@@ -149,6 +281,9 @@ class _MyPropertiesViewState extends State<MyPropertiesView> {
               onAdd: _add,
               onOpen: _open,
               onConsumption: _openConsumption,
+              onGenerate: (PropertyData property) =>
+                  selectProperty(property.id),
+              starting: _starting,
               onPlant: (PropertyData property) {
                 final CitizenGUI? gui = widget.citizenGui;
                 if (gui != null) {
@@ -182,6 +317,8 @@ class _PropertyList extends StatelessWidget {
     required this.onOpen,
     required this.onConsumption,
     required this.onPlant,
+    required this.onGenerate,
+    required this.starting,
   });
 
   final List<PropertyData> properties;
@@ -193,6 +330,12 @@ class _PropertyList extends StatelessWidget {
 
   /// Opens the calculation of the system of a property.
   final ValueChanged<PropertyData> onPlant;
+
+  /// Starts the energy sheet of a property.
+  final ValueChanged<PropertyData> onGenerate;
+
+  /// Id of the property whose energy sheet is starting, or null.
+  final int? starting;
 
   @override
   Widget build(BuildContext context) {
@@ -206,6 +349,8 @@ class _PropertyList extends StatelessWidget {
             onTap: () => onOpen(property),
             onConsumption: () => onConsumption(property),
             onPlant: () => onPlant(property),
+            onGenerate: starting == null ? () => onGenerate(property) : null,
+            generating: starting == property.id,
           ),
           const SizedBox(height: 12),
         ],
@@ -225,12 +370,20 @@ class _PropertyCard extends StatelessWidget {
     required this.onTap,
     required this.onConsumption,
     required this.onPlant,
+    required this.onGenerate,
+    required this.generating,
   });
 
   final PropertyData property;
   final VoidCallback onTap;
   final VoidCallback onConsumption;
   final VoidCallback onPlant;
+
+  /// Null while the energy sheet of a property is starting.
+  final VoidCallback? onGenerate;
+
+  /// Whether the energy sheet of this property is starting.
+  final bool generating;
 
   @override
   Widget build(BuildContext context) {
@@ -289,6 +442,20 @@ class _PropertyCard extends StatelessWidget {
                           onPressed: onPlant,
                           child: const Text(
                             MyPropertiesView.calculatePlantLabel,
+                          ),
+                        ),
+                        TextButton.icon(
+                          onPressed: onGenerate,
+                          icon: generating
+                              ? const SizedBox.square(
+                                  dimension: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(Icons.description_outlined),
+                          label: const Text(
+                            MyPropertiesView.generateSheetLabel,
                           ),
                         ),
                       ],

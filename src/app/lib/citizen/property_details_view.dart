@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../assistant/assistant_access_button.dart';
 import 'citizen_gui.dart';
 import 'consumption_view.dart';
+import 'energy_sheet_generation_view.dart';
 import 'my_properties_view.dart';
 import 'property_form_view.dart';
 
@@ -14,7 +15,8 @@ import 'property_form_view.dart';
 /// consumi" / "Modifica consumi" opens [ConsumptionView] and shows the new
 /// value (RF_GCI_2, issue #16); "Rimuovi" asks for confirmation, deletes the
 /// property and goes back to the list.
-/// "Genera scheda" stays disabled until IMP-30.
+/// "Genera scheda" starts the energy sheet of the property (UC_GCI_15,
+/// [openSheetGeneration], issue #48), as the same button of its card does.
 class PropertyDetailsView extends StatefulWidget {
   const PropertyDetailsView({
     required this.citizenGui,
@@ -62,6 +64,33 @@ class PropertyDetailsView extends StatefulWidget {
 class _PropertyDetailsViewState extends State<PropertyDetailsView> {
   late PropertyData _property = widget.property;
   bool _removing = false;
+  bool _generating = false;
+
+  /// Starts UC_GCI_15 for the property; the button is disabled, with a
+  /// progress bar, until the summary arrives. Data completed from the
+  /// warning of flow 2.a1 are shown.
+  Future<void> _generateSheet() async {
+    void answered() {
+      if (mounted) {
+        setState(() => _generating = false);
+      }
+    }
+
+    setState(() => _generating = true);
+    try {
+      final PropertyData? saved = await openSheetGeneration(
+        context,
+        widget.citizenGui,
+        _property,
+        onAnswered: answered,
+      );
+      if (saved != null && mounted) {
+        setState(() => _property = saved);
+      }
+    } finally {
+      answered();
+    }
+  }
 
   Future<void> _edit() async {
     final PropertyData? saved = await Navigator.of(context).push(
@@ -212,11 +241,14 @@ class _PropertyDetailsViewState extends State<PropertyDetailsView> {
             label: const Text(PropertyDetailsView.removeLabel),
           ),
           const SizedBox(height: 12),
-          // Enabled by IMP-30 (energy sheet).
-          const FilledButton(
-            onPressed: null,
-            child: Text(PropertyDetailsView.generateSheetLabel),
+          FilledButton(
+            onPressed: _removing || _generating ? null : _generateSheet,
+            child: const Text(PropertyDetailsView.generateSheetLabel),
           ),
+          if (_generating) ...<Widget>[
+            const SizedBox(height: 8),
+            const LinearProgressIndicator(),
+          ],
         ],
       ),
     );

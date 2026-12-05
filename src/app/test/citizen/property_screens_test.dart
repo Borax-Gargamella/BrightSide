@@ -35,7 +35,8 @@ class RecordingApiClient extends ApiClient {
 }
 
 /// [CitizenGUI] that keeps [properties] in memory; [saveError] and
-/// [removeError] make the save and the removal fail.
+/// [removeError] make the save and the removal fail. The energy sheet calls
+/// of issue #48 are answered in memory too, so that no request is sent.
 class FakeCitizenGui extends CitizenGUI {
   FakeCitizenGui() : super(ApiClient(baseUrl: 'http://localhost'));
 
@@ -97,6 +98,47 @@ class FakeCitizenGui extends CitizenGUI {
     removed.add(id);
     properties = properties.where((PropertyData p) => p.id != id).toList();
   }
+
+  /// The summary of a complete property, or `INVALID_DATA` with the missing
+  /// data in `fields`, as the backend (issue #48).
+  @override
+  Future<SheetGenerationSummary> startSheetGeneration(int propertyId) async {
+    final PropertyData property = properties.firstWhere(
+      (PropertyData item) => item.id == propertyId,
+    );
+    final List<String> missing = <String>[
+      if (property.address.trim().isEmpty) 'address',
+      if (property.roofType == null) 'roofType',
+      if (property.roofOrientation == null) 'roofOrientation',
+      if (property.availableArea == null) 'availableArea',
+      if (property.contractedPower == null) 'contractedPower',
+      if (property.annualConsumption == null) 'annualConsumption',
+    ];
+    if (missing.isNotEmpty) {
+      throw ApiException(
+        'INVALID_DATA',
+        "Dati dell'immobile incompleti: completali prima di generare la "
+            'scheda',
+        missing,
+      );
+    }
+    return SheetGenerationSummary(propertyData: property);
+  }
+
+  @override
+  Future<EnergySheetSaved> generateEnergySheet(int propertyId) async =>
+      const EnergySheetSaved(
+        energySheetId: 1,
+        message: 'Scheda energetica salvata con successo',
+      );
+
+  @override
+  Future<List<EnergySheetSummary>> listEnergySheets() async =>
+      <EnergySheetSummary>[];
+
+  @override
+  Future<EnergySheetDetails> getEnergySheet(int id) async =>
+      throw const ApiException('NOT_FOUND', 'Risorsa non trovata');
 
   static PropertyData _saved(int id, PropertyInput data) => PropertyData(
     id: id,
@@ -439,7 +481,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('it shows the data and a disabled "Genera scheda"', (
+    testWidgets('it shows the data and an enabled "Genera scheda"', (
       WidgetTester tester,
     ) async {
       final FakeCitizenGui gui = FakeCitizenGui()
@@ -457,7 +499,17 @@ void main() {
           PropertyDetailsView.generateSheetLabel,
         ),
       );
-      expect(generate.onPressed, isNull);
+      // Issue #48: "Genera scheda" starts UC_GCI_15; the missing data of
+      // this property are listed (flow 2.a1).
+      expect(generate.onPressed, isNotNull);
+      await tester.tap(
+        find.widgetWithText(
+          FilledButton,
+          PropertyDetailsView.generateSheetLabel,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(MyPropertiesView.incompleteDataTitle), findsOneWidget);
     });
 
     testWidgets('"Modifica" opens the filled form and shows the saved data', (
