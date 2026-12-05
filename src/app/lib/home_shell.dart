@@ -80,7 +80,7 @@ class _HomeShellState extends State<HomeShell> {
 
   late final List<Widget> _pages = <Widget>[
     const HomeView(),
-    MyPropertiesView(citizenGui: widget.citizenGui),
+    MyPropertiesView(citizenGui: widget.citizenGui, userGui: widget.userGui),
     CampaignsView(
       citizenGui: widget.citizenGui,
       userGui: widget.userGui,
