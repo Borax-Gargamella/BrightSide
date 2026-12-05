@@ -32,7 +32,11 @@ def seeded(database):
 
 @pytest.fixture
 def home(seeded):
-    return seeded.session.query(Property).one()
+    return (
+        seeded.session.query(Property)
+        .filter(Property.citizen.has(email="giulia@example.com"))
+        .one()
+    )
 
 
 def bearer(client, username, password=SEED_PASSWORD):
