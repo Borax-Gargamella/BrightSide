@@ -170,8 +170,10 @@ class RegionController:
         try:
             saved = self.dao.save_municipality(municipality)
         except DataPersistenceError as error:
-            # Another request saved the same municipality or PEC between the checks and the
-            # write.
+            # Another request saved the same PEC between the checks and the write: the
+            # username is unique in the database, so the write fails and the check gives the
+            # 409. The same name and province is not unique in the database: two identical
+            # requests at the same instant can both be saved (known limit, conventions 1.1).
             try:
                 self._check_duplicates(name, province, email)
             except ConflictError as conflict:
