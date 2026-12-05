@@ -242,3 +242,62 @@ def test_rf_gci_15_generation_and_reading_need_a_citizen_token(client, home):
     assert generate(client, home.id, municipality).status_code == 403
     assert sheet(client, 1, {}).status_code == 401
     assert sheet(client, 1, municipality).status_code == 403
+
+
+FRAME = {
+    "address": "Via Roma 12, 80033 Cicciano (NA)",
+    "roof_type": "Falda inclinata",
+    "roof_orientation": "Sud",
+    "available_area": 40.0,
+    "contracted_power": 3.0,
+    "annual_consumption": 3200.0,
+}
+"""Data of the right frame of `cp_UC_GCI_15.md`."""
+
+
+def assert_missing_gives_400(client, seeded, home, field, missing, camel_case):
+    """With only `field` missing, summary and generation answer 400 and add no sheet."""
+    for key, value in {**FRAME, field: missing}.items():
+        setattr(home, key, value)
+    seeded.session.commit()
+    property_id = home.id
+    giulia = bearer(client, "giulia@example.com")
+    before = count_sheets(seeded)
+    expected = {
+        "error": {
+            "code": "INVALID_DATA",
+            "message": INCOMPLETE_DATA_MESSAGE,
+            "fields": [camel_case],
+        }
+    }
+
+    for response in (summary(client, property_id, giulia), generate(client, property_id, giulia)):
+        assert response.status_code == 400
+        assert response.get_json() == expected
+        assert "propertyData" not in response.get_json()
+
+    assert count_sheets(seeded) == before
+
+
+def test_tc_gci_15_1_missing_address_gives_400(client, seeded, home):
+    assert_missing_gives_400(client, seeded, home, "address", "", "address")
+
+
+def test_tc_gci_15_2_missing_roof_type_gives_400(client, seeded, home):
+    assert_missing_gives_400(client, seeded, home, "roof_type", None, "roofType")
+
+
+def test_tc_gci_15_3_missing_roof_orientation_gives_400(client, seeded, home):
+    assert_missing_gives_400(client, seeded, home, "roof_orientation", None, "roofOrientation")
+
+
+def test_tc_gci_15_4_missing_available_area_gives_400(client, seeded, home):
+    assert_missing_gives_400(client, seeded, home, "available_area", None, "availableArea")
+
+
+def test_tc_gci_15_5_missing_contracted_power_gives_400(client, seeded, home):
+    assert_missing_gives_400(client, seeded, home, "contracted_power", None, "contractedPower")
+
+
+def test_tc_gci_15_6_missing_annual_consumption_on_the_frame_gives_400(client, seeded, home):
+    assert_missing_gives_400(client, seeded, home, "annual_consumption", None, "annualConsumption")
