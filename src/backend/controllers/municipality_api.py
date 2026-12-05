@@ -33,6 +33,7 @@ _CAMEL_CASE = {
     "package_id": "packageId",
     "lot_id": "lotId",
     "system_size": "systemSize",
+    "without_location": "withoutLocation",
 }
 _FROM_CAMEL_CASE = {"name": "name"} | {value: key for key, value in _CAMEL_CASE.items()}
 _CAMPAIGN_FIELDS = ("name", "openingDate", "closingDate", "minEnrollments", "packageIds")
@@ -102,6 +103,26 @@ def list_enrollments(campaign_id: int) -> Response:
     """
     enrollments = municipality_controller().list_enrollments(g.user["user_id"], campaign_id)
     return jsonify([_camel_case_keys(enrollment) for enrollment in enrollments])
+
+
+@municipality_blueprint.get("/campaigns/<int:campaign_id>/map")
+@role_required(Role.MUNICIPALITY)
+def get_enrollment_map(campaign_id: int) -> Response:
+    """Return the map points of the enrollments of a campaign of the municipality (RF_GCO_4).
+
+    No request body. Enrollments of any status, the latest first; only the coordinates saved
+    in the database, the map service is not called; no names, e-mails or addresses.
+
+    Returns:
+        Status 200 with `{"points": [{"latitude", "longitude", "package", "status"}],
+        "withoutLocation"}`; `withoutLocation` counts the enrollments without coordinates
+        or without an energy sheet. Status 403 for a campaign that does not exist or
+        belongs to another municipality.
+    """
+    result = _in_camel_case(
+        lambda: municipality_controller().get_enrollment_map(g.user["user_id"], campaign_id)
+    )
+    return jsonify(result)
 
 
 @municipality_blueprint.get("/campaigns/<int:campaign_id>/lots")

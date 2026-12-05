@@ -1,7 +1,7 @@
 """Facade of the Municipality Management subsystem.
 
-Campaign creation (RF_GCO_1), the campaigns of a municipality and their enrollments
-(RF_GCO_4), and the lots formed from those enrollments (RF_GCO_6).
+Campaign creation (RF_GCO_1), the campaigns of a municipality and their enrollments, as a
+list and as map points (RF_GCO_4), and the lots formed from those enrollments (RF_GCO_6).
 """
 
 from __future__ import annotations
@@ -198,6 +198,44 @@ class MunicipalityController:
         if campaign is None or campaign.municipality_id != municipality_id:
             raise ForbiddenError(CAMPAIGN_NOT_OWNED_MESSAGE)
         return self._citizen().list_campaign_enrollments(campaign_id)
+
+    def get_enrollment_map(self, municipality_id: int, campaign_id: int) -> dict:
+        """Return the map points of the enrollments of a campaign of the municipality (RF_GCO_4).
+
+        The statuses of the campaigns are not brought up to date first, and no address is
+        geocoded: only the coordinates saved with the properties are used.
+
+        Args:
+            municipality_id: The `user_id` of the access token.
+            campaign_id: The campaign chosen from the dashboard.
+
+        Returns:
+            `{"points": [{"latitude", "longitude", "package", "status"}],
+            "without_location"}`: one point per enrollment of any status, the latest first,
+            without personal data; `without_location` counts the enrollments whose property
+            has no latitude or no longitude, or that have no energy sheet.
+
+        Raises:
+            ForbiddenError: The campaign does not exist or belongs to another municipality;
+                the enrollments are not read.
+            DatabaseConnectionError: The database cannot be read.
+        """
+        self._own_campaign(municipality_id, campaign_id)
+        points = []
+        without_location = 0
+        for item in self._citizen().list_campaign_enrollment_details(campaign_id):
+            if item["latitude"] is None or item["longitude"] is None:
+                without_location += 1
+                continue
+            points.append(
+                {
+                    "latitude": item["latitude"],
+                    "longitude": item["longitude"],
+                    "package": item["package"],
+                    "status": item["status"],
+                }
+            )
+        return {"points": points, "without_location": without_location}
 
     def _citizen(self) -> CitizenController:
         """Return the `CitizenController`, built on the database of the request on first use.
