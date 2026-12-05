@@ -65,6 +65,7 @@ ROUTES: dict[tuple[str, str], str | frozenset[Role]] = {
     ("DELETE", "/api/citizen/properties/<int:property_id>"): CITIZEN,
     ("PUT", "/api/citizen/properties/<int:property_id>/consumption"): CITIZEN,
     ("GET", "/api/citizen/properties/<int:property_id>/plant"): CITIZEN,
+    ("GET", "/api/citizen/properties/<int:property_id>/energy-sheet/summary"): CITIZEN,
     ("GET", "/api/citizen/municipalities"): CITIZEN,
     # municipality
     ("GET", "/api/municipality/packages"): MUNICIPALITY,
@@ -188,6 +189,11 @@ OWNERSHIP: dict[tuple[str, str], tuple[str, Callable, str]] = {
         PROPERTY_NOT_OWNED_MESSAGE,
     ),
     ("GET", "/api/citizen/properties/<int:property_id>/plant"): (
+        "aderente27@example.com",
+        _giulia_home_id,
+        PROPERTY_NOT_OWNED_MESSAGE,
+    ),
+    ("GET", "/api/citizen/properties/<int:property_id>/energy-sheet/summary"): (
         "aderente27@example.com",
         _giulia_home_id,
         PROPERTY_NOT_OWNED_MESSAGE,

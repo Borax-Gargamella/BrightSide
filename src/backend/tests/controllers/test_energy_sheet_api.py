@@ -1,0 +1,113 @@
+"""Issue #48: the energy sheet endpoints of UC_GCI_15 with PVGIS mocked (SQLite)."""
+
+import pytest
+
+from models import Property
+from seed import SEED_PASSWORD, seed_database
+from services.citizen.energy_sheet_generation_service import INCOMPLETE_DATA_MESSAGE
+
+
+class FakePvgis:
+    """Answers 1300 kWh per kWp per year, or raises `error` when it is set."""
+
+    error = None
+
+    def annual_yield_per_kwp(self, latitude, longitude, tilt, azimuth):
+        if FakePvgis.error is not None:
+            raise FakePvgis.error
+        return 1300.0
+
+
+@pytest.fixture(autouse=True)
+def fake_pvgis(monkeypatch):
+    FakePvgis.error = None
+    monkeypatch.setattr("controllers.citizen_api.PvgisClient", FakePvgis)
+
+
+@pytest.fixture
+def seeded(database):
+    seed_database()
+    return database
+
+
+@pytest.fixture
+def home(seeded):
+    return (
+        seeded.session.query(Property)
+        .filter(Property.citizen.has(email="giulia@example.com"))
+        .one()
+    )
+
+
+def bearer(client, username, password=SEED_PASSWORD):
+    response = client.post("/api/user/login", json={"username": username, "password": password})
+    return {"Authorization": f"Bearer {response.get_json()['token']}"}
+
+
+def summary(client, property_id, headers):
+    return client.get(
+        f"/api/citizen/properties/{property_id}/energy-sheet/summary", headers=headers
+    )
+
+
+def test_rf_gci_15_summary_in_camel_case(client, home):
+    response = summary(client, home.id, bearer(client, "giulia@example.com"))
+
+    assert response.status_code == 200
+    assert response.get_json() == {
+        "propertyData": {
+            "id": home.id,
+            "address": "Via Roma 10, 80033 Cicciano (NA)",
+            "roofType": "A falda",
+            "roofOrientation": "Sud",
+            "availableArea": 30.0,
+            "contractedPower": 3.0,
+            "annualConsumption": 3200.0,
+        }
+    }
+
+
+def test_tc_gci_15_6_summary_lists_the_missing_consumption_in_camel_case(client, seeded, home):
+    home.annual_consumption = None
+    seeded.session.commit()
+
+    response = summary(client, home.id, bearer(client, "giulia@example.com"))
+
+    assert response.status_code == 400
+    assert response.get_json() == {
+        "error": {
+            "code": "INVALID_DATA",
+            "message": INCOMPLETE_DATA_MESSAGE,
+            "fields": ["annualConsumption"],
+        }
+    }
+
+
+def test_rf_gci_15_summary_lists_every_missing_field_in_camel_case(client, seeded, home):
+    home.roof_orientation = None
+    home.available_area = None
+    home.contracted_power = None
+    seeded.session.commit()
+
+    response = summary(client, home.id, bearer(client, "giulia@example.com"))
+
+    assert response.status_code == 400
+    assert response.get_json()["error"]["fields"] == [
+        "roofOrientation",
+        "availableArea",
+        "contractedPower",
+    ]
+
+
+def test_rf_gci_15_summary_of_another_citizen_gets_403_and_unknown_id_404(client, home):
+    other = bearer(client, "aderente27@example.com")
+
+    assert summary(client, home.id, other).status_code == 403
+    assert summary(client, 999_999, other).status_code == 404
+
+
+def test_rf_gci_15_needs_a_citizen_token(client, home):
+    municipality = bearer(client, "comune.cicciano@example.com")
+
+    assert summary(client, home.id, {}).status_code == 401
+    assert summary(client, home.id, municipality).status_code == 403

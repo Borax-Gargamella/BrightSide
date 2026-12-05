@@ -1,8 +1,9 @@
 """Endpoints of the Citizen Management subsystem.
 
 Registration and ISEE band (RF_GCI_12, RF_GCI_3), properties (RF_GCI_1), yearly
-consumption (RF_GCI_2), size of the photovoltaic system (RF_GCI_7), campaigns of the
-citizen's municipalities (RF_GCI_4) and the enrollments in them (RF_GCI_5).
+consumption (RF_GCI_2), size of the photovoltaic system (RF_GCI_7), energy sheet generation
+(UC_GCI_15), campaigns of the citizen's municipalities (RF_GCI_4) and the enrollments in
+them (RF_GCI_5).
 """
 
 from collections.abc import Callable
@@ -14,8 +15,11 @@ from controllers.auth import role_required
 from dao.citizen_dao import CitizenDAO
 from dao.user_dao import UserDAO
 from errors import BrightSideError, InvalidDataError
+from external.pvgis_client import PvgisClient
 from models.credentials import Role
 from services.citizen.citizen_controller import CitizenController
+from services.citizen.energy_sheet_generation_service import EnergySheetGenerationService
+from services.citizen.plant_calculation_service import PlantCalculationService
 from services.region.region_controller import RegionController
 from services.user.user_controller import UserController
 
@@ -45,6 +49,8 @@ _CAMEL_CASE = {
     "generation_date": "generationDate",
     "system_size": "systemSize",
     "rec_zone": "recZone",
+    "battery_benefit": "batteryBenefit",
+    "property_data": "propertyData",
     "property_id": "propertyId",
     "annual_yield": "annualYield",
     "estimated_production": "estimatedProduction",
@@ -65,6 +71,13 @@ _PROPERTY_FIELDS = (
 def citizen_controller() -> CitizenController:
     """Return a `CitizenController` on the database of the request."""
     return CitizenController(CitizenDAO(), UserController(UserDAO()))
+
+
+def energy_sheet_service() -> EnergySheetGenerationService:
+    """Return an `EnergySheetGenerationService` for the citizen of the token (UC_GCI_15)."""
+    return EnergySheetGenerationService(
+        CitizenDAO(), PlantCalculationService(PvgisClient()), g.user["user_id"]
+    )
 
 
 @citizen_blueprint.get("/campaigns")
@@ -277,6 +290,21 @@ def calculate_plant(property_id: int) -> Response:
     result = _in_camel_case(
         lambda: citizen_controller().calculate_plant(g.user["user_id"], property_id)
     )
+    return jsonify(result)
+
+
+@citizen_blueprint.get("/properties/<int:property_id>/energy-sheet/summary")
+@role_required(Role.CITIZEN)
+def start_sheet_generation(property_id: int) -> Response:
+    """Return the summary of the data of a property before its energy sheet (UC_GCI_15).
+
+    Returns:
+        Status 200 with `{"propertyData": {"id", "address", "roofType", "roofOrientation",
+        "availableArea", "contractedPower", "annualConsumption"}}`. 400 `INVALID_DATA` with
+        the missing data in `fields` (flow 2.a1), 403 for a property of another citizen,
+        404 for an unknown id.
+    """
+    result = _in_camel_case(lambda: energy_sheet_service().start_sheet_generation(property_id))
     return jsonify(result)
 
 
