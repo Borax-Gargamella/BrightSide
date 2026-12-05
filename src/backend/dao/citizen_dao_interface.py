@@ -113,6 +113,53 @@ class CitizenDAOInterface(ABC):
         """
 
     @abstractmethod
+    def get_authenticated_citizen(self, citizen_id: int) -> Citizen | None:
+        """Return the logged-in citizen (UC_GCI_15, step 4.1).
+
+        Args:
+            citizen_id: The `user_id` of the access token, which SD_GCI_15 does not show.
+
+        Returns:
+            The citizen, or None when no citizen has this id.
+
+        Raises:
+            DatabaseConnectionError: The database cannot be read.
+        """
+
+    @abstractmethod
+    def save_energy_sheet(
+        self, property_data: dict, property: Property, citizen: Citizen
+    ) -> EnergySheet:
+        """Save a new energy sheet of a property and a citizen in one transaction (step 4.4).
+
+        Args:
+            property_data: `{"generation_date", "system_size"}` and the data of the property;
+                `battery_benefit`, `incentives` and `rec_zone` are saved empty.
+            property: The property of the sheet.
+            citizen: The citizen of the sheet.
+
+        Returns:
+            The saved energy sheet, with its id.
+
+        Raises:
+            DataPersistenceError: The database refused the write; nothing is saved (4.b1).
+        """
+
+    @abstractmethod
+    def get_energy_sheet(self, energy_sheet_id: int) -> EnergySheet | None:
+        """Return an energy sheet with its property loaded, whoever owns it (issue #48).
+
+        Args:
+            energy_sheet_id: The id of the energy sheet.
+
+        Returns:
+            The energy sheet, or None when no sheet has this id.
+
+        Raises:
+            DatabaseConnectionError: The database cannot be read.
+        """
+
+    @abstractmethod
     def save_property(self, property: Property) -> Property:
         """Save a new property, or the changes of one read with `get_property` (RF_GCI_1).
 
