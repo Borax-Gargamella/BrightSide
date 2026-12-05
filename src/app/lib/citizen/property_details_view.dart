@@ -5,6 +5,7 @@ import '../assistant/assistant_access_button.dart';
 import 'citizen_gui.dart';
 import 'consumption_view.dart';
 import 'energy_sheet_generation_view.dart';
+import 'energy_sheet_view.dart';
 import 'my_properties_view.dart';
 import 'property_form_view.dart';
 
@@ -17,6 +18,8 @@ import 'property_form_view.dart';
 /// property and goes back to the list.
 /// "Genera scheda" starts the energy sheet of the property (UC_GCI_15,
 /// [openSheetGeneration], issue #48), as the same button of its card does.
+/// "Schede energetiche" lists the energy sheets of the property when opened;
+/// a tap on one opens [EnergySheetView].
 class PropertyDetailsView extends StatefulWidget {
   const PropertyDetailsView({
     required this.citizenGui,
@@ -57,6 +60,15 @@ class PropertyDetailsView extends StatefulWidget {
   /// Message after the removal.
   static const String removedMessage = 'Immobile rimosso';
 
+  /// Title of the list of the energy sheets of the property (issue #48).
+  static const String sheetsTitle = 'Schede energetiche';
+
+  /// Shown when the property has no energy sheet.
+  static const String noSheetsMessage = 'Nessuna scheda energetica generata';
+
+  /// Title of a sheet in the list: "Scheda del 26/11/2026".
+  static String sheetLabel(DateTime date) => 'Scheda del ${formatDate(date)}';
+
   @override
   State<PropertyDetailsView> createState() => _PropertyDetailsViewState();
 }
@@ -65,6 +77,28 @@ class _PropertyDetailsViewState extends State<PropertyDetailsView> {
   late PropertyData _property = widget.property;
   bool _removing = false;
   bool _generating = false;
+
+  /// The energy sheets of the property, read when the list is opened.
+  Future<List<EnergySheetSummary>>? _sheets;
+
+  void _loadSheets() {
+    final int propertyId = _property.id;
+    final Future<List<EnergySheetSummary>> sheets = widget.citizenGui
+        .listEnergySheets()
+        .then(
+          (List<EnergySheetSummary> all) => all
+              .where(
+                (EnergySheetSummary sheet) => sheet.propertyId == propertyId,
+              )
+              .toList(),
+        );
+    // The list subscribes at the next frame: an error that arrives first is
+    // still shown there, not reported as unhandled.
+    sheets.ignore();
+    setState(() {
+      _sheets = sheets;
+    });
+  }
 
   /// Starts UC_GCI_15 for the property; the button is disabled, with a
   /// progress bar, until the summary arrives. Data completed from the
@@ -89,6 +123,10 @@ class _PropertyDetailsViewState extends State<PropertyDetailsView> {
       }
     } finally {
       answered();
+    }
+    // A sheet may have been saved before the citizen came back here.
+    if (mounted && _sheets != null) {
+      _loadSheets();
     }
   }
 
@@ -157,6 +195,57 @@ class _PropertyDetailsViewState extends State<PropertyDetailsView> {
         setState(() => _removing = false);
       }
     }
+  }
+
+  Widget _sheetList() {
+    final Future<List<EnergySheetSummary>>? sheets = _sheets;
+    if (sheets == null) {
+      return const SizedBox.shrink();
+    }
+    return FutureBuilder<List<EnergySheetSummary>>(
+      future: sheets,
+      builder:
+          (
+            BuildContext context,
+            AsyncSnapshot<List<EnergySheetSummary>> state,
+          ) {
+            if (state.connectionState != ConnectionState.done) {
+              return const Padding(
+                padding: EdgeInsets.all(16),
+                child: LoadingIndicator(),
+              );
+            }
+            final Object? error = state.error;
+            if (error != null) {
+              return ErrorMessage(
+                message: error is ApiException
+                    ? error.message
+                    : ApiClient.systemErrorMessage,
+                onRetry: _loadSheets,
+              );
+            }
+            final List<EnergySheetSummary> list = state.requireData;
+            if (list.isEmpty) {
+              return const ListTile(
+                title: Text(PropertyDetailsView.noSheetsMessage),
+              );
+            }
+            return Column(
+              children: <Widget>[
+                for (final EnergySheetSummary sheet in list)
+                  ListTile(
+                    title: Text(
+                      PropertyDetailsView.sheetLabel(sheet.generationDate),
+                    ),
+                    subtitle: Text('${formatNumber(sheet.systemSize)} kWp'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () =>
+                        openEnergySheet(context, widget.citizenGui, sheet.id),
+                  ),
+              ],
+            );
+          },
+    );
   }
 
   @override
@@ -249,6 +338,20 @@ class _PropertyDetailsViewState extends State<PropertyDetailsView> {
             const SizedBox(height: 8),
             const LinearProgressIndicator(),
           ],
+          const SizedBox(height: 16),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: ExpansionTile(
+              leading: const Icon(Icons.description_outlined),
+              title: const Text(PropertyDetailsView.sheetsTitle),
+              onExpansionChanged: (bool open) {
+                if (open && _sheets == null) {
+                  _loadSheets();
+                }
+              },
+              children: <Widget>[_sheetList()],
+            ),
+          ),
         ],
       ),
     );

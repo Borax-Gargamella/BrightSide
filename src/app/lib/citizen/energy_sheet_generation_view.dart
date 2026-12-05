@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../assistant/assistant_access_button.dart';
 import 'citizen_gui.dart';
+import 'energy_sheet_view.dart';
 import 'my_properties_view.dart';
 import 'property_details_view.dart';
 import 'property_form_view.dart';
@@ -64,6 +65,9 @@ class EnergySheetGenerationView extends StatefulWidget {
   /// Button of the confirmation that goes back to the list.
   static const String backToListLabel = 'Torna a I miei immobili';
 
+  /// Button of the confirmation that opens the saved sheet.
+  static const String showSheetLabel = 'Vedi la scheda';
+
   /// Line of the confirmation under the message.
   static String linkedTo(String address) =>
       'Associata all\'immobile $address e al tuo profilo.';
@@ -81,6 +85,7 @@ class EnergySheetGenerationViewState extends State<EnergySheetGenerationView> {
   _Phase _phase = _Phase.summary;
   String _message = '';
   String _address = '';
+  int? _savedId;
 
   /// Step 3: saves the sheet and shows the outcome (3.1-4.7, 4.b1-4.b2).
   Future<void> confirmGeneration() async {
@@ -93,6 +98,7 @@ class EnergySheetGenerationViewState extends State<EnergySheetGenerationView> {
           .generateEnergySheet(widget.property.id);
       if (mounted) {
         _address = widget.property.address;
+        _savedId = saved.energySheetId;
         showMessage(saved.message);
       }
     } on ApiException catch (error) {
@@ -291,6 +297,13 @@ class EnergySheetGenerationViewState extends State<EnergySheetGenerationView> {
           onPressed: selectCancel,
           child: const Text(EnergySheetGenerationView.backToListLabel),
         ),
+        if (_savedId case final int id) ...<Widget>[
+          const SizedBox(height: 12),
+          OutlinedButton(
+            onPressed: () => openEnergySheet(context, widget.citizenGui, id),
+            child: const Text(EnergySheetGenerationView.showSheetLabel),
+          ),
+        ],
       ],
     );
   }
