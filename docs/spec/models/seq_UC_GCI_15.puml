@@ -1,0 +1,102 @@
+' SD_GCI_15 · Energy Sheet Generation (UC_GCI_15).
+' Source: Documenti/MODELLI UML/SD/SD_GCI_15.puml (RAD 3.4.4.1, authors AS, MV), names of
+' docs/conventions.md 2.5. Numbering of the original kept.
+' Differences of the implementation (issue #48), listed in the pull request:
+' - 2., 4.1 and 4.4 are methods of CitizenDAO, the persistence of the entities drawn here
+'   (SDD 3.2.2). 4.1 get_authenticated_citizen(citizen_id) receives the user_id of the
+'   access token (g.user), which the diagram does not show.
+' - 2.a1: start_sheet_generation raises InvalidDataError (400) with the missing fields, as
+'   in the test plan (TC_GCI_15_1-6); MyPropertiesView shows
+'   showIncompleteDataWarning(missing). Both start_sheet_generation and
+'   generate_energy_sheet check that the property belongs to the citizen (403) and exists
+'   (404); generate_energy_sheet reads the property again from the database by its id.
+' - 2.2-2.3: the service returns {"property_data"}; the app creates
+'   EnergySheetGenerationView with it.
+' - Between 4.2 and 4.3: the size of the system comes from
+'   PlantCalculationService.calculate_plant(property) (RF_GCI_7, issue #51). When PVGIS
+'   fails, ExternalServiceError (503) and nothing is saved. generation_date is today in
+'   Europe/Rome.
+' - 1.a1-1.a3 (3.a1-3.a2 of the use case): cancel_generation() has no effect on the server
+'   and no route; the app goes back to MyPropertiesView without calling the server.
+' Skin parameters of the original are omitted.
+@startuml
+hide footbox
+
+actor "Citizen" as U
+boundary ": MyPropertiesView" as IV
+boundary ": EnergySheet\nGenerationView" as GV
+control ": EnergySheet\nGenerationService" as GC
+entity ": Property" as IM
+entity ": Citizen" as CI
+entity ": EnergySheet" as SE
+
+activate U
+U -> IV : 1. selectProperty(propertyId)
+activate IV
+IV -> GC : 1.1 start_sheet_generation(property_id)
+activate GC
+GC -> IM : 2. get_property_data(property_id)
+activate IM
+IM --> GC : 2.1 property_data
+deactivate IM
+
+alt property data incomplete
+  GC --> IV : 2.a1 showIncompleteDataWarning()
+  deactivate GC
+  deactivate IV
+else property data complete
+  create GV
+  GC -->> GV : 2.2 <<create>>
+  GC -> GV : 2.3 showDataSummary(propertyData)
+  activate GV
+  deactivate GC
+  deactivate IV
+
+  alt Citizen confirms generation
+    U -> GV : 3. confirmGeneration()
+    GV -> GC : 3.1 generate_energy_sheet(property_data)
+    activate GC
+    GC -> GC : 4. check_data_completeness(property_data)
+    note right of GC
+      <b>check_data_completeness():</b>
+      * Address
+      * Roof type and orientation
+      * Available area
+      * Contracted power
+      * Annual consumption
+    end note
+    GC -> CI : 4.1 get_authenticated_citizen()
+    activate CI
+    CI --> GC : 4.2 citizen
+    deactivate CI
+    create SE
+    GC -->> SE : 4.3 <<create>>
+    GC -> SE : 4.4 save_energy_sheet(property_data, property, citizen)
+    activate SE
+
+    alt data persistence error
+      SE --x GC : 4.b1 DataPersistenceError
+      deactivate SE
+      GC --> GV : 4.b2 showError("Errore di sistema,\nriprovare più tardi")
+      deactivate GC
+      deactivate GV
+    else save succeeded
+      SE --> GC : 4.5 save_confirmation
+      deactivate SE
+      GC --> GV : 4.6 showMessage("Scheda energetica\nsalvata con successo")
+      deactivate GC
+      GV --> U : 4.7 showConfirmation()
+      deactivate GV
+    end
+  else Citizen selects "Annulla"
+    U -> GV : 1.a1 selectCancel()
+    GV -> GC : 1.a2 cancel_generation()
+    activate GC
+    GC --> IV : 1.a3 redirectToUserArea()
+    deactivate GC
+    destroy GV
+  end
+end
+
+deactivate U
+@enduml
