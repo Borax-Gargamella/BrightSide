@@ -1,10 +1,11 @@
+import 'package:brightside_core/brightside_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'assistant/assistant_access_button.dart';
 import 'citizen/campaigns_view.dart';
+import 'citizen/citizen_gui.dart';
 import 'citizen/home_view.dart';
 import 'citizen/my_properties_view.dart';
-import 'theme.dart';
 import 'user/profile_view.dart';
 
 /// Tabs of the bottom navigation, in display order (UI spec, pages 4-8).
@@ -36,10 +37,28 @@ enum HomeTab {
 /// Screens pushed on top of this one must show [AssistantAccessButton] too
 /// (UC_AI_1: the button is on every screen).
 class HomeShell extends StatefulWidget {
-  const HomeShell({super.key, this.initialTab = HomeTab.home});
+  const HomeShell({
+    super.key,
+    this.initialTab = HomeTab.home,
+    this.userGui,
+    this.citizenGui,
+    this.onLogout,
+  });
 
   /// Tab selected when the screen opens.
   final HomeTab initialTab;
+
+  /// Reads the citizen's data for the card of the "Profilo" page.
+  final UserGUI? userGui;
+
+  /// Changes the ISEE band from the "Profilo" page (RF_GCI_3), lists the
+  /// properties of the "Immobili" page (RF_GCI_1) and reads the campaigns of
+  /// the "Campagne" page (RF_GCI_4, RF_GCI_5).
+  final CitizenGUI? citizenGui;
+
+  /// Logs out and leaves the shell; when given, the citizen's card of the
+  /// "Profilo" page has the exit door at the top right (RF_GU_4).
+  final Future<void> Function()? onLogout;
 
   /// Key of the bottom navigation, used by the tests.
   static const Key tabBarKey = ValueKey<String>('bottom-tab-bar');
@@ -54,12 +73,39 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   late HomeTab _tab = widget.initialTab;
 
-  static const List<Widget> _pages = <Widget>[
-    HomeView(),
-    MyPropertiesView(),
-    CampaignsView(),
-    ProfileView(),
+  /// Changes each time the citizen comes back to the "Campagne" tab, so that
+  /// [CampaignsView], kept alive by the [IndexedStack], reads the list again
+  /// (PR #64 review).
+  final ValueNotifier<int> _campaignsShown = ValueNotifier<int>(0);
+
+  late final List<Widget> _pages = <Widget>[
+    const HomeView(),
+    MyPropertiesView(citizenGui: widget.citizenGui),
+    CampaignsView(
+      citizenGui: widget.citizenGui,
+      userGui: widget.userGui,
+      onOpenMyProperties: () => setState(() => _tab = HomeTab.myProperties),
+      shown: _campaignsShown,
+    ),
+    ProfileView(
+      userGui: widget.userGui,
+      citizenGui: widget.citizenGui,
+      onLogout: widget.onLogout,
+    ),
   ];
+
+  void _select(HomeTab tab) {
+    if (tab == HomeTab.campaigns && _tab != HomeTab.campaigns) {
+      _campaignsShown.value++;
+    }
+    setState(() => _tab = tab);
+  }
+
+  @override
+  void dispose() {
+    _campaignsShown.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -70,7 +116,7 @@ class _HomeShellState extends State<HomeShell> {
       bottomNavigationBar: _BottomTabBar(
         key: HomeShell.tabBarKey,
         selected: _tab,
-        onSelected: (HomeTab tab) => setState(() => _tab = tab),
+        onSelected: _select,
       ),
     );
   }

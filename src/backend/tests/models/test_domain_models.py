@@ -66,7 +66,6 @@ def territory(database):
         first_name="Giulia",
         last_name="Esposito",
         email="giulia@example.com",
-        municipality=municipality,
         credentials=_credentials("giulia@example.com", Role.CITIZEN),
     )
     database.session.add_all([region, municipality, installer, citizen])
@@ -167,6 +166,29 @@ def test_property_technical_data_may_be_incomplete(database, territory):
     assert saved.annual_consumption is None
 
 
+def test_rf_gci_1_property_reads_back_its_municipality(database, territory):
+    municipality = territory["municipality"]
+    database.session.add(
+        Property(address="Via Roma 1", citizen=territory["citizen"], municipality=municipality)
+    )
+    database.session.commit()
+    municipality_id = municipality.id
+    database.session.expire_all()
+
+    saved = database.session.query(Property).one()
+    assert saved.municipality.name == "Ottaviano"
+    assert saved.municipality_id == municipality_id
+
+
+def test_rf_gci_1_property_without_municipality_is_saved(database, territory):
+    database.session.add(Property(address="Via Roma 1", citizen=territory["citizen"]))
+    database.session.commit()
+
+    saved = database.session.query(Property).one()
+    assert saved.municipality_id is None
+    assert saved.municipality is None
+
+
 def test_an_installer_cannot_submit_two_offers_for_the_same_lot(database, territory):
     campaign = Campaign(
         name="Ottaviano Solare 2027",
@@ -252,8 +274,8 @@ FOREIGN_KEYS = [
     ("citizen", "credentials_id", "credentials"),
     ("municipality", "region_id", "region"),
     ("installer", "region_id", "region"),
-    ("citizen", "municipality_id", "municipality"),
     ("property", "citizen_id", "citizen"),
+    ("property", "municipality_id", "municipality"),
     ("energy_sheet", "property_id", "property"),
     ("energy_sheet", "citizen_id", "citizen"),
     ("campaign", "municipality_id", "municipality"),

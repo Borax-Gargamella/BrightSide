@@ -8,7 +8,18 @@ import 'package:latlong2/latlong.dart';
 @immutable
 class MapPoint {
   /// Creates a point at [latitude] and [longitude], in decimal degrees.
-  const MapPoint(this.latitude, this.longitude, this.label);
+  ///
+  /// A [muted] point is drawn in grey instead of gold, for something that is
+  /// no longer active, such as a closed lot (issue #45). A [color] replaces
+  /// both, and a short [text] is drawn inside the marker (issue #46).
+  const MapPoint(
+    this.latitude,
+    this.longitude,
+    this.label, {
+    this.muted = false,
+    this.color,
+    this.text,
+  });
 
   /// Latitude in decimal degrees.
   final double latitude;
@@ -18,6 +29,20 @@ class MapPoint {
 
   /// Text shown in the marker's tooltip and read by screen readers.
   final String label;
+
+  /// Whether the marker is grey: the label should say why, because the colour
+  /// alone is not enough for every user.
+  final bool muted;
+
+  /// Fill colour of the marker, instead of gold or of the [muted] grey.
+  ///
+  /// The colour alone is not enough for every user: give the same information
+  /// in [label] and, when it helps, in [text].
+  final Color? color;
+
+  /// One or two characters drawn inside the marker, such as a lot number
+  /// ("1") or a lot centre ("C1"): a cue that does not depend on colour.
+  final String? text;
 }
 
 /// OpenStreetMap map with one marker per point (`RNF_IN_1`, `docs/conventions.md` 5.1).
@@ -40,6 +65,7 @@ class MapWidget extends StatefulWidget {
     this.center,
     this.zoom = 11,
     this.client,
+    this.onPointTap,
   });
 
   /// Places to mark on the map.
@@ -56,6 +82,13 @@ class MapWidget extends StatefulWidget {
   /// Read once, when the map is first built: a later change has no effect.
   final http.Client? client;
 
+  /// Called with the index in [points] of the marker the user taps.
+  ///
+  /// When it is set, a tap selects the point and the tooltip with the label
+  /// opens on long press (or on hover, with a mouse); when it is null, a tap
+  /// opens the tooltip.
+  final ValueChanged<int>? onPointTap;
+
   /// OpenStreetMap tile URL (tile usage policy: https://operations.osmfoundation.org/policies/tiles/).
   static const tileUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 
@@ -71,6 +104,9 @@ class MapWidget extends StatefulWidget {
 
   /// Centre used when there are no points and no [center]: the middle of Italy.
   static const italyCenter = LatLng(41.87, 12.57);
+
+  /// Colour of a muted marker ([MapPoint.muted]): grey instead of gold.
+  static const mutedColor = Color(0xFF8C8C8D);
 
   @override
   State<MapWidget> createState() => _MapWidgetState();
@@ -163,12 +199,23 @@ class _MapWidgetState extends State<MapWidget> {
             ),
             MarkerLayer(
               markers: [
-                for (final point in widget.points)
+                for (final (index, point) in widget.points.indexed)
                   Marker(
                     point: LatLng(point.latitude, point.longitude),
                     width: 28,
                     height: 28,
-                    child: _MapMarker(label: point.label),
+                    child: _MapMarker(
+                      label: point.label,
+                      color:
+                          point.color ??
+                          (point.muted
+                              ? MapWidget.mutedColor
+                              : _MapWidgetState._amber),
+                      text: point.text,
+                      onTap: widget.onPointTap == null
+                          ? null
+                          : () => widget.onPointTap!(index),
+                    ),
                   ),
               ],
             ),
@@ -202,17 +249,66 @@ class _MapWidgetState extends State<MapWidget> {
   }
 }
 
-/// Round amber marker whose tooltip shows the point's label.
+/// Round marker whose tooltip shows the point's label.
+///
+/// With [onTap] a tap calls it and the tooltip opens on long press or hover;
+/// without it a tap opens the tooltip.
 class _MapMarker extends StatelessWidget {
-  const _MapMarker({required this.label});
+  const _MapMarker({
+    required this.label,
+    required this.color,
+    this.text,
+    this.onTap,
+  });
 
   final String label;
+  final Color color;
+  final String? text;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
+    final text = this.text;
+    Widget marker = DecoratedBox(
+      decoration: BoxDecoration(
+        color: color,
+        shape: BoxShape.circle,
+        border: Border.all(color: _MapWidgetState._black, width: 3),
+      ),
+      child: text == null
+          ? null
+          : Center(
+              // The label already says it to screen readers.
+              child: ExcludeSemantics(
+                child: Text(
+                  text,
+                  maxLines: 1,
+                  style: TextStyle(
+                    // Dark text on light colours, white text on dark ones.
+                    color: color.computeLuminance() > 0.4
+                        ? _MapWidgetState._black
+                        : _MapWidgetState._white,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    height: 1,
+                  ),
+                ),
+              ),
+            ),
+    );
+    final onTap = this.onTap;
+    if (onTap != null) {
+      marker = GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: marker,
+      );
+    }
     return RawTooltip(
       semanticsTooltip: label,
-      triggerMode: TooltipTriggerMode.tap,
+      triggerMode: onTap == null
+          ? TooltipTriggerMode.tap
+          : TooltipTriggerMode.longPress,
       tooltipBuilder: (context, animation) => FadeTransition(
         opacity: animation,
         child: DecoratedBox(
@@ -232,13 +328,7 @@ class _MapMarker extends StatelessWidget {
           ),
         ),
       ),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: _MapWidgetState._amber,
-          shape: BoxShape.circle,
-          border: Border.all(color: _MapWidgetState._black, width: 3),
-        ),
-      ),
+      child: marker,
     );
   }
 }

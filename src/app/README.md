@@ -8,7 +8,8 @@ Run from this folder:
 
 ```sh
 flutter pub get
-flutter run                 # on an Android 12+ emulator or device
+flutter run                 # on an Android 12+ emulator or device, backend on Render
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:5000   # backend on this computer
 flutter build apk --debug   # what CI builds
 ```
 

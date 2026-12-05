@@ -1,0 +1,33 @@
+' SCD_GCO_1 · statechart of Campaign.
+' Source: Documenti/MODELLI UML/SCD/SCD_GCO_1.puml (RAD 3.4.4.3), state names in English
+' with the members of CampaignStatus (docs/conventions.md 2.2): SCHEDULED "Programmata",
+' OPEN "Aperta", CLOSED "Chiusa", CANCELLED "Annullata".
+' Issue #14: create_campaign() and the two time transitions are implemented
+' (CampaignCreationService.determine_initial_status, CampaignStatusManager.update_statuses).
+' "today" is the date in Europe/Rome. update_campaign(), update_closing_date() and
+' cancel_campaign() belong to later use cases.
+@startuml
+top to bottom direction
+hide empty description
+
+state choice <<choice>>
+state Scheduled
+state Open
+state Closed
+state Cancelled
+
+[*] -down-> choice : create_campaign()
+choice -down-> Scheduled : [opening_date > today]
+choice -down-> Open : [opening_date == today]
+
+Scheduled -left-> Scheduled : update_campaign()
+Scheduled -down-> Open : [today == opening_date]
+Scheduled -down-> Cancelled : cancel_campaign()
+
+Open -right-> Open : update_closing_date()
+Open -down-> Cancelled : cancel_campaign()
+Open -down-> Closed : [today > closing_date]
+
+Closed -down-> [*]
+Cancelled -down-> [*] : notify_cancellation()
+@enduml

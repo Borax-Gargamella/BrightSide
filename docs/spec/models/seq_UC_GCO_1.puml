@@ -1,0 +1,103 @@
+' SD_GCO_1 · Campaign Creation (UC_GCO_1).
+' Source: Documenti/MODELLI UML/SD/SD_GCO_1.puml (RAD 3.4.4.1), names of docs/conventions.md 2.5.
+' Differences of the implementation (issue #14), listed in the pull request:
+' - 3.1 create_campaign also receives municipality_id, taken from the access token (g.user);
+'   5. get_authenticated_municipality(municipality_id) is a RegionDAO method reached through
+'   RegionController, because Municipality belongs to Region Management.
+' - 4. the validator also checks name <= 255 characters (test plan TC_GCO_1_13); after it, the
+'   service checks that every package is among get_available_packages() (TC_GCO_1_9),
+'   reported as 4.b1 InvalidDataError.
+' - 5.a2 uses the wording of the use case and of the test plan:
+'   "Impossibile salvare la campagna a causa di un errore di sistema. Riprovare più tardi".
+' Skin parameters of the original are omitted.
+@startuml
+!pragma teoz true
+hide footbox
+
+actor "Municipality" as U
+boundary ": MunicipalityDashboardView" as DV
+boundary ": CampaignCreationFormView" as FV
+control ": CampaignCreation\nService" as CC
+control ": CampaignValidator" as VC
+entity ": Package" as P
+entity ": Municipality" as CO
+entity ": Campaign" as CA
+
+activate U
+U -> DV : 1. selectNewCampaign()
+activate DV
+DV -> CC : 1.1 start_campaign_creation()
+activate CC
+CC -> P : 2. get_available_packages()
+activate P
+P --> CC : 2.1 packages
+deactivate P
+create FV
+CC -->> FV : 2.2 <<create>>
+CC -> FV : 2.3 showForm(packages)
+activate FV
+deactivate CC
+deactivate DV
+
+alt Municipality fills in and confirms
+  {start} U -> FV : 3. enterDataAndConfirm(name, openingDate,\nclosingDate, minEnrollments, packages)
+  FV -> CC : 3.1 create_campaign(campaign_data)
+  activate CC
+  CC -> VC : 4. validate_campaign_data(campaign_data)
+  activate VC
+  note right of VC
+    <b>validate_campaign_data():</b>
+    * Required fields filled in
+    * min_enrollments > 0
+    * opening_date >= today
+    * closing_date >= opening_date
+  end note
+
+  alt inconsistent dates
+    VC --> CC : 4.a1 InconsistentDatesError
+    deactivate VC
+    CC --> FV : 4.a2 highlightDatesAndShowWarning()
+    deactivate CC
+  else missing data or min_enrollments <= 0
+    VC --> CC : 4.b1 InvalidDataError
+    deactivate VC
+    CC --> FV : 4.b2 highlightFieldsAndShowError()
+    deactivate CC
+  else valid data
+    VC --> CC : 4.1 valid
+    deactivate VC
+    CC -> CO : 5. get_authenticated_municipality()
+    activate CO
+    CO --> CC : 5.1 municipality
+    deactivate CO
+    CC -> CC : 5.2 status = determine_initial_status(opening_date)
+    create CA
+    CC -->> CA : 5.3 <<create>>
+    CC -> CA : 5.4 save_campaign(campaign_data, status, municipality)
+    activate CA
+
+    alt data persistence error
+      CA --x CC : 5.a1 DataPersistenceError
+      deactivate CA
+      CC --> FV : 5.a2 showSystemError("Impossibile salvare\nla campagna. Riprovare più tardi")
+      deactivate CC
+    else save succeeded
+      CA --> CC : 5.5 save_confirmation
+      deactivate CA
+      CC --> FV : 5.6 showMessage("Campagna creata con successo")
+      deactivate CC
+      {end} FV --> U : 5.7 showConfirmation()
+      deactivate FV
+    end
+  end
+else Municipality selects "Annulla"
+  U -> FV : 3.a1 selectCancel()
+  FV -> DV : 3.a2 closeFormAndReturnToDashboard()
+  activate DV
+  destroy FV
+  deactivate DV
+end
+
+{start} <-> {end} : {1..30s}
+deactivate U
+@enduml
