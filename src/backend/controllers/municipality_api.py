@@ -34,6 +34,8 @@ _CAMEL_CASE = {
     "lot_id": "lotId",
     "system_size": "systemSize",
     "without_location": "withoutLocation",
+    "by_status": "byStatus",
+    "by_package": "byPackage",
 }
 _FROM_CAMEL_CASE = {"name": "name"} | {value: key for key, value in _CAMEL_CASE.items()}
 _CAMPAIGN_FIELDS = ("name", "openingDate", "closingDate", "minEnrollments", "packageIds")
@@ -123,6 +125,24 @@ def get_enrollment_map(campaign_id: int) -> Response:
         lambda: municipality_controller().get_enrollment_map(g.user["user_id"], campaign_id)
     )
     return jsonify(result)
+
+
+@municipality_blueprint.get("/campaigns/<int:campaign_id>/statistics")
+@role_required(Role.MUNICIPALITY)
+def enrollment_statistics(campaign_id: int) -> Response:
+    """Return the enrollments of a campaign of the municipality counted (RF_GCO_4).
+
+    No request body. Only the top-level keys are in camelCase: the inner keys are data
+    (status names and package names) and are kept as they are.
+
+    Returns:
+        Status 200 with `{"byStatus": {status: count}, "byPackage": {package: count}}`;
+        `byStatus` counts the enrollments of any status, with every status; `byPackage`
+        counts only the active enrollments, with every package admitted by the campaign.
+        Status 403 for a campaign that does not exist or belongs to another municipality.
+    """
+    statistics = municipality_controller().enrollment_statistics(g.user["user_id"], campaign_id)
+    return jsonify(_camel_case_keys(statistics))
 
 
 @municipality_blueprint.get("/campaigns/<int:campaign_id>/lots")
