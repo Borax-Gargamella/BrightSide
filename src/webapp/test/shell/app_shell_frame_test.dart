@@ -7,6 +7,7 @@ import 'package:brightside_webapp/shell/app_shell.dart';
 import 'package:brightside_webapp/municipality/enrollment_monitoring_view.dart';
 import 'package:brightside_webapp/municipality/municipality_dashboard_view.dart';
 import 'package:brightside_webapp/region/installer_management_view.dart';
+import 'package:brightside_webapp/region/municipality_management_view.dart';
 import 'package:brightside_webapp/shell/empty_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -99,8 +100,9 @@ void main() {
   // so has the monitoring of the enrollments (RF_GCO_4); issue #35: so has
   // the region's "Gestione Installatori" (UC_GR_4); issue #45: so has the
   // installer's "Campagne" (UC_GI_1); issue #36: so has the admin's
-  // "Regione" (RF_GA_1); every other page still shows "In arrivo". Every
-  // page is still opened and checked.
+  // "Regione" (RF_GA_1); issue #37: so has the region's "Gestione Comuni"
+  // (RF_GR_5); every other page still shows "In arrivo". Every page is still
+  // opened and checked.
   testWidgets('RF_GU_1 every page shows its view or only "In arrivo"', (
     tester,
   ) async {
@@ -124,6 +126,12 @@ void main() {
         }
         if (route == Routes.installers) {
           expect(find.byType(InstallerManagementView), findsOneWidget);
+          expect(find.byType(EmptyPage), findsNothing);
+          expect(inAppBar(find.text(route.title)), findsOneWidget);
+          continue;
+        }
+        if (route == Routes.municipalities) {
+          expect(find.byType(MunicipalityManagementView), findsOneWidget);
           expect(find.byType(EmptyPage), findsNothing);
           expect(inAppBar(find.text(route.title)), findsOneWidget);
           continue;

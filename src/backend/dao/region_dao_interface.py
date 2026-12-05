@@ -25,11 +25,51 @@ class RegionDAOInterface(ABC):
         """
 
     @abstractmethod
-    def list_municipalities(self) -> list[Municipality]:
-        """Return every municipality, by name (issue #15: the "Comune" list of a property).
+    def list_municipalities(self, region_id: int | None = None) -> list[Municipality]:
+        """Return the municipalities, by name.
+
+        Without a region it returns every municipality (issue #15: the "Comune" list of a
+        property); with a region only the municipalities it registered (issue #37).
+
+        Args:
+            region_id: The id of the region, the `user_id` of its token; None for all.
 
         Raises:
             DatabaseConnectionError: The database cannot be reached.
+        """
+
+    @abstractmethod
+    def municipality_exists(self, name: str, province: str) -> bool:
+        """Tell whether a municipality with this name and province is already registered.
+
+        The name is compared ignoring case, across every region (issue #37).
+
+        Args:
+            name: The name of the municipality, e.g. "Cicciano".
+            province: The two-letter code of its province, e.g. "NA".
+
+        Raises:
+            DatabaseConnectionError: The database cannot be reached.
+        """
+
+    @abstractmethod
+    def save_municipality(self, municipality: Municipality) -> Municipality:
+        """Save a new municipality together with its new credentials, in one transaction.
+
+        Either both rows are saved or none is, so that no credentials are left without a
+        municipality (issue #37).
+
+        Args:
+            municipality: The municipality to save, with `region_id` and its unsaved
+                `credentials`.
+
+        Returns:
+            The saved municipality, with its id.
+
+        Raises:
+            DatabaseConnectionError: The database cannot be reached.
+            DataPersistenceError: The database refused the writes, for example because the
+                username is already used.
         """
 
     @abstractmethod

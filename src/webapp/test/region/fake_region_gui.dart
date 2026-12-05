@@ -31,6 +31,43 @@ const InstallerRegistered fakeRegistered = InstallerRegistered(
   message: 'Azienda registrata con successo',
 );
 
+/// The municipalities of the seed data, by name.
+const List<MunicipalitySummary> seedMunicipalities = [
+  MunicipalitySummary(
+    id: 4,
+    name: 'Battipaglia',
+    province: 'SA',
+    email: 'comune.battipaglia@example.com',
+  ),
+  MunicipalitySummary(
+    id: 1,
+    name: 'Cicciano',
+    province: 'NA',
+    email: 'comune.cicciano@example.com',
+  ),
+  MunicipalitySummary(
+    id: 3,
+    name: 'Nola',
+    province: 'NA',
+    email: 'comune.nola@example.com',
+  ),
+  MunicipalitySummary(
+    id: 2,
+    name: 'Ottaviano',
+    province: 'NA',
+    email: 'comune.ottaviano@example.com',
+  ),
+];
+
+/// Credentials returned by [FakeRegionGui.createMunicipality].
+const MunicipalityRegistered fakeMunicipalityRegistered =
+    MunicipalityRegistered(
+      municipalityId: 5,
+      username: 'comune.pomigliano@pec.it',
+      password: 'Mz4!tQ8w#Lp2',
+      message: 'Comune registrato con successo',
+    );
+
 /// [RegionGUI] without a backend: it records the registered installers and
 /// answers with [installers] and [fakeRegistered], or throws [registerError]
 /// / [listError]. When [pending] is set, [registerInstaller] waits for it.
@@ -57,6 +94,24 @@ class FakeRegionGui extends RegionGUI {
   /// How many times [listInstallers] was called.
   int listCalls = 0;
 
+  /// Municipalities returned by [listMunicipalities] (issue #37).
+  List<MunicipalitySummary> municipalities = <MunicipalitySummary>[];
+
+  /// Data of every call of [createMunicipality].
+  final List<MunicipalityData> created = <MunicipalityData>[];
+
+  /// Error thrown by [createMunicipality], when not null.
+  ApiException? createMunicipalityError;
+
+  /// Error thrown by [listMunicipalities], when not null.
+  ApiException? listMunicipalitiesError;
+
+  /// What [createMunicipality] waits for, when not null.
+  Completer<void>? pendingMunicipality;
+
+  /// How many times [listMunicipalities] was called.
+  int listMunicipalitiesCalls = 0;
+
   @override
   Future<InstallerRegistered> registerInstaller(InstallerData data) async {
     registered.add(data);
@@ -74,6 +129,27 @@ class FakeRegionGui extends RegionGUI {
       throw listError!;
     }
     return installers;
+  }
+
+  @override
+  Future<MunicipalityRegistered> createMunicipality(
+    MunicipalityData data,
+  ) async {
+    created.add(data);
+    await pendingMunicipality?.future;
+    if (createMunicipalityError != null) {
+      throw createMunicipalityError!;
+    }
+    return fakeMunicipalityRegistered;
+  }
+
+  @override
+  Future<List<MunicipalitySummary>> listMunicipalities() async {
+    listMunicipalitiesCalls++;
+    if (listMunicipalitiesError != null) {
+      throw listMunicipalitiesError!;
+    }
+    return municipalities;
   }
 }
 
