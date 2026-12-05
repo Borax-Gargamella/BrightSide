@@ -83,6 +83,10 @@ class CitizenDAO(CitizenDAOInterface):
         """Return a property, or None when no property has this id."""
         return self.session.get(Property, property_id)
 
+    def get_property_data(self, property_id: int) -> Property | None:
+        """Return the property whose energy sheet is generated, or None (SD_GCI_15)."""
+        return self.get_property(property_id)
+
     def save_property(self, property: Property) -> Property:
         """Save a new property, or the changes of one read with `get_property`."""
         with transaction(self.session) as session:

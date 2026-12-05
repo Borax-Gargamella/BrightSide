@@ -100,6 +100,19 @@ class CitizenDAOInterface(ABC):
         """
 
     @abstractmethod
+    def get_property_data(self, property_id: int) -> Property | None:
+        """Return the property whose energy sheet is generated (UC_GCI_15, step 2).
+
+        Name of SD_GCI_15; the same read as `get_property` (issue #48).
+
+        Args:
+            property_id: The id of the property.
+
+        Returns:
+            The property, whoever owns it, or None when no property has this id.
+        """
+
+    @abstractmethod
     def save_property(self, property: Property) -> Property:
         """Save a new property, or the changes of one read with `get_property` (RF_GCI_1).
 
