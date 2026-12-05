@@ -349,6 +349,8 @@ Issue #15 adds `list_municipalities()` to the region DAO, by name, for the "Comu
 |---|---|
 | `MunicipalityController` | `get_enrollment_map(municipality_id, campaign_id)` → `{"points": [{"latitude", "longitude", "package", "status"}], "without_location"}`: 403 for an unknown or foreign campaign; the points come from `CitizenController.list_campaign_enrollment_details`, of any status, the latest first; an enrollment whose property has no latitude or no longitude, or that has no energy sheet, is counted in `without_location`. No geocoding: `MapServiceClient` is not called (1.2) |
 
+`get_enrollment_map` is not named by issue #43, which names only the route: it was approved with the plan of the issue.
+
 **UC_GI_1, View Campaigns and Lots** (no sequence diagram; names of issue #45 and of the test plan, `docs/spec/test/cp_UC_GI_1.md`)
 
 | Owner | Method |
