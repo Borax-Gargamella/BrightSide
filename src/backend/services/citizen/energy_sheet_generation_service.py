@@ -1,7 +1,14 @@
 """Energy sheet generation of a property of the citizen (UC_GCI_15, SD_GCI_15, issue #48)."""
 
 from dao.citizen_dao_interface import CitizenDAOInterface
-from errors import ForbiddenError, InvalidDataError, NotFoundError
+from errors import (
+    SYSTEM_ERROR_MESSAGE,
+    DataPersistenceError,
+    ForbiddenError,
+    InvalidDataError,
+    NotFoundError,
+    UnauthorizedError,
+)
 from models.property import Property
 from services.citizen.plant_calculation_service import PlantCalculationService
 from services.municipality.clock import Clock, today_in_rome
@@ -18,6 +25,12 @@ REQUIRED_FIELDS = (
 
 INCOMPLETE_DATA_MESSAGE = "Dati dell'immobile incompleti: completali prima di generare la scheda"
 """Flow 2.a1: the missing data are in `fields`, and the app shows their labels."""
+
+SAVED_MESSAGE = "Scheda energetica salvata con successo"
+"""Step 4 (SD_GCI_15, 4.6)."""
+
+SAVE_ERROR_MESSAGE = SYSTEM_ERROR_MESSAGE
+"""Flow 4.b1, "Errore di sistema, riprovare più tardi" (SD_GCI_15, 4.b2)."""
 
 _TEXT_FIELDS = ("address", "roof_type", "roof_orientation")
 """Fields that are missing when None or empty (only spaces too); the others when None."""
@@ -96,6 +109,52 @@ class EnergySheetGenerationService:
             elif value is None:
                 missing.append(field)
         return missing
+
+    def generate_energy_sheet(self, property_data: dict) -> dict:
+        """Generate the energy sheet of a property of the citizen and save it (steps 3-4).
+
+        Only the id of `property_data` is used: the property is read again from the
+        database, its owner checked and its completeness checked again (step 4), because
+        the client may send anything. The size of the system comes from
+        `PlantCalculationService.calculate_plant` before anything is written, so a PVGIS
+        failure saves nothing. `generation_date` is today; `battery_benefit`, `incentives`
+        and `rec_zone` stay empty. Each call adds a new sheet.
+
+        Args:
+            property_data: The data of the summary (`start_sheet_generation`), with `id`.
+
+        Returns:
+            `{"energy_sheet_id", "message": "Scheda energetica salvata con successo"}`.
+
+        Raises:
+            NotFoundError: No property has this id.
+            ForbiddenError: The property belongs to another citizen.
+            InvalidDataError: Data of the property missing, listed in `fields`; also data
+                that the calculation does not accept (RF_GCI_7).
+            UnauthorizedError: The citizen of the token does not exist any more.
+            ExternalServiceError: PVGIS fails or does not answer in time.
+            DataPersistenceError: The database refused the sheet (flow 4.b1).
+        """
+        item = self._own_property(property_data.get("id"))
+        data = self._describe(item)
+        self._require_complete(data)
+        citizen = self.dao.get_authenticated_citizen(self.citizen_id)
+        if citizen is None:
+            raise UnauthorizedError()
+        data["system_size"] = self.plant_calculation.calculate_plant(item)["system_size"]
+        data["generation_date"] = self.clock()
+        try:
+            sheet = self.dao.save_energy_sheet(data, item, citizen)
+        except DataPersistenceError as error:
+            raise DataPersistenceError(SAVE_ERROR_MESSAGE) from error
+        return {"energy_sheet_id": sheet.id, "message": SAVED_MESSAGE}
+
+    def cancel_generation(self) -> None:
+        """Cancel the generation from the summary (flow 3.a1-3.a2, SD_GCI_15 1.a2).
+
+        Nothing was written before the confirmation, so there is nothing to undo: the app
+        goes back to `MyPropertiesView` (`redirectToUserArea()`) without calling the server.
+        """
 
     def _require_complete(self, property_data: dict) -> None:
         """Raise `InvalidDataError` with the missing fields, if any (flow 2.a1)."""

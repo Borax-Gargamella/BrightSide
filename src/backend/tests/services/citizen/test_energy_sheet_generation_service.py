@@ -11,11 +11,19 @@ from unittest.mock import create_autospec
 import pytest
 
 from dao.citizen_dao import CitizenDAO
-from errors import ForbiddenError, InvalidDataError, NotFoundError
+from errors import (
+    DataPersistenceError,
+    ExternalServiceError,
+    ForbiddenError,
+    InvalidDataError,
+    NotFoundError,
+    UnauthorizedError,
+)
 from models import Citizen, EnergySheet, Property
 from seed import seed_database
 from services.citizen.energy_sheet_generation_service import (
     INCOMPLETE_DATA_MESSAGE,
+    SAVED_MESSAGE,
     EnergySheetGenerationService,
 )
 from services.citizen.plant_calculation_service import PlantCalculationService
@@ -81,6 +89,31 @@ def plant():
 @pytest.fixture
 def service(giulia, plant):
     return EnergySheetGenerationService(CitizenDAO(), plant, giulia, clock=lambda: NOVEMBER_26)
+
+
+class FailingDAO(CitizenDAO):
+    """The citizen DAO whose save fails, as a database that refuses the sheet."""
+
+    def save_energy_sheet(self, property_data, property, citizen):
+        raise DataPersistenceError()
+
+
+class FakePvgis:
+    """Answers 1300 kWh per kWp per year, or raises `error` when it is set."""
+
+    def __init__(self, error=None):
+        self.error = error
+
+    def annual_yield_per_kwp(self, latitude, longitude, tilt, azimuth):
+        if self.error is not None:
+            raise self.error
+        return 1300.0
+
+
+@pytest.fixture
+def seed_home(seeded, giulia):
+    """Id of Giulia's property of the seed data, with coordinates and the backend's roof values."""
+    return seeded.session.query(Property).filter_by(citizen_id=giulia).one().id
 
 
 def count_sheets(seeded) -> int:
@@ -173,3 +206,143 @@ def test_rf_gci_15_property_of_another_citizen_is_forbidden(
 def test_rf_gci_15_unknown_property_is_not_found(service):
     with pytest.raises(NotFoundError):
         service.start_sheet_generation(999_999)
+
+
+def test_tc_gci_15_7_cancel_saves_nothing(seeded, service, frame_property, plant):
+    property_id = frame_property()
+    before = count_sheets(seeded)
+    service.start_sheet_generation(property_id)
+
+    assert service.cancel_generation() is None
+
+    assert count_sheets(seeded) == before
+    plant.calculate_plant.assert_not_called()
+
+
+def test_tc_gci_15_8_save_failure_saves_nothing(seeded, giulia, plant, frame_property):
+    property_id = frame_property()
+    before = count_sheets(seeded)
+    service = EnergySheetGenerationService(FailingDAO(), plant, giulia, clock=lambda: NOVEMBER_26)
+    summary = service.start_sheet_generation(property_id)["property_data"]
+
+    with pytest.raises(DataPersistenceError) as error:
+        service.generate_energy_sheet(summary)
+
+    assert error.value.message == "Errore di sistema, riprovare più tardi"
+    assert count_sheets(seeded) == before
+
+
+def test_tc_gci_15_9_sheet_saved_for_property_and_citizen(seeded, service, giulia, frame_property):
+    property_id = frame_property()
+    before = count_sheets(seeded)
+    summary = service.start_sheet_generation(property_id)["property_data"]
+
+    result = service.generate_energy_sheet(summary)
+
+    assert result["message"] == SAVED_MESSAGE == "Scheda energetica salvata con successo"
+    assert count_sheets(seeded) == before + 1
+    seeded.session.expire_all()
+    sheet = seeded.session.get(EnergySheet, result["energy_sheet_id"])
+    assert (sheet.property_id, sheet.citizen_id, sheet.generation_date, sheet.system_size) == (
+        property_id,
+        giulia,
+        NOVEMBER_26,
+        2.5,
+    )
+    assert sheet.property.address == "Via Roma 12, 80033 Cicciano (NA)"
+    assert (sheet.battery_benefit, sheet.incentives, sheet.rec_zone) == (None, None, None)
+
+
+def test_rf_gci_15_each_generation_adds_a_sheet(seeded, service, frame_property):
+    property_id = frame_property()
+    before = count_sheets(seeded)
+
+    first = service.generate_energy_sheet({"id": property_id})
+    second = service.generate_energy_sheet({"id": property_id})
+
+    assert first["energy_sheet_id"] != second["energy_sheet_id"]
+    assert count_sheets(seeded) == before + 2
+
+
+def test_rf_gci_15_generate_checks_completeness_again(seeded, service, frame_property, plant):
+    property_id = frame_property()
+    summary = service.start_sheet_generation(property_id)["property_data"]
+    home = seeded.session.get(Property, property_id)
+    home.annual_consumption = None
+    seeded.session.commit()
+    before = count_sheets(seeded)
+
+    with pytest.raises(InvalidDataError) as error:
+        service.generate_energy_sheet(summary)
+
+    assert error.value.fields == ["annual_consumption"]
+    assert count_sheets(seeded) == before
+    plant.calculate_plant.assert_not_called()
+
+
+def test_rf_gci_15_generate_reads_the_property_again(seeded, service, frame_property, plant):
+    property_id = frame_property()
+    sent = {"id": property_id, "address": "Via Falsa 1", "available_area": 999.0}
+
+    result = service.generate_energy_sheet(sent)
+
+    seeded.session.expire_all()
+    sheet = seeded.session.get(EnergySheet, result["energy_sheet_id"])
+    assert sheet.property.address == "Via Roma 12, 80033 Cicciano (NA)"
+    assert plant.calculate_plant.call_args.args[0].available_area == 40.0
+
+
+def test_rf_gci_15_generate_for_a_property_of_another_citizen_is_forbidden(
+    seeded, plant, frame_property, other_citizen
+):
+    service = EnergySheetGenerationService(CitizenDAO(), plant, other_citizen)
+    before = count_sheets(seeded)
+
+    with pytest.raises(ForbiddenError):
+        service.generate_energy_sheet({"id": frame_property()})
+
+    assert count_sheets(seeded) == before
+
+
+def test_rf_gci_15_generate_for_an_unknown_property_is_not_found(service):
+    with pytest.raises(NotFoundError):
+        service.generate_energy_sheet({"id": 999_999})
+    with pytest.raises(NotFoundError):
+        service.generate_energy_sheet({})
+
+
+def test_rf_gci_15_citizen_that_no_longer_exists_is_unauthorized(seeded, plant, frame_property):
+    property_id = frame_property()
+    dao = CitizenDAO()
+    dao.get_authenticated_citizen = lambda citizen_id: None
+    home_owner = seeded.session.get(Property, property_id).citizen_id
+    service = EnergySheetGenerationService(dao, plant, home_owner)
+
+    with pytest.raises(UnauthorizedError):
+        service.generate_energy_sheet({"id": property_id})
+
+
+def test_rf_gci_15_pvgis_down_saves_nothing(seeded, giulia, seed_home):
+    pvgis = FakePvgis(
+        ExternalServiceError("pvgis", "Il servizio di calcolo non risponde, riprovare più tardi")
+    )
+    service = EnergySheetGenerationService(
+        CitizenDAO(), PlantCalculationService(pvgis), giulia, clock=lambda: NOVEMBER_26
+    )
+    before = count_sheets(seeded)
+
+    with pytest.raises(ExternalServiceError):
+        service.generate_energy_sheet({"id": seed_home})
+
+    assert count_sheets(seeded) == before
+
+
+def test_rf_gci_15_size_from_the_plant_calculation(seeded, giulia, seed_home):
+    service = EnergySheetGenerationService(
+        CitizenDAO(), PlantCalculationService(FakePvgis()), giulia, clock=lambda: NOVEMBER_26
+    )
+
+    result = service.generate_energy_sheet({"id": seed_home})
+
+    seeded.session.expire_all()
+    assert seeded.session.get(EnergySheet, result["energy_sheet_id"]).system_size == 2.0
