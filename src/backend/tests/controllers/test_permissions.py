@@ -86,6 +86,8 @@ ROUTES: dict[tuple[str, str], str | frozenset[Role]] = {
     # region
     ("POST", "/api/region/installers"): REGION,
     ("GET", "/api/region/installers"): REGION,
+    ("POST", "/api/region/municipalities"): REGION,
+    ("GET", "/api/region/municipalities"): REGION,
     # admin
     ("POST", "/api/admin/regions"): ADMIN,
     ("GET", "/api/admin/regions"): ADMIN,
