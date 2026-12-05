@@ -1,7 +1,7 @@
 /// Calls of the Citizen Management subsystem: registration and ISEE band
 /// (RF_GCI_12, RF_GCI_3), properties (RF_GCI_1), yearly consumption
-/// (RF_GCI_2), campaigns of the citizen's municipalities and the enrollments
-/// in them (RF_GCI_4, RF_GCI_5).
+/// (RF_GCI_2), size of the photovoltaic system (RF_GCI_7), campaigns of the
+/// citizen's municipalities and the enrollments in them (RF_GCI_4, RF_GCI_5).
 library;
 
 import 'package:brightside_core/brightside_core.dart';
@@ -114,6 +114,59 @@ class PropertyData {
 
   /// Longitude found by the map service; null as [latitude].
   final double? longitude;
+}
+
+/// The photovoltaic system suggested for a property, as
+/// `GET /api/citizen/properties/<id>/plant` returns it (issue #51).
+class PlantResult {
+  const PlantResult({
+    required this.systemSize,
+    required this.annualYield,
+    required this.estimatedProduction,
+    required this.limitedBy,
+    this.note,
+  });
+
+  /// Reads the answer of the API, or returns null when [json] is not one.
+  static PlantResult? fromJson(Object? json) {
+    if (json is! Map) {
+      return null;
+    }
+    final Object? size = json['systemSize'];
+    final Object? yieldPerKwp = json['annualYield'];
+    final Object? production = json['estimatedProduction'];
+    final Object? limitedBy = json['limitedBy'];
+    final Object? note = json['note'];
+    if (size is! num ||
+        yieldPerKwp is! num ||
+        production is! num ||
+        (limitedBy != 'consumption' && limitedBy != 'roof') ||
+        (note != null && note is! String)) {
+      return null;
+    }
+    return PlantResult(
+      systemSize: size.toDouble(),
+      annualYield: yieldPerKwp.toDouble(),
+      estimatedProduction: production.toDouble(),
+      limitedBy: limitedBy! as String,
+      note: note as String?,
+    );
+  }
+
+  /// Size of the system, in kWp.
+  final double systemSize;
+
+  /// Yearly production of 1 kWp on this roof, in kWh.
+  final double annualYield;
+
+  /// Yearly production of the suggested system, in kWh.
+  final double estimatedProduction;
+
+  /// `consumption` or `roof`: what decided the size.
+  final String limitedBy;
+
+  /// "La potenza impegnata potrebbe dover essere aumentata", or null.
+  final String? note;
 }
 
 /// Allowed values of the roof of a property, the same as the backend
@@ -588,6 +641,27 @@ class CitizenGUI {
       );
     }
     return property;
+  }
+
+  /// Path of the photovoltaic system of the property [propertyId] (issue #51).
+  static String plantPath(int propertyId) =>
+      '$propertiesPath/$propertyId/plant';
+
+  /// Returns the photovoltaic system suggested for a property (RF_GCI_7).
+  ///
+  /// Throws [ApiException]: `INVALID_DATA` with the missing data in `fields`
+  /// (camelCase), `EXTERNAL_SERVICE_ERROR` when PVGIS does not answer.
+  Future<PlantResult> calculatePlant(int propertyId) async {
+    final PlantResult? result = PlantResult.fromJson(
+      await api.get(plantPath(propertyId)),
+    );
+    if (result == null) {
+      throw const ApiException(
+        ApiClient.internalErrorCode,
+        ApiClient.systemErrorMessage,
+      );
+    }
+    return result;
   }
 
   /// Returns the municipalities a citizen can choose for a property.

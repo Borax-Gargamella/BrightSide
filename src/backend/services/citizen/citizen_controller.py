@@ -1,8 +1,9 @@
 """Facade of the Citizen Management subsystem.
 
 Registration and ISEE band (RF_GCI_12, RF_GCI_3), properties (RF_GCI_1), yearly
-consumption (RF_GCI_2), campaigns of the citizen's municipalities (RF_GCI_4) and the
-enrollments in them (RF_GCI_5), read by the municipality too (RF_GCO_4, RF_GCO_6).
+consumption (RF_GCI_2), size of the photovoltaic system (RF_GCI_7), campaigns of the
+citizen's municipalities (RF_GCI_4) and the enrollments in them (RF_GCI_5), read by the
+municipality too (RF_GCO_4, RF_GCO_6).
 """
 
 import math
@@ -19,12 +20,14 @@ from errors import (
 )
 from external.map_service_client import MapServiceClient
 from external.map_service_client_interface import MapServiceClientInterface
+from external.pvgis_client import PvgisClient
 from models.campaign import Campaign, CampaignStatus
 from models.citizen import IseeBand
 from models.credentials import Role
 from models.energy_sheet import EnergySheet
 from models.enrollment import Enrollment, EnrollmentStatus
 from models.property import Property
+from services.citizen.plant_calculation_service import PlantCalculationService
 from services.municipality.clock import Clock, today_in_rome
 from services.municipality.municipality_controller import MunicipalityController
 from services.region.region_controller import RegionController
@@ -114,6 +117,7 @@ class CitizenController:
         municipality_controller: Reads the campaigns, which belong to Municipality
             Management (SDD 3.2.2), and brings their statuses up to date.
         clock: Returns the date of today in Europe/Rome.
+        plant_service: Sizes the photovoltaic system of a property.
     """
 
     def __init__(
@@ -124,6 +128,7 @@ class CitizenController:
         map_service: MapServiceClientInterface | None = None,
         municipality_controller: MunicipalityController | None = None,
         clock: Clock = today_in_rome,
+        plant_service: PlantCalculationService | None = None,
     ) -> None:
         """Create the controller.
 
@@ -136,6 +141,7 @@ class CitizenController:
             municipality_controller: The facade of Municipality Management; one on the
                 database of the request, with `clock`, when None.
             clock: Returns the date of today; the tests pass one with a fixed date.
+            plant_service: The calculation of RF_GCI_7; when None, one on `PvgisClient`.
         """
         self.dao = dao
         self.user_controller = user_controller
@@ -147,6 +153,7 @@ class CitizenController:
             else MunicipalityController.default(clock)
         )
         self.clock = clock
+        self.plant_service = plant_service or PlantCalculationService(PvgisClient())
 
     def register(
         self,
@@ -361,6 +368,25 @@ class CitizenController:
             raise InvalidDataError(fields=["annual_consumption"])
         item.annual_consumption = value
         return _property_data(self.dao.save_property(item))
+
+    def calculate_plant(self, citizen_id: int, property_id: int) -> dict:
+        """Return the suggested photovoltaic system of a property of the citizen (RF_GCI_7).
+
+        Args:
+            citizen_id: The id of the logged-in citizen.
+            property_id: The id of the property.
+
+        Returns:
+            The result of `PlantCalculationService.calculate_plant`: `{"system_size",
+            "annual_yield", "estimated_production", "limited_by", "note"}`.
+
+        Raises:
+            NotFoundError: No property has this id.
+            ForbiddenError: The property belongs to another citizen.
+            InvalidDataError: Data of the property missing or not valid, listed in `fields`.
+            ExternalServiceError: PVGIS fails or does not answer in time.
+        """
+        return self.plant_service.calculate_plant(self._own_property(citizen_id, property_id))
 
     def _own_property(self, citizen_id: int, property_id: int) -> Property:
         """Return the property, if it belongs to the citizen.

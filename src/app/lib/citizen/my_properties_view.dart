@@ -5,6 +5,7 @@ import '../coming_soon.dart';
 import 'citizen_gui.dart';
 import 'consumption_view.dart';
 import 'empty_state_card.dart';
+import 'plant_calculation_view.dart';
 import 'property_details_view.dart';
 import 'property_form_view.dart';
 
@@ -44,6 +45,9 @@ class MyPropertiesView extends StatefulWidget {
 
   /// Button of a property card with its consumption (issue #16).
   static const String editConsumptionLabel = 'Modifica consumi';
+
+  /// Button of a property card that opens the calculation (issue #51).
+  static const String calculatePlantLabel = 'Calcola impianto';
 
   /// Shown instead of the area until the citizen fills it in.
   static const String missingAreaLabel = 'Superficie da inserire';
@@ -145,6 +149,12 @@ class _MyPropertiesViewState extends State<MyPropertiesView> {
               onAdd: _add,
               onOpen: _open,
               onConsumption: _openConsumption,
+              onPlant: (PropertyData property) {
+                final CitizenGUI? gui = widget.citizenGui;
+                if (gui != null) {
+                  openPlantCalculation(context, gui, property);
+                }
+              },
             );
           },
     );
@@ -171,6 +181,7 @@ class _PropertyList extends StatelessWidget {
     required this.onAdd,
     required this.onOpen,
     required this.onConsumption,
+    required this.onPlant,
   });
 
   final List<PropertyData> properties;
@@ -179,6 +190,9 @@ class _PropertyList extends StatelessWidget {
 
   /// Opens the consumption of a property.
   final ValueChanged<PropertyData> onConsumption;
+
+  /// Opens the calculation of the system of a property.
+  final ValueChanged<PropertyData> onPlant;
 
   @override
   Widget build(BuildContext context) {
@@ -191,6 +205,7 @@ class _PropertyList extends StatelessWidget {
             property: property,
             onTap: () => onOpen(property),
             onConsumption: () => onConsumption(property),
+            onPlant: () => onPlant(property),
           ),
           const SizedBox(height: 12),
         ],
@@ -209,11 +224,13 @@ class _PropertyCard extends StatelessWidget {
     required this.property,
     required this.onTap,
     required this.onConsumption,
+    required this.onPlant,
   });
 
   final PropertyData property;
   final VoidCallback onTap;
   final VoidCallback onConsumption;
+  final VoidCallback onPlant;
 
   @override
   Widget build(BuildContext context) {
@@ -261,12 +278,20 @@ class _PropertyCard extends StatelessWidget {
                           : '${formatNumber(consumption)} kWh/anno',
                       style: detail,
                     ),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: TextButton(
-                        onPressed: onConsumption,
-                        child: Text(consumptionButtonLabel(property)),
-                      ),
+                    Wrap(
+                      spacing: 8,
+                      children: <Widget>[
+                        TextButton(
+                          onPressed: onConsumption,
+                          child: Text(consumptionButtonLabel(property)),
+                        ),
+                        TextButton(
+                          onPressed: onPlant,
+                          child: const Text(
+                            MyPropertiesView.calculatePlantLabel,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
