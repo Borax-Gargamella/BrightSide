@@ -1,7 +1,8 @@
 """Facade of the Municipality Management subsystem.
 
 Campaign creation (RF_GCO_1), the campaigns of a municipality and their enrollments, as a
-list and as map points (RF_GCO_4), and the lots formed from those enrollments (RF_GCO_6).
+list, as map points and as counts by status and package (RF_GCO_4), and the lots formed from
+those enrollments (RF_GCO_6).
 """
 
 from __future__ import annotations
@@ -236,6 +237,39 @@ class MunicipalityController:
                 }
             )
         return {"points": points, "without_location": without_location}
+
+    def enrollment_statistics(self, municipality_id: int, campaign_id: int) -> dict:
+        """Return the enrollments of a campaign of the municipality counted (RF_GCO_4).
+
+        The statuses of the campaigns are not brought up to date first: they do not change
+        the counts.
+
+        Args:
+            municipality_id: The `user_id` of the access token.
+            campaign_id: The campaign chosen from the dashboard.
+
+        Returns:
+            `{"by_status": {status: count}, "by_package": {package: count}}`. `by_status`
+            counts the enrollments of any status, with every `EnrollmentStatus` name in
+            order; `by_package` counts only the active enrollments, with the name of every
+            package admitted by the campaign (by id), then any other package found on an active
+            enrollment. Counts are 0 when nothing matches.
+
+        Raises:
+            ForbiddenError: The campaign does not exist or belongs to another municipality;
+                the enrollments are not read.
+            DatabaseConnectionError: The database cannot be read.
+        """
+        campaign = self._own_campaign(municipality_id, campaign_id)
+        by_status = dict.fromkeys((status.name for status in EnrollmentStatus), 0)
+        by_package = dict.fromkeys(
+            (package.name for package in sorted(campaign.packages, key=_package_id)), 0
+        )
+        for enrollment in self._citizen().list_campaign_enrollments(campaign_id):
+            by_status[enrollment["status"]] = by_status.get(enrollment["status"], 0) + 1
+            if enrollment["status"] == EnrollmentStatus.ACTIVE.name:
+                by_package[enrollment["package"]] = by_package.get(enrollment["package"], 0) + 1
+        return {"by_status": by_status, "by_package": by_package}
 
     def _citizen(self) -> CitizenController:
         """Return the `CitizenController`, built on the database of the request on first use.
