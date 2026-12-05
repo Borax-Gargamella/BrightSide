@@ -6,6 +6,7 @@ import 'package:brightside_app/citizen/energy_sheet_generation_view.dart';
 import 'package:brightside_app/citizen/my_properties_view.dart';
 import 'package:brightside_app/citizen/property_details_view.dart';
 import 'package:brightside_app/citizen/property_form_view.dart';
+import 'package:brightside_app/routes.dart';
 import 'package:brightside_core/brightside_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -220,6 +221,71 @@ Future<void> confirm(WidgetTester tester) async {
     find.widgetWithText(FilledButton, EnergySheetGenerationView.generateLabel),
   );
   await tester.pumpAndSettle();
+}
+
+/// [UserGUI] without a backend: counts the logouts.
+class FakeUserGui extends UserGUI {
+  FakeUserGui()
+    : super(
+        ApiClient(baseUrl: 'http://localhost'),
+        Session(token: 't', role: 'CITIZEN'),
+      );
+
+  int logouts = 0;
+
+  @override
+  Future<void> logout() async {
+    logouts++;
+  }
+}
+
+/// Message of an expired token (`docs/conventions.md` 3.4).
+const String expiredMessage = "Sessione scaduta, effettuare di nuovo l'accesso";
+
+/// "I miei immobili" with [gui] and [user], with a login page to go back to.
+Future<void> showListWithLogin(
+  WidgetTester tester,
+  FakeSheetGui gui,
+  FakeUserGui user,
+) async {
+  tester.view.physicalSize = const Size(800, 1600);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: buildBrightSideTheme(),
+      routes: <String, WidgetBuilder>{
+        Routes.login: (_) => const Scaffold(body: Text('login page')),
+      },
+      home: Scaffold(
+        body: MyPropertiesView(citizenGui: gui, userGui: user),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+/// The data refused by the calculation give the message of the server with
+/// "Completa dati immobile", which opens the property form, and no
+/// "Riprova" nor "Dati mancanti".
+Future<void> expectRefused(WidgetTester tester, ApiException error) async {
+  final FakeSheetGui gui = await openSummary(tester);
+  gui.generateError = error;
+
+  await confirm(tester);
+
+  expect(find.text(error.message), findsOneWidget);
+  expect(find.textContaining(MyPropertiesView.missingDataIntro), findsNothing);
+  expect(find.text(ErrorMessage.retryLabel), findsNothing);
+  expect(find.text(savedMessage), findsNothing);
+
+  await tester.tap(
+    find.widgetWithText(FilledButton, MyPropertiesView.completePropertyLabel),
+  );
+  await tester.pumpAndSettle();
+
+  expect(find.byType(PropertyFormView), findsOneWidget);
+  expect(gui.generated, <int>[7]);
 }
 
 void main() {
@@ -492,6 +558,90 @@ void main() {
       expect(find.byType(PropertyDetailsView), findsNothing);
       expect(find.byType(MyPropertiesView), findsOneWidget);
       expect(gui.generated, isEmpty);
+    });
+  });
+
+  group('UC_GCI_15 data refused by the calculation and expired session', () {
+    testWidgets('RF_GCI_15 coordinates refused show the message and Completa '
+        'dati immobile', (WidgetTester tester) async {
+      await expectRefused(
+        tester,
+        const ApiException(
+          'INVALID_DATA',
+          'Coordinate fuori dalla copertura del servizio di calcolo',
+          <String>['latitude', 'longitude'],
+        ),
+      );
+    });
+
+    testWidgets('RF_GCI_15 roof refused shows the message and Completa dati '
+        'immobile', (WidgetTester tester) async {
+      await expectRefused(
+        tester,
+        const ApiException(
+          'INVALID_DATA',
+          'Dati non validi, controllare i campi evidenziati',
+          <String>['roofType'],
+        ),
+      );
+    });
+
+    test('RF_GCI_15 the completeness message is not refused data', () {
+      expect(
+        EnergySheetGenerationView.isRefusedData(
+          const ApiException('INVALID_DATA', incompleteMessage, <String>[
+            'roofType',
+          ]),
+        ),
+        isFalse,
+      );
+      expect(
+        EnergySheetGenerationView.isRefusedData(
+          const ApiException('DATA_PERSISTENCE_ERROR', systemErrorMessage),
+        ),
+        isFalse,
+      );
+    });
+
+    testWidgets('RF_GCI_15 an expired session at the start clears the '
+        'session and opens the login page', (WidgetTester tester) async {
+      final FakeUserGui user = FakeUserGui();
+      final FakeSheetGui gui = FakeSheetGui(<PropertyData>[frame])
+        ..startError = const ApiException(
+          ApiClient.unauthorizedCode,
+          expiredMessage,
+        );
+      await showListWithLogin(tester, gui, user);
+
+      await selectProperty(tester);
+
+      expect(user.logouts, 1);
+      expect(find.text('login page'), findsOneWidget);
+      expect(find.text(expiredMessage), findsOneWidget);
+      expect(find.byType(MyPropertiesView), findsNothing);
+      expect(find.byType(EnergySheetGenerationView), findsNothing);
+    });
+
+    testWidgets('RF_GCI_15 an expired session at the generation clears the '
+        'session and opens the login page', (WidgetTester tester) async {
+      final FakeUserGui user = FakeUserGui();
+      final FakeSheetGui gui = FakeSheetGui(<PropertyData>[frame]);
+      await showListWithLogin(tester, gui, user);
+      await selectProperty(tester);
+      expect(find.byType(EnergySheetGenerationView), findsOneWidget);
+      gui.generateError = const ApiException(
+        ApiClient.unauthorizedCode,
+        expiredMessage,
+      );
+
+      await confirm(tester);
+
+      expect(gui.generated, <int>[7]);
+      expect(user.logouts, 1);
+      expect(find.text('login page'), findsOneWidget);
+      expect(find.text(expiredMessage), findsOneWidget);
+      expect(find.byType(EnergySheetGenerationView), findsNothing);
+      expect(find.text(ErrorMessage.retryLabel), findsNothing);
     });
   });
 

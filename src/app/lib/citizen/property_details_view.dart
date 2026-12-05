@@ -24,11 +24,16 @@ class PropertyDetailsView extends StatefulWidget {
   const PropertyDetailsView({
     required this.citizenGui,
     required this.property,
+    this.userGui,
     super.key,
   });
 
   /// Changes and deletes the property.
   final CitizenGUI citizenGui;
+
+  /// Clears the session when the token has expired while the energy sheet
+  /// starts or is generated (401).
+  final UserGUI? userGui;
 
   /// The property to show.
   final PropertyData property;
@@ -116,6 +121,7 @@ class _PropertyDetailsViewState extends State<PropertyDetailsView> {
         context,
         widget.citizenGui,
         _property,
+        userGui: widget.userGui,
         onAnswered: answered,
       );
       if (saved != null && mounted) {

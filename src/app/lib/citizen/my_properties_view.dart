@@ -20,12 +20,17 @@ import 'property_form_view.dart';
 /// are loaded again. "Genera scheda" on a card starts UC_GCI_15
 /// ([MyPropertiesViewState.selectProperty]); incomplete data get
 /// [showIncompleteDataWarning] (flow 2.a1). Without [citizenGui] it shows
-/// only the empty state, and its button says "In arrivo".
+/// only the empty state, and its button says "In arrivo". With [userGui] an
+/// expired session while the energy sheet starts or is generated opens the
+/// login page.
 class MyPropertiesView extends StatefulWidget {
-  const MyPropertiesView({super.key, this.citizenGui});
+  const MyPropertiesView({super.key, this.citizenGui, this.userGui});
 
   /// Reads the properties of the logged-in citizen.
   final CitizenGUI? citizenGui;
+
+  /// Clears the session when the token has expired (401).
+  final UserGUI? userGui;
 
   /// Title of the page in the app bar.
   static const String title = 'Gestione Immobile';
@@ -193,7 +198,13 @@ class MyPropertiesViewState extends State<MyPropertiesView> {
 
     setState(() => _starting = propertyId);
     try {
-      await openSheetGeneration(context, gui, property, onAnswered: answered);
+      await openSheetGeneration(
+        context,
+        gui,
+        property,
+        userGui: widget.userGui,
+        onAnswered: answered,
+      );
     } finally {
       answered();
     }
@@ -240,8 +251,11 @@ class MyPropertiesViewState extends State<MyPropertiesView> {
     }
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (BuildContext context) =>
-            PropertyDetailsView(citizenGui: gui, property: property),
+        builder: (BuildContext context) => PropertyDetailsView(
+          citizenGui: gui,
+          property: property,
+          userGui: widget.userGui,
+        ),
       ),
     );
     // The property may have been changed or removed.

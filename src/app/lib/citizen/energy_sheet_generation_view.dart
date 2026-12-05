@@ -2,6 +2,7 @@ import 'package:brightside_core/brightside_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../assistant/assistant_access_button.dart';
+import 'campaigns_view.dart';
 import 'citizen_gui.dart';
 import 'energy_sheet_view.dart';
 import 'my_properties_view.dart';
@@ -15,13 +16,19 @@ import 'property_form_view.dart';
 /// scheda" ([confirmGeneration]) saves the sheet: while the request runs it
 /// shows [LoadingIndicator] and both buttons are disabled; then the success
 /// message and the confirmation (4.6-4.7), or the error with "Riprova" (flow
-/// 4.b1, or PVGIS that does not answer). "Annulla" ([selectCancel]) goes back
-/// to "I miei immobili" without calling the server (flow 3.a1-3.a2).
+/// 4.b1, or PVGIS that does not answer). Data that the calculation of the
+/// system refuses (coordinates, roof; [isRefusedData]) show the message of
+/// the server with "Completa dati immobile" instead of "Riprova". An expired
+/// session (401) opens the login page ([openLoginAfterExpiry]). "Annulla"
+/// ([selectCancel]) goes back to "I miei immobili" without calling the
+/// server (flow 3.a1-3.a2).
 class EnergySheetGenerationView extends StatefulWidget {
   const EnergySheetGenerationView({
     super.key,
     required this.citizenGui,
     required this.property,
+    this.listedProperty,
+    this.userGui,
   });
 
   /// Saves the energy sheet.
@@ -29,6 +36,38 @@ class EnergySheetGenerationView extends StatefulWidget {
 
   /// The data of the summary (`SheetGenerationSummary.propertyData`).
   final PropertyData property;
+
+  /// The property as the list read it, with its municipality and
+  /// coordinates, opened in [PropertyFormView] by "Completa dati immobile";
+  /// [property] when null.
+  final PropertyData? listedProperty;
+
+  /// Clears the session when the token has expired (401).
+  final UserGUI? userGui;
+
+  /// Message of `INVALID_DATA` for incomplete data (flow 2.a1,
+  /// `docs/conventions.md` 4.2).
+  static const String incompleteDataMessage =
+      'Dati dell\'immobile incompleti: completali prima di generare la scheda';
+
+  /// Whether [error] is the 400 of the completeness check (flow 2.a1): its
+  /// message is [incompleteDataMessage]. The message, not `fields`, tells it
+  /// apart, because the calculation can refuse a completeness field too
+  /// (`roofType`).
+  static bool isIncompleteData(ApiException error) =>
+      error.code == invalidDataCode && error.message == incompleteDataMessage;
+
+  /// Whether [error] is a 400 of the calculation of the system (RF_GCI_7):
+  /// `INVALID_DATA` with `fields` and any message other than
+  /// [incompleteDataMessage], for example coordinates outside the PVGIS
+  /// coverage or a roof type it does not accept.
+  static bool isRefusedData(ApiException error) =>
+      error.code == invalidDataCode &&
+      error.fields.isNotEmpty &&
+      !isIncompleteData(error);
+
+  /// Code of a 400 with invalid or missing data (`docs/conventions.md` 4.1).
+  static const String invalidDataCode = 'INVALID_DATA';
 
   /// Title of the page.
   static const String title = 'Scheda Energetica';
@@ -78,7 +117,7 @@ class EnergySheetGenerationView extends StatefulWidget {
 }
 
 /// What [EnergySheetGenerationView] shows.
-enum _Phase { summary, saving, saved, failed }
+enum _Phase { summary, saving, saved, failed, refused }
 
 /// State of [EnergySheetGenerationView], with the methods of SD_GCI_15.
 class EnergySheetGenerationViewState extends State<EnergySheetGenerationView> {
@@ -102,9 +141,21 @@ class EnergySheetGenerationViewState extends State<EnergySheetGenerationView> {
         showMessage(saved.message);
       }
     } on ApiException catch (error) {
-      if (mounted) {
-        showError(_errorText(error));
+      if (!mounted) {
+        return;
       }
+      if (error.code == ApiClient.unauthorizedCode && widget.userGui != null) {
+        await openLoginAfterExpiry(context, widget.userGui, error.message);
+        return;
+      }
+      if (EnergySheetGenerationView.isRefusedData(error)) {
+        setState(() {
+          _phase = _Phase.refused;
+          _message = error.message;
+        });
+        return;
+      }
+      showError(_errorText(error));
     }
   }
 
@@ -128,6 +179,22 @@ class EnergySheetGenerationViewState extends State<EnergySheetGenerationView> {
   /// 3.a1: goes back to "I miei immobili", saving nothing.
   void selectCancel() => MyPropertiesView.redirectToUserArea(context);
 
+  /// "Completa dati immobile" after data refused by the calculation: opens
+  /// [PropertyFormView]; once saved, closes this page with the property.
+  Future<void> _completeProperty() async {
+    final PropertyData? saved = await Navigator.of(context).push(
+      MaterialPageRoute<PropertyData>(
+        builder: (BuildContext context) => PropertyFormView(
+          citizenGui: widget.citizenGui,
+          property: widget.listedProperty ?? widget.property,
+        ),
+      ),
+    );
+    if (saved != null && mounted) {
+      Navigator.of(context).pop(saved);
+    }
+  }
+
   static String _errorText(ApiException error) {
     if (error.fields.isEmpty) {
       return error.message;
@@ -147,6 +214,7 @@ class EnergySheetGenerationViewState extends State<EnergySheetGenerationView> {
       _Phase.summary || _Phase.saving => _summaryPage(),
       _Phase.saved => showConfirmation(),
       _Phase.failed => _errorPage(),
+      _Phase.refused => _refusedPage(),
     };
     return Scaffold(
       appBar: AppBar(title: const Text(EnergySheetGenerationView.title)),
@@ -320,20 +388,41 @@ class EnergySheetGenerationViewState extends State<EnergySheetGenerationView> {
       ],
     );
   }
+
+  Widget _refusedPage() {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: <Widget>[
+        ErrorMessage(message: _message),
+        FilledButton(
+          onPressed: _completeProperty,
+          child: const Text(MyPropertiesView.completePropertyLabel),
+        ),
+        TextButton(
+          onPressed: selectCancel,
+          child: const Text(EnergySheetGenerationView.cancelLabel),
+        ),
+      ],
+    );
+  }
 }
 
 /// Starts UC_GCI_15 for [property] (steps 1-2, `selectProperty`): asks the
 /// summary and opens [EnergySheetGenerationView] with it. Incomplete data
-/// show [MyPropertiesView.showIncompleteDataWarning] (flow 2.a1); any other
-/// error is shown in a SnackBar. [onAnswered] is called when the summary
-/// request ends, so that the caller can stop its progress indicator.
+/// show [MyPropertiesView.showIncompleteDataWarning] (flow 2.a1); an expired
+/// session (401) clears the session and opens the login page
+/// ([openLoginAfterExpiry], with [userGui]); any other error is shown in a
+/// SnackBar. [onAnswered] is called when the summary request ends, so that
+/// the caller can stop its progress indicator.
 ///
-/// Returns the property as saved from the warning, when the citizen
-/// completed its data there; null otherwise.
+/// Returns the property as saved from the warning or from "Completa dati
+/// immobile" of [EnergySheetGenerationView], when the citizen completed its
+/// data there; null otherwise.
 Future<PropertyData?> openSheetGeneration(
   BuildContext context,
   CitizenGUI gui,
   PropertyData property, {
+  UserGUI? userGui,
   VoidCallback? onAnswered,
 }) async {
   final SheetGenerationSummary summary;
@@ -342,6 +431,10 @@ Future<PropertyData?> openSheetGeneration(
   } on ApiException catch (error) {
     onAnswered?.call();
     if (!context.mounted) {
+      return null;
+    }
+    if (error.code == ApiClient.unauthorizedCode && userGui != null) {
+      await openLoginAfterExpiry(context, userGui, error.message);
       return null;
     }
     if (error.fields.isNotEmpty) {
@@ -356,15 +449,17 @@ Future<PropertyData?> openSheetGeneration(
     return null;
   }
   onAnswered?.call();
-  if (context.mounted) {
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        builder: (BuildContext context) => EnergySheetGenerationView(
-          citizenGui: gui,
-          property: summary.propertyData,
-        ),
-      ),
-    );
+  if (!context.mounted) {
+    return null;
   }
-  return null;
+  return Navigator.of(context).push<PropertyData>(
+    MaterialPageRoute<PropertyData>(
+      builder: (BuildContext context) => EnergySheetGenerationView(
+        citizenGui: gui,
+        property: summary.propertyData,
+        listedProperty: property,
+        userGui: userGui,
+      ),
+    ),
+  );
 }
