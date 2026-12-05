@@ -73,25 +73,31 @@ Future<void> openCalculation(WidgetTester tester, FakeCitizenGui gui) async {
 }
 
 void main() {
-  test('CitizenGUI.calculatePlant reads the answer of the API', () async {
-    final FakeApiClient api = FakeApiClient()
-      ..answer = <String, Object?>{
-        'systemSize': 4.5,
-        'annualYield': 1300,
-        'estimatedProduction': 5850.0,
-        'limitedBy': 'roof',
-        'note': 'La potenza impegnata potrebbe dover essere aumentata',
-      };
+  test(
+    'RF_GCI_7 CitizenGUI.calculatePlant reads the answer of the API',
+    () async {
+      final FakeApiClient api = FakeApiClient()
+        ..answer = <String, Object?>{
+          'systemSize': 4.5,
+          'annualYield': 1300,
+          'estimatedProduction': 5850.0,
+          'limitedBy': 'roof',
+          'note': 'La potenza impegnata potrebbe dover essere aumentata',
+        };
 
-    final PlantResult result = await CitizenGUI(api).calculatePlant(1);
+      final PlantResult result = await CitizenGUI(api).calculatePlant(1);
 
-    expect(api.paths, <String>['/api/citizen/properties/1/plant']);
-    expect(result.systemSize, 4.5);
-    expect(result.annualYield, 1300.0);
-    expect(result.estimatedProduction, 5850.0);
-    expect(result.limitedBy, 'roof');
-    expect(result.note, 'La potenza impegnata potrebbe dover essere aumentata');
-  });
+      expect(api.paths, <String>['/api/citizen/properties/1/plant']);
+      expect(result.systemSize, 4.5);
+      expect(result.annualYield, 1300.0);
+      expect(result.estimatedProduction, 5850.0);
+      expect(result.limitedBy, 'roof');
+      expect(
+        result.note,
+        'La potenza impegnata potrebbe dover essere aumentata',
+      );
+    },
+  );
 
   for (final dynamic answer in <dynamic>[
     null,
@@ -103,7 +109,7 @@ void main() {
       'limitedBy': 'sun',
     },
   ]) {
-    test('an unexpected answer is a system error: $answer', () async {
+    test('RF_GCI_7 an unexpected answer is a system error: $answer', () async {
       final FakeApiClient api = FakeApiClient()..answer = answer;
 
       await expectLater(
@@ -119,7 +125,7 @@ void main() {
     });
   }
 
-  testWidgets('result: size, production and what limited it', (
+  testWidgets('RF_GCI_7 result: size, production and what limited it', (
     WidgetTester tester,
   ) async {
     final FakeCitizenGui gui = FakeCitizenGui();
@@ -136,7 +142,7 @@ void main() {
     expect(find.byType(AssistantAccessButton), findsOneWidget);
   });
 
-  testWidgets('result limited by the roof, with the note', (
+  testWidgets('RF_GCI_7 result limited by the roof, with the note', (
     WidgetTester tester,
   ) async {
     final FakeCitizenGui gui = FakeCitizenGui()
@@ -158,7 +164,7 @@ void main() {
     );
   });
 
-  testWidgets('while waiting it says the calculation is running', (
+  testWidgets('RF_GCI_7 while waiting it says the calculation is running', (
     WidgetTester tester,
   ) async {
     final FakeCitizenGui gui = FakeCitizenGui()..pending = Completer<void>();
@@ -172,7 +178,7 @@ void main() {
     expect(find.text('2 kWp'), findsOneWidget);
   });
 
-  testWidgets('missing data are listed in plain words', (
+  testWidgets('RF_GCI_7 missing data are listed in plain words', (
     WidgetTester tester,
   ) async {
     final FakeCitizenGui gui = FakeCitizenGui()
@@ -194,7 +200,7 @@ void main() {
     expect(find.text(ErrorMessage.retryLabel), findsNothing);
   });
 
-  testWidgets('service error with "Riprova", which calculates again', (
+  testWidgets('RF_GCI_7 service error with "Riprova", which calculates again', (
     WidgetTester tester,
   ) async {
     const String message =
