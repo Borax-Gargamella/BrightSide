@@ -133,6 +133,10 @@ abstract final class Routes {
   /// "Arrivederci!" page, shown after the logout (RF_GU_4).
   static const goodbyePath = '/goodbye';
 
+  /// Message of the 403 of a route of another role (`@role_required`,
+  /// docs/conventions.md 4.1), shown once for every page (RNF_AF_2).
+  static const forbiddenMessage = 'Operazione non consentita';
+
   /// Roles that may use the web app; citizens use the Android app.
   static const allowedRoles = {'MUNICIPALITY', 'REGION', 'INSTALLER', 'ADMIN'};
 
@@ -149,6 +153,11 @@ abstract final class Routes {
       if (forRole(role).contains(parent)) page,
   ];
 
+  /// Every page of every role (RNF_AF_2): the paths the route guard knows.
+  static List<AppRoute> _allPages() => [
+    for (final role in _byRole.keys) ...pagesFor(role),
+  ];
+
   /// The menu item to highlight while [page] is open: its parent for a page
   /// that is not a menu item.
   static AppRoute? menuItemOf(AppRoute? page) =>
@@ -157,8 +166,9 @@ abstract final class Routes {
   /// Builds the page for [settings].
   ///
   /// "Arrivederci!" for [goodbyePath]; the login page when nobody is logged
-  /// in; otherwise the shell showing the requested route, or the role's first
-  /// page when the route is not one of the role's.
+  /// in, or when the route is a page of another role (RNF_AF_2: the session
+  /// is kept); otherwise the shell showing the requested route, or the role's
+  /// first page when the route is no page of the web app.
   ///
   /// The pages of the municipality call the API through [municipalityGui],
   /// those of the region through [regionGui], those of the installer
@@ -180,24 +190,18 @@ abstract final class Routes {
       );
     }
     if (!session.isLoggedIn) {
-      return MaterialPageRoute<void>(
-        settings: const RouteSettings(name: loginPath),
-        builder: (context) => LoginView(
-          allowedRoles: allowedRoles,
-          userGui: userGui,
-          onLogin: () => _openOnly(
-            context,
-            forRole(session.role).firstOrNull?.path ?? '/',
-          ),
-        ),
-      );
+      return _loginRoute(session, userGui);
     }
-    final items = forRole(session.role);
-    final current =
-        pagesFor(session.role)
-            .where((item) => item.path == settings.name)
-            .firstOrNull ??
-        items.firstOrNull;
+    final pages = pagesFor(session.role);
+    final requested = pages
+        .where((item) => item.path == settings.name)
+        .firstOrNull;
+    // Route guard (RNF_AF_2): a page of another role opens the login page.
+    if (requested == null &&
+        _allPages().any((item) => item.path == settings.name)) {
+      return _loginRoute(session, userGui);
+    }
+    final current = requested ?? forRole(session.role).firstOrNull;
     return MaterialPageRoute<void>(
       settings: settings,
       builder: (context) => AppShell(
@@ -226,6 +230,43 @@ abstract final class Routes {
       ),
     );
   }
+
+  /// Listener of the errors of the API (`ApiClient.onError`): a 403 of
+  /// another role ([forbiddenMessage]) shows "Operazione non consentita" as
+  /// an error on the page of [navigatorKey] while [session] is logged in.
+  ///
+  /// The 403s of the ownership checks have their own message, which the page
+  /// shows, and 401s go back to the login page through `onSessionExpired`.
+  static void onApiError(
+    Session session,
+    GlobalKey<NavigatorState> navigatorKey,
+    ApiException error,
+  ) {
+    if (error.code != ApiClient.forbiddenCode ||
+        error.message != forbiddenMessage ||
+        !session.isLoggedIn) {
+      return;
+    }
+    final context = navigatorKey.currentContext;
+    if (context != null && context.mounted) {
+      showOutcome(context, forbiddenMessage, isError: true);
+    }
+  }
+
+  /// The login page; after the login it opens the first page of the role
+  /// of [session].
+  static Route<void> _loginRoute(Session session, UserGUI userGui) =>
+      MaterialPageRoute<void>(
+        settings: const RouteSettings(name: loginPath),
+        builder: (context) => LoginView(
+          allowedRoles: allowedRoles,
+          userGui: userGui,
+          onLogin: () => _openOnly(
+            context,
+            forRole(session.role).firstOrNull?.path ?? '/',
+          ),
+        ),
+      );
 
   /// The page of [route]: a view of its subsystem, or "In arrivo".
   static Widget _page(
