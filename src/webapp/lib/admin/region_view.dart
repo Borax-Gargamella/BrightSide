@@ -1,5 +1,5 @@
-/// "Regione": the regions of the platform and the creation of their accounts
-/// (RF_GA_1).
+/// "Regione": the regions of the platform, the creation of their accounts
+/// (RF_GA_1) and the changes the regions ask for (RF_GA_2).
 library;
 
 import 'package:brightside_core/brightside_core.dart';
@@ -16,6 +16,11 @@ import 'admin_gui.dart';
 /// "ATTENZIONE!" with a red border on the fields named by the API, keeping
 /// the values typed; after the creation, [RegistrationOutcomeView], whose
 /// "Torna all'elenco" reads the list again.
+///
+/// Each row has "Modifica", which opens the same form filled in with the
+/// region ("Modifica account Regione", "Salva modifiche"), and "Nuove
+/// credenziali", which asks for a confirmation and then shows the new
+/// credentials in [RegistrationOutcomeView] (RF_GA_2).
 class RegionView extends StatefulWidget {
   /// Creates the page on [gui].
   ///
@@ -46,10 +51,33 @@ class RegionView extends StatefulWidget {
   static const String emptyMessage = 'Nessuna Regione registrata';
 
   /// Headers of the table.
-  static const List<String> headers = <String>['Nome', 'E-mail'];
+  static const List<String> headers = <String>['Nome', 'E-mail', 'Azioni'];
 
   /// Title of the form.
   static const String formTitle = 'Modulo creazione account Regione';
+
+  /// Title of the form that changes a region (RF_GA_2).
+  static const String editFormTitle = 'Modifica account Regione';
+
+  /// Label of the button of a row that opens the filled-in form.
+  static const String editLabel = 'Modifica';
+
+  /// Label of the button of a row that generates a new password.
+  static const String newCredentialsLabel = 'Nuove credenziali';
+
+  /// Label of the button that saves the changes of a region.
+  static const String saveLabel = 'Salva modifiche';
+
+  /// Question of the dialog before new credentials are generated.
+  static String newCredentialsQuestion(String name) =>
+      'Generare nuove credenziali per «$name»?';
+
+  /// Consequence shown under [newCredentialsQuestion].
+  static const String newCredentialsConsequence =
+      'La password attuale non funzionerà più.';
+
+  /// Label of the button of the dialog that generates the credentials.
+  static const String generateLabel = 'Genera';
 
   /// Label of the name, without the asterisk.
   static const String nameLabel = 'Nome';
@@ -71,6 +99,9 @@ class RegionView extends StatefulWidget {
 
   /// Title of [RegistrationOutcomeView] after the creation.
   static const String outcomeTitle = 'Credenziali della nuova Regione';
+
+  /// Title of [RegistrationOutcomeView] after new credentials (RF_GA_2).
+  static const String newCredentialsTitle = 'Nuove credenziali della Regione';
 
   /// Note of [RegistrationOutcomeView]: how to send the credentials.
   static const String outcomeNote =
@@ -95,6 +126,21 @@ class RegionView extends StatefulWidget {
   /// Key of the error block.
   static const Key warningKey = ValueKey<String>('region-warning');
 
+  /// Key of "Modifica" of the region [id].
+  static Key editKey(int id) => ValueKey<String>('region-edit-$id');
+
+  /// Key of "Nuove credenziali" of the region [id].
+  static Key newCredentialsKey(int id) =>
+      ValueKey<String>('region-new-credentials-$id');
+
+  /// Key of "Genera" in the dialog.
+  static const Key generateKey = ValueKey<String>('region-generate');
+
+  /// Key of "Annulla" in the dialog.
+  static const Key generateCancelKey = ValueKey<String>(
+    'region-generate-cancel',
+  );
+
   /// Narrowest page with the wide margins; below it they get smaller.
   static const double narrowWidth = 560;
 
@@ -112,6 +158,15 @@ class RegionViewState extends State<RegionView> {
   String? _warning;
   bool _sending = false;
   RegionRegistered? _registered;
+
+  /// The region of the form, when it changes one instead of creating one.
+  RegionSummary? _editing;
+
+  /// Id of the region whose credentials are being generated.
+  int? _regeneratingId;
+
+  /// Whether [_registered] holds new credentials of an existing region.
+  bool _newCredentials = false;
 
   @override
   void initState() {
@@ -133,8 +188,131 @@ class RegionViewState extends State<RegionView> {
       _email.clear();
       _invalidFields = <String>{};
       _warning = null;
+      _editing = null;
       _showForm = true;
     });
+  }
+
+  /// Opens the form filled in with [region], to change it (RF_GA_2).
+  void selectEditRegion(RegionSummary region) {
+    if (_sending) {
+      return;
+    }
+    setState(() {
+      _name.text = region.name;
+      _email.text = region.email;
+      _invalidFields = <String>{};
+      _warning = null;
+      _editing = region;
+      _showForm = true;
+    });
+  }
+
+  /// Sends the changes of the form; on success the list is read again and
+  /// the message of the backend is shown in a SnackBar (RF_GA_2).
+  Future<void> saveRegionChanges() async {
+    final RegionSummary? region = _editing;
+    if (_sending || region == null) {
+      return;
+    }
+    final RegionData data = RegionData(name: _name.text, email: _email.text);
+    setState(() {
+      _sending = true;
+      _warning = null;
+      _invalidFields = <String>{};
+    });
+    try {
+      final String message = await widget.gui.updateRegion(region.id, data);
+      if (!mounted) {
+        return;
+      }
+      showOutcome(context, message);
+      setState(() {
+        _editing = null;
+        _showForm = false;
+        _regions = _load();
+      });
+    } on ApiException catch (error) {
+      if (!mounted) {
+        return;
+      }
+      if (error.code == ApiClient.unauthorizedCode) {
+        widget.onSessionExpired(error.message);
+      } else {
+        highlightFieldsAndShowError(error);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _sending = false);
+      }
+    }
+  }
+
+  /// Asks for a confirmation, then generates new credentials for [region]
+  /// and shows them once (RF_GA_2, RF_GU_3).
+  Future<void> selectNewCredentials(RegionSummary region) async {
+    if (_sending) {
+      return;
+    }
+    final bool confirmed =
+        await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text(RegionView.newCredentialsQuestion(region.name)),
+            content: const Text(RegionView.newCredentialsConsequence),
+            actions: [
+              TextButton(
+                key: RegionView.generateCancelKey,
+                onPressed: () => Navigator.of(context).pop(false),
+                child: const Text(RegionView.cancelLabel),
+              ),
+              FilledButton(
+                key: RegionView.generateKey,
+                onPressed: () => Navigator.of(context).pop(true),
+                style: FilledButton.styleFrom(
+                  backgroundColor: brightSideAmber,
+                  foregroundColor: brightSideBlack,
+                ),
+                child: const Text(RegionView.generateLabel),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+    if (!confirmed || !mounted) {
+      return;
+    }
+    setState(() {
+      _sending = true;
+      _regeneratingId = region.id;
+    });
+    try {
+      final RegionRegistered credentials = await widget.gui
+          .regenerateRegionCredentials(region.id);
+      if (mounted) {
+        setState(() => _newCredentials = true);
+        showCredentials(credentials);
+      }
+    } on ApiException catch (error) {
+      if (!mounted) {
+        return;
+      }
+      if (error.code == ApiClient.unauthorizedCode) {
+        widget.onSessionExpired(error.message);
+      } else {
+        showOutcome(context, error.message, isError: true);
+        if (error.code == 'NOT_FOUND') {
+          _reload();
+        }
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _sending = false;
+          _regeneratingId = null;
+        });
+      }
+    }
   }
 
   /// Sends the data of the form (RF_GA_1).
@@ -183,16 +361,21 @@ class RegionViewState extends State<RegionView> {
     setState(() => _registered = registered);
   }
 
-  /// Returns to the list without creating a region.
+  /// Returns to the list without creating or changing a region.
   void selectCancel() {
-    setState(() => _showForm = false);
+    setState(() {
+      _showForm = false;
+      _editing = null;
+    });
   }
 
   /// Leaves the credentials for the list, read again with the new region.
   void backToList() {
     setState(() {
       _registered = null;
+      _newCredentials = false;
       _showForm = false;
+      _editing = null;
       _regions = _load();
     });
   }
@@ -220,7 +403,9 @@ class RegionViewState extends State<RegionView> {
     final RegionRegistered? registered = _registered;
     if (registered != null) {
       return RegistrationOutcomeView(
-        title: RegionView.outcomeTitle,
+        title: _newCredentials
+            ? RegionView.newCredentialsTitle
+            : RegionView.outcomeTitle,
         message: registered.message,
         username: registered.username,
         password: registered.password,
@@ -312,7 +497,13 @@ class RegionViewState extends State<RegionView> {
                   ),
                 );
               }
-              return _RegionTable(regions: regions);
+              return _RegionTable(
+                regions: regions,
+                enabled: !_sending,
+                regeneratingId: _regeneratingId,
+                onEdit: selectEditRegion,
+                onNewCredentials: selectNewCredentials,
+              );
             },
           ),
         ],
@@ -321,6 +512,7 @@ class RegionViewState extends State<RegionView> {
   }
 
   Widget _form(BuildContext context, {required bool narrow}) {
+    final bool editing = _editing != null;
     return SingleChildScrollView(
       padding: narrow
           ? const EdgeInsets.fromLTRB(16, 16, 16, 16)
@@ -334,7 +526,7 @@ class RegionViewState extends State<RegionView> {
               _Warning(key: RegionView.warningKey, message: _warning!),
             const SizedBox(height: 12),
             Text(
-              RegionView.formTitle,
+              editing ? RegionView.editFormTitle : RegionView.formTitle,
               style: TextStyle(
                 color: brightSideAmber,
                 fontSize: narrow ? 22 : 30,
@@ -364,7 +556,11 @@ class RegionViewState extends State<RegionView> {
               children: [
                 FilledButton(
                   key: RegionView.confirmKey,
-                  onPressed: _sending ? null : enterDataAndGenerateCredentials,
+                  onPressed: _sending
+                      ? null
+                      : editing
+                      ? saveRegionChanges
+                      : enterDataAndGenerateCredentials,
                   style: FilledButton.styleFrom(
                     backgroundColor: brightSideAmber,
                     foregroundColor: brightSideBlack,
@@ -382,7 +578,11 @@ class RegionViewState extends State<RegionView> {
                           dimension: 22,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text(RegionView.confirmLabel),
+                      : Text(
+                          editing
+                              ? RegionView.saveLabel
+                              : RegionView.confirmLabel,
+                        ),
                 ),
                 OutlinedButton(
                   key: RegionView.cancelKey,
@@ -505,12 +705,28 @@ class _NewRegionButton extends StatelessWidget {
   }
 }
 
-/// Table of the regions: two columns that share the width of the page and
-/// wrap long texts, so it fits a phone too.
+/// Table of the regions: three columns that share the width of the page and
+/// wrap long texts and the buttons of "Azioni", so it fits a phone too.
 class _RegionTable extends StatelessWidget {
-  const _RegionTable({required this.regions});
+  const _RegionTable({
+    required this.regions,
+    required this.enabled,
+    required this.regeneratingId,
+    required this.onEdit,
+    required this.onNewCredentials,
+  });
 
   final List<RegionSummary> regions;
+
+  /// Whether the buttons of the rows can be pressed: not while a request
+  /// runs.
+  final bool enabled;
+
+  /// Id of the region whose "Nuove credenziali" shows a spinner.
+  final int? regeneratingId;
+
+  final ValueChanged<RegionSummary> onEdit;
+  final ValueChanged<RegionSummary> onNewCredentials;
 
   @override
   Widget build(BuildContext context) {
@@ -538,6 +754,7 @@ class _RegionTable extends StatelessWidget {
         columnWidths: const <int, TableColumnWidth>{
           0: FlexColumnWidth(),
           1: FlexColumnWidth(),
+          2: FlexColumnWidth(),
         },
         defaultVerticalAlignment: TableCellVerticalAlignment.middle,
         border: TableBorder(horizontalInside: BorderSide(color: divider)),
@@ -569,10 +786,54 @@ class _RegionTable extends StatelessWidget {
                   first: true,
                 ),
                 _cell(Text(region.email, style: cell)),
+                _cell(_actions(region)),
               ],
             ),
         ],
       ),
+    );
+  }
+
+  /// "Modifica" and "Nuove credenziali", one under the other when the
+  /// column is narrow.
+  Widget _actions(RegionSummary region) {
+    final bool regenerating = regeneratingId == region.id;
+    ButtonStyle style() => OutlinedButton.styleFrom(
+      foregroundColor: brightSideAmber,
+      side: BorderSide(
+        color: enabled ? brightSideAmber : brightSideAmber.withAlpha(97),
+        width: 2,
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(12)),
+      ),
+    );
+    return Wrap(
+      spacing: 8,
+      runSpacing: 6,
+      children: [
+        OutlinedButton(
+          key: RegionView.editKey(region.id),
+          onPressed: enabled ? () => onEdit(region) : null,
+          style: style(),
+          child: const Text(RegionView.editLabel),
+        ),
+        OutlinedButton(
+          key: RegionView.newCredentialsKey(region.id),
+          onPressed: enabled ? () => onNewCredentials(region) : null,
+          style: style(),
+          child: regenerating
+              ? const SizedBox.square(
+                  dimension: 16,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: brightSideAmber,
+                  ),
+                )
+              : const Text(RegionView.newCredentialsLabel),
+        ),
+      ],
     );
   }
 

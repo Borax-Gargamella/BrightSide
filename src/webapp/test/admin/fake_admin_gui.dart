@@ -18,6 +18,17 @@ const RegionRegistered fakeRegistered = RegionRegistered(
   message: 'Regione registrata con successo',
 );
 
+/// New credentials returned by [FakeAdminGui.regenerateRegionCredentials].
+const RegionRegistered fakeNewCredentials = RegionRegistered(
+  regionId: 1,
+  username: 'regione.campania@example.com',
+  password: 'Nw4!kQ8z#Lp2',
+  message: 'Nuove credenziali generate con successo',
+);
+
+/// Message returned by [FakeAdminGui.updateRegion].
+const String fakeUpdatedMessage = 'Regione aggiornata con successo';
+
 /// [AdminGUI] without a backend: it records the created regions and answers
 /// with [regions] and [fakeRegistered], or throws [createError] /
 /// [listError]. When [pending] is set, [createRegion] waits for it.
@@ -44,6 +55,18 @@ class FakeAdminGui extends AdminGUI {
   /// How many times [listRegions] was called.
   int listCalls = 0;
 
+  /// Id and data of every call of [updateRegion].
+  final List<(int, RegionData)> updated = <(int, RegionData)>[];
+
+  /// Error thrown by [updateRegion], when not null.
+  ApiException? updateError;
+
+  /// Id of every call of [regenerateRegionCredentials].
+  final List<int> regenerated = <int>[];
+
+  /// Error thrown by [regenerateRegionCredentials], when not null.
+  ApiException? regenerateError;
+
   @override
   Future<RegionRegistered> createRegion(RegionData data) async {
     created.add(data);
@@ -61,5 +84,25 @@ class FakeAdminGui extends AdminGUI {
       throw listError!;
     }
     return regions;
+  }
+
+  @override
+  Future<String> updateRegion(int regionId, RegionData data) async {
+    updated.add((regionId, data));
+    await pending?.future;
+    if (updateError != null) {
+      throw updateError!;
+    }
+    return fakeUpdatedMessage;
+  }
+
+  @override
+  Future<RegionRegistered> regenerateRegionCredentials(int regionId) async {
+    regenerated.add(regionId);
+    await pending?.future;
+    if (regenerateError != null) {
+      throw regenerateError!;
+    }
+    return fakeNewCredentials;
   }
 }
