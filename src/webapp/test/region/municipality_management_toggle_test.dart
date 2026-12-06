@@ -192,6 +192,27 @@ void main() {
     expect(find.text(MunicipalityManagementView.disabledBadge), findsNothing);
   });
 
+  testWidgets('RF_GU_1 a 401 from "Disabilita" opens the login page', (
+    tester,
+  ) async {
+    late LogoutCounter userGui;
+    final FakeRegionGui gui = await pumpMunicipalities(
+      tester,
+      municipalities: seedMunicipalities,
+      userGui: (session) => userGui = LogoutCounter(session),
+    );
+    gui.toggleError = const ApiException(
+      ApiClient.unauthorizedCode,
+      "Sessione scaduta, effettuare di nuovo l'accesso",
+    );
+    await tapKey(tester, MunicipalityManagementView.toggleKey(ciccianoId));
+
+    await tapKey(tester, MunicipalityManagementView.toggleConfirmKey);
+
+    expect(userGui.logouts, 1);
+    expect(find.byType(LoginView), findsOneWidget);
+  });
+
   testWidgets('RNF_PA_2 on a phone (360 x 740) each card has the toggle and '
       'the badge, and the dialog fits the page', (tester) async {
     final FakeRegionGui gui = await pumpMunicipalities(
