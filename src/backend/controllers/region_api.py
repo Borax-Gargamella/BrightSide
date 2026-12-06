@@ -103,7 +103,7 @@ def list_municipalities() -> Response:
     """Return the municipalities registered by the logged-in region, by name (RF_GR_5).
 
     Returns:
-        Status 200 with `[{"id", "name", "province", "email"}]`.
+        Status 200 with `[{"id", "name", "province", "email", "active"}]`.
     """
     municipalities = region_controller().list_region_municipalities(g.user["user_id"])
     return jsonify([_camel_case_keys(municipality) for municipality in municipalities])
@@ -149,6 +149,38 @@ def regenerate_municipality_credentials(municipality_id: int) -> Response:
         lambda: region_controller().regenerate_municipality_credentials(
             g.user["user_id"], municipality_id
         )
+    )
+    return jsonify(result)
+
+
+@region_blueprint.post("/municipalities/<int:municipality_id>/disable")
+@role_required(Role.REGION)
+def disable_municipality(municipality_id: int) -> Response:
+    """Disable the account of a municipality of the logged-in region (RF_GR_3).
+
+    No request body. Its campaigns do not change; disabling it twice is not an error.
+
+    Returns:
+        Status 200 with `{"id", "active": false, "message"}`.
+    """
+    result = _in_camel_case(
+        lambda: region_controller().disable_municipality(g.user["user_id"], municipality_id)
+    )
+    return jsonify(result)
+
+
+@region_blueprint.post("/municipalities/<int:municipality_id>/enable")
+@role_required(Role.REGION)
+def enable_municipality(municipality_id: int) -> Response:
+    """Enable again the account of a municipality of the logged-in region (RF_GR_3).
+
+    No request body. Enabling it twice is not an error.
+
+    Returns:
+        Status 200 with `{"id", "active": true, "message"}`.
+    """
+    result = _in_camel_case(
+        lambda: region_controller().enable_municipality(g.user["user_id"], municipality_id)
     )
     return jsonify(result)
 

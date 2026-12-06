@@ -100,6 +100,8 @@ ROUTES: dict[tuple[str, str], str | frozenset[Role]] = {
     ("GET", "/api/region/municipalities"): REGION,
     ("PUT", "/api/region/municipalities/<int:municipality_id>"): REGION,
     ("POST", "/api/region/municipalities/<int:municipality_id>/credentials"): REGION,
+    ("POST", "/api/region/municipalities/<int:municipality_id>/disable"): REGION,
+    ("POST", "/api/region/municipalities/<int:municipality_id>/enable"): REGION,
     # admin
     ("POST", "/api/admin/regions"): ADMIN,
     ("GET", "/api/admin/regions"): ADMIN,
@@ -333,6 +335,16 @@ OWNERSHIP: dict[tuple[str, str], tuple[str, Callable, str]] = {
         MUNICIPALITY_NOT_AVAILABLE_MESSAGE,
     ),
     ("POST", "/api/region/municipalities/<int:municipality_id>/credentials"): (
+        "regione.campania@example.com",
+        _municipality_of_another_region,
+        MUNICIPALITY_NOT_AVAILABLE_MESSAGE,
+    ),
+    ("POST", "/api/region/municipalities/<int:municipality_id>/disable"): (
+        "regione.campania@example.com",
+        _municipality_of_another_region,
+        MUNICIPALITY_NOT_AVAILABLE_MESSAGE,
+    ),
+    ("POST", "/api/region/municipalities/<int:municipality_id>/enable"): (
         "regione.campania@example.com",
         _municipality_of_another_region,
         MUNICIPALITY_NOT_AVAILABLE_MESSAGE,

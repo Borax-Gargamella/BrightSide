@@ -26,7 +26,8 @@ MUNICIPALITY_KEYS = ("id", "name", "province")
 """What a citizen sees of a municipality when choosing it for a property (issue #15)."""
 
 REGION_MUNICIPALITY_KEYS = ("id", "name", "province", "email")
-"""What the region sees of each of its municipalities: no credentials (issue #37)."""
+"""What the region sees of each of its municipalities: no credentials (issue #37); the list
+adds `active` (issue #74)."""
 
 PROVINCES = ("AV", "BN", "CE", "NA", "SA")
 """Codes of the provinces of Campania, the only region of the platform (issue #37)."""
@@ -39,6 +40,12 @@ MUNICIPALITY_UPDATED_MESSAGE = "Comune aggiornato con successo"
 
 NEW_MUNICIPALITY_CREDENTIALS_MESSAGE = "Nuove credenziali generate"
 """Message shown with the new password of a municipality (issue #74)."""
+
+MUNICIPALITY_DISABLED_MESSAGE = "Comune disabilitato"
+"""Message shown after the region disabled a municipality (issue #74)."""
+
+MUNICIPALITY_ENABLED_MESSAGE = "Comune riabilitato"
+"""Message shown after the region enabled a municipality again (issue #74)."""
 
 MUNICIPALITY_NOT_AVAILABLE_MESSAGE = "Comune non disponibile per la tua Regione"
 """The municipality does not exist or another region registered it (issue #74, RAD wording
@@ -291,20 +298,70 @@ class RegionController:
             "message": NEW_MUNICIPALITY_CREDENTIALS_MESSAGE,
         }
 
+    def disable_municipality(self, region_id: int, municipality_id: int) -> dict:
+        """Disable the account of a municipality of the region (RF_GR_3, issue #74).
+
+        The municipality can no longer log in ("Account disabilitato"); its campaigns, lots
+        and enrollments do not change, and installers still see its open campaigns. Tokens
+        already issued stay valid until they expire (`docs/conventions.md` section 3.4).
+        Disabling a municipality that is already disabled is not an error.
+
+        Args:
+            region_id: The `user_id` of the token of the region.
+            municipality_id: The id of the municipality.
+
+        Returns:
+            `{"id", "active", "message"}`, with `active` False.
+
+        Raises:
+            ForbiddenError: The municipality does not exist or belongs to another region.
+            DatabaseConnectionError: The database cannot be reached.
+            DataPersistenceError: The database refused the write.
+        """
+        return self._set_municipality_active(
+            region_id, municipality_id, False, MUNICIPALITY_DISABLED_MESSAGE
+        )
+
+    def enable_municipality(self, region_id: int, municipality_id: int) -> dict:
+        """Enable again the account of a municipality of the region (RF_GR_3, issue #74).
+
+        The municipality logs in again with its current credentials. Enabling a municipality
+        that is already enabled is not an error.
+
+        Args:
+            region_id: The `user_id` of the token of the region.
+            municipality_id: The id of the municipality.
+
+        Returns:
+            `{"id", "active", "message"}`, with `active` True.
+
+        Raises:
+            ForbiddenError: The municipality does not exist or belongs to another region.
+            DatabaseConnectionError: The database cannot be reached.
+            DataPersistenceError: The database refused the write.
+        """
+        return self._set_municipality_active(
+            region_id, municipality_id, True, MUNICIPALITY_ENABLED_MESSAGE
+        )
+
     def list_region_municipalities(self, region_id: int) -> list[dict]:
-        """Return the municipalities registered by the region, by name (issue #37).
+        """Return the municipalities registered by the region, by name (issues #37, #74).
 
         Args:
             region_id: The `user_id` of the token of the region.
 
         Returns:
-            `[{"id", "name", "province", "email"}]`; no credentials.
+            `[{"id", "name", "province", "email", "active"}]`; `active` is False when the
+            region disabled the municipality. No other field of the credentials.
 
         Raises:
             DatabaseConnectionError: The database cannot be reached.
         """
         return [
-            {key: getattr(municipality, key) for key in REGION_MUNICIPALITY_KEYS}
+            {
+                **{key: getattr(municipality, key) for key in REGION_MUNICIPALITY_KEYS},
+                "active": municipality.credentials.active,
+            }
             for municipality in self.dao.list_municipalities(region_id)
         ]
 
@@ -361,6 +418,19 @@ class RegionController:
         if municipality is None or municipality.region_id != region_id:
             raise ForbiddenError(MUNICIPALITY_NOT_AVAILABLE_MESSAGE)
         return municipality
+
+    def _set_municipality_active(
+        self, region_id: int, municipality_id: int, active: bool, message: str
+    ) -> dict:
+        """Set the `active` flag of a municipality of the region (issue #74).
+
+        Raises:
+            ForbiddenError: No municipality has this id, or another region registered it.
+        """
+        municipality = self._region_municipality(region_id, municipality_id)
+        municipality_id, credentials_id = municipality.id, municipality.credentials_id
+        self.user_controller.set_active(credentials_id, active)
+        return {"id": municipality_id, "active": active, "message": message}
 
     def _check_duplicates(
         self,
