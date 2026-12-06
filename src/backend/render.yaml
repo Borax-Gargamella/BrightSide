@@ -1,4 +1,4 @@
-# Render Blueprint for the BrightSide backend (issue #10, RNF_IN_2).
+# Render Blueprint for the BrightSide backend (issue #10, RNF_IN_2) and web app (issue #72, RNF_PA_2).
 # In Render: New > Blueprint, repository BrightSide, Blueprint path `src/backend/render.yaml`.
 # Secret values are set in the Render dashboard, never in this file (sync: false).
 services:
@@ -22,4 +22,22 @@ services:
       - key: SECRET_KEY
         generateValue: true
       - key: CORS_ORIGINS
-        sync: false # URL of the web app static site, once published
+        sync: false # URL of the web app static site only, never *
+      - key: MAPS_USER_AGENT
+        sync: false # "BrightSide/0.1 (<team contact address>)", as the Nominatim usage policy asks
+
+  - type: web
+    name: brightside-webapp
+    runtime: static # no plan or region: static sites are served by Render's CDN
+    branch: development
+    # No rootDir: the build needs src/shared next to src/webapp, so it starts at the repository root.
+    # Render has no Flutter: the build downloads the stable channel, the one used by CI.
+    buildCommand: >-
+      rm -rf "$HOME/flutter" &&
+      git clone --depth 1 -b stable https://github.com/flutter/flutter.git "$HOME/flutter" &&
+      export PATH="$HOME/flutter/bin:$PATH" &&
+      cd src/webapp &&
+      flutter build web --release --dart-define=API_BASE_URL=https://brightside-backend-km4k.onrender.com
+    staticPublishPath: src/webapp/build/web
+    autoDeployTrigger: commit
+    # The web app uses hash URLs (/#/municipality/lots): no rewrite rule is needed.
