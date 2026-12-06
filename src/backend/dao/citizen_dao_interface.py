@@ -63,6 +63,25 @@ class CitizenDAOInterface(ABC):
         """
 
     @abstractmethod
+    def save_citizen(self, citizen: Citizen) -> Citizen:
+        """Save the changes of a citizen and of its credentials in one transaction (issue #49).
+
+        Either both are saved or neither is, so the username always follows the e-mail
+        (RF_GCI_11, RF_GCI_13).
+
+        Args:
+            citizen: A citizen read with `get_authenticated_citizen`, changed by the caller,
+                with its `credentials` (username and password hash).
+
+        Returns:
+            The saved citizen.
+
+        Raises:
+            DataPersistenceError: The database refused the writes, for example because the
+                e-mail or the username is already used; nothing is saved.
+        """
+
+    @abstractmethod
     def count_lot_enrollments(self, lot_ids: list[int]) -> dict[int, dict[str, int]]:
         """Count the active enrollments of each lot by package (UC_GI_1, step 4).
 
