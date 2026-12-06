@@ -1,17 +1,26 @@
-"""Facade of the Admin Management subsystem: the accounts of the regions (RF_GA_1)."""
+"""Facade of the Admin Management subsystem: the accounts of the regions (RF_GA_1, RF_GA_2)."""
 
 import re
 
 from dao.admin_dao import AdminDAO
 from dao.admin_dao_interface import AdminDAOInterface
 from dao.user_dao import UserDAO
-from errors import ConflictError, DataPersistenceError, InvalidDataError
+from errors import ConflictError, DataPersistenceError, InvalidDataError, NotFoundError
 from models.credentials import Role
 from models.region import Region
 from services.user.user_controller import UserController
 
 REGISTERED_MESSAGE = "Regione registrata con successo"
 """Message shown with the credentials of the new region (issue #36)."""
+
+UPDATED_MESSAGE = "Regione aggiornata con successo"
+"""Message shown after the admin changes the name or the e-mail of a region (issue #38)."""
+
+NEW_CREDENTIALS_MESSAGE = "Nuove credenziali generate con successo"
+"""Message shown with the new password of a region (issue #38)."""
+
+REGION_NOT_FOUND_MESSAGE = "Regione non trovata"
+"""No region has the id of the path (issue #38)."""
 
 DUPLICATE_EMAIL_MESSAGE = "Indirizzo e-mail già registrato"
 """An e-mail already used by a region or by any account (as for the citizens, issue #13)."""
@@ -121,6 +130,98 @@ class AdminController:
         return [
             {key: getattr(region, key) for key in REGION_KEYS} for region in self.dao.list_regions()
         ]
+
+    def update_region(self, region_id: int, name: object, email: object) -> dict:
+        """Change the name and the e-mail of a region (RF_GA_2, RF_GU_2).
+
+        The region asks for the change outside the system (PEC or e-mail to the admin), who
+        applies it here. The fields are cleaned and checked as in `create_region`. The
+        username follows the e-mail: the region logs in with the new e-mail and no more
+        with the old one. Region and credentials are saved in one transaction.
+
+        Args:
+            region_id: The id of the region.
+            name: The new name; at most 255 characters.
+            email: The new e-mail, which becomes the username; at most 255 characters.
+
+        Returns:
+            `{"id", "name", "email", "message"}`.
+
+        Raises:
+            NotFoundError: No region has this id; checked before the fields.
+            InvalidDataError: Missing or invalid fields, listed in `fields`.
+            ConflictError: Another region or account already uses the new e-mail
+                (`fields == ["email"]`); the region's own e-mail is not a conflict.
+            DatabaseConnectionError: The database cannot be reached.
+            DataPersistenceError: The database refused the writes.
+        """
+        region = self._region(region_id)
+        name = _clean(name)
+        email = _clean(email)
+        if isinstance(email, str):
+            email = email.lower()
+        _validate(name, email)
+        email_changed = email != region.email.lower()
+        if email_changed and self._email_used(email):
+            raise ConflictError(DUPLICATE_EMAIL_MESSAGE, fields=["email"])
+
+        region.name = name
+        region.email = email
+        self.user_controller.change_username(region.credentials, email)
+        try:
+            saved = self.dao.save_region(region)
+        except DataPersistenceError as error:
+            # Another request saved the same e-mail between the check and the write.
+            if email_changed and self._email_used(email):
+                raise ConflictError(DUPLICATE_EMAIL_MESSAGE, fields=["email"]) from error
+            raise
+        return {
+            "id": saved.id,
+            "name": saved.name,
+            "email": saved.email,
+            "message": UPDATED_MESSAGE,
+        }
+
+    def regenerate_region_credentials(self, region_id: int) -> dict:
+        """Give a region a new generated password (RF_GA_2, RF_GU_3).
+
+        The region asks for it outside the system (PEC or e-mail to the admin). The new
+        password is saved only as its salted hash by `UserController.reset_password`, and
+        returned once in clear text so that the admin can send it; it is never stored or
+        logged. The old password stops working.
+
+        Args:
+            region_id: The id of the region.
+
+        Returns:
+            `{"region_id", "username", "password", "message"}`.
+
+        Raises:
+            NotFoundError: No region has this id.
+            DatabaseConnectionError: The database cannot be reached.
+            DataPersistenceError: The database refused the write.
+        """
+        region = self._region(region_id)
+        region_id, username = region.id, region.credentials.username
+        password = self.user_controller.reset_password(region.credentials_id)
+        return {
+            "region_id": region_id,
+            "username": username,
+            "password": password,
+            "message": NEW_CREDENTIALS_MESSAGE,
+        }
+
+    def _region(self, region_id: int) -> Region:
+        """Return the region with this id.
+
+        Raises:
+            NotFoundError: No region has this id.
+            DatabaseConnectionError: The database cannot be reached.
+        """
+        region = self.dao.get_region(region_id)
+        if region is None:
+            raise NotFoundError(REGION_NOT_FOUND_MESSAGE)
+        return region
 
     def _email_used(self, email: str) -> bool:
         """Tell whether a region or the credentials of any account already use the e-mail."""
