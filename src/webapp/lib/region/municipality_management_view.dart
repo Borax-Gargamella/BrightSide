@@ -1,5 +1,6 @@
-/// "Gestione Comuni": the municipalities of the region and the creation of
-/// their accounts (RF_GR_5).
+/// "Gestione Comuni": the municipalities of the region, the creation of
+/// their accounts (RF_GR_5) and the changes of their profile (RF_GR_1,
+/// RF_GU_3).
 library;
 
 import 'package:brightside_core/brightside_core.dart';
@@ -17,6 +18,12 @@ import 'registration_outcome_view.dart';
 /// border on the fields named by the API, keeping the values typed; after
 /// the registration, [RegistrationOutcomeView], whose "Torna all'elenco"
 /// reads the list again.
+///
+/// Each municipality has "Modifica" (in the column "Azioni" of the table, or
+/// on its card when the page is narrower than [cardWidth]), which opens the
+/// same form filled in ("Modifica account Comune", "Salva modifiche"); after
+/// the change the list is read again and the message of the backend is shown
+/// in a SnackBar.
 class MunicipalityManagementView extends StatefulWidget {
   /// Creates the page on [gui].
   ///
@@ -52,10 +59,20 @@ class MunicipalityManagementView extends StatefulWidget {
     'Nome',
     'Provincia',
     'E-mail PEC',
+    'Azioni',
   ];
 
   /// Title of the form.
   static const String formTitle = 'Modulo registrazione nuovo Comune';
+
+  /// Title of the form when it changes a municipality (RF_GR_1).
+  static const String editFormTitle = 'Modifica account Comune';
+
+  /// Label of the button of each municipality that opens the form filled in.
+  static const String editLabel = 'Modifica';
+
+  /// Label of the button that saves the changes of a municipality.
+  static const String saveLabel = 'Salva modifiche';
 
   /// Label of the name, without the asterisk.
   static const String nameLabel = 'Nome';
@@ -110,8 +127,14 @@ class MunicipalityManagementView extends StatefulWidget {
   /// Key of the error block.
   static const Key warningKey = ValueKey<String>('municipality-warning');
 
+  /// Key of "Modifica" of the municipality [id].
+  static Key editKey(int id) => ValueKey<String>('municipality-edit-$id');
+
   /// Narrowest page with the wide margins; below it they get smaller.
   static const double narrowWidth = 560;
+
+  /// Narrowest page with the table; below it each municipality is a card.
+  static const double cardWidth = 640;
 
   @override
   State<MunicipalityManagementView> createState() =>
@@ -130,6 +153,10 @@ class MunicipalityManagementViewState
   String? _warning;
   bool _sending = false;
   MunicipalityRegistered? _registered;
+
+  /// The municipality of the form, when it changes one instead of creating
+  /// one.
+  MunicipalitySummary? _editing;
 
   @override
   void initState() {
@@ -152,8 +179,72 @@ class MunicipalityManagementViewState
       _province = null;
       _invalidFields = <String>{};
       _warning = null;
+      _editing = null;
       _showForm = true;
     });
+  }
+
+  /// Opens the form filled in with [municipality], to change it (RF_GR_1).
+  void selectEditMunicipality(MunicipalitySummary municipality) {
+    if (_sending) {
+      return;
+    }
+    setState(() {
+      _name.text = municipality.name;
+      _email.text = municipality.email;
+      _province = municipality.province;
+      _invalidFields = <String>{};
+      _warning = null;
+      _editing = municipality;
+      _showForm = true;
+    });
+  }
+
+  /// Sends the changes of the form; on success the list is read again and
+  /// the message of the backend is shown in a SnackBar (RF_GR_1, RF_GU_3).
+  Future<void> saveMunicipalityChanges() async {
+    final MunicipalitySummary? municipality = _editing;
+    if (_sending || municipality == null) {
+      return;
+    }
+    final MunicipalityData data = MunicipalityData(
+      name: _name.text,
+      province: _province,
+      email: _email.text,
+    );
+    setState(() {
+      _sending = true;
+      _warning = null;
+      _invalidFields = <String>{};
+    });
+    try {
+      final String message = await widget.gui.updateMunicipality(
+        municipality.id,
+        data,
+      );
+      if (!mounted) {
+        return;
+      }
+      showOutcome(context, message);
+      setState(() {
+        _editing = null;
+        _showForm = false;
+        _municipalities = _load();
+      });
+    } on ApiException catch (error) {
+      if (!mounted) {
+        return;
+      }
+      if (error.code == ApiClient.unauthorizedCode) {
+        widget.onSessionExpired(error.message);
+      } else {
+        highlightFieldsAndShowError(error);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _sending = false);
+      }
+    }
   }
 
   /// Sends the data of the form (RF_GR_5).
@@ -207,9 +298,12 @@ class MunicipalityManagementViewState
     setState(() => _registered = registered);
   }
 
-  /// Returns to the list without registering a municipality.
+  /// Returns to the list without registering or changing a municipality.
   void selectCancel() {
-    setState(() => _showForm = false);
+    setState(() {
+      _showForm = false;
+      _editing = null;
+    });
   }
 
   /// Leaves the credentials for the list, read again with the new
@@ -218,6 +312,7 @@ class MunicipalityManagementViewState
     setState(() {
       _registered = null;
       _showForm = false;
+      _editing = null;
       _municipalities = _load();
     });
   }
@@ -259,12 +354,21 @@ class MunicipalityManagementViewState
             constraints.maxWidth < MunicipalityManagementView.narrowWidth;
         return _showForm
             ? _form(context, narrow: narrow)
-            : _list(context, narrow: narrow);
+            : _list(
+                context,
+                narrow: narrow,
+                cards:
+                    constraints.maxWidth < MunicipalityManagementView.cardWidth,
+              );
       },
     );
   }
 
-  Widget _list(BuildContext context, {required bool narrow}) {
+  Widget _list(
+    BuildContext context, {
+    required bool narrow,
+    required bool cards,
+  }) {
     final BrightSideColors colors = BrightSideColors.of(context);
     final bool dark = Theme.of(context).brightness == Brightness.dark;
     return SingleChildScrollView(
@@ -338,7 +442,15 @@ class MunicipalityManagementViewState
                   ),
                 );
               }
-              return _MunicipalityTable(municipalities: municipalities);
+              return cards
+                  ? _MunicipalityCards(
+                      municipalities: municipalities,
+                      onEdit: selectEditMunicipality,
+                    )
+                  : _MunicipalityTable(
+                      municipalities: municipalities,
+                      onEdit: selectEditMunicipality,
+                    );
             },
           ),
         ],
@@ -347,6 +459,7 @@ class MunicipalityManagementViewState
   }
 
   Widget _form(BuildContext context, {required bool narrow}) {
+    final bool editing = _editing != null;
     return SingleChildScrollView(
       padding: narrow
           ? const EdgeInsets.fromLTRB(16, 16, 16, 16)
@@ -363,7 +476,9 @@ class MunicipalityManagementViewState
               ),
             const SizedBox(height: 12),
             Text(
-              MunicipalityManagementView.formTitle,
+              editing
+                  ? MunicipalityManagementView.editFormTitle
+                  : MunicipalityManagementView.formTitle,
               style: TextStyle(
                 color: brightSideAmber,
                 fontSize: narrow ? 22 : 30,
@@ -399,7 +514,11 @@ class MunicipalityManagementViewState
               children: [
                 FilledButton(
                   key: MunicipalityManagementView.confirmKey,
-                  onPressed: _sending ? null : enterDataAndGenerateCredentials,
+                  onPressed: _sending
+                      ? null
+                      : editing
+                      ? saveMunicipalityChanges
+                      : enterDataAndGenerateCredentials,
                   style: FilledButton.styleFrom(
                     backgroundColor: brightSideAmber,
                     foregroundColor: brightSideBlack,
@@ -417,7 +536,11 @@ class MunicipalityManagementViewState
                           dimension: 22,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text(MunicipalityManagementView.confirmLabel),
+                      : Text(
+                          editing
+                              ? MunicipalityManagementView.saveLabel
+                              : MunicipalityManagementView.confirmLabel,
+                        ),
                 ),
                 OutlinedButton(
                   key: MunicipalityManagementView.cancelKey,
@@ -554,12 +677,18 @@ class _NewMunicipalityButton extends StatelessWidget {
   }
 }
 
-/// Table of the municipalities: three columns that share the width of the
-/// page and wrap long texts, so it fits a phone too.
+/// Table of the municipalities: four columns that share the width of the
+/// page and wrap long texts; "Azioni" holds "Modifica".
 class _MunicipalityTable extends StatelessWidget {
-  const _MunicipalityTable({required this.municipalities});
+  const _MunicipalityTable({
+    required this.municipalities,
+    required this.onEdit,
+  });
 
   final List<MunicipalitySummary> municipalities;
+
+  /// Opens the form filled in with a municipality.
+  final ValueChanged<MunicipalitySummary> onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -588,6 +717,7 @@ class _MunicipalityTable extends StatelessWidget {
           0: FlexColumnWidth(),
           1: FlexColumnWidth(),
           2: FlexColumnWidth(1.5),
+          3: FlexColumnWidth(),
         },
         defaultVerticalAlignment: TableCellVerticalAlignment.middle,
         border: TableBorder(horizontalInside: BorderSide(color: divider)),
@@ -624,6 +754,15 @@ class _MunicipalityTable extends StatelessWidget {
                 ),
                 _cell(Text(municipality.provinceLabel, style: cell)),
                 _cell(Text(municipality.email, style: cell)),
+                _cell(
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: _EditButton(
+                      municipality: municipality,
+                      onEdit: onEdit,
+                    ),
+                  ),
+                ),
               ],
             ),
         ],
@@ -637,6 +776,91 @@ class _MunicipalityTable extends StatelessWidget {
       alignment: Alignment.centerLeft,
       padding: EdgeInsets.fromLTRB(first ? 14 : 6, 6, 6, 6),
       child: child,
+    );
+  }
+}
+
+/// The municipalities as cards, one under the other, on a page narrower
+/// than [MunicipalityManagementView.cardWidth]: name, province, PEC and
+/// "Modifica".
+class _MunicipalityCards extends StatelessWidget {
+  const _MunicipalityCards({
+    required this.municipalities,
+    required this.onEdit,
+  });
+
+  final List<MunicipalitySummary> municipalities;
+
+  /// Opens the form filled in with a municipality.
+  final ValueChanged<MunicipalitySummary> onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    final BrightSideColors colors = BrightSideColors.of(context);
+    final bool dark = Theme.of(context).brightness == Brightness.dark;
+    final Color border = dark ? brightSideDarkCardBorder : brightSideCardBorder;
+    final TextStyle text = TextStyle(
+      color: colors.textPrimary,
+      fontSize: 13,
+      fontWeight: FontWeight.w600,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final MunicipalitySummary municipality in municipalities)
+          Container(
+            key: ValueKey<int>(municipality.id),
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+            decoration: BoxDecoration(
+              border: Border.all(color: border),
+              borderRadius: const BorderRadius.all(Radius.circular(20)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  municipality.name,
+                  style: text.copyWith(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(municipality.provinceLabel, style: text),
+                const SizedBox(height: 2),
+                Text(municipality.email, style: text),
+                const SizedBox(height: 10),
+                _EditButton(municipality: municipality, onEdit: onEdit),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// "Modifica" of one municipality, in the table and on the cards.
+class _EditButton extends StatelessWidget {
+  const _EditButton({required this.municipality, required this.onEdit});
+
+  final MunicipalitySummary municipality;
+  final ValueChanged<MunicipalitySummary> onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    return OutlinedButton(
+      key: MunicipalityManagementView.editKey(municipality.id),
+      onPressed: () => onEdit(municipality),
+      style: OutlinedButton.styleFrom(
+        foregroundColor: brightSideAmber,
+        side: const BorderSide(color: brightSideAmber, width: 2),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(12)),
+        ),
+      ),
+      child: const Text(MunicipalityManagementView.editLabel),
     );
   }
 }

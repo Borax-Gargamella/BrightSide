@@ -1,6 +1,6 @@
 /// Calls of the Region Management subsystem: registration of the installers
 /// (RF_GR_4, UC_GR_4) and of the municipalities (RF_GR_5), with their
-/// credentials.
+/// credentials, and the changes of the profile of a municipality (RF_GR_1).
 library;
 
 import 'package:brightside_core/brightside_core.dart';
@@ -158,7 +158,7 @@ class MunicipalitySummary {
   String get provinceLabel => Provinces.labelOf(province);
 }
 
-/// Data of the form of a new municipality (RF_GR_5).
+/// Data of the form of a municipality, new (RF_GR_5) or changed (RF_GR_1).
 class MunicipalityData {
   /// Creates the data of a new municipality.
   const MunicipalityData({
@@ -176,7 +176,8 @@ class MunicipalityData {
   /// E-mail PEC.
   final String email;
 
-  /// JSON body of `POST /api/region/municipalities`.
+  /// JSON body of `POST /api/region/municipalities` and of
+  /// `PUT /api/region/municipalities/<id>`.
   Map<String, Object?> toJson() => <String, Object?>{
     'name': name,
     'province': province,
@@ -312,6 +313,26 @@ class RegionGUI {
       password: password,
       message: message,
     );
+  }
+
+  /// Changes the profile of the municipality [id] of the region and returns
+  /// the message of the backend (RF_GR_1, RF_GU_3). The PEC is also the new
+  /// username of the municipality.
+  ///
+  /// Throws [ApiException]: `FORBIDDEN` for a municipality that is not of
+  /// the region, `INVALID_DATA` with the invalid `fields`, `CONFLICT` for a
+  /// municipality or a PEC already registered, `DATABASE_CONNECTION_ERROR`
+  /// when the database cannot be reached.
+  Future<String> updateMunicipality(int id, MunicipalityData data) async {
+    final dynamic body = await api.put(
+      '$municipalitiesPath/$id',
+      data.toJson(),
+    );
+    final dynamic message = body is Map ? body['message'] : null;
+    if (message is! String) {
+      throw _badResponse;
+    }
+    return message;
   }
 
   /// Returns the municipalities registered by the region, by name.

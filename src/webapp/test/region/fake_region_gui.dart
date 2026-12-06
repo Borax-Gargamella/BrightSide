@@ -112,6 +112,15 @@ class FakeRegionGui extends RegionGUI {
   /// How many times [listMunicipalities] was called.
   int listMunicipalitiesCalls = 0;
 
+  /// Id and data of every call of [updateMunicipality] (issue #74).
+  final List<(int, MunicipalityData)> updated = <(int, MunicipalityData)>[];
+
+  /// Error thrown by [updateMunicipality], when not null.
+  ApiException? updateError;
+
+  /// What [updateMunicipality] waits for, when not null.
+  Completer<void>? pendingUpdate;
+
   @override
   Future<InstallerRegistered> registerInstaller(InstallerData data) async {
     registered.add(data);
@@ -141,6 +150,16 @@ class FakeRegionGui extends RegionGUI {
       throw createMunicipalityError!;
     }
     return fakeMunicipalityRegistered;
+  }
+
+  @override
+  Future<String> updateMunicipality(int id, MunicipalityData data) async {
+    updated.add((id, data));
+    await pendingUpdate?.future;
+    if (updateError != null) {
+      throw updateError!;
+    }
+    return 'Comune aggiornato con successo';
   }
 
   @override
