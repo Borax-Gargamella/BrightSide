@@ -149,3 +149,22 @@ class UserController:
         if not self.dao.update_password_hash(credentials_id, password_hash):
             raise NotFoundError()
         return password
+
+    def set_active(self, credentials_id: int, active: bool) -> None:
+        """Enable or disable some credentials (RF_GR_3, issue #74).
+
+        Disabled credentials can no longer log in ("Account disabilitato"); tokens already
+        issued stay valid until they expire (`docs/conventions.md` section 3.4). Setting the
+        value the credentials already have is not an error.
+
+        Args:
+            credentials_id: The id of the credentials.
+            active: True to enable the account, False to disable it.
+
+        Raises:
+            NotFoundError: No credentials have this id.
+            DatabaseConnectionError: The database cannot be reached.
+            DataPersistenceError: The database refused the write.
+        """
+        if not self.dao.update_active(credentials_id, active):
+            raise NotFoundError()

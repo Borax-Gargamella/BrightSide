@@ -106,3 +106,20 @@ class UserDAO(UserDAOInterface):
             # The rollback of `transaction()` failed too: the connection is gone.
             raise DatabaseConnectionError() from error
         return True
+
+    def update_active(self, credentials_id: int, active: bool) -> bool:
+        """Set the `active` flag of the credentials; False when they do not exist."""
+        try:
+            with transaction(self.session) as session:
+                credentials = session.get(Credentials, credentials_id)
+                if credentials is None:
+                    return False
+                credentials.active = active
+        except DataPersistenceError as error:
+            if isinstance(error.__cause__, _CONNECTION_ERRORS):
+                raise DatabaseConnectionError() from error.__cause__
+            raise
+        except _CONNECTION_ERRORS as error:
+            # The rollback of `transaction()` failed too: the connection is gone.
+            raise DatabaseConnectionError() from error
+        return True
