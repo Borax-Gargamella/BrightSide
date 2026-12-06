@@ -1,6 +1,7 @@
 /// "Gestione Comuni": the municipalities of the region, the creation of
 /// their accounts (RF_GR_5), the changes of their profile (RF_GR_1,
-/// RF_GU_3) and their new credentials (RF_GR_2, RF_GU_2).
+/// RF_GU_3), their new credentials (RF_GR_2, RF_GU_2) and their disabling
+/// and enabling (RF_GR_3).
 library;
 
 import 'package:brightside_core/brightside_core.dart';
@@ -30,6 +31,12 @@ import 'registration_outcome_view.dart';
 /// "Nuove credenziali del Comune" (RF_GR_2, RF_GU_2); while it runs the
 /// button shows a spinner and the buttons of the rows are disabled, and an
 /// error is shown in a SnackBar.
+///
+/// Last comes "Disabilita", or "Riabilita" for a municipality marked
+/// "Disabilitato" (RF_GR_3): after a confirmation the municipality can no
+/// longer log in, or can again, while its campaigns stay; the message of the
+/// backend is shown in a SnackBar and the list is read again, with the same
+/// spinner and disabled buttons as "Nuove credenziali".
 class MunicipalityManagementView extends StatefulWidget {
   /// Creates the page on [gui].
   ///
@@ -94,6 +101,30 @@ class MunicipalityManagementView extends StatefulWidget {
 
   /// Label of the button of the dialog that generates the credentials.
   static const String generateLabel = 'Genera';
+
+  /// Label of the button that disables a municipality (RF_GR_3).
+  static const String disableLabel = 'Disabilita';
+
+  /// Label of the button that enables a disabled municipality again.
+  static const String enableLabel = 'Riabilita';
+
+  /// Badge next to the name of a disabled municipality.
+  static const String disabledBadge = 'Disabilitato';
+
+  /// Question of the dialog before a municipality is disabled.
+  static String disableQuestion(String name) =>
+      'Disabilitare il Comune «$name»?';
+
+  /// Consequence shown under [disableQuestion].
+  static const String disableConsequence =
+      "Non potrà più effettuare l'accesso; le sue campagne restano.";
+
+  /// Question of the dialog before a municipality is enabled again.
+  static String enableQuestion(String name) => 'Riabilitare il Comune «$name»?';
+
+  /// Consequence shown under [enableQuestion].
+  static const String enableConsequence =
+      "Potrà di nuovo effettuare l'accesso con le credenziali attuali.";
 
   /// Label of the name, without the asterisk.
   static const String nameLabel = 'Nome';
@@ -166,6 +197,23 @@ class MunicipalityManagementView extends StatefulWidget {
     'municipality-generate-cancel',
   );
 
+  /// Key of "Disabilita" or "Riabilita" of the municipality [id].
+  static Key toggleKey(int id) => ValueKey<String>('municipality-toggle-$id');
+
+  /// Key of the "Disabilitato" badge of the municipality [id].
+  static Key disabledBadgeKey(int id) =>
+      ValueKey<String>('municipality-disabled-$id');
+
+  /// Key of the button of the dialog that disables or enables.
+  static const Key toggleConfirmKey = ValueKey<String>(
+    'municipality-toggle-confirm',
+  );
+
+  /// Key of "Annulla" in the dialog of "Disabilita" and "Riabilita".
+  static const Key toggleCancelKey = ValueKey<String>(
+    'municipality-toggle-cancel',
+  );
+
   /// Narrowest page with the wide margins; below it they get smaller.
   static const double narrowWidth = 560;
 
@@ -200,6 +248,10 @@ class MunicipalityManagementViewState
 
   /// Id of the municipality whose "Nuove credenziali" shows a spinner.
   int? _regeneratingId;
+
+  /// Id of the municipality whose "Disabilita" or "Riabilita" shows a
+  /// spinner.
+  int? _togglingId;
 
   @override
   void initState() {
@@ -361,6 +413,92 @@ class MunicipalityManagementViewState
         setState(() {
           _sending = false;
           _regeneratingId = null;
+        });
+      }
+    }
+  }
+
+  /// Asks for a confirmation, then disables [municipality], or enables it
+  /// again when it is disabled (RF_GR_3); the message of the backend is
+  /// shown in a SnackBar and the list is read again.
+  Future<void> selectToggleActive(MunicipalitySummary municipality) async {
+    if (_sending) {
+      return;
+    }
+    final bool disable = municipality.active;
+    final bool confirmed =
+        await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text(
+              disable
+                  ? MunicipalityManagementView.disableQuestion(
+                      municipality.name,
+                    )
+                  : MunicipalityManagementView.enableQuestion(
+                      municipality.name,
+                    ),
+            ),
+            content: Text(
+              disable
+                  ? MunicipalityManagementView.disableConsequence
+                  : MunicipalityManagementView.enableConsequence,
+            ),
+            actions: [
+              TextButton(
+                key: MunicipalityManagementView.toggleCancelKey,
+                onPressed: () => Navigator.of(context).pop(false),
+                child: const Text(MunicipalityManagementView.cancelLabel),
+              ),
+              FilledButton(
+                key: MunicipalityManagementView.toggleConfirmKey,
+                onPressed: () => Navigator.of(context).pop(true),
+                style: FilledButton.styleFrom(
+                  backgroundColor: brightSideAmber,
+                  foregroundColor: brightSideBlack,
+                ),
+                child: Text(
+                  disable
+                      ? MunicipalityManagementView.disableLabel
+                      : MunicipalityManagementView.enableLabel,
+                ),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+    if (!confirmed || !mounted || _sending) {
+      return;
+    }
+    setState(() {
+      _sending = true;
+      _togglingId = municipality.id;
+    });
+    try {
+      final String message = disable
+          ? await widget.gui.disableMunicipality(municipality.id)
+          : await widget.gui.enableMunicipality(municipality.id);
+      if (mounted) {
+        showOutcome(context, message);
+        _reload();
+      }
+    } on ApiException catch (error) {
+      if (!mounted) {
+        return;
+      }
+      if (error.code == ApiClient.unauthorizedCode) {
+        widget.onSessionExpired(error.message);
+      } else {
+        showOutcome(context, error.message, isError: true);
+        if (error.code == 'FORBIDDEN') {
+          _reload();
+        }
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _sending = false;
+          _togglingId = null;
         });
       }
     }
@@ -567,8 +705,10 @@ class MunicipalityManagementViewState
               final _Actions actions = _Actions(
                 enabled: !_sending,
                 regeneratingId: _regeneratingId,
+                togglingId: _togglingId,
                 onEdit: selectEditMunicipality,
                 onNewCredentials: selectNewCredentials,
+                onToggleActive: selectToggleActive,
               );
               return cards
                   ? _MunicipalityCards(
@@ -806,8 +946,9 @@ class _NewMunicipalityButton extends StatelessWidget {
 }
 
 /// Table of the municipalities: four columns that share the width of the
-/// page and wrap long texts; "Azioni" holds "Modifica" and "Nuove
-/// credenziali".
+/// page and wrap long texts; the name of a disabled municipality has the
+/// "Disabilitato" badge; "Azioni" holds "Modifica", "Nuove credenziali" and
+/// "Disabilita" or "Riabilita".
 class _MunicipalityTable extends StatelessWidget {
   const _MunicipalityTable({
     required this.municipalities,
@@ -875,9 +1016,18 @@ class _MunicipalityTable extends StatelessWidget {
               key: ValueKey<int>(municipality.id),
               children: [
                 _cell(
-                  Text(
-                    municipality.name,
-                    style: cell.copyWith(fontWeight: FontWeight.w700),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        municipality.name,
+                        style: cell.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                      if (!municipality.active)
+                        _DisabledBadge(municipalityId: municipality.id),
+                    ],
                   ),
                   first: true,
                 ),
@@ -907,8 +1057,9 @@ class _MunicipalityTable extends StatelessWidget {
 }
 
 /// The municipalities as cards, one under the other, on a page narrower
-/// than [MunicipalityManagementView.cardWidth]: name, province, PEC,
-/// "Modifica" and "Nuove credenziali".
+/// than [MunicipalityManagementView.cardWidth]: name, with the
+/// "Disabilitato" badge when disabled, province, PEC, "Modifica", "Nuove
+/// credenziali" and "Disabilita" or "Riabilita".
 class _MunicipalityCards extends StatelessWidget {
   const _MunicipalityCards({
     required this.municipalities,
@@ -945,12 +1096,21 @@ class _MunicipalityCards extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  municipality.name,
-                  style: text.copyWith(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                  ),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      municipality.name,
+                      style: text.copyWith(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    if (!municipality.active)
+                      _DisabledBadge(municipalityId: municipality.id),
+                  ],
                 ),
                 const SizedBox(height: 4),
                 Text(municipality.provinceLabel, style: text),
@@ -972,8 +1132,10 @@ class _Actions {
   const _Actions({
     required this.enabled,
     required this.regeneratingId,
+    required this.togglingId,
     required this.onEdit,
     required this.onNewCredentials,
+    required this.onToggleActive,
   });
 
   /// Whether the buttons can be pressed: not while a request runs.
@@ -985,13 +1147,21 @@ class _Actions {
   /// Opens the form filled in with a municipality.
   final ValueChanged<MunicipalitySummary> onEdit;
 
+  /// Id of the municipality whose "Disabilita" or "Riabilita" shows a
+  /// spinner.
+  final int? togglingId;
+
   /// Asks for and shows new credentials of a municipality.
   final ValueChanged<MunicipalitySummary> onNewCredentials;
 
-  /// "Modifica" and "Nuove credenziali" of [municipality], one under the
-  /// other when there is no room side by side.
+  /// Asks for a confirmation and disables or enables a municipality.
+  final ValueChanged<MunicipalitySummary> onToggleActive;
+
+  /// "Modifica", "Nuove credenziali" and "Disabilita" or "Riabilita" of
+  /// [municipality], one under the other when there is no room side by side.
   Widget of(MunicipalitySummary municipality) {
     final bool regenerating = regeneratingId == municipality.id;
+    final bool toggling = togglingId == municipality.id;
     final ButtonStyle style = OutlinedButton.styleFrom(
       foregroundColor: brightSideAmber,
       side: BorderSide(
@@ -1027,7 +1197,53 @@ class _Actions {
                 )
               : const Text(MunicipalityManagementView.newCredentialsLabel),
         ),
+        OutlinedButton(
+          key: MunicipalityManagementView.toggleKey(municipality.id),
+          onPressed: enabled ? () => onToggleActive(municipality) : null,
+          style: style,
+          child: toggling
+              ? const SizedBox.square(
+                  dimension: 16,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: brightSideAmber,
+                  ),
+                )
+              : Text(
+                  municipality.active
+                      ? MunicipalityManagementView.disableLabel
+                      : MunicipalityManagementView.enableLabel,
+                ),
+        ),
       ],
+    );
+  }
+}
+
+/// "Disabilitato": small badge in the error colour next to the name of a
+/// disabled municipality (RF_GR_3).
+class _DisabledBadge extends StatelessWidget {
+  const _DisabledBadge({required this.municipalityId});
+
+  final int municipalityId;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: MunicipalityManagementView.disabledBadgeKey(municipalityId),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        border: Border.all(color: brightSideError),
+        borderRadius: const BorderRadius.all(Radius.circular(10)),
+      ),
+      child: const Text(
+        MunicipalityManagementView.disabledBadge,
+        style: TextStyle(
+          color: brightSideError,
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
     );
   }
 }

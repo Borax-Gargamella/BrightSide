@@ -1,7 +1,8 @@
 /// Calls of the Region Management subsystem: registration of the installers
 /// (RF_GR_4, UC_GR_4) and of the municipalities (RF_GR_5), with their
 /// credentials, the changes of the profile of a municipality (RF_GR_1) and
-/// its new credentials (RF_GR_2).
+/// its new credentials (RF_GR_2), and the disabling and enabling of a
+/// municipality (RF_GR_3).
 library;
 
 import 'package:brightside_core/brightside_core.dart';
@@ -141,6 +142,7 @@ class MunicipalitySummary {
     required this.name,
     required this.province,
     required this.email,
+    this.active = true,
   });
 
   /// Id of the municipality.
@@ -154,6 +156,10 @@ class MunicipalitySummary {
 
   /// E-mail PEC, which is also the username of the municipality.
   final String email;
+
+  /// False when the region disabled the municipality (RF_GR_3): it cannot
+  /// log in, but its campaigns stay.
+  final bool active;
 
   /// Label of [province], e.g. "Napoli (NA)".
   String get provinceLabel => Provinces.labelOf(province);
@@ -358,6 +364,31 @@ class RegionGUI {
     return message;
   }
 
+  /// Disables the municipality [id] of the region and returns the message
+  /// of the backend (RF_GR_3): it can no longer log in, its campaigns stay.
+  ///
+  /// Throws [ApiException]: `FORBIDDEN` for a municipality that is not of
+  /// the region, `DATABASE_CONNECTION_ERROR` when the database cannot be
+  /// reached.
+  Future<String> disableMunicipality(int id) =>
+      _setActive('$municipalitiesPath/$id/disable');
+
+  /// Enables again the municipality [id] of the region and returns the
+  /// message of the backend (RF_GR_3).
+  ///
+  /// Throws [ApiException] as [disableMunicipality].
+  Future<String> enableMunicipality(int id) =>
+      _setActive('$municipalitiesPath/$id/enable');
+
+  Future<String> _setActive(String path) async {
+    final dynamic body = await api.post(path, const <String, Object?>{});
+    final dynamic message = body is Map ? body['message'] : null;
+    if (message is! String) {
+      throw _badResponse;
+    }
+    return message;
+  }
+
   /// Returns the municipalities registered by the region, by name.
   ///
   /// Throws [ApiException] with the message to show.
@@ -377,10 +408,13 @@ class RegionGUI {
     final dynamic name = item['name'];
     final dynamic province = item['province'];
     final dynamic email = item['email'];
+    // A backend without `active` (before issue #74) lists only active ones.
+    final dynamic active = item.containsKey('active') ? item['active'] : true;
     if (id is! int ||
         name is! String ||
         province is! String ||
-        email is! String) {
+        email is! String ||
+        active is! bool) {
       throw _badResponse;
     }
     return MunicipalitySummary(
@@ -388,6 +422,7 @@ class RegionGUI {
       name: name,
       province: province,
       email: email,
+      active: active,
     );
   }
 

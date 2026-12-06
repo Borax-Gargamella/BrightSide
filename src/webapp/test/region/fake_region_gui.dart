@@ -140,6 +140,18 @@ class FakeRegionGui extends RegionGUI {
   /// What [regenerateMunicipalityCredentials] waits for, when not null.
   Completer<void>? pendingRegenerate;
 
+  /// Id and new `active` of every call of [disableMunicipality] and
+  /// [enableMunicipality] (issue #74).
+  final List<(int, bool)> toggled = <(int, bool)>[];
+
+  /// Error thrown by [disableMunicipality] and [enableMunicipality], when
+  /// not null.
+  ApiException? toggleError;
+
+  /// What [disableMunicipality] and [enableMunicipality] wait for, when not
+  /// null.
+  Completer<void>? pendingToggle;
+
   @override
   Future<InstallerRegistered> registerInstaller(InstallerData data) async {
     registered.add(data);
@@ -191,6 +203,37 @@ class FakeRegionGui extends RegionGUI {
       throw regenerateError!;
     }
     return fakeMunicipalityNewCredentials;
+  }
+
+  @override
+  Future<String> disableMunicipality(int id) =>
+      _setActive(id, false, 'Comune disabilitato');
+
+  @override
+  Future<String> enableMunicipality(int id) =>
+      _setActive(id, true, 'Comune riabilitato');
+
+  /// Records the call and, on success, changes [municipalities] as the
+  /// backend would, so that the list read again shows the new state.
+  Future<String> _setActive(int id, bool active, String message) async {
+    toggled.add((id, active));
+    await pendingToggle?.future;
+    if (toggleError != null) {
+      throw toggleError!;
+    }
+    municipalities = [
+      for (final MunicipalitySummary m in municipalities)
+        m.id == id
+            ? MunicipalitySummary(
+                id: m.id,
+                name: m.name,
+                province: m.province,
+                email: m.email,
+                active: active,
+              )
+            : m,
+    ];
+    return message;
   }
 
   @override

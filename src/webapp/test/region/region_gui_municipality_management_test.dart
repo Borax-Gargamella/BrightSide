@@ -23,6 +23,25 @@ class _RecordingApi extends ApiClient {
   }
 }
 
+/// [ApiClient] whose `GET` answers with [response] (issue #74).
+class _ListApi extends ApiClient {
+  _ListApi(this.response) : super(baseUrl: 'http://localhost');
+
+  final dynamic response;
+
+  @override
+  Future<dynamic> get(String path) async => response;
+}
+
+Map<String, Object?> _cicciano({Object? active, bool withActive = true}) =>
+    <String, Object?>{
+      'id': 1,
+      'name': 'Cicciano',
+      'province': 'NA',
+      'email': 'comune.cicciano@example.com',
+      if (withActive) 'active': active,
+    };
+
 const MunicipalityData data = MunicipalityData(
   name: 'Cicciano Nuova',
   province: 'NA',
@@ -112,4 +131,79 @@ void main() {
       );
     });
   }
+
+  for (final (String action, String message) in <(String, String)>[
+    ('disable', 'Comune disabilitato'),
+    ('enable', 'Comune riabilitato'),
+  ]) {
+    test('RF_GR_3 ${action}Municipality posts to /$action of the '
+        'municipality and returns the message', () async {
+      final _RecordingApi api = _RecordingApi({
+        'id': 1,
+        'active': action == 'enable',
+        'message': message,
+      });
+      final RegionGUI gui = RegionGUI(api);
+
+      final String result = action == 'disable'
+          ? await gui.disableMunicipality(1)
+          : await gui.enableMunicipality(1);
+
+      final (String method, String path, Object? body) = api.requests.single;
+      expect(method, 'POST');
+      expect(path, '/api/region/municipalities/1/$action');
+      expect(body, isEmpty);
+      expect(result, message);
+    });
+  }
+
+  for (final dynamic response in <dynamic>[
+    null,
+    <dynamic>[],
+    {'id': 1, 'active': false},
+    {'message': false},
+  ]) {
+    test('RF_GR_3 disableMunicipality and enableMunicipality refuse the '
+        'response $response', () {
+      final RegionGUI gui = RegionGUI(_RecordingApi(response));
+      expect(gui.disableMunicipality(1), _systemError);
+      expect(gui.enableMunicipality(1), _systemError);
+    });
+  }
+
+  test('RF_GR_3 listMunicipalities reads active, true when missing', () async {
+    final List<MunicipalitySummary> listed = await RegionGUI(
+      _ListApi([
+        _cicciano(active: false),
+        {..._cicciano(active: true), 'id': 2},
+        {..._cicciano(withActive: false), 'id': 3},
+      ]),
+    ).listMunicipalities();
+
+    expect(listed.map((m) => (m.id, m.active)), [
+      (1, false),
+      (2, true),
+      (3, true),
+    ]);
+  });
+
+  for (final Object? active in <Object?>[null, 'false', 0]) {
+    test('RF_GR_3 listMunicipalities refuses active $active', () {
+      expect(
+        RegionGUI(_ListApi([_cicciano(active: active)])).listMunicipalities(),
+        _systemError,
+      );
+    });
+  }
+
+  test('RF_GR_3 a MunicipalitySummary is active unless told otherwise', () {
+    const MunicipalitySummary municipality = MunicipalitySummary(
+      id: 1,
+      name: 'Cicciano',
+      province: 'NA',
+      email: 'comune.cicciano@example.com',
+    );
+
+    expect(municipality.active, isTrue);
+  });
 }
