@@ -46,6 +46,7 @@ def dao():
         id=7,
         municipality_id=3,
         packages=[SimpleNamespace(id=2, name=BATTERY), SimpleNamespace(id=1, name=SOLO)],
+        min_enrollments=50,
     )
     return dao
 
@@ -92,6 +93,10 @@ def test_rf_gco_4_statistics_no_enrollments(seeded):
     assert _statistics(seeded, "Battipaglia Sole") == {
         "by_status": {"ACTIVE": 0, "WITHDRAWN": 0},
         "by_package": {SOLO: 0},
+        "low_isee_share": 0.0,
+        "active_enrollments": 0,
+        "min_enrollments": 25,
+        "threshold_reached": False,
     }
 
 
@@ -111,6 +116,10 @@ def test_rf_gco_4_statistics_one_enrollment(seeded):
     assert _statistics(seeded, "Battipaglia Sole") == {
         "by_status": {"ACTIVE": 1, "WITHDRAWN": 0},
         "by_package": {SOLO: 1},
+        "low_isee_share": 0.0,
+        "active_enrollments": 1,
+        "min_enrollments": 25,
+        "threshold_reached": False,
     }
 
 
@@ -123,6 +132,10 @@ def test_rf_gco_4_statistics_several_statuses_and_packages(seeded):
     assert result == {
         "by_status": {"ACTIVE": 24, "WITHDRAWN": 2},
         "by_package": {SOLO: 16, BATTERY: 8},
+        "low_isee_share": 0.0,
+        "active_enrollments": 24,
+        "min_enrollments": 30,
+        "threshold_reached": False,
     }
     assert list(result["by_status"]) == ["ACTIVE", "WITHDRAWN"]
     assert list(result["by_package"]) == [SOLO, BATTERY]
@@ -142,6 +155,10 @@ def test_rf_gco_4_statistics_withdrawn_not_in_package_counts(mocked, citizen):
     assert result == {
         "by_status": {"ACTIVE": 2, "WITHDRAWN": 3},
         "by_package": {SOLO: 1, BATTERY: 0, "Pacchetto non ammesso": 1},
+        "low_isee_share": 0.0,
+        "active_enrollments": 2,
+        "min_enrollments": 50,
+        "threshold_reached": False,
     }
     assert list(result["by_package"]) == [SOLO, BATTERY, "Pacchetto non ammesso"]
     citizen.list_campaign_enrollments.assert_called_once_with(7)
@@ -155,6 +172,10 @@ def test_rf_gco_4_statistics_lists_admitted_packages_without_enrollments(mocked,
     assert result == {
         "by_status": {"ACTIVE": 1, "WITHDRAWN": 0},
         "by_package": {SOLO: 0, BATTERY: 1},
+        "low_isee_share": 0.0,
+        "active_enrollments": 1,
+        "min_enrollments": 50,
+        "threshold_reached": False,
     }
     assert list(result["by_package"]) == [SOLO, BATTERY]
 

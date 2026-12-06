@@ -36,6 +36,9 @@ _CAMEL_CASE = {
     "without_location": "withoutLocation",
     "by_status": "byStatus",
     "by_package": "byPackage",
+    "low_isee_share": "lowIseeShare",
+    "active_enrollments": "activeEnrollments",
+    "threshold_reached": "thresholdReached",
 }
 _FROM_CAMEL_CASE = {"name": "name"} | {value: key for key, value in _CAMEL_CASE.items()}
 _CAMPAIGN_FIELDS = ("name", "openingDate", "closingDate", "minEnrollments", "packageIds")
@@ -136,10 +139,15 @@ def enrollment_statistics(campaign_id: int) -> Response:
     (status names and package names) and are kept as they are.
 
     Returns:
-        Status 200 with `{"byStatus": {status: count}, "byPackage": {package: count}}`;
+        Status 200 with `{"byStatus": {status: count}, "byPackage": {package: count},
+        "lowIseeShare", "activeEnrollments", "minEnrollments", "thresholdReached"}`;
         `byStatus` counts the enrollments of any status, with every status; `byPackage`
         counts only the active enrollments, with every package admitted by the campaign.
-        Status 403 for a campaign that does not exist or belongs to another municipality.
+        `lowIseeShare` is the share (0 to 1, two decimals) of the active enrollments whose
+        citizen is in the low ISEE band, 0 without active enrollments; `activeEnrollments`
+        and `minEnrollments` are integers, and `thresholdReached` tells whether the active
+        enrollments are at least `minEnrollments` (issue #42). Status 403 for a campaign that
+        does not exist or belongs to another municipality.
     """
     statistics = municipality_controller().enrollment_statistics(g.user["user_id"], campaign_id)
     return jsonify(_camel_case_keys(statistics))
