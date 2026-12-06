@@ -141,3 +141,34 @@ def test_rf_gr_3_municipality_of_another_region_or_unknown_is_forbidden(
         assert error.value.message == MUNICIPALITY_NOT_AVAILABLE_MESSAGE
 
     assert saved_account(seeded.session, anzio) == before
+
+
+def test_rf_gr_3_disabled_municipality_can_still_be_edited_and_get_new_credentials(
+    controller, seeded, campania, ottaviano
+):
+    controller.disable_municipality(campania, ottaviano)
+    _, _, old_hash, *_ = saved_account(seeded.session, ottaviano)
+
+    updated = controller.update_municipality(
+        campania, ottaviano, "Ottaviano Vesuviano", "NA", "pec.ottaviano@example.com"
+    )
+    regenerated = controller.regenerate_municipality_credentials(campania, ottaviano)
+
+    assert updated["name"] == "Ottaviano Vesuviano"
+    assert updated["email"] == "pec.ottaviano@example.com"
+    assert regenerated["username"] == "pec.ottaviano@example.com"
+    active, username, password_hash, name, province, email = saved_account(
+        seeded.session, ottaviano
+    )
+    assert active is False
+    assert (username, name, province, email) == (
+        "pec.ottaviano@example.com",
+        "Ottaviano Vesuviano",
+        "NA",
+        "pec.ottaviano@example.com",
+    )
+    assert password_hash != old_hash
+    credentials = seeded.session.get(
+        Credentials, seeded.session.get(Municipality, ottaviano).credentials_id
+    )
+    assert UserController(UserDAO()).check_password(credentials, regenerated["password"])

@@ -3,10 +3,10 @@
 from unittest.mock import patch
 
 import pytest
-from sqlalchemy.exc import OperationalError
+from sqlalchemy.exc import IntegrityError, OperationalError
 
 from dao import UserDAO
-from errors import DatabaseConnectionError
+from errors import DatabaseConnectionError, DataPersistenceError
 from models import Credentials
 from seed import seed_database
 
@@ -57,5 +57,28 @@ def test_rf_gr_3_connection_lost_while_updating_is_a_database_connection_error(s
     with (
         patch.object(seeded.session, "commit", side_effect=lost),
         pytest.raises(DatabaseConnectionError),
+    ):
+        UserDAO().update_active(credentials.id, False)
+
+
+def test_rf_gr_3_connection_lost_also_for_the_rollback_is_a_database_connection_error(seeded):
+    credentials = _municipality(seeded)
+    lost = OperationalError("COMMIT", {}, Exception("connection lost"))
+
+    with (
+        patch.object(seeded.session, "commit", side_effect=lost),
+        patch.object(seeded.session, "rollback", side_effect=lost),
+        pytest.raises(DatabaseConnectionError),
+    ):
+        UserDAO().update_active(credentials.id, False)
+
+
+def test_rf_gr_3_refused_write_is_a_data_persistence_error(seeded):
+    credentials = _municipality(seeded)
+    refused = IntegrityError("UPDATE", {}, Exception("refused"))
+
+    with (
+        patch.object(seeded.session, "commit", side_effect=refused),
+        pytest.raises(DataPersistenceError),
     ):
         UserDAO().update_active(credentials.id, False)
