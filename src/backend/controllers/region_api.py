@@ -1,7 +1,7 @@
 """Endpoints of the Region Management subsystem: installer and municipality credentials.
 
-Installers: RF_GR_4, UC_GR_4 (issue #35). Municipalities: RF_GR_5 (issue #37), RF_GR_1
-and RF_GR_2 (issue #74).
+Installers: RF_GR_4, UC_GR_4 (issue #35). Municipalities: RF_GR_5 (issue #37), RF_GR_1,
+RF_GR_2 and RF_GR_3 (issue #74).
 """
 
 from collections.abc import Callable

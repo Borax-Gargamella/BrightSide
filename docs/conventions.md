@@ -345,6 +345,19 @@ Issue #15 adds `list_municipalities()` to the region DAO, by name, for the "Comu
 
 `municipality_exists`, `list_region_municipalities`, the `region_id` argument of `list_municipalities`, the data classes of the web app (`MunicipalityData`, `MunicipalityRegistered`, `MunicipalitySummary`) and `Provinces` are not named by issue #37: they were approved by the human with its plan.
 
+**RF_GR_1, RF_GR_2, RF_GR_3, Manage Municipalities** (no use case; names of issue #74)
+
+| Owner | Method |
+|---|---|
+| `MunicipalityManagementView` | `selectEditMunicipality(municipality)`, `saveMunicipalityChanges()`, `selectNewCredentials(municipality)`, `selectToggleActive(municipality)`; `highlightFieldsAndShowError(error)`, `showCredentials(registered)`, `selectCancel()` and `backToList()` as for RF_GR_5 |
+| `RegionController` | `update_municipality(region_id, municipality_id, name, province, email)`, `regenerate_municipality_credentials(region_id, municipality_id)`, `disable_municipality(region_id, municipality_id)`, `enable_municipality(region_id, municipality_id)`, `_region_municipality(region_id, municipality_id)` and `_set_municipality_active(region_id, municipality_id, active, message)` (private); `region_id` is the `user_id` of the token |
+| `UserController` | `set_active(credentials_id, active)`; `reset_password(credentials_id)` and `change_username(credentials, username)` of issue #38 |
+| `RegionGUI` (web app) | `updateMunicipality(id, data)` (`MunicipalityData` → the message), `regenerateMunicipalityCredentials(id)` (→ `MunicipalityRegistered`), `disableMunicipality(id)` and `enableMunicipality(id)` (→ the message) |
+| region DAO | `get_authenticated_municipality(municipality_id)` of SD_GCO_1, `update_municipality(municipality)` |
+| user DAO | `update_active(credentials_id, active)` |
+
+`selectNewCredentials`, `selectToggleActive` and `_set_municipality_active` are not named by issue #74: they were approved by the human with its plan. The private widgets of `MunicipalityManagementView` (`_Actions`, `_MunicipalityCards`, `_DisabledBadge`) are internal to the view and are not part of the class diagram.
+
 **RF_GCI_4, RF_GCI_5, Campaigns and Joining** (no use case; names of issue #39)
 
 | Owner | Method |
@@ -780,7 +793,7 @@ Fixed (issue #49, RF_GCI_13, RF_GCI_11): `CitizenGUI` also has `getProfile()` (`
 
 Fixed (issue #14): `MunicipalityGUI` is a class of the web app, in `lib/municipality/municipality_gui.dart`, on the `ApiClient` of `UserGUI`: `getAvailablePackages()`, `createCampaign(data)`, `listCampaigns()`. `CampaignStatuses` in the same file holds the labels of 2.2. Each other component becomes a class when its first use case needs one.
 
-Fixed (issue #35): `RegionGUI` is a class of the web app, in `lib/region/region_gui.dart`, on the `ApiClient` of `UserGUI`: `registerInstaller(data)` (`InstallerData` → `InstallerRegistered`) and `listInstallers()` (`InstallerSummary`). `OperatingAreas` in the same file holds the values and labels of the operating areas (2.2). `WebApp` takes an optional `regionGui`, as it does `municipalityGui`. Issue #37 adds `createMunicipality(data)` (`MunicipalityData` → `MunicipalityRegistered`) and `listMunicipalities()` (`MunicipalitySummary`, `GET /api/region/municipalities`), and `Provinces`, the codes and labels of the provinces (2.2).
+Fixed (issue #35): `RegionGUI` is a class of the web app, in `lib/region/region_gui.dart`, on the `ApiClient` of `UserGUI`: `registerInstaller(data)` (`InstallerData` → `InstallerRegistered`) and `listInstallers()` (`InstallerSummary`). `OperatingAreas` in the same file holds the values and labels of the operating areas (2.2). `WebApp` takes an optional `regionGui`, as it does `municipalityGui`. Issue #37 adds `createMunicipality(data)` (`MunicipalityData` → `MunicipalityRegistered`) and `listMunicipalities()` (`MunicipalitySummary`, `GET /api/region/municipalities`), and `Provinces`, the codes and labels of the provinces (2.2). Issue #74 adds `updateMunicipality(id, data)` (→ the message), `regenerateMunicipalityCredentials(id)` (→ `MunicipalityRegistered`, empty JSON body), `disableMunicipality(id)` and `enableMunicipality(id)` (→ the message), and `MunicipalitySummary.active` (true when missing).
 
 Fixed (issue #44): `MunicipalityGUI` also has `listEnrollments(campaignId)`, `getEnrollmentStatistics(campaignId)` and `getEnrollmentMap(campaignId)`, returning `CampaignEnrollment`, `EnrollmentStatistics` and `EnrollmentMap` (`EnrollmentMapPoint`). `EnrollmentStatuses` holds the labels of the enrollment statuses and `IseeBands` (same name as the app's, in `citizen_gui.dart`) those of the ISEE bands (2.2) for the web app. `MunicipalityDashboardView` has `onOpenCampaign`, which `Routes` uses to open `EnrollmentMonitoringView` with the campaign as the route argument.
 
