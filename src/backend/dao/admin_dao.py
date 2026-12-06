@@ -69,6 +69,14 @@ class AdminDAO(AdminDAOInterface):
             self._rollback_quietly()
             raise DatabaseConnectionError() from error
 
+    def get_region(self, region_id: int) -> Region | None:
+        """Return the region with this id, or None."""
+        try:
+            return self.session.get(Region, region_id)
+        except _CONNECTION_ERRORS as error:
+            self._rollback_quietly()
+            raise DatabaseConnectionError() from error
+
     def _rollback_quietly(self) -> None:
         """Roll back the failed query; a connection that is gone may refuse that too."""
         with contextlib.suppress(SQLAlchemyError):

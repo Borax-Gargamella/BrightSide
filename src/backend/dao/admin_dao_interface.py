@@ -25,13 +25,15 @@ class AdminDAOInterface(ABC):
 
     @abstractmethod
     def save_region(self, region: Region) -> Region:
-        """Save a new region together with its new credentials, in one transaction.
+        """Save a region together with its credentials, in one transaction.
 
         Either both rows are saved or none is, so that no credentials are left without a
-        region (issue #36).
+        region (issue #36). The same method saves a changed region and its changed username
+        (issue #38).
 
         Args:
-            region: The region to save, with its unsaved `credentials`.
+            region: The region to save, with its `credentials`: new and unsaved, or read
+                with `get_region` and changed.
 
         Returns:
             The saved region, with its id.
@@ -45,6 +47,20 @@ class AdminDAOInterface(ABC):
     @abstractmethod
     def list_regions(self) -> list[Region]:
         """Return every region, by name (ignoring case), then by id.
+
+        Raises:
+            DatabaseConnectionError: The database cannot be reached.
+        """
+
+    @abstractmethod
+    def get_region(self, region_id: int) -> Region | None:
+        """Return the region with this id, with its credentials (RF_GA_2, issue #38).
+
+        Args:
+            region_id: The id of the region.
+
+        Returns:
+            The region, or None when no region has this id.
 
         Raises:
             DatabaseConnectionError: The database cannot be reached.
