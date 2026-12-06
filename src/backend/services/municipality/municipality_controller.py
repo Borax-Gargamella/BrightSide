@@ -23,6 +23,7 @@ from dao.region_dao import RegionDAO
 from dao.user_dao import UserDAO
 from errors import ConflictError, DataPersistenceError, ForbiddenError, InvalidDataError
 from models.campaign import Campaign, CampaignStatus
+from models.citizen import IseeBand
 from models.enrollment import EnrollmentStatus
 from models.lot import Lot, LotStatus
 from services.municipality.campaign_creation_service import CampaignCreationService
@@ -249,11 +250,17 @@ class MunicipalityController:
             campaign_id: The campaign chosen from the dashboard.
 
         Returns:
-            `{"by_status": {status: count}, "by_package": {package: count}}`. `by_status`
-            counts the enrollments of any status, with every `EnrollmentStatus` name in
-            order; `by_package` counts only the active enrollments, with the name of every
-            package admitted by the campaign (by id), then any other package found on an active
-            enrollment. Counts are 0 when nothing matches.
+            `{"by_status": {status: count}, "by_package": {package: count},
+            "low_isee_share", "active_enrollments", "min_enrollments", "threshold_reached"}`.
+            `by_status` counts the enrollments of any status, with every `EnrollmentStatus`
+            name in order; `by_package` counts only the active enrollments, with the name of
+            every package admitted by the campaign (by id), then any other package found on an
+            active enrollment. Counts are 0 when nothing matches. `low_isee_share` is the share
+            of the active enrollments whose citizen is in `IseeBand.LOW`, a float from 0 to 1
+            with two decimals, 0.0 without active enrollments; a citizen without an ISEE band
+            is not low. `active_enrollments` is `by_status["ACTIVE"]`, `min_enrollments` that
+            of the campaign, and `threshold_reached` tells whether the active enrollments are
+            at least `min_enrollments` (issue #42).
 
         Raises:
             ForbiddenError: The campaign does not exist or belongs to another municipality;
@@ -265,11 +272,22 @@ class MunicipalityController:
         by_package = dict.fromkeys(
             (package.name for package in sorted(campaign.packages, key=_package_id)), 0
         )
+        low_isee = 0
         for enrollment in self._citizen().list_campaign_enrollments(campaign_id):
             by_status[enrollment["status"]] = by_status.get(enrollment["status"], 0) + 1
             if enrollment["status"] == EnrollmentStatus.ACTIVE.name:
                 by_package[enrollment["package"]] = by_package.get(enrollment["package"], 0) + 1
-        return {"by_status": by_status, "by_package": by_package}
+                if enrollment["isee_band"] == IseeBand.LOW.name:
+                    low_isee += 1
+        active = by_status[EnrollmentStatus.ACTIVE.name]
+        return {
+            "by_status": by_status,
+            "by_package": by_package,
+            "low_isee_share": round(low_isee / active, 2) if active else 0.0,
+            "active_enrollments": active,
+            "min_enrollments": campaign.min_enrollments,
+            "threshold_reached": active >= campaign.min_enrollments,
+        }
 
     def _citizen(self) -> CitizenController:
         """Return the `CitizenController`, built on the database of the request on first use.

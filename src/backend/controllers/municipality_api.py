@@ -36,6 +36,9 @@ _CAMEL_CASE = {
     "without_location": "withoutLocation",
     "by_status": "byStatus",
     "by_package": "byPackage",
+    "low_isee_share": "lowIseeShare",
+    "active_enrollments": "activeEnrollments",
+    "threshold_reached": "thresholdReached",
 }
 _FROM_CAMEL_CASE = {"name": "name"} | {value: key for key, value in _CAMEL_CASE.items()}
 _CAMPAIGN_FIELDS = ("name", "openingDate", "closingDate", "minEnrollments", "packageIds")

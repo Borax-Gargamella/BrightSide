@@ -63,6 +63,10 @@ def test_rf_gco_4_api_statistics_in_camel_case(client, seeded, ottaviano):
     assert response.get_json() == {
         "byStatus": {"ACTIVE": 26, "WITHDRAWN": 0},
         "byPackage": {SOLO: 17, BATTERY: 9},
+        "lowIseeShare": 0.0,
+        "activeEnrollments": 26,
+        "minEnrollments": 30,
+        "thresholdReached": False,
     }
 
 
@@ -75,6 +79,10 @@ def test_rf_gco_4_api_statistics_no_enrollments(client, seeded):
     assert response.get_json() == {
         "byStatus": {"ACTIVE": 0, "WITHDRAWN": 0},
         "byPackage": {SOLO: 0},
+        "lowIseeShare": 0.0,
+        "activeEnrollments": 0,
+        "minEnrollments": 25,
+        "thresholdReached": False,
     }
 
 
@@ -88,6 +96,10 @@ def test_rf_gco_4_api_statistics_several_statuses_and_packages(client, seeded, o
     assert response.get_json() == {
         "byStatus": {"ACTIVE": 24, "WITHDRAWN": 2},
         "byPackage": {SOLO: 16, BATTERY: 8},
+        "lowIseeShare": 0.0,
+        "activeEnrollments": 24,
+        "minEnrollments": 30,
+        "thresholdReached": False,
     }
 
 
