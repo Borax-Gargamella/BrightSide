@@ -72,3 +72,19 @@ class UserDAOInterface(ABC):
             DataPersistenceError: The database refused the write, for example because the
                 username is already used.
         """
+
+    @abstractmethod
+    def update_password_hash(self, credentials_id: int, password_hash: str) -> bool:
+        """Replace the password hash of some credentials (RF_GA_2, issue #38).
+
+        Args:
+            credentials_id: The id of the credentials.
+            password_hash: The salted hash of the new password, never the password.
+
+        Returns:
+            True when the hash was saved; False when no credentials have this id.
+
+        Raises:
+            DatabaseConnectionError: The database cannot be reached.
+            DataPersistenceError: The database refused the write.
+        """

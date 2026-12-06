@@ -1,6 +1,7 @@
 """Credentials of every account (SDD 3.2.2: `UserController` manages `Credentials`)."""
 
 from dao.user_dao_interface import UserDAOInterface
+from errors import NotFoundError
 from models.credentials import Credentials, Role
 from services.user.credentials_manager import CredentialsManager
 
@@ -76,3 +77,26 @@ class UserController:
     def username_exists(self, username: str) -> bool:
         """Tell whether some credentials already use this username."""
         return self.dao.find_credentials(username) is not None
+
+    def reset_password(self, credentials_id: int) -> str:
+        """Replace the password of some credentials with a generated one (RF_GA_2, issue #38).
+
+        Only the salted hash of the new password is saved; the old password stops working.
+
+        Args:
+            credentials_id: The id of the credentials.
+
+        Returns:
+            The new password in clear text, which the caller sends to the user once; it is
+            never stored or logged.
+
+        Raises:
+            NotFoundError: No credentials have this id.
+            DatabaseConnectionError: The database cannot be reached.
+            DataPersistenceError: The database refused the write.
+        """
+        password = self.credentials_manager.generate_password()
+        password_hash = self.credentials_manager.hash_password(password)
+        if not self.dao.update_password_hash(credentials_id, password_hash):
+            raise NotFoundError()
+        return password
