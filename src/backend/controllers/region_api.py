@@ -1,6 +1,7 @@
 """Endpoints of the Region Management subsystem: installer and municipality credentials.
 
-Installers: RF_GR_4, UC_GR_4 (issue #35). Municipalities: RF_GR_5 (issue #37).
+Installers: RF_GR_4, UC_GR_4 (issue #35). Municipalities: RF_GR_5 (issue #37), RF_GR_1
+(issue #74).
 """
 
 from collections.abc import Callable
@@ -106,6 +107,31 @@ def list_municipalities() -> Response:
     """
     municipalities = region_controller().list_region_municipalities(g.user["user_id"])
     return jsonify([_camel_case_keys(municipality) for municipality in municipalities])
+
+
+@region_blueprint.put("/municipalities/<int:municipality_id>")
+@role_required(Role.REGION)
+def update_municipality(municipality_id: int) -> Response:
+    """Change the profile of a municipality of the logged-in region (RF_GR_1, RF_GU_3).
+
+    Request body: `{"name", "province", "email"}`, as `POST /municipalities`. Other keys are
+    ignored: the region comes from the token.
+
+    Returns:
+        Status 200 with `{"id", "name", "province", "email", "message"}`; the PEC, in lower
+        case, is also the new username of the municipality.
+    """
+    body = _body()
+    result = _in_camel_case(
+        lambda: region_controller().update_municipality(
+            g.user["user_id"],
+            municipality_id,
+            body.get("name"),
+            body.get("province"),
+            body.get("email"),
+        )
+    )
+    return jsonify(result)
 
 
 def _body() -> dict:

@@ -12,7 +12,7 @@ from collections.abc import Callable
 
 import pytest
 
-from models import Campaign, EnergySheet, Lot, LotStatus, Property
+from models import Campaign, Credentials, EnergySheet, Lot, LotStatus, Municipality, Property
 from models.credentials import Role
 from models.region import Region
 from seed import SEED_PASSWORD, seed_database
@@ -23,6 +23,7 @@ from services.municipality.municipality_controller import (
     CAMPAIGN_NOT_OWNED_MESSAGE,
     LOT_NOT_OWNED_MESSAGE,
 )
+from services.region.region_controller import MUNICIPALITY_NOT_AVAILABLE_MESSAGE
 
 PUBLIC = "PUBLIC"
 """Value of `ROUTES` for a route called with no token."""
@@ -97,6 +98,7 @@ ROUTES: dict[tuple[str, str], str | frozenset[Role]] = {
     ("GET", "/api/region/installers"): REGION,
     ("POST", "/api/region/municipalities"): REGION,
     ("GET", "/api/region/municipalities"): REGION,
+    ("PUT", "/api/region/municipalities/<int:municipality_id>"): REGION,
     # admin
     ("POST", "/api/admin/regions"): ADMIN,
     ("GET", "/api/admin/regions"): ADMIN,
@@ -188,6 +190,34 @@ PROPERTY_NOT_OWNED_MESSAGE = FORBIDDEN_BODY["message"]
 
 def _regione_campania(session) -> int:
     return session.query(Region).filter_by(name="Regione Campania").one().id
+
+
+def _municipality_of_another_region(session) -> int:
+    """Add "Regione Lazio" with the municipality "Anzio" and return the id of Anzio.
+
+    Every municipality of the seed belongs to Regione Campania, so the test adds a second
+    region with one municipality (RF_GR_1, issue #74). Only this test's database changes,
+    not the seed.
+    """
+    lazio = Region(
+        name="Regione Lazio",
+        email="regione.lazio@example.com",
+        credentials=Credentials(
+            username="regione.lazio@example.com", password_hash="hash", role=Role.REGION
+        ),
+    )
+    anzio = Municipality(
+        name="Anzio",
+        province="NA",
+        email="comune.anzio@pec.it",
+        region=lazio,
+        credentials=Credentials(
+            username="comune.anzio@pec.it", password_hash="hash", role=Role.MUNICIPALITY
+        ),
+    )
+    session.add_all([lazio, anzio])
+    session.commit()
+    return anzio.id
 
 
 # The routes of the admin on a region (RF_GA_2, issue #38) have no owner but the admin, who
@@ -295,6 +325,11 @@ OWNERSHIP: dict[tuple[str, str], tuple[str, Callable, str]] = {
         "vesuviana@example.com",
         _lot_in_battipaglia,
         LOT_OUTSIDE_AREA_MESSAGE,
+    ),
+    ("PUT", "/api/region/municipalities/<int:municipality_id>"): (
+        "regione.campania@example.com",
+        _municipality_of_another_region,
+        MUNICIPALITY_NOT_AVAILABLE_MESSAGE,
     ),
     ("PUT", "/api/admin/regions/<int:region_id>"): (
         "regione.campania@example.com",

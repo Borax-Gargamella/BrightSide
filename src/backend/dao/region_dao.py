@@ -84,6 +84,20 @@ class RegionDAO(RegionDAOInterface):
             raise DatabaseConnectionError() from error
         return municipality
 
+    def update_municipality(self, municipality: Municipality) -> Municipality:
+        """Save the changes of the municipality and its credentials in one transaction."""
+        try:
+            with transaction(self.session) as session:
+                session.add(municipality)
+        except DataPersistenceError as error:
+            if isinstance(error.__cause__, _CONNECTION_ERRORS):
+                raise DatabaseConnectionError() from error.__cause__
+            raise
+        except _CONNECTION_ERRORS as error:
+            # The rollback of `transaction()` failed too: the connection is gone.
+            raise DatabaseConnectionError() from error
+        return municipality
+
     def vat_number_exists(self, vat_number: str) -> bool:
         """Tell whether an installer already has this VAT number."""
         query = select(Installer.id).where(Installer.vat_number == vat_number).limit(1)
