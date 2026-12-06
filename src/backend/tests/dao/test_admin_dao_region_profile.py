@@ -3,6 +3,7 @@
 from unittest.mock import patch
 
 import pytest
+from sqlalchemy import inspect
 from sqlalchemy.exc import OperationalError
 
 from dao.admin_dao import AdminDAO
@@ -28,6 +29,17 @@ def test_rf_ga_2_get_region_with_its_credentials(seeded):
     assert region.email == "regione.campania@example.com"
     assert region.credentials.username == "regione.campania@example.com"
     assert region.credentials.role is Role.REGION
+
+
+def test_rf_ga_2_get_region_loads_the_credentials_in_the_same_query(seeded):
+    region_id = campania_id(seeded.session)
+    seeded.session.expunge_all()
+
+    region = AdminDAO().get_region(region_id)
+
+    assert "credentials" not in inspect(region).unloaded
+    seeded.session.expunge(region)
+    assert region.credentials.username == "regione.campania@example.com"
 
 
 def test_rf_ga_2_get_region_of_unknown_id_is_none(seeded):
