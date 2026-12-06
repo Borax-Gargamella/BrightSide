@@ -60,6 +60,13 @@ class CitizenDAO(CitizenDAOInterface):
             citizen.isee_band = isee_band
         return True
 
+    def save_citizen(self, citizen: Citizen) -> Citizen:
+        """Save the changes of a citizen and of its credentials in one transaction."""
+        with transaction(self.session) as session:
+            session.add(citizen)
+            session.add(citizen.credentials)
+        return citizen
+
     def count_lot_enrollments(self, lot_ids: list[int]) -> dict[int, dict[str, int]]:
         """Count the active enrollments of each lot by package name."""
         query = (

@@ -1,5 +1,6 @@
 /// Calls of the Citizen Management subsystem: registration and ISEE band
-/// (RF_GCI_12, RF_GCI_3), properties (RF_GCI_1), yearly consumption
+/// (RF_GCI_12, RF_GCI_3), profile and credentials (RF_GCI_13, RF_GCI_11),
+/// properties (RF_GCI_1), yearly consumption
 /// (RF_GCI_2), size of the photovoltaic system (RF_GCI_7), energy sheet
 /// generation (UC_GCI_15), campaigns of the citizen's municipalities and the
 /// enrollments in them (RF_GCI_4, RF_GCI_5).
@@ -592,14 +593,60 @@ class EnergySheetDetails {
   final String? recZone;
 }
 
+/// The profile of the citizen, as `GET /api/citizen/profile` returns it
+/// (RF_GCI_13, issue #49).
+class CitizenProfile {
+  /// Creates the profile.
+  const CitizenProfile({
+    required this.firstName,
+    required this.lastName,
+    required this.email,
+    this.iseeBand,
+  });
+
+  /// Reads the profile of the API, or returns null when [json] is not one.
+  static CitizenProfile? fromJson(Map<dynamic, dynamic> json) {
+    final Object? firstName = json['firstName'];
+    final Object? lastName = json['lastName'];
+    final Object? email = json['email'];
+    final Object? iseeBand = json['iseeBand'];
+    if (firstName is! String ||
+        lastName is! String ||
+        email is! String ||
+        (iseeBand != null && iseeBand is! String)) {
+      return null;
+    }
+    return CitizenProfile(
+      firstName: firstName,
+      lastName: lastName,
+      email: email,
+      iseeBand: iseeBand as String?,
+    );
+  }
+
+  /// First name.
+  final String firstName;
+
+  /// Last name.
+  final String lastName;
+
+  /// E-mail, which is also the username.
+  final String email;
+
+  /// Name of the `IseeBand`, such as `LOW`; null when the citizen prefers not
+  /// to say.
+  final String? iseeBand;
+}
+
 /// Date as the citizen reads it: `GG/MM/AAAA` (`docs/conventions.md` 3.3).
 String formatDate(DateTime date) =>
     '${date.day.toString().padLeft(2, '0')}/'
     '${date.month.toString().padLeft(2, '0')}/'
     '${date.year}';
 
-/// Registers citizens, changes their ISEE band, keeps their properties and
-/// joins them to the campaigns of their municipalities through the REST API.
+/// Registers citizens, changes their ISEE band, profile and credentials,
+/// keeps their properties and joins them to the campaigns of their
+/// municipalities through the REST API.
 class CitizenGUI {
   /// Creates the component on [api], the same client of `UserGUI`, so that
   /// the calls after the login carry the token.
@@ -610,6 +657,12 @@ class CitizenGUI {
 
   /// Path of the endpoint that changes the ISEE band.
   static const String iseeBandPath = '/api/citizen/profile/isee-band';
+
+  /// Path of the profile of the logged-in citizen (RF_GCI_13, issue #49).
+  static const String profilePath = '/api/citizen/profile';
+
+  /// Path of the endpoint that changes e-mail and password (RF_GCI_11).
+  static const String credentialsPath = '/api/citizen/credentials';
 
   /// Path of the properties of the logged-in citizen (issue #15).
   static const String propertiesPath = '/api/citizen/properties';
@@ -674,6 +727,55 @@ class CitizenGUI {
       );
     }
     return saved as String?;
+  }
+
+  /// Returns the profile of the logged-in citizen (RF_GCI_13).
+  ///
+  /// Throws [ApiException] with the message to show.
+  Future<CitizenProfile> getProfile() async {
+    final dynamic body = await api.get(profilePath);
+    final CitizenProfile? profile = body is Map
+        ? CitizenProfile.fromJson(body)
+        : null;
+    if (profile == null) {
+      throw _invalidResponse;
+    }
+    return profile;
+  }
+
+  /// Changes the first and last name of the logged-in citizen and returns
+  /// the message to show (RF_GCI_13).
+  ///
+  /// Throws [ApiException]: `INVALID_DATA` with the invalid `fields`.
+  Future<String> updateProfile({
+    required String firstName,
+    required String lastName,
+  }) async {
+    final dynamic body = await api.put(profilePath, <String, Object?>{
+      'firstName': firstName,
+      'lastName': lastName,
+    });
+    return _message(body);
+  }
+
+  /// Changes the e-mail, the password or both of the logged-in citizen and
+  /// returns the message to show (RF_GCI_11).
+  ///
+  /// [newPassword] and [newEmail] are null when they do not change. Throws
+  /// [ApiException]: `INVALID_DATA` on `currentPassword` (also when it is
+  /// wrong), `newPassword` or `newEmail`; `CONFLICT` on `newEmail` when the
+  /// e-mail is already registered.
+  Future<String> updateCredentials({
+    required String currentPassword,
+    String? newPassword,
+    String? newEmail,
+  }) async {
+    final dynamic body = await api.put(credentialsPath, <String, Object?>{
+      'currentPassword': currentPassword,
+      'newPassword': newPassword,
+      'newEmail': newEmail,
+    });
+    return _message(body);
   }
 
   /// Returns the properties of the logged-in citizen, in the order they were
@@ -917,6 +1019,15 @@ T _parse<T>(T Function() read) {
   } on Object {
     throw _invalidResponse;
   }
+}
+
+/// Reads the `message` of an answer.
+String _message(Object? body) {
+  final Object? message = body is Map ? body['message'] : null;
+  if (message is! String) {
+    throw _invalidResponse;
+  }
+  return message;
 }
 
 /// Reads a JSON array with [read].

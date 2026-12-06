@@ -11,8 +11,11 @@ import '../routes.dart';
 /// the exit door at the top right that logs out (issue #12; no municipality
 /// since issue #13). When the session has expired the card logs out and
 /// opens the login page. With [citizenGui] too, the "Situazione economica"
-/// card follows, with the ISEE band and "Aggiorna" (RF_GCI_3). Then the
-/// "Modifica dati personali" row.
+/// card follows, with the ISEE band and "Aggiorna" (RF_GCI_3), and the rows
+/// "Modifica dati personali" (RF_GCI_13) and "Cambia password" (RF_GCI_11):
+/// each opens its form under the row, one at a time, filled in with
+/// `GET /api/citizen/profile` when it opens (issue #49). Without both GUIs
+/// only the "Modifica dati personali" row is shown, and it says "In arrivo".
 class ProfileView extends StatelessWidget {
   const ProfileView({super.key, this.userGui, this.citizenGui, this.onLogout});
 
@@ -28,8 +31,59 @@ class ProfileView extends StatelessWidget {
   /// Title of the page in the app bar and label of the tab.
   static const String title = 'Profilo';
 
-  /// Title of the row that opens the personal data.
+  /// Title and subtitle of the row that opens the personal data.
   static const String editPersonalDataLabel = 'Modifica dati personali';
+  static const String editPersonalDataSubtitle = 'Nome, cognome, recapiti...';
+
+  /// Title and subtitle of the row that opens e-mail and password.
+  static const String changePasswordLabel = 'Cambia password';
+  static const String changePasswordSubtitle = 'Email e password di accesso';
+
+  /// Labels of the fields of the two forms; the asterisk marks the required
+  /// ones.
+  static const String firstNameLabel = 'Nome';
+  static const String lastNameLabel = 'Cognome';
+  static const String emailLabel = 'Email';
+  static const String currentPasswordLabel = 'Password attuale';
+  static const String newPasswordLabel = 'Nuova password';
+  static const String confirmPasswordLabel = 'Conferma nuova password';
+
+  /// Help under the new password: the rule of the registration.
+  static const String newPasswordHint =
+      'Lascia vuoto per non cambiarla. Da 8 a 128 caratteri, con almeno una '
+      'lettera e una cifra';
+
+  /// Labels of the buttons of the forms.
+  static const String saveLabel = 'Salva';
+  static const String cancelLabel = 'Annulla';
+
+  /// Messages of the checks made on the device and of the eye button.
+  static const String requiredFieldMessage = 'Campo obbligatorio';
+  static const String passwordsDifferMessage = 'Le password non coincidono';
+  static const String showPasswordLabel = 'Mostra password';
+  static const String hidePasswordLabel = 'Nascondi password';
+
+  /// Keys of the rows, of the fields and of the buttons, used by the tests.
+  static const Key personalDataRowKey = ValueKey<String>('profile-personal');
+  static const Key credentialsRowKey = ValueKey<String>('profile-credentials');
+  static const Key firstNameFieldKey = ValueKey<String>('profile-first');
+  static const Key lastNameFieldKey = ValueKey<String>('profile-last');
+  static const Key savePersonalDataKey = ValueKey<String>(
+    'profile-personal-save',
+  );
+  static const Key emailFieldKey = ValueKey<String>('profile-email');
+  static const Key currentPasswordFieldKey = ValueKey<String>(
+    'profile-current-password',
+  );
+  static const Key newPasswordFieldKey = ValueKey<String>(
+    'profile-new-password',
+  );
+  static const Key confirmPasswordFieldKey = ValueKey<String>(
+    'profile-confirm-password',
+  );
+  static const Key saveCredentialsKey = ValueKey<String>(
+    'profile-credentials-save',
+  );
 
   /// Tooltip and accessibility label of the exit door.
   static const String logoutLabel = 'Esci';
@@ -51,7 +105,6 @@ class ProfileView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final BrightSideColors colors = BrightSideColors.of(context);
     final UserGUI? gui = userGui;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
@@ -63,62 +116,13 @@ class ProfileView extends StatelessWidget {
             onLogout: onLogout,
           ),
         ],
-        Card(
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
+        if (gui == null || citizenGui == null)
+          _SettingsRow(
+            icon: Icons.person_outline,
+            title: editPersonalDataLabel,
+            subtitle: editPersonalDataSubtitle,
             onTap: () => showComingSoon(context),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              child: Row(
-                children: <Widget>[
-                  SizedBox.square(
-                    dimension: 36,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: colors.iconBox,
-                        borderRadius: const BorderRadius.all(
-                          Radius.circular(10),
-                        ),
-                      ),
-                      child: Icon(
-                        Icons.person_outline,
-                        size: 18,
-                        color: colors.accentIcon,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          editPersonalDataLabel,
-                          style: TextStyle(
-                            color: colors.textPrimary,
-                            fontSize: 14,
-                            height: 18 / 14,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'Nome, cognome, recapiti...',
-                          style: TextStyle(
-                            color: colors.textSecondary,
-                            fontSize: 12,
-                            height: 16 / 12,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Icon(Icons.chevron_right, size: 18, color: colors.muted),
-                ],
-              ),
-            ),
           ),
-        ),
       ],
     );
   }
@@ -128,6 +132,9 @@ class ProfileView extends StatelessWidget {
 ///
 /// Card 1: avatar, name and e-mail of the citizen. It is not a button; only
 /// the exit door at the top right is. Card 2: the ISEE band (RF_GCI_3).
+/// With [citizenGui], the rows "Modifica dati personali" and "Cambia
+/// password" follow: a saved form closes and the cards are read again
+/// (issue #49).
 class _ProfileCards extends StatefulWidget {
   const _ProfileCards({required this.userGui, this.citizenGui, this.onLogout});
 
@@ -139,8 +146,24 @@ class _ProfileCards extends StatefulWidget {
   State<_ProfileCards> createState() => _ProfileCardsState();
 }
 
+/// The form open under its row; at most one at a time.
+enum _OpenForm { none, personalData, credentials }
+
 class _ProfileCardsState extends State<_ProfileCards> {
   late Future<UserProfile> _profile = _load();
+  _OpenForm _open = _OpenForm.none;
+
+  void _toggle(_OpenForm form) {
+    setState(() => _open = _open == form ? _OpenForm.none : form);
+  }
+
+  /// Shows the message of the backend, closes the form and reads the cards
+  /// again, so that they show the saved data.
+  void _saved(String message) {
+    showOutcome(context, message);
+    setState(() => _open = _OpenForm.none);
+    _reload();
+  }
 
   void _reload() {
     final Future<UserProfile> profile = _load();
@@ -241,6 +264,51 @@ class _ProfileCardsState extends State<_ProfileCards> {
                   );
                 },
           ),
+        if (citizenGui != null) ...<Widget>[
+          _SettingsRow(
+            key: ProfileView.personalDataRowKey,
+            icon: Icons.person_outline,
+            title: ProfileView.editPersonalDataLabel,
+            subtitle: ProfileView.editPersonalDataSubtitle,
+            open: _open == _OpenForm.personalData,
+            onTap: () => _toggle(_OpenForm.personalData),
+            child: _open == _OpenForm.personalData
+                ? _ProfileLoader(
+                    citizenGui: citizenGui,
+                    onSessionExpired: _backToLogin,
+                    builder: (CitizenProfile profile) => _PersonalDataForm(
+                      citizenGui: citizenGui,
+                      profile: profile,
+                      onSaved: _saved,
+                      onCancel: () => _toggle(_OpenForm.personalData),
+                      onSessionExpired: _backToLogin,
+                    ),
+                  )
+                : null,
+          ),
+          const SizedBox(height: 12),
+          _SettingsRow(
+            key: ProfileView.credentialsRowKey,
+            icon: Icons.lock_outline,
+            title: ProfileView.changePasswordLabel,
+            subtitle: ProfileView.changePasswordSubtitle,
+            open: _open == _OpenForm.credentials,
+            onTap: () => _toggle(_OpenForm.credentials),
+            child: _open == _OpenForm.credentials
+                ? _ProfileLoader(
+                    citizenGui: citizenGui,
+                    onSessionExpired: _backToLogin,
+                    builder: (CitizenProfile profile) => _CredentialsForm(
+                      citizenGui: citizenGui,
+                      profile: profile,
+                      onSaved: _saved,
+                      onCancel: () => _toggle(_OpenForm.credentials),
+                      onSessionExpired: _backToLogin,
+                    ),
+                  )
+                : null,
+          ),
+        ],
       ],
     );
   }
@@ -479,6 +547,640 @@ class _IseeCardState extends State<_IseeCard> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// A row of the profile, in its own card: icon, title, subtitle and chevron.
+///
+/// With [child] (an open form, issue #49) the form is shown in the same card,
+/// under the row, and the chevron points down.
+class _SettingsRow extends StatelessWidget {
+  const _SettingsRow({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+    this.open = false,
+    this.child,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+  final bool open;
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) {
+    final BrightSideColors colors = BrightSideColors.of(context);
+    final Widget row = InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Row(
+          children: <Widget>[
+            SizedBox.square(
+              dimension: 36,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: colors.iconBox,
+                  borderRadius: const BorderRadius.all(Radius.circular(10)),
+                ),
+                child: Icon(icon, size: 18, color: colors.accentIcon),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    title,
+                    style: TextStyle(
+                      color: colors.textPrimary,
+                      fontSize: 14,
+                      height: 18 / 14,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      color: colors.textSecondary,
+                      fontSize: 12,
+                      height: 16 / 12,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              open ? Icons.expand_more : Icons.chevron_right,
+              size: 18,
+              color: colors.muted,
+            ),
+          ],
+        ),
+      ),
+    );
+    final Widget? form = child;
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: form == null
+          ? row
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                row,
+                const Divider(height: 1),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+                  child: form,
+                ),
+              ],
+            ),
+    );
+  }
+}
+
+/// Reads `GET /api/citizen/profile` when a form opens, with the loading
+/// indicator and the error with "Riprova" (RNF_US_1), then builds the form
+/// with the profile. A 401 calls [onSessionExpired].
+class _ProfileLoader extends StatefulWidget {
+  const _ProfileLoader({
+    required this.citizenGui,
+    required this.onSessionExpired,
+    required this.builder,
+  });
+
+  final CitizenGUI citizenGui;
+  final Future<void> Function(String message) onSessionExpired;
+  final Widget Function(CitizenProfile profile) builder;
+
+  @override
+  State<_ProfileLoader> createState() => _ProfileLoaderState();
+}
+
+class _ProfileLoaderState extends State<_ProfileLoader> {
+  CitizenProfile? _profile;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetch();
+  }
+
+  void _retry() {
+    setState(() => _error = null);
+    _fetch();
+  }
+
+  Future<void> _fetch() async {
+    try {
+      final CitizenProfile profile = await widget.citizenGui.getProfile();
+      if (mounted) {
+        setState(() => _profile = profile);
+      }
+    } on ApiException catch (error) {
+      if (error.code == ApiClient.unauthorizedCode) {
+        await widget.onSessionExpired(error.message);
+      } else if (mounted) {
+        setState(() => _error = error.message);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final String? error = _error;
+    if (error != null) {
+      return ErrorMessage(message: error, onRetry: _retry);
+    }
+    final CitizenProfile? profile = _profile;
+    if (profile == null) {
+      return const SizedBox(height: 96, child: LoadingIndicator());
+    }
+    return widget.builder(profile);
+  }
+}
+
+/// Form of "Modifica dati personali": first and last name (RF_GCI_13).
+///
+/// Both are required: an empty one is marked on the device and nothing is
+/// sent. While saving the fields are disabled and the button shows the
+/// progress (RNF_US_1). The errors of the backend go under their fields, or
+/// in a message; the typed names are kept.
+class _PersonalDataForm extends StatefulWidget {
+  const _PersonalDataForm({
+    required this.citizenGui,
+    required this.profile,
+    required this.onSaved,
+    required this.onCancel,
+    required this.onSessionExpired,
+  });
+
+  final CitizenGUI citizenGui;
+  final CitizenProfile profile;
+  final void Function(String message) onSaved;
+  final VoidCallback onCancel;
+  final Future<void> Function(String message) onSessionExpired;
+
+  @override
+  State<_PersonalDataForm> createState() => _PersonalDataFormState();
+}
+
+class _PersonalDataFormState extends State<_PersonalDataForm> {
+  late final TextEditingController _firstName = TextEditingController(
+    text: widget.profile.firstName,
+  );
+  late final TextEditingController _lastName = TextEditingController(
+    text: widget.profile.lastName,
+  );
+  bool _saving = false;
+
+  /// Errors under the fields, by JSON key of the API.
+  Map<String, String> _errors = <String, String>{};
+
+  @override
+  void dispose() {
+    _firstName.dispose();
+    _lastName.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final Map<String, String> errors = <String, String>{
+      if (_firstName.text.trim().isEmpty)
+        'firstName': ProfileView.requiredFieldMessage,
+      if (_lastName.text.trim().isEmpty)
+        'lastName': ProfileView.requiredFieldMessage,
+    };
+    setState(() => _errors = errors);
+    if (errors.isNotEmpty) {
+      return;
+    }
+    setState(() => _saving = true);
+    try {
+      final String message = await widget.citizenGui.updateProfile(
+        firstName: _firstName.text.trim(),
+        lastName: _lastName.text.trim(),
+      );
+      if (mounted) {
+        widget.onSaved(message);
+      }
+    } on ApiException catch (error) {
+      await _failed(error);
+    } finally {
+      if (mounted) {
+        setState(() => _saving = false);
+      }
+    }
+  }
+
+  Future<void> _failed(ApiException error) async {
+    if (error.code == ApiClient.unauthorizedCode) {
+      await widget.onSessionExpired(error.message);
+      return;
+    }
+    if (!mounted) {
+      return;
+    }
+    final Map<String, String> fields = fieldErrors(error);
+    setState(() => _errors = fields);
+    if (fields.isEmpty) {
+      showOutcome(context, error.message, isError: true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        _Field(
+          label: ProfileView.firstNameLabel,
+          required: true,
+          child: _textField(
+            context,
+            key: ProfileView.firstNameFieldKey,
+            controller: _firstName,
+            enabled: !_saving,
+            error: _errors['firstName'],
+          ),
+        ),
+        _Field(
+          label: ProfileView.lastNameLabel,
+          required: true,
+          child: _textField(
+            context,
+            key: ProfileView.lastNameFieldKey,
+            controller: _lastName,
+            enabled: !_saving,
+            error: _errors['lastName'],
+          ),
+        ),
+        _FormButtons(
+          saveKey: ProfileView.savePersonalDataKey,
+          saving: _saving,
+          onSave: _save,
+          onCancel: widget.onCancel,
+        ),
+      ],
+    );
+  }
+}
+
+/// Form of "Cambia password": e-mail, current password, new password and its
+/// confirmation (RF_GCI_11).
+///
+/// The e-mail is filled in with the current one and the current password is
+/// always required. The new password may stay empty to change only the
+/// e-mail; when typed, the confirmation must match. The errors of the
+/// backend (wrong current password, weak new password, e-mail already
+/// registered) go under their fields; the typed values are kept.
+class _CredentialsForm extends StatefulWidget {
+  const _CredentialsForm({
+    required this.citizenGui,
+    required this.profile,
+    required this.onSaved,
+    required this.onCancel,
+    required this.onSessionExpired,
+  });
+
+  final CitizenGUI citizenGui;
+  final CitizenProfile profile;
+  final void Function(String message) onSaved;
+  final VoidCallback onCancel;
+  final Future<void> Function(String message) onSessionExpired;
+
+  @override
+  State<_CredentialsForm> createState() => _CredentialsFormState();
+}
+
+class _CredentialsFormState extends State<_CredentialsForm> {
+  late final TextEditingController _email = TextEditingController(
+    text: widget.profile.email,
+  );
+  final TextEditingController _current = TextEditingController();
+  final TextEditingController _newPassword = TextEditingController();
+  final TextEditingController _confirm = TextEditingController();
+  bool _passwordHidden = true;
+  bool _saving = false;
+
+  /// Errors under the fields, by JSON key of the API, and `confirmPassword`
+  /// for the check made on the device.
+  Map<String, String> _errors = <String, String>{};
+
+  @override
+  void dispose() {
+    for (final TextEditingController controller in <TextEditingController>[
+      _email,
+      _current,
+      _newPassword,
+      _confirm,
+    ]) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final Map<String, String> errors = <String, String>{
+      if (_email.text.trim().isEmpty)
+        'newEmail': ProfileView.requiredFieldMessage,
+      if (_current.text.trim().isEmpty)
+        'currentPassword': ProfileView.requiredFieldMessage,
+      if (_confirm.text != _newPassword.text)
+        'confirmPassword': ProfileView.passwordsDifferMessage,
+    };
+    setState(() => _errors = errors);
+    if (errors.isNotEmpty) {
+      return;
+    }
+    setState(() => _saving = true);
+    try {
+      final String message = await widget.citizenGui.updateCredentials(
+        currentPassword: _current.text,
+        newPassword: _newPassword.text.isEmpty ? null : _newPassword.text,
+        newEmail: _email.text.trim(),
+      );
+      if (!mounted) {
+        return;
+      }
+      for (final TextEditingController controller in <TextEditingController>[
+        _current,
+        _newPassword,
+        _confirm,
+      ]) {
+        controller.clear();
+      }
+      widget.onSaved(message);
+    } on ApiException catch (error) {
+      await _failed(error);
+    } finally {
+      if (mounted) {
+        setState(() => _saving = false);
+      }
+    }
+  }
+
+  Future<void> _failed(ApiException error) async {
+    if (error.code == ApiClient.unauthorizedCode) {
+      await widget.onSessionExpired(error.message);
+      return;
+    }
+    if (!mounted) {
+      return;
+    }
+    final Map<String, String> fields = fieldErrors(error);
+    setState(() => _errors = fields);
+    if (fields.isEmpty) {
+      showOutcome(context, error.message, isError: true);
+    }
+  }
+
+  Widget _eyeButton(Color color) => IconButton(
+    tooltip: _passwordHidden
+        ? ProfileView.showPasswordLabel
+        : ProfileView.hidePasswordLabel,
+    onPressed: () => setState(() => _passwordHidden = !_passwordHidden),
+    color: color,
+    icon: Icon(
+      _passwordHidden
+          ? Icons.visibility_off_outlined
+          : Icons.visibility_outlined,
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final Color eye = BrightSideColors.of(context).accentIcon;
+    Widget password(
+      Key key,
+      String label,
+      String errorKey,
+      TextEditingController controller, {
+      required bool required,
+      String? hint,
+    }) => _Field(
+      label: label,
+      required: required,
+      child: _textField(
+        context,
+        key: key,
+        controller: controller,
+        enabled: !_saving,
+        error: _errors[errorKey],
+        obscure: _passwordHidden,
+        hint: hint,
+        suffix: _eyeButton(eye),
+      ),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        _Field(
+          label: ProfileView.emailLabel,
+          required: true,
+          child: _textField(
+            context,
+            key: ProfileView.emailFieldKey,
+            controller: _email,
+            enabled: !_saving,
+            error: _errors['newEmail'],
+            keyboard: TextInputType.emailAddress,
+          ),
+        ),
+        password(
+          ProfileView.currentPasswordFieldKey,
+          ProfileView.currentPasswordLabel,
+          'currentPassword',
+          _current,
+          required: true,
+        ),
+        password(
+          ProfileView.newPasswordFieldKey,
+          ProfileView.newPasswordLabel,
+          'newPassword',
+          _newPassword,
+          required: false,
+          hint: ProfileView.newPasswordHint,
+        ),
+        password(
+          ProfileView.confirmPasswordFieldKey,
+          ProfileView.confirmPasswordLabel,
+          'confirmPassword',
+          _confirm,
+          required: false,
+        ),
+        _FormButtons(
+          saveKey: ProfileView.saveCredentialsKey,
+          saving: _saving,
+          onSave: _save,
+          onCancel: widget.onCancel,
+        ),
+      ],
+    );
+  }
+}
+
+/// A text field of the profile forms, styled as in `RegistrationView`.
+Widget _textField(
+  BuildContext context, {
+  required Key key,
+  required TextEditingController controller,
+  required bool enabled,
+  String? error,
+  bool obscure = false,
+  String? hint,
+  Widget? suffix,
+  TextInputType? keyboard,
+}) {
+  final BrightSideColors colors = BrightSideColors.of(context);
+  final OutlineInputBorder border = OutlineInputBorder(
+    borderRadius: const BorderRadius.all(Radius.circular(12)),
+    borderSide: BorderSide(color: colors.muted),
+  );
+  return TextField(
+    key: key,
+    controller: controller,
+    enabled: enabled,
+    obscureText: obscure,
+    keyboardType: keyboard,
+    textInputAction: TextInputAction.next,
+    style: TextStyle(color: colors.textPrimary, fontSize: 15),
+    decoration: InputDecoration(
+      errorText: error,
+      errorMaxLines: 2,
+      helperText: hint,
+      helperMaxLines: 2,
+      suffixIcon: suffix,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      border: border,
+      enabledBorder: border,
+    ),
+  );
+}
+
+/// "Salva", with the progress while saving (RNF_US_1), and "Annulla".
+class _FormButtons extends StatelessWidget {
+  const _FormButtons({
+    required this.saveKey,
+    required this.saving,
+    required this.onSave,
+    required this.onCancel,
+  });
+
+  final Key saveKey;
+  final bool saving;
+  final VoidCallback onSave;
+  final VoidCallback onCancel;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    return Row(
+      children: <Widget>[
+        Expanded(
+          child: OutlinedButton(
+            onPressed: saving ? null : onCancel,
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+              shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.all(Radius.circular(12)),
+              ),
+            ),
+            child: const Text(ProfileView.cancelLabel),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: FilledButton(
+            key: saveKey,
+            onPressed: saving ? null : onSave,
+            style: FilledButton.styleFrom(
+              backgroundColor: scheme.primary,
+              foregroundColor: scheme.onPrimary,
+              disabledBackgroundColor: scheme.primary,
+              minimumSize: const Size.fromHeight(48),
+              shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.all(Radius.circular(12)),
+              ),
+              textStyle: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            child: saving
+                ? SizedBox.square(
+                    dimension: 22,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      color: scheme.onPrimary,
+                    ),
+                  )
+                : const Text(ProfileView.saveLabel),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// A label with an optional accent asterisk ("Nome *"), above its field, as
+/// in `RegistrationView`.
+class _Field extends StatelessWidget {
+  const _Field({
+    required this.label,
+    required this.required,
+    required this.child,
+  });
+
+  final String label;
+  final bool required;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final BrightSideColors colors = BrightSideColors.of(context);
+    final TextStyle style = TextStyle(
+      color: colors.textPrimary,
+      fontSize: 13,
+      height: 16 / 13,
+      fontWeight: FontWeight.w600,
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.only(left: 7, bottom: 6),
+            child: Text.rich(
+              TextSpan(
+                text: label,
+                style: style,
+                children: <InlineSpan>[
+                  if (required)
+                    TextSpan(
+                      text: ' *',
+                      style: style.copyWith(
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          child,
+        ],
       ),
     );
   }

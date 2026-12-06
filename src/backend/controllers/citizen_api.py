@@ -1,9 +1,9 @@
 """Endpoints of the Citizen Management subsystem.
 
-Registration and ISEE band (RF_GCI_12, RF_GCI_3), properties (RF_GCI_1), yearly
-consumption (RF_GCI_2), size of the photovoltaic system (RF_GCI_7), energy sheet generation
-(UC_GCI_15), campaigns of the citizen's municipalities (RF_GCI_4) and the enrollments in
-them (RF_GCI_5).
+Registration and ISEE band (RF_GCI_12, RF_GCI_3), profile and credentials (RF_GCI_13,
+RF_GCI_11), properties (RF_GCI_1), yearly consumption (RF_GCI_2), size of the photovoltaic
+system (RF_GCI_7), energy sheet generation (UC_GCI_15), campaigns of the citizen's
+municipalities (RF_GCI_4) and the enrollments in them (RF_GCI_5).
 """
 
 from collections.abc import Callable
@@ -53,6 +53,9 @@ _CAMEL_CASE = {
     "annual_yield": "annualYield",
     "estimated_production": "estimatedProduction",
     "limited_by": "limitedBy",
+    "current_password": "currentPassword",
+    "new_password": "newPassword",
+    "new_email": "newEmail",
 }
 
 _PROPERTY_FIELDS = (
@@ -199,6 +202,67 @@ def update_isee_band() -> Response:
         raise InvalidDataError(fields=["iseeBand"])
     result = _in_camel_case(
         lambda: citizen_controller().update_isee_band(g.user["user_id"], body.get("iseeBand"))
+    )
+    return jsonify(result)
+
+
+@citizen_blueprint.get("/profile")
+@role_required(Role.CITIZEN)
+def get_profile() -> Response:
+    """Return the profile of the logged-in citizen (RF_GCI_13, issue #49).
+
+    Returns:
+        Status 200 with `{"firstName", "lastName", "email", "iseeBand"}`; `iseeBand` is the
+        name of an `IseeBand` or null.
+    """
+    result = _in_camel_case(lambda: citizen_controller().get_profile(g.user["user_id"]))
+    return jsonify(result)
+
+
+@citizen_blueprint.put("/profile")
+@role_required(Role.CITIZEN)
+def update_profile() -> Response:
+    """Change the first and last name of the logged-in citizen (RF_GCI_13, issue #49).
+
+    Request body: `{"firstName", "lastName"}`, both required. Other keys are ignored: the
+    e-mail and the password change with `PUT /credentials`, the ISEE band with
+    `PUT /profile/isee-band`.
+
+    Returns:
+        Status 200 with the profile, as `GET /profile`, and `"message"`. 400 `INVALID_DATA`
+        with `fields`.
+    """
+    body = _body()
+    result = _in_camel_case(
+        lambda: citizen_controller().update_profile(
+            g.user["user_id"], body.get("firstName"), body.get("lastName")
+        )
+    )
+    return jsonify(result)
+
+
+@citizen_blueprint.put("/credentials")
+@role_required(Role.CITIZEN)
+def update_credentials() -> Response:
+    """Change the e-mail, the password or both of the logged-in citizen (RF_GCI_11, #49).
+
+    Request body: `{"currentPassword", "newPassword", "newEmail"}`; `currentPassword` is
+    required, a new value that does not change is null or missing. The new e-mail is also
+    the new username. The token of the request stays valid.
+
+    Returns:
+        Status 200 with `{"email", "message"}`. 400 `INVALID_DATA` on `currentPassword`
+        (also when it is wrong), `newPassword` or `newEmail`; 409 `CONFLICT` "Indirizzo
+        e-mail già registrato" on `newEmail`; 500 `DATA_PERSISTENCE_ERROR`.
+    """
+    body = _body()
+    result = _in_camel_case(
+        lambda: citizen_controller().update_credentials(
+            g.user["user_id"],
+            body.get("currentPassword"),
+            body.get("newPassword"),
+            body.get("newEmail"),
+        )
     )
     return jsonify(result)
 
