@@ -14,6 +14,7 @@ import pytest
 
 from models import Campaign, EnergySheet, Lot, LotStatus, Property
 from models.credentials import Role
+from models.region import Region
 from seed import SEED_PASSWORD, seed_database
 from services.citizen.citizen_controller import CAMPAIGN_NOT_AVAILABLE_MESSAGE
 from services.installer.campaign_lot_view_service import CAMPAIGN_OUTSIDE_AREA_MESSAGE
@@ -96,6 +97,8 @@ ROUTES: dict[tuple[str, str], str | frozenset[Role]] = {
     # admin
     ("POST", "/api/admin/regions"): ADMIN,
     ("GET", "/api/admin/regions"): ADMIN,
+    ("PUT", "/api/admin/regions/<int:region_id>"): ADMIN,
+    ("POST", "/api/admin/regions/<int:region_id>/credentials"): ADMIN,
 }
 """Every route of the app, `(method, rule)`, with the roles allowed to call it."""
 
@@ -178,6 +181,16 @@ def _lot_in_battipaglia(session) -> int:
 # already proves that a citizen passes the role check of these routes, so here the 403 can
 # only come from the ownership check.
 PROPERTY_NOT_OWNED_MESSAGE = FORBIDDEN_BODY["message"]
+
+
+def _regione_campania(session) -> int:
+    return session.query(Region).filter_by(name="Regione Campania").one().id
+
+
+# The routes of the admin on a region (RF_GA_2, issue #38) have no owner but the admin, who
+# may change every region: the 403 a region gets on its own row comes from the role check,
+# with the default message, as for the properties above.
+REGION_NOT_OWNED_MESSAGE = FORBIDDEN_BODY["message"]
 
 OWNERSHIP: dict[tuple[str, str], tuple[str, Callable, str]] = {
     ("GET", "/api/citizen/campaigns/<int:campaign_id>"): (
@@ -279,6 +292,16 @@ OWNERSHIP: dict[tuple[str, str], tuple[str, Callable, str]] = {
         "vesuviana@example.com",
         _lot_in_battipaglia,
         LOT_OUTSIDE_AREA_MESSAGE,
+    ),
+    ("PUT", "/api/admin/regions/<int:region_id>"): (
+        "regione.campania@example.com",
+        _regione_campania,
+        REGION_NOT_OWNED_MESSAGE,
+    ),
+    ("POST", "/api/admin/regions/<int:region_id>/credentials"): (
+        "regione.campania@example.com",
+        _regione_campania,
+        REGION_NOT_OWNED_MESSAGE,
     ),
 }
 """Every route with an id in the path: an account, a resolver of the id of a resource of

@@ -1,4 +1,4 @@
-"""Endpoints of the Admin Management subsystem: the accounts of the regions (RF_GA_1)."""
+"""Endpoints of the Admin Management subsystem: the accounts of the regions (RF_GA_1, RF_GA_2)."""
 
 from collections.abc import Callable
 from typing import Any
@@ -48,6 +48,36 @@ def list_regions() -> Response:
         Status 200 with `[{"id", "name", "email"}]`.
     """
     return jsonify(admin_controller().list_regions())
+
+
+@admin_blueprint.put("/regions/<int:region_id>")
+@role_required(Role.ADMIN)
+def update_region(region_id: int) -> Response:
+    """Change the name and the e-mail of a region; the e-mail is also its username (RF_GA_2).
+
+    Request body: `{"name", "email"}`. Other keys are ignored.
+
+    Returns:
+        Status 200 with `{"id", "name", "email", "message"}`.
+    """
+    body = _body()
+    result = _in_camel_case(
+        lambda: admin_controller().update_region(region_id, body.get("name"), body.get("email"))
+    )
+    return jsonify(result)
+
+
+@admin_blueprint.post("/regions/<int:region_id>/credentials")
+@role_required(Role.ADMIN)
+def regenerate_region_credentials(region_id: int) -> Response:
+    """Give a region a new generated password (RF_GA_2, RF_GU_2). No request body.
+
+    Returns:
+        Status 200 with `{"regionId", "username", "password", "message"}`. The password is in
+        clear text only in this response: the database keeps its salted hash.
+    """
+    result = _in_camel_case(lambda: admin_controller().regenerate_region_credentials(region_id))
+    return jsonify(result)
 
 
 def _body() -> dict:

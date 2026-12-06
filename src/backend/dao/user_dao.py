@@ -8,13 +8,16 @@ from sqlalchemy.orm import Session, scoped_session
 
 from dao.base import transaction
 from dao.user_dao_interface import UserDAOInterface
-from errors import DatabaseConnectionError
+from errors import DatabaseConnectionError, DataPersistenceError
 from extensions import db
 from models.citizen import Citizen
 from models.credentials import Credentials, Role
 from models.installer import Installer
 from models.municipality import Municipality
 from models.region import Region
+
+_CONNECTION_ERRORS = (OperationalError, InterfaceError)
+"""Errors of a database that cannot be reached: `DatabaseConnectionError` (503)."""
 
 # Profile table of each role; the admin has credentials only.
 _PROFILE_BY_ROLE = {
@@ -86,3 +89,20 @@ class UserDAO(UserDAOInterface):
         with transaction(self.session) as session:
             session.add(credentials)
         return credentials
+
+    def update_password_hash(self, credentials_id: int, password_hash: str) -> bool:
+        """Replace the password hash of the credentials; False when they do not exist."""
+        try:
+            with transaction(self.session) as session:
+                credentials = session.get(Credentials, credentials_id)
+                if credentials is None:
+                    return False
+                credentials.password_hash = password_hash
+        except DataPersistenceError as error:
+            if isinstance(error.__cause__, _CONNECTION_ERRORS):
+                raise DatabaseConnectionError() from error.__cause__
+            raise
+        except _CONNECTION_ERRORS as error:
+            # The rollback of `transaction()` failed too: the connection is gone.
+            raise DatabaseConnectionError() from error
+        return True
