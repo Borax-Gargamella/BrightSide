@@ -37,6 +37,9 @@ MUNICIPALITY_REGISTERED_MESSAGE = "Comune registrato con successo"
 MUNICIPALITY_UPDATED_MESSAGE = "Comune aggiornato con successo"
 """Message shown after the region changed the profile of a municipality (issue #74)."""
 
+NEW_MUNICIPALITY_CREDENTIALS_MESSAGE = "Nuove credenziali generate"
+"""Message shown with the new password of a municipality (issue #74)."""
+
 MUNICIPALITY_NOT_AVAILABLE_MESSAGE = "Comune non disponibile per la tua Regione"
 """The municipality does not exist or another region registered it (issue #74, RAD wording
 TODO)."""
@@ -257,6 +260,35 @@ class RegionController:
             "province": saved.province,
             "email": saved.email,
             "message": MUNICIPALITY_UPDATED_MESSAGE,
+        }
+
+    def regenerate_municipality_credentials(self, region_id: int, municipality_id: int) -> dict:
+        """Give a municipality of the region a new generated password (RF_GR_2, RF_GU_2).
+
+        The new password is saved only as its salted hash by `UserController.reset_password`,
+        and returned once in clear text so that the region can send it; it is never stored or
+        logged. The old password stops working; the username, the PEC, does not change.
+
+        Args:
+            region_id: The `user_id` of the token of the region.
+            municipality_id: The id of the municipality.
+
+        Returns:
+            `{"municipality_id", "username", "password", "message"}`.
+
+        Raises:
+            ForbiddenError: The municipality does not exist or belongs to another region.
+            DatabaseConnectionError: The database cannot be reached.
+            DataPersistenceError: The database refused the write.
+        """
+        municipality = self._region_municipality(region_id, municipality_id)
+        municipality_id, username = municipality.id, municipality.email
+        password = self.user_controller.reset_password(municipality.credentials_id)
+        return {
+            "municipality_id": municipality_id,
+            "username": username,
+            "password": password,
+            "message": NEW_MUNICIPALITY_CREDENTIALS_MESSAGE,
         }
 
     def list_region_municipalities(self, region_id: int) -> list[dict]:

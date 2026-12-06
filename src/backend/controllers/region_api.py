@@ -1,7 +1,7 @@
 """Endpoints of the Region Management subsystem: installer and municipality credentials.
 
 Installers: RF_GR_4, UC_GR_4 (issue #35). Municipalities: RF_GR_5 (issue #37), RF_GR_1
-(issue #74).
+and RF_GR_2 (issue #74).
 """
 
 from collections.abc import Callable
@@ -129,6 +129,25 @@ def update_municipality(municipality_id: int) -> Response:
             body.get("name"),
             body.get("province"),
             body.get("email"),
+        )
+    )
+    return jsonify(result)
+
+
+@region_blueprint.post("/municipalities/<int:municipality_id>/credentials")
+@role_required(Role.REGION)
+def regenerate_municipality_credentials(municipality_id: int) -> Response:
+    """Give a municipality of the logged-in region a new generated password (RF_GR_2, RF_GU_2).
+
+    No request body.
+
+    Returns:
+        Status 200 with `{"municipalityId", "username", "password", "message"}`. The password
+        is in clear text only in this response: the database keeps its salted hash.
+    """
+    result = _in_camel_case(
+        lambda: region_controller().regenerate_municipality_credentials(
+            g.user["user_id"], municipality_id
         )
     )
     return jsonify(result)
