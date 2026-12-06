@@ -1,9 +1,12 @@
 """Credentials of every account (SDD 3.2.2: `UserController` manages `Credentials`)."""
 
 from dao.user_dao_interface import UserDAOInterface
-from errors import NotFoundError
+from errors import InvalidDataError, NotFoundError
 from models.credentials import Credentials, Role
 from services.user.credentials_manager import CredentialsManager
+
+WRONG_PASSWORD_MESSAGE = "La password attuale non è corretta"
+"""The current password typed to change the credentials is wrong (RF_GCI_11, issue #49)."""
 
 
 class UserController:
@@ -89,6 +92,40 @@ class UserController:
             username: The new username, that is the new e-mail of the account.
         """
         credentials.username = username
+
+    def check_password(self, credentials: Credentials, password: str) -> bool:
+        """Tell whether the password matches the credentials (RF_GCI_11, issue #49).
+
+        Args:
+            credentials: The credentials of the account.
+            password: The password typed by the user; it is never logged.
+
+        Returns:
+            True when the password matches the saved hash.
+        """
+        return self.credentials_manager.check_password(credentials, password)
+
+    def change_password(
+        self, credentials: Credentials, current_password: str, new_password: str
+    ) -> None:
+        """Replace the password of some credentials, without saving them (RF_GCI_11, issue #49).
+
+        Only the salted hash of the new password is set. The caller checks the rules of the
+        new password and saves the credentials together with the profile, in one
+        transaction, as with `change_username`. No password is ever logged.
+
+        Args:
+            credentials: The credentials of the account.
+            current_password: The password the user typed as the current one.
+            new_password: The new password, already checked by the caller.
+
+        Raises:
+            InvalidDataError: The current password is wrong (`fields ==
+                ["current_password"]`); the credentials are not changed.
+        """
+        if not self.check_password(credentials, current_password):
+            raise InvalidDataError(WRONG_PASSWORD_MESSAGE, fields=["current_password"])
+        credentials.password_hash = self.credentials_manager.hash_password(new_password)
 
     def reset_password(self, credentials_id: int) -> str:
         """Replace the password of some credentials with a generated one (RF_GA_2, issue #38).
