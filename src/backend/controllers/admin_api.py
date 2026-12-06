@@ -70,7 +70,7 @@ def update_region(region_id: int) -> Response:
 @admin_blueprint.post("/regions/<int:region_id>/credentials")
 @role_required(Role.ADMIN)
 def regenerate_region_credentials(region_id: int) -> Response:
-    """Give a region a new generated password (RF_GA_2, RF_GU_3). No request body.
+    """Give a region a new generated password (RF_GA_2, RF_GU_2). No request body.
 
     Returns:
         Status 200 with `{"regionId", "username", "password", "message"}`. The password is in

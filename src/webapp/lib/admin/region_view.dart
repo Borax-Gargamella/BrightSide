@@ -249,7 +249,7 @@ class RegionViewState extends State<RegionView> {
   }
 
   /// Asks for a confirmation, then generates new credentials for [region]
-  /// and shows them once (RF_GA_2, RF_GU_3).
+  /// and shows them once (RF_GA_2, RF_GU_2).
   Future<void> selectNewCredentials(RegionSummary region) async {
     if (_sending) {
       return;

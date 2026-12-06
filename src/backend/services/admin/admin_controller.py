@@ -132,7 +132,7 @@ class AdminController:
         ]
 
     def update_region(self, region_id: int, name: object, email: object) -> dict:
-        """Change the name and the e-mail of a region (RF_GA_2, RF_GU_2).
+        """Change the name and the e-mail of a region (RF_GA_2, RF_GU_3).
 
         The region asks for the change outside the system (PEC or e-mail to the admin), who
         applies it here. The fields are cleaned and checked as in `create_region`. The
@@ -183,7 +183,7 @@ class AdminController:
         }
 
     def regenerate_region_credentials(self, region_id: int) -> dict:
-        """Give a region a new generated password (RF_GA_2, RF_GU_3).
+        """Give a region a new generated password (RF_GA_2, RF_GU_2).
 
         The region asks for it outside the system (PEC or e-mail to the admin). The new
         password is saved only as its salted hash by `UserController.reset_password`, and

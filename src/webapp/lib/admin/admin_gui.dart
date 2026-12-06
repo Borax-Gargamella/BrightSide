@@ -108,7 +108,7 @@ class AdminGUI {
   }
 
   /// Generates a new password for the region [regionId] and returns its
-  /// credentials, shown only once (RF_GA_2, RF_GU_3). The old password stops
+  /// credentials, shown only once (RF_GA_2, RF_GU_2). The old password stops
   /// working.
   ///
   /// Throws [ApiException]: `NOT_FOUND` for a region that no longer exists,
