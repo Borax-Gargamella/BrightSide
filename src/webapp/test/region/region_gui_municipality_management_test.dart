@@ -15,6 +15,12 @@ class _RecordingApi extends ApiClient {
     requests.add(('PUT', path, body));
     return response;
   }
+
+  @override
+  Future<dynamic> post(String path, Object body) async {
+    requests.add(('POST', path, body));
+    return response;
+  }
 }
 
 const MunicipalityData data = MunicipalityData(
@@ -64,6 +70,44 @@ void main() {
     test('RF_GR_1 updateMunicipality refuses the response $response', () {
       expect(
         RegionGUI(_RecordingApi(response)).updateMunicipality(1, data),
+        _systemError,
+      );
+    });
+  }
+
+  test('RF_GR_2 regenerateMunicipalityCredentials posts to the credentials '
+      'of the municipality and returns them', () async {
+    final _RecordingApi api = _RecordingApi({
+      'municipalityId': 1,
+      'username': 'comune.cicciano@example.com',
+      'password': 'Qr7#vN3x!Kb5',
+      'message': 'Nuove credenziali generate',
+    });
+
+    final MunicipalityRegistered credentials = await RegionGUI(api)
+        .regenerateMunicipalityCredentials(1);
+
+    final (String method, String path, Object? body) = api.requests.single;
+    expect(method, 'POST');
+    expect(path, '/api/region/municipalities/1/credentials');
+    expect(body, isEmpty);
+    expect(credentials.municipalityId, 1);
+    expect(credentials.username, 'comune.cicciano@example.com');
+    expect(credentials.password, 'Qr7#vN3x!Kb5');
+    expect(credentials.message, 'Nuove credenziali generate');
+  });
+
+  for (final dynamic response in <dynamic>[
+    null,
+    <dynamic>[],
+    {'municipalityId': 1, 'username': 'u', 'password': 'p'},
+    {'municipalityId': '1', 'username': 'u', 'password': 'p', 'message': 'm'},
+    {'municipalityId': 1, 'username': 'u', 'password': 2, 'message': 'm'},
+  ]) {
+    test('RF_GR_2 regenerateMunicipalityCredentials refuses the response '
+        '$response', () {
+      expect(
+        RegionGUI(_RecordingApi(response)).regenerateMunicipalityCredentials(1),
         _systemError,
       );
     });

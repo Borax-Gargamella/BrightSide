@@ -1,6 +1,6 @@
 /// "Gestione Comuni": the municipalities of the region, the creation of
-/// their accounts (RF_GR_5) and the changes of their profile (RF_GR_1,
-/// RF_GU_3).
+/// their accounts (RF_GR_5), the changes of their profile (RF_GR_1,
+/// RF_GU_3) and their new credentials (RF_GR_2, RF_GU_2).
 library;
 
 import 'package:brightside_core/brightside_core.dart';
@@ -24,6 +24,12 @@ import 'registration_outcome_view.dart';
 /// same form filled in ("Modifica account Comune", "Salva modifiche"); after
 /// the change the list is read again and the message of the backend is shown
 /// in a SnackBar.
+///
+/// Next to "Modifica", "Nuove credenziali" asks for a confirmation, then
+/// shows the new password once in [RegistrationOutcomeView], titled
+/// "Nuove credenziali del Comune" (RF_GR_2, RF_GU_2); while it runs the
+/// button shows a spinner and the buttons of the rows are disabled, and an
+/// error is shown in a SnackBar.
 class MunicipalityManagementView extends StatefulWidget {
   /// Creates the page on [gui].
   ///
@@ -74,6 +80,21 @@ class MunicipalityManagementView extends StatefulWidget {
   /// Label of the button that saves the changes of a municipality.
   static const String saveLabel = 'Salva modifiche';
 
+  /// Label of the button of each municipality that generates a new password
+  /// (RF_GR_2).
+  static const String newCredentialsLabel = 'Nuove credenziali';
+
+  /// Question of the dialog before new credentials are generated.
+  static String newCredentialsQuestion(String name) =>
+      'Generare nuove credenziali per «$name»?';
+
+  /// Consequence shown under [newCredentialsQuestion].
+  static const String newCredentialsConsequence =
+      'La password attuale non funzionerà più.';
+
+  /// Label of the button of the dialog that generates the credentials.
+  static const String generateLabel = 'Genera';
+
   /// Label of the name, without the asterisk.
   static const String nameLabel = 'Nome';
 
@@ -100,6 +121,9 @@ class MunicipalityManagementView extends StatefulWidget {
 
   /// Title of [RegistrationOutcomeView] after the registration.
   static const String outcomeTitle = 'Credenziali del nuovo Comune';
+
+  /// Title of [RegistrationOutcomeView] after new credentials (RF_GR_2).
+  static const String newCredentialsTitle = 'Nuove credenziali del Comune';
 
   /// Note of [RegistrationOutcomeView]: how to send the credentials.
   static const String outcomeNote =
@@ -130,6 +154,18 @@ class MunicipalityManagementView extends StatefulWidget {
   /// Key of "Modifica" of the municipality [id].
   static Key editKey(int id) => ValueKey<String>('municipality-edit-$id');
 
+  /// Key of "Nuove credenziali" of the municipality [id].
+  static Key newCredentialsKey(int id) =>
+      ValueKey<String>('municipality-new-credentials-$id');
+
+  /// Key of "Genera" in the dialog.
+  static const Key generateKey = ValueKey<String>('municipality-generate');
+
+  /// Key of "Annulla" in the dialog.
+  static const Key generateCancelKey = ValueKey<String>(
+    'municipality-generate-cancel',
+  );
+
   /// Narrowest page with the wide margins; below it they get smaller.
   static const double narrowWidth = 560;
 
@@ -158,6 +194,13 @@ class MunicipalityManagementViewState
   /// one.
   MunicipalitySummary? _editing;
 
+  /// Whether [_registered] holds new credentials of an existing
+  /// municipality rather than those of a new one.
+  bool _newCredentials = false;
+
+  /// Id of the municipality whose "Nuove credenziali" shows a spinner.
+  int? _regeneratingId;
+
   @override
   void initState() {
     super.initState();
@@ -173,6 +216,9 @@ class MunicipalityManagementViewState
 
   /// Opens the empty form.
   void selectNewMunicipality() {
+    if (_sending) {
+      return;
+    }
     setState(() {
       _name.clear();
       _email.clear();
@@ -247,6 +293,79 @@ class MunicipalityManagementViewState
     }
   }
 
+  /// Asks for a confirmation, then generates new credentials for
+  /// [municipality] and shows them once (RF_GR_2, RF_GU_2).
+  Future<void> selectNewCredentials(MunicipalitySummary municipality) async {
+    if (_sending) {
+      return;
+    }
+    final bool confirmed =
+        await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text(
+              MunicipalityManagementView.newCredentialsQuestion(
+                municipality.name,
+              ),
+            ),
+            content: const Text(
+              MunicipalityManagementView.newCredentialsConsequence,
+            ),
+            actions: [
+              TextButton(
+                key: MunicipalityManagementView.generateCancelKey,
+                onPressed: () => Navigator.of(context).pop(false),
+                child: const Text(MunicipalityManagementView.cancelLabel),
+              ),
+              FilledButton(
+                key: MunicipalityManagementView.generateKey,
+                onPressed: () => Navigator.of(context).pop(true),
+                style: FilledButton.styleFrom(
+                  backgroundColor: brightSideAmber,
+                  foregroundColor: brightSideBlack,
+                ),
+                child: const Text(MunicipalityManagementView.generateLabel),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+    if (!confirmed || !mounted || _sending) {
+      return;
+    }
+    setState(() {
+      _sending = true;
+      _regeneratingId = municipality.id;
+    });
+    try {
+      final MunicipalityRegistered credentials = await widget.gui
+          .regenerateMunicipalityCredentials(municipality.id);
+      if (mounted) {
+        setState(() => _newCredentials = true);
+        showCredentials(credentials);
+      }
+    } on ApiException catch (error) {
+      if (!mounted) {
+        return;
+      }
+      if (error.code == ApiClient.unauthorizedCode) {
+        widget.onSessionExpired(error.message);
+      } else {
+        showOutcome(context, error.message, isError: true);
+        if (error.code == 'FORBIDDEN') {
+          _reload();
+        }
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _sending = false;
+          _regeneratingId = null;
+        });
+      }
+    }
+  }
+
   /// Sends the data of the form (RF_GR_5).
   Future<void> enterDataAndGenerateCredentials() async {
     if (_sending) {
@@ -311,6 +430,7 @@ class MunicipalityManagementViewState
   void backToList() {
     setState(() {
       _registered = null;
+      _newCredentials = false;
       _showForm = false;
       _editing = null;
       _municipalities = _load();
@@ -340,7 +460,9 @@ class MunicipalityManagementViewState
     final MunicipalityRegistered? registered = _registered;
     if (registered != null) {
       return RegistrationOutcomeView(
-        title: MunicipalityManagementView.outcomeTitle,
+        title: _newCredentials
+            ? MunicipalityManagementView.newCredentialsTitle
+            : MunicipalityManagementView.outcomeTitle,
         message: registered.message,
         username: registered.username,
         password: registered.password,
@@ -442,14 +564,20 @@ class MunicipalityManagementViewState
                   ),
                 );
               }
+              final _Actions actions = _Actions(
+                enabled: !_sending,
+                regeneratingId: _regeneratingId,
+                onEdit: selectEditMunicipality,
+                onNewCredentials: selectNewCredentials,
+              );
               return cards
                   ? _MunicipalityCards(
                       municipalities: municipalities,
-                      onEdit: selectEditMunicipality,
+                      actions: actions,
                     )
                   : _MunicipalityTable(
                       municipalities: municipalities,
-                      onEdit: selectEditMunicipality,
+                      actions: actions,
                     );
             },
           ),
@@ -678,17 +806,18 @@ class _NewMunicipalityButton extends StatelessWidget {
 }
 
 /// Table of the municipalities: four columns that share the width of the
-/// page and wrap long texts; "Azioni" holds "Modifica".
+/// page and wrap long texts; "Azioni" holds "Modifica" and "Nuove
+/// credenziali".
 class _MunicipalityTable extends StatelessWidget {
   const _MunicipalityTable({
     required this.municipalities,
-    required this.onEdit,
+    required this.actions,
   });
 
   final List<MunicipalitySummary> municipalities;
 
-  /// Opens the form filled in with a municipality.
-  final ValueChanged<MunicipalitySummary> onEdit;
+  /// The buttons of each municipality.
+  final _Actions actions;
 
   @override
   Widget build(BuildContext context) {
@@ -757,10 +886,7 @@ class _MunicipalityTable extends StatelessWidget {
                 _cell(
                   Align(
                     alignment: Alignment.centerLeft,
-                    child: _EditButton(
-                      municipality: municipality,
-                      onEdit: onEdit,
-                    ),
+                    child: actions.of(municipality),
                   ),
                 ),
               ],
@@ -781,18 +907,18 @@ class _MunicipalityTable extends StatelessWidget {
 }
 
 /// The municipalities as cards, one under the other, on a page narrower
-/// than [MunicipalityManagementView.cardWidth]: name, province, PEC and
-/// "Modifica".
+/// than [MunicipalityManagementView.cardWidth]: name, province, PEC,
+/// "Modifica" and "Nuove credenziali".
 class _MunicipalityCards extends StatelessWidget {
   const _MunicipalityCards({
     required this.municipalities,
-    required this.onEdit,
+    required this.actions,
   });
 
   final List<MunicipalitySummary> municipalities;
 
-  /// Opens the form filled in with a municipality.
-  final ValueChanged<MunicipalitySummary> onEdit;
+  /// The buttons of each municipality.
+  final _Actions actions;
 
   @override
   Widget build(BuildContext context) {
@@ -831,7 +957,7 @@ class _MunicipalityCards extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(municipality.email, style: text),
                 const SizedBox(height: 10),
-                _EditButton(municipality: municipality, onEdit: onEdit),
+                actions.of(municipality),
               ],
             ),
           ),
@@ -840,27 +966,68 @@ class _MunicipalityCards extends StatelessWidget {
   }
 }
 
-/// "Modifica" of one municipality, in the table and on the cards.
-class _EditButton extends StatelessWidget {
-  const _EditButton({required this.municipality, required this.onEdit});
+/// What the buttons of each municipality do, in the table and on the
+/// cards.
+class _Actions {
+  const _Actions({
+    required this.enabled,
+    required this.regeneratingId,
+    required this.onEdit,
+    required this.onNewCredentials,
+  });
 
-  final MunicipalitySummary municipality;
+  /// Whether the buttons can be pressed: not while a request runs.
+  final bool enabled;
+
+  /// Id of the municipality whose "Nuove credenziali" shows a spinner.
+  final int? regeneratingId;
+
+  /// Opens the form filled in with a municipality.
   final ValueChanged<MunicipalitySummary> onEdit;
 
-  @override
-  Widget build(BuildContext context) {
-    return OutlinedButton(
-      key: MunicipalityManagementView.editKey(municipality.id),
-      onPressed: () => onEdit(municipality),
-      style: OutlinedButton.styleFrom(
-        foregroundColor: brightSideAmber,
-        side: const BorderSide(color: brightSideAmber, width: 2),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(12)),
-        ),
+  /// Asks for and shows new credentials of a municipality.
+  final ValueChanged<MunicipalitySummary> onNewCredentials;
+
+  /// "Modifica" and "Nuove credenziali" of [municipality], one under the
+  /// other when there is no room side by side.
+  Widget of(MunicipalitySummary municipality) {
+    final bool regenerating = regeneratingId == municipality.id;
+    final ButtonStyle style = OutlinedButton.styleFrom(
+      foregroundColor: brightSideAmber,
+      side: BorderSide(
+        color: enabled ? brightSideAmber : brightSideAmber.withAlpha(97),
+        width: 2,
       ),
-      child: const Text(MunicipalityManagementView.editLabel),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(12)),
+      ),
+    );
+    return Wrap(
+      spacing: 8,
+      runSpacing: 6,
+      children: [
+        OutlinedButton(
+          key: MunicipalityManagementView.editKey(municipality.id),
+          onPressed: enabled ? () => onEdit(municipality) : null,
+          style: style,
+          child: const Text(MunicipalityManagementView.editLabel),
+        ),
+        OutlinedButton(
+          key: MunicipalityManagementView.newCredentialsKey(municipality.id),
+          onPressed: enabled ? () => onNewCredentials(municipality) : null,
+          style: style,
+          child: regenerating
+              ? const SizedBox.square(
+                  dimension: 16,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: brightSideAmber,
+                  ),
+                )
+              : const Text(MunicipalityManagementView.newCredentialsLabel),
+        ),
+      ],
     );
   }
 }

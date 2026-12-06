@@ -1,6 +1,7 @@
 /// Calls of the Region Management subsystem: registration of the installers
 /// (RF_GR_4, UC_GR_4) and of the municipalities (RF_GR_5), with their
-/// credentials, and the changes of the profile of a municipality (RF_GR_1).
+/// credentials, the changes of the profile of a municipality (RF_GR_1) and
+/// its new credentials (RF_GR_2).
 library;
 
 import 'package:brightside_core/brightside_core.dart';
@@ -185,7 +186,8 @@ class MunicipalityData {
   };
 }
 
-/// Outcome of a registered municipality: its credentials, shown only once.
+/// Outcome of a registered municipality, or of its new credentials
+/// (RF_GR_2): its credentials, shown only once.
 class MunicipalityRegistered {
   /// Creates the outcome.
   const MunicipalityRegistered({
@@ -195,7 +197,7 @@ class MunicipalityRegistered {
     required this.message,
   });
 
-  /// Id of the new municipality.
+  /// Id of the municipality.
   final int municipalityId;
 
   /// Username of the credentials: the PEC of the municipality.
@@ -204,7 +206,7 @@ class MunicipalityRegistered {
   /// Generated password, in clear text: the server does not keep it.
   final String password;
 
-  /// "Comune registrato con successo".
+  /// "Comune registrato con successo" or "Nuove credenziali generate".
   final String message;
 }
 
@@ -297,6 +299,27 @@ class RegionGUI {
     MunicipalityData data,
   ) async {
     final dynamic body = await api.post(municipalitiesPath, data.toJson());
+    return _registered(body);
+  }
+
+  /// Generates a new password for the municipality [id] of the region and
+  /// returns its credentials, shown only once (RF_GR_2, RF_GU_2). The old
+  /// password stops working; the username, the PEC, does not change.
+  ///
+  /// Throws [ApiException]: `FORBIDDEN` for a municipality that is not of
+  /// the region, `DATABASE_CONNECTION_ERROR` when the database cannot be
+  /// reached.
+  Future<MunicipalityRegistered> regenerateMunicipalityCredentials(
+    int id,
+  ) async {
+    final dynamic body = await api.post(
+      '$municipalitiesPath/$id/credentials',
+      const <String, Object?>{},
+    );
+    return _registered(body);
+  }
+
+  static MunicipalityRegistered _registered(dynamic body) {
     final dynamic id = body is Map ? body['municipalityId'] : null;
     final dynamic username = body is Map ? body['username'] : null;
     final dynamic password = body is Map ? body['password'] : null;

@@ -68,6 +68,16 @@ const MunicipalityRegistered fakeMunicipalityRegistered =
       message: 'Comune registrato con successo',
     );
 
+/// Credentials returned by [FakeRegionGui.regenerateMunicipalityCredentials]
+/// for Cicciano (issue #74).
+const MunicipalityRegistered fakeMunicipalityNewCredentials =
+    MunicipalityRegistered(
+      municipalityId: 1,
+      username: 'comune.cicciano@example.com',
+      password: 'Qr7#vN3x!Kb5',
+      message: 'Nuove credenziali generate',
+    );
+
 /// [RegionGUI] without a backend: it records the registered installers and
 /// answers with [installers] and [fakeRegistered], or throws [registerError]
 /// / [listError]. When [pending] is set, [registerInstaller] waits for it.
@@ -121,6 +131,15 @@ class FakeRegionGui extends RegionGUI {
   /// What [updateMunicipality] waits for, when not null.
   Completer<void>? pendingUpdate;
 
+  /// Id of every call of [regenerateMunicipalityCredentials] (issue #74).
+  final List<int> regenerated = <int>[];
+
+  /// Error thrown by [regenerateMunicipalityCredentials], when not null.
+  ApiException? regenerateError;
+
+  /// What [regenerateMunicipalityCredentials] waits for, when not null.
+  Completer<void>? pendingRegenerate;
+
   @override
   Future<InstallerRegistered> registerInstaller(InstallerData data) async {
     registered.add(data);
@@ -160,6 +179,18 @@ class FakeRegionGui extends RegionGUI {
       throw updateError!;
     }
     return 'Comune aggiornato con successo';
+  }
+
+  @override
+  Future<MunicipalityRegistered> regenerateMunicipalityCredentials(
+    int id,
+  ) async {
+    regenerated.add(id);
+    await pendingRegenerate?.future;
+    if (regenerateError != null) {
+      throw regenerateError!;
+    }
+    return fakeMunicipalityNewCredentials;
   }
 
   @override
