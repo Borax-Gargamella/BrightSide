@@ -1,4 +1,4 @@
-"""Issue #38: `UserController.reset_password` (RF_GA_2), with a fake DAO and on the seed data."""
+"""Issue #38: `UserController.reset_password` and `change_username` (RF_GA_2)."""
 
 import logging
 from unittest.mock import create_autospec
@@ -59,3 +59,14 @@ def test_rf_ga_2_reset_password_is_never_logged(dao, caplog):
         password = UserController(dao).reset_password(7)
 
     assert password not in caplog.text
+
+
+def test_rf_ga_2_change_username_does_not_save(dao):
+    credentials = Credentials(username="old@example.com", password_hash="hash")
+
+    UserController(dao).change_username(credentials, "new@example.com")
+
+    assert credentials.username == "new@example.com"
+    assert credentials.password_hash == "hash"
+    dao.save_credentials.assert_not_called()
+    dao.update_password_hash.assert_not_called()

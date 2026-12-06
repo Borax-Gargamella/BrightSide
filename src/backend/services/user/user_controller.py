@@ -78,6 +78,18 @@ class UserController:
         """Tell whether some credentials already use this username."""
         return self.dao.find_credentials(username) is not None
 
+    def change_username(self, credentials: Credentials, username: str) -> None:
+        """Change the username of some credentials, without saving them (RF_GA_2, issue #38).
+
+        The caller saves them together with the profile whose e-mail is the new username, in
+        one transaction, so that the username always follows the e-mail.
+
+        Args:
+            credentials: The credentials of the account.
+            username: The new username, that is the new e-mail of the account.
+        """
+        credentials.username = username
+
     def reset_password(self, credentials_id: int) -> str:
         """Replace the password of some credentials with a generated one (RF_GA_2, issue #38).
 
