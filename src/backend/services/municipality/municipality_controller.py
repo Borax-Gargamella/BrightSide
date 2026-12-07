@@ -1,8 +1,8 @@
 """Facade of the Municipality Management subsystem.
 
-Campaign creation (RF_GCO_1) and editing (RF_GCO_2), the campaigns of a municipality and
-their enrollments, as a list, as map points and as counts by status and package (RF_GCO_4),
-and the lots formed from those enrollments (RF_GCO_6).
+Campaign creation (RF_GCO_1), editing (RF_GCO_2) and cancellation (RF_GCO_3), the campaigns
+of a municipality and their enrollments, as a list, as map points and as counts by status
+and package (RF_GCO_4), and the lots formed from those enrollments (RF_GCO_6).
 """
 
 from __future__ import annotations
@@ -64,6 +64,15 @@ CLOSING_BEFORE_TODAY_MESSAGE = (
     "Date di validità non coerenti. La Data di Chiusura non può precedere la data odierna."
 )
 """The new closing date of an open campaign is before today (RAD wording TODO)."""
+
+# Campaign cancellation (RF_GCO_3, issue #75; docs/conventions.md 4.2).
+CANCELLATION_MESSAGE = "Campagna annullata con successo"
+CAMPAIGN_NOT_CANCELLABLE_MESSAGE = "La campagna non può essere annullata"
+"""Only a scheduled or open campaign can be cancelled (RAD wording TODO)."""
+NOTIFICATION_SENT = "SENT"
+NOTIFICATION_NOT_SENT = "NOT_SENT"
+NOTIFICATION_NO_MEMBERS = "NO_MEMBERS"
+"""Outcomes of `notify_cancellation`: e-mails sent, not sent, or no member to notify."""
 
 # Lot management (RF_GCO_6, issue #46; docs/conventions.md 4.2).
 LOT_CREATED_MESSAGE = "Lotto creato con successo"
@@ -248,6 +257,69 @@ class MunicipalityController:
             raise DataPersistenceError(SAVE_ERROR_MESSAGE) from error
         logger.info("Campaign %s updated as %s", campaign_id, campaign.status.name)
         return _describe(campaign) | {"message": UPDATED_MESSAGE}
+
+    def cancel_campaign(self, municipality_id: int, campaign_id: int) -> dict:
+        """Cancel a scheduled or open campaign of the municipality (RF_GCO_3, SCD_GCO_1).
+
+        The statuses are brought up to date first; a campaign whose stored status is out of
+        date counts with the status of today (`cancel_campaign()` of the statechart). After
+        the save the members are notified (`notify_cancellation()`). The lots, enrollments
+        and offers of the campaign do not change.
+
+        Args:
+            municipality_id: The `user_id` of the access token.
+            campaign_id: The campaign chosen from the dashboard.
+
+        Returns:
+            `{"campaign_id", "status", "notification", "message"}`; `status` is
+            `"CANCELLED"`, `notification` one of `NOTIFICATION_SENT`,
+            `NOTIFICATION_NOT_SENT` and `NOTIFICATION_NO_MEMBERS`.
+
+        Raises:
+            ForbiddenError: The campaign does not exist or belongs to another municipality.
+            ConflictError: The campaign is cancelled or closed, also when this happened
+                after the checks (`CAMPAIGN_NOT_CANCELLABLE_MESSAGE`).
+            DataPersistenceError: The database refused the write; nothing is saved.
+            DatabaseConnectionError: The database cannot be read.
+        """
+        self.update_status()
+        campaign = self._own_campaign(municipality_id, campaign_id)
+        status = _current_status(campaign, self.clock())
+        if status not in (CampaignStatus.SCHEDULED, CampaignStatus.OPEN):
+            raise ConflictError(CAMPAIGN_NOT_CANCELLABLE_MESSAGE)
+        # No query after this line before the save: it would autoflush the new status.
+        campaign.status = CampaignStatus.CANCELLED
+        try:
+            campaign = self.dao.update_campaign(campaign, None)
+        except ConflictError as error:
+            # Cancelled or closed by another request after the checks.
+            raise ConflictError(CAMPAIGN_NOT_CANCELLABLE_MESSAGE) from error
+        except DataPersistenceError as error:
+            logger.exception("Campaign %s not cancelled", campaign_id)
+            raise DataPersistenceError(SAVE_ERROR_MESSAGE) from error
+        logger.info("Campaign %s cancelled", campaign_id)
+        notification = self.notify_cancellation(campaign)
+        return {
+            "campaign_id": campaign.id,
+            "status": campaign.status.name,
+            "notification": notification,
+            "message": CANCELLATION_MESSAGE,
+        }
+
+    def notify_cancellation(self, campaign: Campaign) -> str:
+        """Tell the members of a cancelled campaign that it was cancelled (RF_GCO_3).
+
+        The e-mails are not sent yet (issue #75, part 3): the cancellation is only logged,
+        with the id of the campaign.
+
+        Args:
+            campaign: The campaign, already saved as `CANCELLED`.
+
+        Returns:
+            `NOTIFICATION_NOT_SENT`.
+        """
+        logger.info("Campaign %s cancelled: members not notified", campaign.id)
+        return NOTIFICATION_NOT_SENT
 
     def list_campaigns(self, municipality_id: int) -> list[dict]:
         """Return the campaigns of the municipality, with their status brought up to date.
