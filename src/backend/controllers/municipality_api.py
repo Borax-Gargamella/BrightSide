@@ -1,7 +1,8 @@
 """Endpoints of the Municipality Management subsystem.
 
-Campaign creation (RF_GCO_1, UC_GCO_1) and editing (RF_GCO_2), the campaigns of the
-municipality and their enrollments (RF_GCO_4), and the lots formed from them (RF_GCO_6).
+Campaign creation (RF_GCO_1, UC_GCO_1), editing (RF_GCO_2) and cancellation (RF_GCO_3), the
+campaigns of the municipality and their enrollments (RF_GCO_4), and the lots formed from them
+(RF_GCO_6).
 """
 
 from collections.abc import Callable
@@ -102,6 +103,23 @@ def update_campaign(campaign_id: int) -> Response:
         )
     )
     return jsonify(result)
+
+
+@municipality_blueprint.post("/campaigns/<int:campaign_id>/cancellation")
+@role_required(Role.MUNICIPALITY)
+def cancel_campaign(campaign_id: int) -> Response:
+    """Cancel a scheduled or open campaign of the logged-in municipality (RF_GCO_3).
+
+    No request body is read. The lots, enrollments and offers of the campaign do not change.
+
+    Returns:
+        Status 200 with `{"campaignId", "status", "notification", "message"}`; `status` is
+        `"CANCELLED"`, `notification` is `"SENT"`, `"NOT_SENT"` or `"NO_MEMBERS"`. 403 for a
+        campaign that does not exist or belongs to another municipality, 409 for a cancelled
+        or closed campaign.
+    """
+    result = municipality_controller().cancel_campaign(g.user["user_id"], campaign_id)
+    return jsonify(_camel_case_keys(result))
 
 
 @municipality_blueprint.get("/campaigns")
