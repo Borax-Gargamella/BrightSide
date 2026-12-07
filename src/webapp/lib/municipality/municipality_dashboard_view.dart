@@ -79,7 +79,7 @@ class MunicipalityDashboardView extends StatefulWidget {
       ValueKey<String>('cancel-campaign-$id');
 
   /// Question of the confirmation before the campaign [name] is cancelled
-  /// (`docs/conventions.md` 4.2, RAD wording TODO).
+  /// (`docs/conventions.md` 4.2, wording not yet in the RAD).
   static String cancelQuestion(String name) =>
       'Annullare la campagna «$name»? Gli aderenti saranno avvisati via '
       "e-mail e l'operazione non si può annullare.";
