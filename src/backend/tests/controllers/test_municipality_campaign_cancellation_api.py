@@ -157,7 +157,7 @@ def test_rf_gco_3_api_cancelled_campaign_leaves_the_citizen_list(client, seeded)
 
 
 @pytest.mark.parametrize(("status_code", "notification"), [(201, "SENT"), (500, "NOT_SENT")])
-def test_rf_gco_3_api_email_service_down_gives_200_not_sent(
+def test_rf_gco_3_api_email_outcome_gives_200_sent_or_not_sent(
     client, seeded, monkeypatch, mocker, no_real_emails, status_code, notification
 ):
     monkeypatch.setenv("EMAIL_API_KEY", "fake-brevo-key")

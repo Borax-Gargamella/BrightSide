@@ -227,13 +227,16 @@ def test_rf_gco_3_notify_cancellation_runs_once_after_the_save_and_never_on_a_re
     assert notify_cancellation.call_count == 1
 
 
-def test_rf_gco_3_notify_cancellation_sends_nothing_yet(seeded, controller, caplog):
+def test_rf_gco_3_notify_cancellation_without_settings_gives_not_sent(seeded, controller, caplog):
     campaign = _campaign(seeded, "Cicciano Solare")
 
     with caplog.at_level("INFO"):
         assert controller.notify_cancellation(campaign) == NOTIFICATION_NOT_SENT
 
-    assert f"Campaign {campaign.id} cancelled: members not notified" in caplog.text
+    assert (
+        f"Campaign {campaign.id} cancelled: members not notified, e-mail failed (10 members)"
+        in caplog.text
+    )
 
 
 def test_rf_gco_3_database_error_gives_the_save_message(seeded, controller, mocker):
