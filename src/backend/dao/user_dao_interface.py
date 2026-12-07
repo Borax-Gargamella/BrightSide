@@ -88,3 +88,22 @@ class UserDAOInterface(ABC):
             DatabaseConnectionError: The database cannot be reached.
             DataPersistenceError: The database refused the write.
         """
+
+    @abstractmethod
+    def update_active(self, credentials_id: int, active: bool) -> bool:
+        """Enable or disable some credentials (RF_GR_3, issue #74).
+
+        Disabled credentials can no longer log in; nothing else of the account changes.
+
+        Args:
+            credentials_id: The id of the credentials.
+            active: True to enable the account, False to disable it.
+
+        Returns:
+            True when the flag was saved, also when it already had this value; False when no
+            credentials have this id.
+
+        Raises:
+            DatabaseConnectionError: The database cannot be reached.
+            DataPersistenceError: The database refused the write.
+        """

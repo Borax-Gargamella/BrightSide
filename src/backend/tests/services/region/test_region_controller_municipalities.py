@@ -224,7 +224,7 @@ def test_rf_gr_5_list_gives_no_credentials(controller, dao):
             province="NA",
             email="comune.cicciano@example.com",
             region_id=REGION_ID,
-            credentials=SimpleNamespace(password_hash="secret"),
+            credentials=SimpleNamespace(password_hash="secret", active=True),
         )
     ]
 
@@ -232,7 +232,13 @@ def test_rf_gr_5_list_gives_no_credentials(controller, dao):
 
     dao.list_municipalities.assert_called_once_with(REGION_ID)
     assert municipalities == [
-        {"id": 1, "name": "Cicciano", "province": "NA", "email": "comune.cicciano@example.com"}
+        {
+            "id": 1,
+            "name": "Cicciano",
+            "province": "NA",
+            "email": "comune.cicciano@example.com",
+            "active": True,
+        }
     ]
 
 

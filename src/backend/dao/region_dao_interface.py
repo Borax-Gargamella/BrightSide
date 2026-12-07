@@ -73,6 +73,26 @@ class RegionDAOInterface(ABC):
         """
 
     @abstractmethod
+    def update_municipality(self, municipality: Municipality) -> Municipality:
+        """Save the changes of a municipality and of its credentials, in one transaction.
+
+        Either both rows are changed or none is, so that the username always follows the PEC
+        (issue #74).
+
+        Args:
+            municipality: A municipality read with `get_authenticated_municipality`, with its
+                changes.
+
+        Returns:
+            The saved municipality.
+
+        Raises:
+            DatabaseConnectionError: The database cannot be reached.
+            DataPersistenceError: The database refused the writes, for example because the
+                username is already used.
+        """
+
+    @abstractmethod
     def vat_number_exists(self, vat_number: str) -> bool:
         """Tell whether an installer with this VAT number is already registered (UC_GR_4, step 4).
 

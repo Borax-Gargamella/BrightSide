@@ -166,12 +166,27 @@ def test_rf_gr_5_list_municipalities_in_camel_case(client, campania):
     assert response.status_code == 200
     listed = response.get_json()
     assert [{key: value for key, value in item.items() if key != "id"} for item in listed] == [
-        {"name": "Battipaglia", "province": "SA", "email": "comune.battipaglia@example.com"},
-        {"name": "Cicciano", "province": "NA", "email": "comune.cicciano@example.com"},
-        {"name": "Nola", "province": "NA", "email": "comune.nola@example.com"},
-        {"name": "Ottaviano", "province": "NA", "email": "comune.ottaviano@example.com"},
+        {
+            "name": "Battipaglia",
+            "province": "SA",
+            "email": "comune.battipaglia@example.com",
+            "active": True,
+        },
+        {
+            "name": "Cicciano",
+            "province": "NA",
+            "email": "comune.cicciano@example.com",
+            "active": True,
+        },
+        {"name": "Nola", "province": "NA", "email": "comune.nola@example.com", "active": True},
+        {
+            "name": "Ottaviano",
+            "province": "NA",
+            "email": "comune.ottaviano@example.com",
+            "active": True,
+        },
     ]
-    assert all(set(item) == {"id", "name", "province", "email"} for item in listed)
+    assert all(set(item) == {"id", "name", "province", "email", "active"} for item in listed)
 
 
 def test_rf_gr_5_new_municipality_appears_in_the_list(client, campania):
