@@ -185,6 +185,23 @@ class FakeMunicipalityGui extends MunicipalityGUI {
     }
   }
 
+  // --- Campaign editing (RF_GCO_2, issue #75) ------------------------------
+
+  /// Campaign id and data of every call of [updateCampaign].
+  final List<(int, CampaignData)> updatedCampaigns = <(int, CampaignData)>[];
+
+  /// Error thrown by [updateCampaign], when not null.
+  ApiException? updateError;
+
+  @override
+  Future<String> updateCampaign(int campaignId, CampaignData data) async {
+    updatedCampaigns.add((campaignId, data));
+    if (updateError != null) {
+      throw updateError!;
+    }
+    return 'Campagna modificata con successo';
+  }
+
   static ManagedLot _savedLot(int id, LotData data) => ManagedLot(
     id: id,
     name: data.name,

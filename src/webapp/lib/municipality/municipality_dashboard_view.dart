@@ -1,5 +1,5 @@
 /// "Gestione Campagne": the campaigns of the municipality (UC_GCO_1, web UI
-/// spec page 2).
+/// spec page 2), with "Modifica" for those that can still change (RF_GCO_2).
 library;
 
 import 'package:brightside_core/brightside_core.dart';
@@ -17,7 +17,9 @@ class MunicipalityDashboardView extends StatefulWidget {
   /// [onOpenCampaign], when given, opens the monitoring of the campaign whose
   /// name (table) or card is tapped (RF_GCO_4). [onManageLots], when given,
   /// adds the "Lotti" column, or a button on each card, with "Gestisci lotti"
-  /// (RF_GCO_6).
+  /// (RF_GCO_6). [onEditCampaign], when given, adds the "Azioni" column, or a
+  /// button on each card, with "Modifica" for the scheduled and open
+  /// campaigns (RF_GCO_2).
   const MunicipalityDashboardView({
     required this.gui,
     required this.onNewCampaign,
@@ -25,6 +27,7 @@ class MunicipalityDashboardView extends StatefulWidget {
     this.confirmation,
     this.onOpenCampaign,
     this.onManageLots,
+    this.onEditCampaign,
     super.key,
   });
 
@@ -49,6 +52,19 @@ class MunicipalityDashboardView extends StatefulWidget {
   /// Opens `LotManagementView` for a campaign; no "Gestisci lotti" when
   /// null.
   final ValueChanged<CampaignSummary>? onManageLots;
+
+  /// Opens `CampaignCreationFormView` in edit mode for a campaign; no
+  /// "Modifica" when null (RF_GCO_2).
+  final ValueChanged<CampaignSummary>? onEditCampaign;
+
+  /// Header of the column with "Modifica" (RF_GCO_2).
+  static const String actionsHeader = 'Azioni';
+
+  /// Label of the button that edits a campaign (RF_GCO_2).
+  static const String editLabel = 'Modifica';
+
+  /// Key of "Modifica" of the campaign [id].
+  static Key editCampaignKey(int id) => ValueKey<String>('edit-campaign-$id');
 
   /// Header of the column with "Gestisci lotti" (RF_GCO_6).
   static const String lotsHeader = 'Lotti';
@@ -231,11 +247,13 @@ class MunicipalityDashboardViewState extends State<MunicipalityDashboardView> {
                       campaigns: campaigns,
                       onOpenCampaign: widget.onOpenCampaign,
                       onManageLots: widget.onManageLots,
+                      onEditCampaign: widget.onEditCampaign,
                     )
                   : _CampaignTable(
                       campaigns: campaigns,
                       onOpenCampaign: widget.onOpenCampaign,
                       onManageLots: widget.onManageLots,
+                      onEditCampaign: widget.onEditCampaign,
                     );
             },
           ),
@@ -289,6 +307,7 @@ class _CampaignTable extends StatelessWidget {
     required this.campaigns,
     this.onOpenCampaign,
     this.onManageLots,
+    this.onEditCampaign,
   });
 
   final List<CampaignSummary> campaigns;
@@ -298,6 +317,9 @@ class _CampaignTable extends StatelessWidget {
 
   /// Opens the lots of a campaign; no "Lotti" column when null.
   final ValueChanged<CampaignSummary>? onManageLots;
+
+  /// Edits a campaign; no "Azioni" column when null.
+  final ValueChanged<CampaignSummary>? onEditCampaign;
 
   /// Widths of the web UI spec. When the page is wider than their sum, the
   /// columns grow in the same proportions and the table fills the page;
@@ -314,9 +336,13 @@ class _CampaignTable extends StatelessWidget {
   /// Width of the "Lotti" column (RF_GCO_6, issue #46).
   static const double _lotsWidth = 120;
 
+  /// Width of the "Azioni" column (RF_GCO_2, issue #75).
+  static const double _actionsWidth = 200;
+
   List<double> get _widths => <double>[
     ..._specWidths,
     if (onManageLots != null) _lotsWidth,
+    if (onEditCampaign != null) _actionsWidth,
   ];
 
   double get _minWidth => _widths.reduce((a, b) => a + b);
@@ -364,6 +390,7 @@ class _CampaignTable extends StatelessWidget {
   }) {
     final List<double> widths = _widths;
     final ValueChanged<CampaignSummary>? manageLots = onManageLots;
+    final ValueChanged<CampaignSummary>? editCampaign = onEditCampaign;
     return Container(
       decoration: BoxDecoration(
         border: Border.all(color: border),
@@ -399,6 +426,11 @@ class _CampaignTable extends StatelessWidget {
                   Text(MunicipalityDashboardView.lotsHeader, style: header),
                   height: 86,
                 ),
+              if (editCampaign != null)
+                _cell(
+                  Text(MunicipalityDashboardView.actionsHeader, style: header),
+                  height: 86,
+                ),
             ],
           ),
           for (final CampaignSummary campaign in campaigns)
@@ -418,6 +450,8 @@ class _CampaignTable extends StatelessWidget {
                       onPressed: () => manageLots(campaign),
                     ),
                   ),
+                if (editCampaign != null)
+                  _cell(_CampaignActions(campaign, onEdit: editCampaign)),
               ],
             ),
         ],
@@ -456,6 +490,7 @@ class _CampaignCards extends StatelessWidget {
     required this.campaigns,
     this.onOpenCampaign,
     this.onManageLots,
+    this.onEditCampaign,
   });
 
   final List<CampaignSummary> campaigns;
@@ -465,6 +500,9 @@ class _CampaignCards extends StatelessWidget {
 
   /// Opens the lots of a campaign; no button when null.
   final ValueChanged<CampaignSummary>? onManageLots;
+
+  /// Edits a campaign; no "Modifica" when null.
+  final ValueChanged<CampaignSummary>? onEditCampaign;
 
   @override
   Widget build(BuildContext context) {
@@ -543,15 +581,25 @@ class _CampaignCards extends StatelessWidget {
                   field(3, italianDate(campaign.closingDate)),
                   field(4, '${campaign.minEnrollments}'),
                   field(5, campaign.packages.join(', ')),
-                  if (onManageLots case final manageLots?) ...[
+                  if (onManageLots != null || onEditCampaign != null) ...[
                     const SizedBox(height: 10),
                     Align(
                       alignment: Alignment.bottomRight,
-                      child: _ManageLotsButton(
-                        key: MunicipalityDashboardView.manageLotsKey(
-                          campaign.id,
-                        ),
-                        onPressed: () => manageLots(campaign),
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        alignment: WrapAlignment.end,
+                        children: [
+                          if (onEditCampaign case final editCampaign?)
+                            _CampaignActions(campaign, onEdit: editCampaign),
+                          if (onManageLots case final manageLots?)
+                            _ManageLotsButton(
+                              key: MunicipalityDashboardView.manageLotsKey(
+                                campaign.id,
+                              ),
+                              onPressed: () => manageLots(campaign),
+                            ),
+                        ],
                       ),
                     ),
                   ],
@@ -564,14 +612,48 @@ class _CampaignCards extends StatelessWidget {
   }
 }
 
+/// The actions of a campaign (RF_GCO_2): "Modifica" while it is scheduled
+/// or open, nothing once it is cancelled or closed.
+class _CampaignActions extends StatelessWidget {
+  const _CampaignActions(this.campaign, {required this.onEdit});
+
+  final CampaignSummary campaign;
+
+  /// Opens the form in edit mode.
+  final ValueChanged<CampaignSummary> onEdit;
+
+  /// Statuses of the campaigns that can still change (SCD_GCO_1).
+  static const Set<String> _editable = <String>{'SCHEDULED', 'OPEN'};
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_editable.contains(campaign.status)) {
+      return const SizedBox.shrink();
+    }
+    return _ManageLotsButton(
+      key: MunicipalityDashboardView.editCampaignKey(campaign.id),
+      label: MunicipalityDashboardView.editLabel,
+      onPressed: () => onEdit(campaign),
+    );
+  }
+}
+
 /// "Gestisci lotti": amber outlined button that opens the lots of a
-/// campaign (RF_GCO_6).
+/// campaign (RF_GCO_6); with [label], the same button for another action of
+/// the campaign, e.g. "Modifica" (RF_GCO_2).
 class _ManageLotsButton extends StatelessWidget {
   /// Creates the button.
-  const _ManageLotsButton({required this.onPressed, super.key});
+  const _ManageLotsButton({
+    required this.onPressed,
+    this.label = MunicipalityDashboardView.manageLotsLabel,
+    super.key,
+  });
 
-  /// Opens `LotManagementView`.
+  /// Opens `LotManagementView`, or does the action of [label].
   final VoidCallback onPressed;
+
+  /// Text of the button.
+  final String label;
 
   @override
   Widget build(BuildContext context) {
@@ -587,7 +669,7 @@ class _ManageLotsButton extends StatelessWidget {
         ),
         textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
       ),
-      child: const Text(MunicipalityDashboardView.manageLotsLabel),
+      child: Text(label),
     );
   }
 }

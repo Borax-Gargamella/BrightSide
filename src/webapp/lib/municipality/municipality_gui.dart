@@ -1,6 +1,6 @@
 /// Calls of the Municipality Management subsystem: campaign creation
-/// (RF_GCO_1, UC_GCO_1), monitoring of the enrollments (RF_GCO_4) and manual
-/// lot management (RF_GCO_6).
+/// (RF_GCO_1, UC_GCO_1) and editing (RF_GCO_2), monitoring of the
+/// enrollments (RF_GCO_4) and manual lot management (RF_GCO_6).
 library;
 
 import 'package:brightside_core/brightside_core.dart';
@@ -132,7 +132,8 @@ class CampaignData {
   /// Ids of the admitted packages.
   final List<int> packageIds;
 
-  /// JSON body of `POST /api/municipality/campaigns`.
+  /// JSON body of `POST /api/municipality/campaigns` and of
+  /// `PUT /api/municipality/campaigns/<id>`.
   Map<String, Object?> toJson() => <String, Object?>{
     'name': name,
     'openingDate': openingDate == null ? null : isoDate(openingDate!),
@@ -514,6 +515,27 @@ class MunicipalityGUI {
       throw _badResponse;
     }
     return CampaignCreated(id, status, message);
+  }
+
+  /// Changes the campaign [campaignId] of the logged-in municipality
+  /// according to its status (RF_GCO_2): every field of a scheduled
+  /// campaign, only the closing date of an open one. Returns the message to
+  /// show, "Campagna modificata con successo".
+  ///
+  /// Throws [ApiException]: `INVALID_DATA` or `INCONSISTENT_DATES` with the
+  /// invalid `fields`, `FORBIDDEN` for a campaign of another municipality,
+  /// `CONFLICT` for a cancelled or closed campaign, `DATA_PERSISTENCE_ERROR`
+  /// when the save fails.
+  Future<String> updateCampaign(int campaignId, CampaignData data) async {
+    final dynamic body = await api.put(
+      '$campaignsPath/$campaignId',
+      data.toJson(),
+    );
+    final dynamic message = body is Map ? body['message'] : null;
+    if (message is! String) {
+      throw _badResponse;
+    }
+    return message;
   }
 
   /// Returns the campaigns of the logged-in municipality, latest first.

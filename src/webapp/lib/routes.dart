@@ -52,6 +52,14 @@ abstract final class Routes {
     'Nuova campagna',
   );
 
+  /// Municipality: the creation form in edit mode, opened by "Modifica" with
+  /// the [CampaignSummary] as the argument (RF_GCO_2): the same path as
+  /// [newCampaign], with the title "Modifica campagna" in the top bar.
+  static const _editCampaign = AppRoute(
+    '/municipality/new-campaign',
+    CampaignCreationFormView.editTitle,
+  );
+
   /// Municipality: monitoring of the enrollments (`EnrollmentMonitoringView`,
   /// RF_GCO_4), opened from a campaign of the dashboard.
   static const enrollmentMonitoring = AppRoute(
@@ -202,11 +210,16 @@ abstract final class Routes {
       return _loginRoute(session, userGui);
     }
     final current = requested ?? forRole(session.role).firstOrNull;
+    // The creation form with a campaign edits it (RF_GCO_2).
+    final shown =
+        current == newCampaign && settings.arguments is CampaignSummary
+        ? _editCampaign
+        : current;
     return MaterialPageRoute<void>(
       settings: settings,
       builder: (context) => AppShell(
         session: session,
-        current: current,
+        current: shown,
         highlighted: menuItemOf(current),
         menuTitle: menuTitleFor(session.role),
         page: current == null
@@ -284,6 +297,9 @@ abstract final class Routes {
     ).pushReplacementNamed(municipalityDashboard.path, arguments: confirmation);
     void openForm() =>
         Navigator.of(context).pushReplacementNamed(newCampaign.path);
+    void openEdit(CampaignSummary campaign) =>
+        Navigator.of(context)
+            .pushReplacementNamed(newCampaign.path, arguments: campaign);
     void openMonitoring(CampaignSummary campaign) => Navigator.of(context)
         .pushReplacementNamed(enrollmentMonitoring.path, arguments: campaign);
     void openLotManagement(CampaignSummary campaign) =>
@@ -320,6 +336,7 @@ abstract final class Routes {
         confirmation: arguments is String ? arguments : null,
         onOpenCampaign: openMonitoring,
         onManageLots: openLotManagement,
+        onEditCampaign: openEdit,
       ),
       '/municipality/new-campaign' => CampaignCreationFormView(
         gui: municipalityGui,
@@ -327,6 +344,7 @@ abstract final class Routes {
         onCancel: openDashboard,
         onSessionExpired: backToLogin,
         onNewCampaign: openForm,
+        campaign: arguments is CampaignSummary ? arguments : null,
       ),
       '/municipality/enrollments' => EnrollmentMonitoringView(
         gui: municipalityGui,
