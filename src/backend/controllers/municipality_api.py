@@ -1,7 +1,7 @@
 """Endpoints of the Municipality Management subsystem.
 
-Campaign creation (RF_GCO_1, UC_GCO_1), the campaigns of the municipality and their
-enrollments (RF_GCO_4), and the lots formed from them (RF_GCO_6).
+Campaign creation (RF_GCO_1, UC_GCO_1) and editing (RF_GCO_2), the campaigns of the
+municipality and their enrollments (RF_GCO_4), and the lots formed from them (RF_GCO_6).
 """
 
 from collections.abc import Callable
@@ -42,7 +42,8 @@ _CAMEL_CASE = {
 }
 _FROM_CAMEL_CASE = {"name": "name"} | {value: key for key, value in _CAMEL_CASE.items()}
 _CAMPAIGN_FIELDS = ("name", "openingDate", "closingDate", "minEnrollments", "packageIds")
-"""The only body keys read by `POST /campaigns`: the municipality comes from the token."""
+"""The only body keys read by `POST /campaigns` and `PUT /campaigns/<id>`: the municipality
+comes from the token."""
 
 
 def municipality_controller() -> MunicipalityController:
@@ -78,6 +79,29 @@ def create_campaign() -> tuple[Response, int]:
         lambda: municipality_controller().create_campaign(campaign_data, g.user["user_id"])
     )
     return jsonify(result), 201
+
+
+@municipality_blueprint.put("/campaigns/<int:campaign_id>")
+@role_required(Role.MUNICIPALITY)
+def update_campaign(campaign_id: int) -> Response:
+    """Change a campaign of the logged-in municipality according to its status (RF_GCO_2).
+
+    Request body: as `POST /campaigns`. A scheduled campaign changes every field, an open
+    one only `closingDate`. Other keys are ignored.
+
+    Returns:
+        Status 200 with the campaign as one item of `GET /campaigns` and `"message"`. 400
+        for invalid fields or dates, 403 for a campaign that does not exist or belongs to
+        another municipality, 409 for a cancelled or closed campaign.
+    """
+    body = _body()
+    campaign_data = {_FROM_CAMEL_CASE[key]: body.get(key) for key in _CAMPAIGN_FIELDS}
+    result = _in_camel_case(
+        lambda: municipality_controller().update_campaign(
+            g.user["user_id"], campaign_id, campaign_data
+        )
+    )
+    return jsonify(result)
 
 
 @municipality_blueprint.get("/campaigns")
