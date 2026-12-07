@@ -1,8 +1,8 @@
 """Facade of the Municipality Management subsystem.
 
-Campaign creation (RF_GCO_1), the campaigns of a municipality and their enrollments, as a
-list, as map points and as counts by status and package (RF_GCO_4), and the lots formed from
-those enrollments (RF_GCO_6).
+Campaign creation (RF_GCO_1) and editing (RF_GCO_2), the campaigns of a municipality and
+their enrollments, as a list, as map points and as counts by status and package (RF_GCO_4),
+and the lots formed from those enrollments (RF_GCO_6).
 """
 
 from __future__ import annotations
@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING
 from dao.citizen_dao import CitizenDAO
 from dao.municipality_dao import MunicipalityDAO
 from dao.municipality_dao_interface import (
+    CAMPAIGN_NOT_EDITABLE_MESSAGE,
     ENROLLMENT_IN_ANOTHER_LOT_MESSAGE,
     LOT_CLOSED_MESSAGE,
     LOT_HAS_OFFERS_MESSAGE,
@@ -21,14 +22,28 @@ from dao.municipality_dao_interface import (
 )
 from dao.region_dao import RegionDAO
 from dao.user_dao import UserDAO
-from errors import ConflictError, DataPersistenceError, ForbiddenError, InvalidDataError
+from errors import (
+    ConflictError,
+    DataPersistenceError,
+    ForbiddenError,
+    InconsistentDatesError,
+    InvalidDataError,
+)
 from models.campaign import Campaign, CampaignStatus
 from models.citizen import IseeBand
 from models.enrollment import EnrollmentStatus
 from models.lot import Lot, LotStatus
-from services.municipality.campaign_creation_service import CampaignCreationService
+from services.municipality.campaign_creation_service import (
+    SAVE_ERROR_MESSAGE,
+    CampaignCreationService,
+)
 from services.municipality.campaign_status_manager import CampaignStatusManager
-from services.municipality.campaign_validator import parse_date
+from services.municipality.campaign_validator import (
+    CLOSING_BEFORE_OPENING_MESSAGE,
+    CLOSING_DATE_MESSAGE,
+    PACKAGE_INVALID_MESSAGE,
+    parse_date,
+)
 from services.municipality.clock import Clock, today_in_rome
 from services.region.region_controller import RegionController
 from services.user.user_controller import UserController
@@ -42,6 +57,13 @@ CREATED_MESSAGE = "Campagna creata con successo"
 
 CAMPAIGN_NOT_OWNED_MESSAGE = "Campagna non disponibile per il tuo Comune"
 """A campaign that does not exist or belongs to another municipality (issue #40)."""
+
+# Campaign editing (RF_GCO_2, issue #75; docs/conventions.md 4.2).
+UPDATED_MESSAGE = "Campagna modificata con successo"
+CLOSING_BEFORE_TODAY_MESSAGE = (
+    "Date di validità non coerenti. La Data di Chiusura non può precedere la data odierna."
+)
+"""The new closing date of an open campaign is before today (RAD wording TODO)."""
 
 # Lot management (RF_GCO_6, issue #46; docs/conventions.md 4.2).
 LOT_CREATED_MESSAGE = "Lotto creato con successo"
@@ -157,6 +179,75 @@ class MunicipalityController:
             "status": campaign.status.name,
             "message": CREATED_MESSAGE,
         }
+
+    def update_campaign(self, municipality_id: int, campaign_id: int, campaign_data: dict) -> dict:
+        """Change a campaign of the municipality according to its status (RF_GCO_2, SCD_GCO_1).
+
+        The statuses are brought up to date first; a campaign whose stored status is out of
+        date counts with the status of today. A `SCHEDULED` campaign changes every field,
+        checked as at creation, and gets its status again from the opening date
+        (`update_campaign()` of the statechart). An `OPEN` campaign changes only the closing
+        date, not before today nor before the opening date (`update_closing_date()`); the
+        other keys are ignored. A `CANCELLED` or `CLOSED` campaign does not change.
+
+        Args:
+            municipality_id: The `user_id` of the access token.
+            campaign_id: The campaign chosen from the dashboard.
+            campaign_data: The fields of the form, as for `create_campaign`.
+
+        Returns:
+            The campaign as one item of `list_campaigns`, with `"message"`.
+
+        Raises:
+            ForbiddenError: The campaign does not exist or belongs to another municipality.
+            ConflictError: The campaign is cancelled or closed, also when this happened
+                after the checks.
+            InvalidDataError: Missing or invalid fields, or a package that is not among the
+                available ones (`fields == ["package_ids"]`); for an open campaign, a
+                missing or invalid closing date.
+            InconsistentDatesError: Dates not consistent with today or with each other;
+                for an open campaign `fields == ["closing_date"]`.
+            DataPersistenceError: The database refused the writes; nothing is saved.
+            DatabaseConnectionError: The database cannot be read.
+        """
+        self.update_status()
+        campaign = self._own_campaign(municipality_id, campaign_id)
+        today = self.clock()
+        status = _current_status(campaign, today)
+        if status in (CampaignStatus.CANCELLED, CampaignStatus.CLOSED):
+            raise ConflictError(CAMPAIGN_NOT_EDITABLE_MESSAGE)
+        if status is CampaignStatus.SCHEDULED:
+            # Every check and read first: the new values are set after the last query.
+            self.creation_service.validator.validate_campaign_data(campaign_data)
+            available = {package.id for package in self.dao.get_available_packages()}
+            if not set(campaign_data["package_ids"]) <= available:
+                raise InvalidDataError(PACKAGE_INVALID_MESSAGE, fields=["package_ids"])
+            opening_date = parse_date(campaign_data["opening_date"])
+            campaign.name = campaign_data["name"].strip()
+            campaign.opening_date = opening_date
+            campaign.closing_date = parse_date(campaign_data["closing_date"])
+            campaign.min_enrollments = campaign_data["min_enrollments"]
+            campaign.status = self.creation_service.determine_initial_status(opening_date)
+            package_ids = list(campaign_data["package_ids"])
+        else:
+            closing_date = parse_date(campaign_data.get("closing_date"))
+            fields = ["closing_date"]
+            if closing_date is None:
+                raise InvalidDataError(CLOSING_DATE_MESSAGE, fields=fields)
+            if closing_date < today:
+                raise InconsistentDatesError(CLOSING_BEFORE_TODAY_MESSAGE, fields=fields)
+            if closing_date < campaign.opening_date:
+                raise InconsistentDatesError(CLOSING_BEFORE_OPENING_MESSAGE, fields=fields)
+            campaign.closing_date = closing_date
+            campaign.status = status
+            package_ids = None
+        try:
+            campaign = self.dao.update_campaign(campaign, package_ids)
+        except DataPersistenceError as error:
+            logger.exception("Campaign %s not updated", campaign_id)
+            raise DataPersistenceError(SAVE_ERROR_MESSAGE) from error
+        logger.info("Campaign %s updated as %s", campaign_id, campaign.status.name)
+        return _describe(campaign) | {"message": UPDATED_MESSAGE}
 
     def list_campaigns(self, municipality_id: int) -> list[dict]:
         """Return the campaigns of the municipality, with their status brought up to date.
@@ -673,6 +764,22 @@ class MunicipalityController:
         return sorted(
             campaigns, key=lambda campaign: (campaign.closing_date, campaign.name, campaign.id)
         )
+
+
+def _current_status(campaign: Campaign, today: datetime.date) -> CampaignStatus:
+    """Return the status the campaign has today (SCD_GCO_1).
+
+    `update_status` only logs a failure, so the stored status may be out of date: a
+    `SCHEDULED` or `OPEN` campaign after its closing date is `CLOSED`, a `SCHEDULED` one
+    from its opening date is `OPEN`. `CANCELLED` and `CLOSED` never change.
+    """
+    if campaign.status in (CampaignStatus.CANCELLED, CampaignStatus.CLOSED):
+        return campaign.status
+    if campaign.closing_date < today:
+        return CampaignStatus.CLOSED
+    if campaign.status is CampaignStatus.SCHEDULED and campaign.opening_date <= today:
+        return CampaignStatus.OPEN
+    return campaign.status
 
 
 def _describe(campaign: Campaign) -> dict:
