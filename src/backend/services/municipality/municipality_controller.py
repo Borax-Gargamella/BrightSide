@@ -23,12 +23,16 @@ from dao.municipality_dao_interface import (
 from dao.region_dao import RegionDAO
 from dao.user_dao import UserDAO
 from errors import (
+    BrightSideError,
     ConflictError,
     DataPersistenceError,
+    ExternalServiceError,
     ForbiddenError,
     InconsistentDatesError,
     InvalidDataError,
 )
+from external.email_client import EmailClient
+from external.email_client_interface import EmailClientInterface
 from models.campaign import Campaign, CampaignStatus
 from models.citizen import IseeBand
 from models.enrollment import EnrollmentStatus
@@ -73,6 +77,8 @@ NOTIFICATION_SENT = "SENT"
 NOTIFICATION_NOT_SENT = "NOT_SENT"
 NOTIFICATION_NO_MEMBERS = "NO_MEMBERS"
 """Outcomes of `notify_cancellation`: e-mails sent, not sent, or no member to notify."""
+CANCELLATION_SUBJECT = "Campagna {name} annullata"
+"""Subject of the e-mail to the members of a cancelled campaign; `name` is the campaign's."""
 
 # Lot management (RF_GCO_6, issue #46; docs/conventions.md 4.2).
 LOT_CREATED_MESSAGE = "Lotto creato con successo"
@@ -125,6 +131,7 @@ class MunicipalityController:
             Management (SDD 3.2.2); built on first use when not given (issue #46).
         region_controller: The `RegionController` that owns the municipalities.
         clock: Returns the date of today in Europe/Rome.
+        email_client: Sends the e-mails to the members of a cancelled campaign (RF_GCO_3).
     """
 
     def __init__(
@@ -134,6 +141,7 @@ class MunicipalityController:
         clock: Clock = today_in_rome,
         citizen_controller: CitizenController | None = None,
         installer_controller: InstallerController | None = None,
+        email_client: EmailClientInterface | None = None,
     ) -> None:
         """Create the controller.
 
@@ -147,6 +155,8 @@ class MunicipalityController:
             installer_controller: The facade of Installer Management; one on the database of
                 the request, that uses this controller, when None. It is built on first use,
                 because `InstallerController` imports this module.
+            email_client: The e-mail connector; `EmailClient`, configured from the
+                environment, when None.
         """
         self.dao = dao
         self.creation_service = CampaignCreationService(dao, region_controller, clock)
@@ -155,6 +165,7 @@ class MunicipalityController:
         self.installer_controller = installer_controller
         self.region_controller = region_controller
         self.clock = clock
+        self.email_client = email_client if email_client is not None else EmailClient()
 
     @classmethod
     def default(cls, clock: Clock = today_in_rome) -> MunicipalityController:
@@ -309,17 +320,49 @@ class MunicipalityController:
     def notify_cancellation(self, campaign: Campaign) -> str:
         """Tell the members of a cancelled campaign that it was cancelled (RF_GCO_3).
 
-        The e-mails are not sent yet (issue #75, part 3): the cancellation is only logged,
-        with the id of the campaign.
+        The members are the citizens with an active enrollment, read through the
+        `CitizenController`. Each one gets an e-mail of their own, with the campaign and its
+        municipality; no member sees the others. A failure is logged and does not undo the
+        cancellation. The logs hold only the id of the campaign and the number of members.
 
         Args:
             campaign: The campaign, already saved as `CANCELLED`.
 
         Returns:
-            `NOTIFICATION_NOT_SENT`.
+            `NOTIFICATION_SENT` when the e-mails were sent, `NOTIFICATION_NO_MEMBERS` when
+            the campaign has no member, `NOTIFICATION_NOT_SENT` when the members or the
+            municipality cannot be read or the e-mail service fails (some members may have
+            been sent theirs).
         """
-        logger.info("Campaign %s cancelled: members not notified", campaign.id)
-        return NOTIFICATION_NOT_SENT
+        try:
+            emails = self._citizen().list_campaign_member_emails(campaign.id)
+            if not emails:
+                logger.info("Campaign %s cancelled: no members to notify", campaign.id)
+                return NOTIFICATION_NO_MEMBERS
+            municipality = self.region_controller.get_municipality(campaign.municipality_id)
+        except BrightSideError as error:
+            logger.warning(
+                "Campaign %s cancelled: members not notified, not read (%s)",
+                campaign.id,
+                type(error).__name__,
+            )
+            return NOTIFICATION_NOT_SENT
+        municipality_name = municipality.name if municipality is not None else None
+        try:
+            self.email_client.send(
+                emails,
+                CANCELLATION_SUBJECT.format(name=campaign.name),
+                _cancellation_text(campaign, municipality_name),
+            )
+        except ExternalServiceError:
+            logger.warning(
+                "Campaign %s cancelled: members not notified, e-mail failed (%s members)",
+                campaign.id,
+                len(emails),
+            )
+            return NOTIFICATION_NOT_SENT
+        logger.info("Campaign %s cancelled: %s members notified", campaign.id, len(emails))
+        return NOTIFICATION_SENT
 
     def list_campaigns(self, municipality_id: int) -> list[dict]:
         """Return the campaigns of the municipality, with their status brought up to date.
@@ -852,6 +895,29 @@ def _current_status(campaign: Campaign, today: datetime.date) -> CampaignStatus:
     if campaign.status is CampaignStatus.SCHEDULED and campaign.opening_date <= today:
         return CampaignStatus.OPEN
     return campaign.status
+
+
+def _cancellation_text(campaign: Campaign, municipality_name: str | None) -> str:
+    """Return the text of the e-mail to the members of a cancelled campaign (RF_GCO_3).
+
+    Args:
+        campaign: The cancelled campaign.
+        municipality_name: The name of its municipality; None when it cannot be read.
+
+    Returns:
+        Italian plain text (RAD wording TODO, `docs/conventions.md` 4.2).
+    """
+    municipality = f"Il Comune di {municipality_name}" if municipality_name else "Il Comune"
+    opening = campaign.opening_date.strftime("%d/%m/%Y")
+    closing = campaign.closing_date.strftime("%d/%m/%Y")
+    return (
+        "Gentile aderente,\n\n"
+        f"{municipality} ha annullato la campagna di acquisto di gruppo "
+        f"«{campaign.name}» (dal {opening} al {closing}), a cui avevi aderito.\n"
+        "La tua adesione non sarà più usata per questa campagna.\n\n"
+        "Per informazioni rivolgiti al tuo Comune.\n\n"
+        "Il team BrightSide\n"
+    )
 
 
 def _describe(campaign: Campaign) -> dict:

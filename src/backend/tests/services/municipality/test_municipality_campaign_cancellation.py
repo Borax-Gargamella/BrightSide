@@ -20,12 +20,21 @@ from services.municipality.municipality_controller import (
     CAMPAIGN_NOT_CANCELLABLE_MESSAGE,
     CAMPAIGN_NOT_OWNED_MESSAGE,
     CANCELLATION_MESSAGE,
+    NOTIFICATION_NO_MEMBERS,
     NOTIFICATION_NOT_SENT,
     MunicipalityController,
 )
 from services.region.region_controller import RegionController
 
 TODAY = datetime.date(2026, 12, 2)
+
+
+@pytest.fixture(autouse=True)
+def no_real_emails(monkeypatch, mocker):
+    """No real e-mail from a local `.env`: no Brevo key nor sender, and no HTTP call."""
+    monkeypatch.delenv("EMAIL_API_KEY", raising=False)
+    monkeypatch.delenv("EMAIL_SENDER", raising=False)
+    return mocker.patch("external.email_client.requests.post")
 
 
 @pytest.fixture
@@ -73,15 +82,16 @@ def _cancel(database, controller, campaign_name, municipality_name):
 
 
 @pytest.mark.parametrize(
-    ("campaign_name", "municipality_name", "before"),
+    ("campaign_name", "municipality_name", "before", "notification"),
     [
-        ("Nola Energia 2027", "Nola", CampaignStatus.SCHEDULED),
-        ("Cicciano Solare", "Cicciano", CampaignStatus.OPEN),
+        # Since part 3 a campaign without members gives NO_MEMBERS (Nola has none).
+        ("Nola Energia 2027", "Nola", CampaignStatus.SCHEDULED, NOTIFICATION_NO_MEMBERS),
+        ("Cicciano Solare", "Cicciano", CampaignStatus.OPEN, NOTIFICATION_NOT_SENT),
     ],
     ids=["scheduled", "open"],
 )
 def test_rf_gco_3_cancel_scheduled_or_open_campaign(
-    seeded, controller, campaign_name, municipality_name, before
+    seeded, controller, campaign_name, municipality_name, before, notification
 ):
     assert _campaign(seeded, campaign_name).status is before
 
@@ -91,7 +101,7 @@ def test_rf_gco_3_cancel_scheduled_or_open_campaign(
     assert result == {
         "campaign_id": campaign.id,
         "status": "CANCELLED",
-        "notification": NOTIFICATION_NOT_SENT,
+        "notification": notification,
         "message": CANCELLATION_MESSAGE,
     }
     assert campaign.status is CampaignStatus.CANCELLED

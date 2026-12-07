@@ -28,6 +28,14 @@ TODAY = datetime.date(2026, 12, 2)
 CITIZEN_TODAY = datetime.date(2026, 12, 3)
 
 
+@pytest.fixture(autouse=True)
+def no_real_emails(monkeypatch, mocker):
+    """No real e-mail from a local `.env`: no Brevo key nor sender, and no HTTP call."""
+    monkeypatch.delenv("EMAIL_API_KEY", raising=False)
+    monkeypatch.delenv("EMAIL_SENDER", raising=False)
+    return mocker.patch("external.email_client.requests.post")
+
+
 @pytest.fixture
 def seeded(database, monkeypatch, mocker):
     seed_database()
@@ -62,14 +70,15 @@ def _url(database, name):
 
 
 @pytest.mark.parametrize(
-    ("name", "username"),
+    ("name", "username", "notification"),
     [
-        ("Nola Energia 2027", "comune.nola@example.com"),
-        ("Cicciano Solare", "comune.cicciano@example.com"),
+        # Since part 3 a campaign without members gives NO_MEMBERS (Nola has none).
+        ("Nola Energia 2027", "comune.nola@example.com", "NO_MEMBERS"),
+        ("Cicciano Solare", "comune.cicciano@example.com", "NOT_SENT"),
     ],
     ids=["scheduled", "open"],
 )
-def test_rf_gco_3_api_cancel_campaign_in_camel_case(client, seeded, name, username):
+def test_rf_gco_3_api_cancel_campaign_in_camel_case(client, seeded, name, username, notification):
     campaign_id = _campaign(seeded, name).id
 
     response = client.post(_url(seeded, name), headers=login(client, username))
@@ -78,7 +87,7 @@ def test_rf_gco_3_api_cancel_campaign_in_camel_case(client, seeded, name, userna
     assert response.get_json() == {
         "campaignId": campaign_id,
         "status": "CANCELLED",
-        "notification": "NOT_SENT",
+        "notification": notification,
         "message": CANCELLATION_MESSAGE,
     }
     assert _campaign(seeded, name).status is CampaignStatus.CANCELLED
@@ -145,3 +154,23 @@ def test_rf_gco_3_api_cancelled_campaign_leaves_the_citizen_list(client, seeded)
     assert listed.get_json() == []
     detail = client.get(f"/api/citizen/campaigns/{cicciano_id}", headers=giulia)
     assert detail.status_code == 403
+
+
+@pytest.mark.parametrize(("status_code", "notification"), [(201, "SENT"), (500, "NOT_SENT")])
+def test_rf_gco_3_api_email_service_down_gives_200_not_sent(
+    client, seeded, monkeypatch, mocker, no_real_emails, status_code, notification
+):
+    monkeypatch.setenv("EMAIL_API_KEY", "fake-brevo-key")
+    monkeypatch.setenv("EMAIL_SENDER", "mittente@example.com")
+    no_real_emails.return_value = mocker.Mock(status_code=status_code)
+
+    response = client.post(
+        _url(seeded, "Cicciano Solare"), headers=login(client, "comune.cicciano@example.com")
+    )
+
+    assert response.status_code == 200
+    assert response.get_json()["notification"] == notification
+    assert response.get_json()["status"] == "CANCELLED"
+    no_real_emails.assert_called_once()
+    assert len(no_real_emails.call_args.kwargs["json"]["messageVersions"]) == 10
+    assert _campaign(seeded, "Cicciano Solare").status is CampaignStatus.CANCELLED
