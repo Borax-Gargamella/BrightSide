@@ -1,5 +1,6 @@
 /// "Gestione Campagne": the campaigns of the municipality (UC_GCO_1, web UI
-/// spec page 2).
+/// spec page 2), with "Modifica" (RF_GCO_2) and "Annulla campagna"
+/// (RF_GCO_3) for those that can still change.
 library;
 
 import 'package:brightside_core/brightside_core.dart';
@@ -17,7 +18,11 @@ class MunicipalityDashboardView extends StatefulWidget {
   /// [onOpenCampaign], when given, opens the monitoring of the campaign whose
   /// name (table) or card is tapped (RF_GCO_4). [onManageLots], when given,
   /// adds the "Lotti" column, or a button on each card, with "Gestisci lotti"
-  /// (RF_GCO_6).
+  /// (RF_GCO_6). The "Azioni" column, or a row of buttons on each card, has
+  /// "Annulla campagna" for the scheduled and open campaigns, which asks for
+  /// a confirmation and cancels the campaign through [gui] (RF_GCO_3), and,
+  /// when [onEditCampaign] is given, "Modifica" for the same campaigns
+  /// (RF_GCO_2).
   const MunicipalityDashboardView({
     required this.gui,
     required this.onNewCampaign,
@@ -25,6 +30,7 @@ class MunicipalityDashboardView extends StatefulWidget {
     this.confirmation,
     this.onOpenCampaign,
     this.onManageLots,
+    this.onEditCampaign,
     super.key,
   });
 
@@ -49,6 +55,43 @@ class MunicipalityDashboardView extends StatefulWidget {
   /// Opens `LotManagementView` for a campaign; no "Gestisci lotti" when
   /// null.
   final ValueChanged<CampaignSummary>? onManageLots;
+
+  /// Opens `CampaignCreationFormView` in edit mode for a campaign; no
+  /// "Modifica" when null (RF_GCO_2).
+  final ValueChanged<CampaignSummary>? onEditCampaign;
+
+  /// Header of the column with "Modifica" and "Annulla campagna" (RF_GCO_2,
+  /// RF_GCO_3).
+  static const String actionsHeader = 'Azioni';
+
+  /// Label of the button that edits a campaign (RF_GCO_2).
+  static const String editLabel = 'Modifica';
+
+  /// Key of "Modifica" of the campaign [id].
+  static Key editCampaignKey(int id) => ValueKey<String>('edit-campaign-$id');
+
+  /// Label of the button that cancels a campaign, and of the button of the
+  /// confirmation that does it (RF_GCO_3).
+  static const String cancelCampaignLabel = 'Annulla campagna';
+
+  /// Key of "Annulla campagna" of the campaign [id].
+  static Key cancelCampaignKey(int id) =>
+      ValueKey<String>('cancel-campaign-$id');
+
+  /// Question of the confirmation before the campaign [name] is cancelled
+  /// (`docs/conventions.md` 4.2, wording not yet in the RAD).
+  static String cancelQuestion(String name) =>
+      'Annullare la campagna «$name»? Gli aderenti saranno avvisati via '
+      "e-mail e l'operazione non si può annullare.";
+
+  /// Button of the confirmation that keeps the campaign.
+  static const String cancelBackLabel = 'Indietro';
+
+  /// Warning shown when the campaign is cancelled but the members could not
+  /// be told by e-mail (`notification` `NOT_SENT`).
+  static const String emailsNotSentMessage =
+      'Campagna annullata, ma non è stato possibile inviare le e-mail agli '
+      'aderenti';
 
   /// Header of the column with "Gestisci lotti" (RF_GCO_6).
   static const String lotsHeader = 'Lotti';
@@ -98,6 +141,10 @@ class MunicipalityDashboardView extends StatefulWidget {
 class MunicipalityDashboardViewState extends State<MunicipalityDashboardView> {
   late Future<List<CampaignSummary>> _campaigns;
 
+  /// Id of the campaign being cancelled; while it is not null every button
+  /// of the campaigns is disabled.
+  int? _cancellingId;
+
   @override
   void initState() {
     super.initState();
@@ -133,6 +180,76 @@ class MunicipalityDashboardViewState extends State<MunicipalityDashboardView> {
     setState(() {
       _campaigns = _load();
     });
+  }
+
+  /// Asks for a confirmation, then cancels [campaign] (RF_GCO_3) and reads
+  /// the campaigns again.
+  Future<void> confirmCancel(CampaignSummary campaign) async {
+    if (_cancellingId != null) {
+      return;
+    }
+    final bool confirmed =
+        await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            content: Text(
+              MunicipalityDashboardView.cancelQuestion(campaign.name),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(false),
+                child: const Text(MunicipalityDashboardView.cancelBackLabel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(context).pop(true),
+                style: FilledButton.styleFrom(
+                  backgroundColor: brightSideError,
+                  foregroundColor: Colors.white,
+                ),
+                child: const Text(
+                  MunicipalityDashboardView.cancelCampaignLabel,
+                ),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+    if (!confirmed || !mounted) {
+      return;
+    }
+    setState(() => _cancellingId = campaign.id);
+    try {
+      final CampaignCancelled outcome = await widget.gui.cancelCampaign(
+        campaign.id,
+      );
+      if (!mounted) {
+        return;
+      }
+      if (outcome.notification == CampaignCancelled.notSent) {
+        showOutcome(
+          context,
+          MunicipalityDashboardView.emailsNotSentMessage,
+          isError: true,
+        );
+      } else {
+        showOutcome(context, outcome.message);
+      }
+      _reload();
+    } on ApiException catch (error) {
+      if (!mounted) {
+        return;
+      }
+      if (error.code == ApiClient.unauthorizedCode) {
+        widget.onSessionExpired(error.message);
+      } else {
+        showOutcome(context, error.message, isError: true);
+        _reload();
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _cancellingId = null);
+      }
+    }
   }
 
   @override
@@ -229,13 +346,19 @@ class MunicipalityDashboardViewState extends State<MunicipalityDashboardView> {
               return narrow
                   ? _CampaignCards(
                       campaigns: campaigns,
+                      onCancelCampaign: confirmCancel,
+                      cancellingId: _cancellingId,
                       onOpenCampaign: widget.onOpenCampaign,
                       onManageLots: widget.onManageLots,
+                      onEditCampaign: widget.onEditCampaign,
                     )
                   : _CampaignTable(
                       campaigns: campaigns,
+                      onCancelCampaign: confirmCancel,
+                      cancellingId: _cancellingId,
                       onOpenCampaign: widget.onOpenCampaign,
                       onManageLots: widget.onManageLots,
+                      onEditCampaign: widget.onEditCampaign,
                     );
             },
           ),
@@ -287,17 +410,29 @@ class NewCampaignButton extends StatelessWidget {
 class _CampaignTable extends StatelessWidget {
   const _CampaignTable({
     required this.campaigns,
+    required this.onCancelCampaign,
+    required this.cancellingId,
     this.onOpenCampaign,
     this.onManageLots,
+    this.onEditCampaign,
   });
 
   final List<CampaignSummary> campaigns;
+
+  /// Asks for a confirmation and cancels a campaign.
+  final ValueChanged<CampaignSummary> onCancelCampaign;
+
+  /// Id of the campaign being cancelled, or null.
+  final int? cancellingId;
 
   /// Opens the monitoring of a campaign; null when not tappable.
   final ValueChanged<CampaignSummary>? onOpenCampaign;
 
   /// Opens the lots of a campaign; no "Lotti" column when null.
   final ValueChanged<CampaignSummary>? onManageLots;
+
+  /// Edits a campaign; no "Modifica" when null.
+  final ValueChanged<CampaignSummary>? onEditCampaign;
 
   /// Widths of the web UI spec. When the page is wider than their sum, the
   /// columns grow in the same proportions and the table fills the page;
@@ -314,9 +449,13 @@ class _CampaignTable extends StatelessWidget {
   /// Width of the "Lotti" column (RF_GCO_6, issue #46).
   static const double _lotsWidth = 120;
 
+  /// Width of the "Azioni" column (RF_GCO_2, RF_GCO_3, issue #75).
+  static const double _actionsWidth = 240;
+
   List<double> get _widths => <double>[
     ..._specWidths,
     if (onManageLots != null) _lotsWidth,
+    _actionsWidth,
   ];
 
   double get _minWidth => _widths.reduce((a, b) => a + b);
@@ -364,6 +503,7 @@ class _CampaignTable extends StatelessWidget {
   }) {
     final List<double> widths = _widths;
     final ValueChanged<CampaignSummary>? manageLots = onManageLots;
+    final bool busy = cancellingId != null;
     return Container(
       decoration: BoxDecoration(
         border: Border.all(color: border),
@@ -399,6 +539,10 @@ class _CampaignTable extends StatelessWidget {
                   Text(MunicipalityDashboardView.lotsHeader, style: header),
                   height: 86,
                 ),
+              _cell(
+                Text(MunicipalityDashboardView.actionsHeader, style: header),
+                height: 86,
+              ),
             ],
           ),
           for (final CampaignSummary campaign in campaigns)
@@ -415,9 +559,17 @@ class _CampaignTable extends StatelessWidget {
                   _cell(
                     _ManageLotsButton(
                       key: MunicipalityDashboardView.manageLotsKey(campaign.id),
-                      onPressed: () => manageLots(campaign),
+                      onPressed: busy ? null : () => manageLots(campaign),
                     ),
                   ),
+                _cell(
+                  _CampaignActions(
+                    campaign,
+                    onEdit: onEditCampaign,
+                    onCancel: onCancelCampaign,
+                    cancellingId: cancellingId,
+                  ),
+                ),
               ],
             ),
         ],
@@ -454,17 +606,29 @@ class _CampaignTable extends StatelessWidget {
 class _CampaignCards extends StatelessWidget {
   const _CampaignCards({
     required this.campaigns,
+    required this.onCancelCampaign,
+    required this.cancellingId,
     this.onOpenCampaign,
     this.onManageLots,
+    this.onEditCampaign,
   });
 
   final List<CampaignSummary> campaigns;
+
+  /// Asks for a confirmation and cancels a campaign.
+  final ValueChanged<CampaignSummary> onCancelCampaign;
+
+  /// Id of the campaign being cancelled, or null.
+  final int? cancellingId;
 
   /// Opens the monitoring of a campaign; null when not tappable.
   final ValueChanged<CampaignSummary>? onOpenCampaign;
 
   /// Opens the lots of a campaign; no button when null.
   final ValueChanged<CampaignSummary>? onManageLots;
+
+  /// Edits a campaign; no "Modifica" when null.
+  final ValueChanged<CampaignSummary>? onEditCampaign;
 
   @override
   Widget build(BuildContext context) {
@@ -543,18 +707,32 @@ class _CampaignCards extends StatelessWidget {
                   field(3, italianDate(campaign.closingDate)),
                   field(4, '${campaign.minEnrollments}'),
                   field(5, campaign.packages.join(', ')),
-                  if (onManageLots case final manageLots?) ...[
-                    const SizedBox(height: 10),
-                    Align(
-                      alignment: Alignment.bottomRight,
-                      child: _ManageLotsButton(
-                        key: MunicipalityDashboardView.manageLotsKey(
-                          campaign.id,
+                  const SizedBox(height: 10),
+                  Align(
+                    alignment: Alignment.bottomRight,
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      alignment: WrapAlignment.end,
+                      children: [
+                        _CampaignActions(
+                          campaign,
+                          onEdit: onEditCampaign,
+                          onCancel: onCancelCampaign,
+                          cancellingId: cancellingId,
                         ),
-                        onPressed: () => manageLots(campaign),
-                      ),
+                        if (onManageLots case final manageLots?)
+                          _ManageLotsButton(
+                            key: MunicipalityDashboardView.manageLotsKey(
+                              campaign.id,
+                            ),
+                            onPressed: cancellingId != null
+                                ? null
+                                : () => manageLots(campaign),
+                          ),
+                      ],
                     ),
-                  ],
+                  ),
                 ],
               ),
             ),
@@ -564,22 +742,101 @@ class _CampaignCards extends StatelessWidget {
   }
 }
 
-/// "Gestisci lotti": amber outlined button that opens the lots of a
-/// campaign (RF_GCO_6).
-class _ManageLotsButton extends StatelessWidget {
-  /// Creates the button.
-  const _ManageLotsButton({required this.onPressed, super.key});
+/// The actions of a campaign: "Modifica" (RF_GCO_2) and "Annulla campagna"
+/// (RF_GCO_3) while it is scheduled or open, nothing once it is cancelled or
+/// closed.
+class _CampaignActions extends StatelessWidget {
+  const _CampaignActions(
+    this.campaign, {
+    required this.onEdit,
+    required this.onCancel,
+    required this.cancellingId,
+  });
 
-  /// Opens `LotManagementView`.
-  final VoidCallback onPressed;
+  final CampaignSummary campaign;
+
+  /// Opens the form in edit mode; no "Modifica" when null.
+  final ValueChanged<CampaignSummary>? onEdit;
+
+  /// Asks for a confirmation and cancels the campaign.
+  final ValueChanged<CampaignSummary> onCancel;
+
+  /// Id of the campaign being cancelled, or null: while it is not null the
+  /// buttons are disabled, and that campaign shows a progress indicator.
+  final int? cancellingId;
+
+  /// Statuses of the campaigns that can still change (SCD_GCO_1).
+  static const Set<String> _editable = <String>{'SCHEDULED', 'OPEN'};
 
   @override
   Widget build(BuildContext context) {
+    if (!_editable.contains(campaign.status)) {
+      return const SizedBox.shrink();
+    }
+    final bool busy = cancellingId != null;
+    final ValueChanged<CampaignSummary>? edit = onEdit;
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        if (edit != null)
+          _ManageLotsButton(
+            key: MunicipalityDashboardView.editCampaignKey(campaign.id),
+            label: MunicipalityDashboardView.editLabel,
+            onPressed: busy ? null : () => edit(campaign),
+          ),
+        if (cancellingId == campaign.id)
+          const SizedBox(
+            width: 18,
+            height: 18,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          )
+        else
+          _ManageLotsButton(
+            key: MunicipalityDashboardView.cancelCampaignKey(campaign.id),
+            label: MunicipalityDashboardView.cancelCampaignLabel,
+            color: brightSideError,
+            onPressed: busy ? null : () => onCancel(campaign),
+          ),
+      ],
+    );
+  }
+}
+
+/// "Gestisci lotti": amber outlined button that opens the lots of a
+/// campaign (RF_GCO_6); with [label], the same button for another action of
+/// the campaign, e.g. "Modifica" (RF_GCO_2) or, in [color], "Annulla
+/// campagna" (RF_GCO_3).
+class _ManageLotsButton extends StatelessWidget {
+  /// Creates the button.
+  const _ManageLotsButton({
+    required this.onPressed,
+    this.label = MunicipalityDashboardView.manageLotsLabel,
+    this.color = brightSideAmber,
+    super.key,
+  });
+
+  /// Opens `LotManagementView`, or does the action of [label]; the button is
+  /// disabled when null.
+  final VoidCallback? onPressed;
+
+  /// Text of the button.
+  final String label;
+
+  /// Colour of the text and of the outline.
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool enabled = onPressed != null;
+    final Color shown = enabled ? color : color.withValues(alpha: 0.4);
     return OutlinedButton(
       onPressed: onPressed,
       style: OutlinedButton.styleFrom(
-        foregroundColor: brightSideAmber,
-        side: const BorderSide(color: brightSideAmber, width: 2),
+        foregroundColor: color,
+        disabledForegroundColor: shown,
+        side: BorderSide(color: shown, width: 2),
         minimumSize: const Size(0, 32),
         padding: const EdgeInsets.symmetric(horizontal: 10),
         shape: const RoundedRectangleBorder(
@@ -587,7 +844,7 @@ class _ManageLotsButton extends StatelessWidget {
         ),
         textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
       ),
-      child: const Text(MunicipalityDashboardView.manageLotsLabel),
+      child: Text(label),
     );
   }
 }

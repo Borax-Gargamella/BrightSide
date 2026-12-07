@@ -1,6 +1,7 @@
 /// Calls of the Municipality Management subsystem: campaign creation
-/// (RF_GCO_1, UC_GCO_1), monitoring of the enrollments (RF_GCO_4) and manual
-/// lot management (RF_GCO_6).
+/// (RF_GCO_1, UC_GCO_1), editing (RF_GCO_2) and cancellation (RF_GCO_3),
+/// monitoring of the enrollments (RF_GCO_4) and manual lot management
+/// (RF_GCO_6).
 library;
 
 import 'package:brightside_core/brightside_core.dart';
@@ -132,7 +133,8 @@ class CampaignData {
   /// Ids of the admitted packages.
   final List<int> packageIds;
 
-  /// JSON body of `POST /api/municipality/campaigns`.
+  /// JSON body of `POST /api/municipality/campaigns` and of
+  /// `PUT /api/municipality/campaigns/<id>`.
   Map<String, Object?> toJson() => <String, Object?>{
     'name': name,
     'openingDate': openingDate == null ? null : isoDate(openingDate!),
@@ -154,6 +156,34 @@ class CampaignCreated {
   final String status;
 
   /// "Campagna creata con successo".
+  final String message;
+}
+
+/// Outcome of a cancelled campaign (RF_GCO_3).
+class CampaignCancelled {
+  /// Creates the outcome.
+  const CampaignCancelled(
+    this.campaignId,
+    this.status,
+    this.notification,
+    this.message,
+  );
+
+  /// Value of [notification] when the e-mails to the members could not be
+  /// sent: the campaign is cancelled all the same.
+  static const String notSent = 'NOT_SENT';
+
+  /// Id of the cancelled campaign.
+  final int campaignId;
+
+  /// Name of its `CampaignStatus`: `CANCELLED`.
+  final String status;
+
+  /// Outcome of the e-mails to the members: `SENT`, [notSent] or
+  /// `NO_MEMBERS`.
+  final String notification;
+
+  /// "Campagna annullata con successo".
   final String message;
 }
 
@@ -514,6 +544,51 @@ class MunicipalityGUI {
       throw _badResponse;
     }
     return CampaignCreated(id, status, message);
+  }
+
+  /// Changes the campaign [campaignId] of the logged-in municipality
+  /// according to its status (RF_GCO_2): every field of a scheduled
+  /// campaign, only the closing date of an open one. Returns the message to
+  /// show, "Campagna modificata con successo".
+  ///
+  /// Throws [ApiException]: `INVALID_DATA` or `INCONSISTENT_DATES` with the
+  /// invalid `fields`, `FORBIDDEN` for a campaign of another municipality,
+  /// `CONFLICT` for a cancelled or closed campaign, `DATA_PERSISTENCE_ERROR`
+  /// when the save fails.
+  Future<String> updateCampaign(int campaignId, CampaignData data) async {
+    final dynamic body = await api.put(
+      '$campaignsPath/$campaignId',
+      data.toJson(),
+    );
+    final dynamic message = body is Map ? body['message'] : null;
+    if (message is! String) {
+      throw _badResponse;
+    }
+    return message;
+  }
+
+  /// Cancels the scheduled or open campaign [campaignId] of the logged-in
+  /// municipality (RF_GCO_3). Its lots and enrollments do not change.
+  ///
+  /// Throws [ApiException]: `FORBIDDEN` for a campaign of another
+  /// municipality, `CONFLICT` for a cancelled or closed campaign,
+  /// `DATA_PERSISTENCE_ERROR` when the save fails.
+  Future<CampaignCancelled> cancelCampaign(int campaignId) async {
+    final dynamic body = await api.post(
+      '$campaignsPath/$campaignId/cancellation',
+      const <String, Object?>{},
+    );
+    final dynamic id = body is Map ? body['campaignId'] : null;
+    final dynamic status = body is Map ? body['status'] : null;
+    final dynamic notification = body is Map ? body['notification'] : null;
+    final dynamic message = body is Map ? body['message'] : null;
+    if (id is! int ||
+        status is! String ||
+        notification is! String ||
+        message is! String) {
+      throw _badResponse;
+    }
+    return CampaignCancelled(id, status, notification, message);
   }
 
   /// Returns the campaigns of the logged-in municipality, latest first.

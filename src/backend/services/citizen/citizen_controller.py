@@ -755,6 +755,30 @@ class CitizenController:
             for enrollment in self.dao.list_campaign_enrollments(campaign_id)
         ]
 
+    def list_campaign_member_emails(self, campaign_id: int) -> list[str]:
+        """Return the e-mails of the members of a campaign, to notify them (RF_GCO_3).
+
+        The members are the citizens with an active enrollment in the campaign. The caller
+        checks that the campaign belongs to the municipality.
+
+        Args:
+            campaign_id: The campaign.
+
+        Returns:
+            The distinct e-mails, in the order of `list_campaign_enrollments`; empty when
+            the campaign has no active enrollment.
+
+        Raises:
+            DatabaseConnectionError: The database cannot be read.
+        """
+        return list(
+            dict.fromkeys(
+                enrollment.citizen.email
+                for enrollment in self.dao.list_campaign_enrollments(campaign_id)
+                if enrollment.status is EnrollmentStatus.ACTIVE
+            )
+        )
+
     def list_campaign_enrollment_details(self, campaign_id: int) -> list[dict]:
         """Return every enrollment of a campaign with what lot management needs (RF_GCO_6).
 

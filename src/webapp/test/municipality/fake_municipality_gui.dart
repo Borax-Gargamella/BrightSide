@@ -185,6 +185,72 @@ class FakeMunicipalityGui extends MunicipalityGUI {
     }
   }
 
+  // --- Campaign editing (RF_GCO_2, issue #75) ------------------------------
+
+  /// Campaign id and data of every call of [updateCampaign].
+  final List<(int, CampaignData)> updatedCampaigns = <(int, CampaignData)>[];
+
+  /// Error thrown by [updateCampaign], when not null.
+  ApiException? updateError;
+
+  @override
+  Future<String> updateCampaign(int campaignId, CampaignData data) async {
+    updatedCampaigns.add((campaignId, data));
+    if (updateError != null) {
+      throw updateError!;
+    }
+    return 'Campagna modificata con successo';
+  }
+
+  // --- Campaign cancellation (RF_GCO_3, issue #75) -------------------------
+
+  /// Ids of the campaigns of every call of [cancelCampaign].
+  final List<int> cancelled = <int>[];
+
+  /// Error thrown by [cancelCampaign], when not null.
+  ApiException? cancelError;
+
+  /// `notification` of the outcome of [cancelCampaign].
+  String cancelNotification = 'SENT';
+
+  /// When not null, [cancelCampaign] waits for it before answering.
+  Completer<void>? cancelGate;
+
+  /// Records the call and, without [cancelError], answers with
+  /// [cancelNotification]; the campaign becomes `CANCELLED` in [campaigns].
+  @override
+  Future<CampaignCancelled> cancelCampaign(int campaignId) async {
+    cancelled.add(campaignId);
+    final Completer<void>? gate = cancelGate;
+    if (gate != null) {
+      await gate.future;
+    }
+    if (cancelError != null) {
+      throw cancelError!;
+    }
+    final int index = campaigns.indexWhere(
+      (CampaignSummary campaign) => campaign.id == campaignId,
+    );
+    if (index >= 0) {
+      final CampaignSummary campaign = campaigns[index];
+      campaigns[index] = CampaignSummary(
+        id: campaign.id,
+        name: campaign.name,
+        openingDate: campaign.openingDate,
+        closingDate: campaign.closingDate,
+        minEnrollments: campaign.minEnrollments,
+        status: 'CANCELLED',
+        packages: campaign.packages,
+      );
+    }
+    return CampaignCancelled(
+      campaignId,
+      'CANCELLED',
+      cancelNotification,
+      'Campagna annullata con successo',
+    );
+  }
+
   static ManagedLot _savedLot(int id, LotData data) => ManagedLot(
     id: id,
     name: data.name,

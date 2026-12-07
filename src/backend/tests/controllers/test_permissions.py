@@ -78,6 +78,8 @@ ROUTES: dict[tuple[str, str], str | frozenset[Role]] = {
     ("GET", "/api/municipality/packages"): MUNICIPALITY,
     ("POST", "/api/municipality/campaigns"): MUNICIPALITY,
     ("GET", "/api/municipality/campaigns"): MUNICIPALITY,
+    ("PUT", "/api/municipality/campaigns/<int:campaign_id>"): MUNICIPALITY,
+    ("POST", "/api/municipality/campaigns/<int:campaign_id>/cancellation"): MUNICIPALITY,
     ("GET", "/api/municipality/campaigns/<int:campaign_id>/enrollments"): MUNICIPALITY,
     ("GET", "/api/municipality/campaigns/<int:campaign_id>/map"): MUNICIPALITY,
     ("GET", "/api/municipality/campaigns/<int:campaign_id>/statistics"): MUNICIPALITY,
@@ -268,6 +270,16 @@ OWNERSHIP: dict[tuple[str, str], tuple[str, Callable, str]] = {
         "aderente27@example.com",
         _giulia_sheet_id,
         PROPERTY_NOT_OWNED_MESSAGE,
+    ),
+    ("PUT", "/api/municipality/campaigns/<int:campaign_id>"): (
+        "comune.ottaviano@example.com",
+        _cicciano_solare,
+        CAMPAIGN_NOT_OWNED_MESSAGE,
+    ),
+    ("POST", "/api/municipality/campaigns/<int:campaign_id>/cancellation"): (
+        "comune.ottaviano@example.com",
+        _cicciano_solare,
+        CAMPAIGN_NOT_OWNED_MESSAGE,
     ),
     ("GET", "/api/municipality/campaigns/<int:campaign_id>/enrollments"): (
         "comune.ottaviano@example.com",
