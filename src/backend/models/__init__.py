@@ -11,7 +11,10 @@ from models.conversation import Conversation
 from models.credentials import Credentials, Role
 from models.energy_sheet import EnergySheet
 from models.enrollment import Enrollment, EnrollmentStatus
+from models.index_build import IndexBuild
 from models.installer import Installer
+from models.kb_node import KbNode
+from models.kb_section import KbSection
 from models.knowledge_base_content import KnowledgeBaseContent
 from models.lot import Lot, LotStatus
 from models.municipality import Municipality
@@ -34,8 +37,11 @@ __all__ = [
     "EnergySheet",
     "Enrollment",
     "EnrollmentStatus",
+    "IndexBuild",
     "Installer",
     "IseeBand",
+    "KbNode",
+    "KbSection",
     "KnowledgeBaseContent",
     "Lot",
     "LotStatus",

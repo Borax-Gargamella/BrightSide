@@ -103,7 +103,8 @@ Decided (issue #75): the municipality cancels a campaign (RF_GCO_3, no use case)
 | Service | Connector | Notes |
 |---|---|---|
 | Map service (OpenStreetMap) | `MapServiceClient` | the backend does the geocoding, at most one request per second, and saves the coordinates after the first search; the clients only download tiles (SDD 3.3). Nominatim search API, no key; the User-Agent comes from `MAPS_USER_AGENT` (issue #11) |
-| LLM (Gemini) | `LlmClient` | no data that identifies the citizen (`RNF_LE_5`); static FAQ fallback after 10 s (`RNF_AF_7`) |
+| LLM (OpenAI-compatible API) | `LlmClient` | no data that identifies the citizen (`RNF_LE_5`); static FAQ fallback after 10 s (`RNF_AF_7`); provider chosen with `LLM_BASE_URL` and `LLM_MODEL` (Gemini included), embeddings from `EMBEDDING_BASE_URL` (the LLM endpoint when empty) |
+| Reranker | `RerankerClient` | optional; Cohere/Jina-style `/rerank` API, also a local llama.cpp server; without it retrieval falls back to fusion order |
 | PVGIS | `PvgisClient` | backend only: PVGIS does not accept calls from a browser (SDD 3.3). `PVcalc` of API v5.3, no key; the whole call is abandoned after 20 s (issue #19) |
 | E-mail API (Brevo) | `EmailClient` | notifications only; credentials are sent by PEC (SDD 3.3). Brevo transactional e-mail HTTP API with the key `EMAIL_API_KEY`; the sender address comes from `EMAIL_SENDER` (issue #75). The Brevo SMTP relay is not used |
 
@@ -139,7 +140,7 @@ Decided (issue #75), e-mail (Brevo, Trello TR71; `EmailClient` confirmed, the RA
 - Known limits, not verified: the batch limit of Brevo (100 is a cautious choice) and the daily quota of the free plan; several batches of 15 s each can pass the 30 s of `RNF_PE_1`. Tests mock `external.email_client.requests.post`; every test file that cancels a campaign has an autouse fixture that removes `EMAIL_API_KEY` and `EMAIL_SENDER` and patches `requests.post`, so a local `.env` never sends real e-mails.
 - Deployment: `EMAIL_SENDER` (and `EMAIL_API_KEY`) must be set on Render; until then every cancellation answers `"NOT_SENT"`.
 
-Keys and settings come from `.env` and are listed in `.env.example`: `DATABASE_URL`, `SECRET_KEY`, `LLM_API_KEY`, `EMAIL_API_KEY`, `EMAIL_SENDER`, `MAPS_USER_AGENT`. `CORS_ORIGINS` lists the allowed origins, comma-separated; empty or `*` allows every origin and is for development only.
+Keys and settings come from `.env` and are listed in `.env.example`: `DATABASE_URL`, `TEST_DATABASE_URL`, `SECRET_KEY`, `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL`, `VALIDATOR_MODEL`, `LLM_SUPPORTS_IMAGES`, `EMBEDDING_MODEL`, `EMBEDDING_DIM`, `EMBEDDING_BASE_URL`, `EMBEDDING_QUERY_PREFIX`, `EMBEDDING_DOCUMENT_PREFIX`, `RERANKER_BASE_URL`, `RERANKER_API_KEY`, `RERANKER_MODEL`, `ASSISTANT_RELEVANCE_THRESHOLD`, `ASSISTANT_BLOCK_MINUTES`, `ASSISTANT_MAX_EXCHANGES`, `ASSISTANT_RATE_LIMIT_PER_HOUR`, `KB_SOURCE_DIR`, `KB_ADDED_SOURCE_DIR`, `EMAIL_API_KEY`, `EMAIL_SENDER`, `MAPS_USER_AGENT`. The assistant limits (`ASSISTANT_*`) and the embedding size (`EMBEDDING_DIM`, 768) have their defaults in `src/backend/config.py`, so they can stay empty in `.env`. `CORS_ORIGINS` lists the allowed origins, comma-separated; empty or `*` allows every origin and is for development only.
 
 ---
 
@@ -643,8 +644,13 @@ Services raise a subclass of `BrightSideError` (`errors.py`), which has `status`
 | `UngroundedAnswerError` | 502 | `UNGROUNDED_ANSWER` | "Informazione non disponibile, contattare gli uffici competenti" |
 | `DatabaseConnectionError` | 503 | `DATABASE_CONNECTION_ERROR` | "Impossibile connettersi al database, riprovare più tardi" |
 | `ExternalServiceError(service, message=None)` | 503 | `EXTERNAL_SERVICE_ERROR` | "Servizio esterno non disponibile, riprovare più tardi". `service` names the connector (`"pvgis"`, `"maps"`, `"email"`, ...) for the logs and is not sent to the client. Each connector passes its own message: PVGIS "Il servizio di calcolo non risponde, riprovare più tardi" (issue #19), maps "Impossibile connettersi al Servizio Mappe, riprovare più tardi" (RAD, UC_GI_1 4.b1). The e-mail connector keeps the default message: its `ExternalServiceError("email")` never reaches the client, `notify_cancellation` turns it into `"notification": "NOT_SENT"` (issue #75) |
+| `UnauthorizedError` | 401 | `UNAUTHORIZED` | "Accesso richiesto" |
+| `ConversationBlockedError(blocked_until)` | 409 | `CONVERSATION_BLOCKED` | "Chat sospesa fino alle HH:MM per messaggi non consentiti", with the hour of `blocked_until` in Italian local time |
+| `RateLimitError` | 429 | `RATE_LIMITED` | "Hai fatto troppe domande nell'ultima ora, riprova più tardi" |
 | HTTP error from Flask (unknown URL, wrong method, ...) | its own | `NOT_FOUND`, `METHOD_NOT_ALLOWED`, ... (Werkzeug name in `UPPER_CASE`) | Italian text per code, in `errors.py` |
 | any other exception | 500 | `INTERNAL_ERROR` | "Errore di sistema, riprovare più tardi"; logged with the stack trace, which never reaches the response |
+
+`ConversationBlockedError` adds `blocked_until` (ISO 8601, UTC) to the error object, so that the app can show when the chat opens again.
 
 The exceptions are the error outcomes of the sequence diagrams (2.5). A use case passes its own message when the RAD gives one (4.2).
 
@@ -886,7 +892,7 @@ Every new library is listed in the pull request with what it is for (`AGENTS.md`
 
 | Part | Allowed now | Source |
 |---|---|---|
-| Backend | Python 3.12, Flask, Flask-SQLAlchemy (ORM), Flask-Migrate (migrations), Flask-Cors, psycopg2-binary (PostgreSQL driver), python-dotenv (loads `.env` for `flask run`), pgvector (vector column, installs numpy), password hashing with `werkzeug.security` (installed with Flask), `itsdangerous` (signs the access tokens, 3.4; installed with Flask), `requests` (HTTP client of the `external/` connectors), gunicorn (WSGI server that starts the backend on Render), `tzdata` (time zones for `zoneinfo`, which Windows does not have: the date of today in Europe/Rome, 3.3) | `ci.yml`, SDD, issues #4, #5, #10, #12, #14 and #19 |
+| Backend | Python 3.12, Flask, Flask-SQLAlchemy (ORM), Flask-Migrate (migrations), Flask-Cors, psycopg2-binary (PostgreSQL driver), python-dotenv (loads `.env` for `flask run`), pgvector (vector column, installs numpy), password hashing with `werkzeug.security` (installed with Flask), `itsdangerous` (signs the access tokens, 3.4; installed with Flask), `requests` (HTTP client of the `external/` connectors), gunicorn (WSGI server that starts the backend on Render), `tzdata` (time zones for `zoneinfo`, which Windows does not have: the date of today in Europe/Rome, 3.3), markdown-it-py and mdit-py-plugins (Markdown parser with front matter and tables, for the assistant's knowledge base), tiktoken (token counting for chunking), PyYAML (front matter, manifest and cleanup rules of the knowledge base) | `ci.yml`, SDD, issues #4, #5, #10, #12, #14, #17 and #19 |
 | Backend dev | ruff, pytest, pytest-cov, pytest-mock | `ci.yml` |
 | Database | PostgreSQL (Neon), pgvector | SDD |
 | Flutter | Flutter stable, `material_ui` (Material widgets: `package:flutter/material.dart` is deprecated since Flutter 3.47), `flutter_map` (map), `latlong2` (coordinates used by `flutter_map`), `http` (HTTP client), `shared_preferences` (session on the device) | SDD, issues #6, #7, #8, #9 and #11 |

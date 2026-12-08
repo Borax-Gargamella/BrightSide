@@ -1,0 +1,51 @@
+document: root.e_cer.d_22c
+summaries:
+  - content_hash: 6de5b708f49e659bb4ee1d22d375bdc5fcaa402302aadad1b1af17988e724aa5
+    heading_path:
+      - Gruppi di autoconsumatori
+      - GRUPPI DI AUTOCONSUMATORI DI ENERGIA RINNOVABILE
+    summary: 'Gruppo di autoconsumatori: almeno due soggetti clienti finali o produttori
+      con due punti di connessione; Referente un membro, l''amministratore di condominio
+      o una ESCO certificata UNI 11352.'
+  - content_hash: b2284a31c781076b23c334873cb9fde5099875d67ab87fec42e61efc6ab97e46
+    heading_path:
+      - Gruppi di autoconsumatori
+      - CHI PUÒ PARTECIPARE A UN GRUPPO DI AUTOCONSUMATORI?
+    summary: 'Chi può partecipare: qualunque titolare di punto di connessione, escluse
+      le imprese ATECO 35.1; rapporti regolati da contratto di diritto privato o verbale
+      assembleare nei condomini.'
+  - content_hash: 5b4092742356ecb6fdc48efd28eb55bc934ed476ae5ce284b931032b4c6f0805
+    heading_path:
+      - Gruppi di autoconsumatori
+      - IL PERIMETRO E GLI IMPIANTI DELLA CONFIGURAZIONE
+    summary: 'Perimetro del gruppo: punti di connessione nello stesso edificio o condominio,
+      impianti anche in altri siti nella disponibilità dei clienti ma sotto la stessa
+      cabina primaria.'
+  - content_hash: f57862bbb3c3e5f6e50fe8cadc8aef95d02d01e87a6cf4425f29e64ea1e61163
+    heading_path:
+      - Gruppi di autoconsumatori
+      - CONTRIBUTI ECONOMICI
+    summary: 'Contributi ai gruppi di autoconsumatori: richiesta al GSE, corrispettivo
+      di valorizzazione ARERA sull''energia autoconsumata, tariffa premio sull''energia
+      condivisa e ritiro dedicato dell''energia immessa.'
+  - content_hash: 0498af5bbd61500f2e87fcdd943c0d88250b96f287ae58d1cb299ed1eb91c118
+    heading_path:
+      - Gruppi di autoconsumatori
+      - I GRUPPI DI AUTOCONSUMATORI NEI COMUNI CON MENO DI 50.000 ABITANTI
+    summary: Contributo in conto capitale pari al 40 per cento del costo dell'investimento,
+      con risorse PNRR, per i gruppi di autoconsumatori con impianti in comuni sotto
+      i 50.000 abitanti.
+  - content_hash: b687cad008f2cae864a35487e385ce5b996de1cb3cf9b8974b263faba504802c
+    heading_path:
+      - Gruppi di autoconsumatori
+      - REQUISITI DEI GRUPPI DI AUTOCONSUMATORI
+    summary: 'Requisiti dei partecipanti: punti di connessione nello stesso edificio
+      o condominio, per le imprese private partecipazione non attività principale,
+      contratto di diritto privato e mandato al Referente.'
+  - content_hash: a1b7049b7b6ddd167eac9768278d3346ac1e74e0c1fc576615349f17330f8684
+    heading_path:
+      - Gruppi di autoconsumatori
+      - REQUISITI DEI GRUPPI DI AUTOCONSUMATORI
+    summary: 'Contenuti del contratto di diritto privato tra i membri: scelta del
+      venditore, soggetto delegato al riparto dell''energia, recesso in ogni momento,
+      destinazione sociale della tariffa premio eccedentaria.'

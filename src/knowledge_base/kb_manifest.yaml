@@ -1,0 +1,680 @@
+version: 1
+nodes:
+  - id: 5245143c-7afd-4d73-85f4-00c665f45bc7
+    kind: root
+    path: root
+    title: Base di conoscenza BrightSide
+    description: 'Norme, guide e pagine ufficiali per chi vuole installare un impianto
+      fotovoltaico con accumulo: autorizzazioni e connessione, vendita dell''energia,
+      detrazioni e IVA, aiuti per famiglie con ISEE basso, comunità energetiche, misure
+      della Regione Campania, bolletta e ISEE.'
+    description_origin: approved
+    metadata: {}
+    file: null
+  - id: af7090de-c0bc-490c-a6fc-2c20268e5c0b
+    kind: set
+    path: root.a_installare
+    title: Installare un impianto fotovoltaico con accumulo
+    description: 'Regole per installare un impianto fotovoltaico con accumulo: attività
+      libera e titoli abilitativi, Modello Unico (Parti I, II e III) e connessione
+      alla rete con richiesta, preventivo, tempi e indennizzi.'
+    description_origin: approved
+    metadata: {area: A}
+    file: null
+  - id: 1f0bc38f-ae54-499c-903d-58a09ceee2d0
+    kind: document
+    path: root.a_installare.d_01
+    title: '**D.Lgs. 25/11/2024 n. 190** (Testo unico FER), testo vigente come modificato
+      dal D.Lgs. 26/11/2025 n. 178'
+    description: 'Testo unico delle regole amministrative per costruire ed esercitare
+      gli impianti a fonti rinnovabili, compresi accumuli ed elettrolizzatori: attività
+      libera con il modello unico e la procedura abilitativa semplificata, vincoli
+      su beni culturali e paesaggio, impianti ibridi e interventi su impianti esistenti.'
+    description_origin: approved
+    metadata: {number: '01', area: A, url: 'normattiva.it, versione CONSOLIDATED (ELI
+        da ricavare). Sintesi istituzionale: [Dossier Camera AP0055](https://documenti.camera.it/leg19/dossier/testi/AP0055.htm)',
+      parts_to_index: 'art. 1 (ambito, accumuli inclusi); art. 7 (attività libera,
+        cc. 2, 4-6, 8-10: PAS, centri storici, Modello Unico/SUER); art. 8 (solo il
+        comma su quando si applica la PAS); art. 14 c. 9 (impianti ibridi); All. A
+        sez. I e sez. II lett. a)', requirements: 'RF_AI_2, RNF_AF_4', status: In
+        vigore dal 30/12/2024, licence: Normattiva, review: A ogni modifica (controllare
+        gli "aggiornamenti all'atto")}
+    file: 01_DLgs-190-2024_TU-FER_testo-vigente-Normattiva.md
+  - id: 5d1aa8a2-d786-4ba0-88a9-60ddefa080b9
+    kind: document
+    path: root.a_installare.d_02
+    title: '**DM MASE 2/8/2022 n. 297**: Modello Unico, Parti I e II, per FV fino
+      a 200 kW su edifici'
+    description: Regole del Modello Unico per impianti fotovoltaici fino a 200 kW
+      su edifici, con i campi della comunicazione e richiesta di connessione (Parte
+      I) e della fine lavori (Parte II), per domande su quando si usa e come si compila.
+    description_origin: approved
+    metadata: {number: '02', area: A, url: '[mase.gov.it](https://www.mase.gov.it/sites/default/files/archivio/bandi/dm_297_02_08_2022.pdf)',
+      parts_to_index: articolato; campi della Parte I (comunicazione e richiesta di
+        connessione) e della Parte II (fine lavori), requirements: 'RF_AI_2, RF_AI_4',
+      status: In vigore; template GSE validi dal 30/05/2025, licence: Atto ufficiale,
+      review: Alla pubblicazione di nuovi template}
+    file: 02_DM-MASE-297-2022_Modello-Unico.md
+  - id: 6b1588dc-ed39-4040-b37f-7b1fbe6a1dd9
+    kind: document
+    path: root.a_installare.d_03
+    title: '**DM MASE 15/7/2026 n. 223**: Modello Unico Parte III per l''attività
+      libera, da trasmettere al SUER'
+    description: Decreto che adotta il Modello Unico Parte III per trasmettere al
+      SUER le informazioni sugli impianti in attività libera, con i termini di invio
+      dopo l'entrata in esercizio e per gli impianti già esistenti e le modifiche
+      alle Parti I e II.
+    description_origin: approved
+    metadata: {number: '03', area: A, url: 'da reperire su mase.gov.it o GU (comunicato
+        del 25/07/2026). Scoperto tramite [Certifico](https://certifico.com/impianti/news-impianti/decreto-15-luglio-2026)',
+      parts_to_index: 'articolato: invio entro 5 giorni dall''entrata in esercizio;
+        impianti esistenti entro 6 mesi; rapporto con le Parti I e II', requirements: RF_AI_2,
+      status: In vigore dal 26/07/2026, licence: Atto ufficiale, review: Stabile}
+    file: 03_DM-MASE-223-15-07-2026_Modello-Unico-Parte-III.md
+  - id: cfa2eb8c-a1ee-40a6-aae1-3442c9b1716f
+    kind: document
+    path: root.a_installare.d_04
+    title: '**ARERA, Allegato A alla Del. ARG/elt 99/08 (TICA), "TICA aggiornato"**'
+    description: 'Regole tecniche ed economiche per connettere un impianto di produzione
+      alla rete in bassa e media tensione: definizioni, richiesta, preventivo, tempi,
+      indennizzi e caso degli impianti sotto 800 W, per domande sulla connessione.'
+    description_origin: approved
+    metadata: {number: '04', area: A, url: '[arera.it](https://www.arera.it/fileadmin/allegati/docs/08/099-08argallnew.pdf)',
+      parts_to_index: 'definizioni (Titolo I); connessioni BT/MT: richiesta, preventivo,
+        tempi, indennizzi; iter con il Modello Unico. Escludere AT/AAT e grandi impianti',
+      requirements: RF_AI_2, status: 'In vigore; la data di validità del testo coordinato
+        non è indicata ([ARERA](https://www.arera.it/atti-e-provvedimenti/dettaglio/08/099-08arg))',
+      licence: Atto ufficiale / ARERA, review: A ogni nuova delibera di modifica}
+    file: 04_ARERA-ARG-elt-99-08_TICA-Allegato-A.md
+  - id: b0051cf3-999e-486a-a498-3231369364df
+    kind: set
+    path: root.b_vendere
+    title: Vendere o valorizzare l'energia
+    description: 'Regole per vendere o valorizzare l''energia prodotta: fine dello
+      scambio sul posto per i nuovi impianti e per quelli esistenti, ritiro dedicato
+      con il GSE e passaggi per chiederlo.'
+    description_origin: approved
+    metadata: {area: B}
+    file: null
+  - id: 64fc09e8-7842-42c0-b236-d90143418917
+    kind: document
+    path: root.b_vendere.d_05
+    title: '**ARERA Del. 27/05/2025 n. 213/2025/R/efr**: cessazione dello Scambio
+      sul Posto'
+    description: Delibera ARERA che conferma il termine ultimo per presentare al GSE
+      l'istanza di accesso allo scambio sul posto e lo chiude per i nuovi impianti,
+      con l'obbligo per i gestori di rete di informare chi chiede la connessione e
+      la convenzione con il GSE.
+    description_origin: approved
+    metadata: {number: '05', area: B, url: '[arera.it](https://www.arera.it/fileadmin/allegati/docs/25/213-2025-R-efr.pdf)',
+      parts_to_index: 'premessa (quadro normativo); dispositivo (esercizio entro il
+        29/05/2025, domanda entro il 26/09/2025)', requirements: 'RF_AI_2, RNF_AF_4',
+      status: In vigore; SSP chiuso ai nuovi impianti, licence: Atto ufficiale / ARERA,
+      review: Stabile, note: 'I termini fissati dalla delibera sono già scaduti: 29/05/2025
+        e 26/09/2025.'}
+    file: 05_ARERA-Del-213-2025-R-efr_cessazione-SSP.md
+  - id: 95899f0d-8b21-4d55-8235-1cd4b0ed42f2
+    kind: document
+    path: root.b_vendere.d_06
+    title: '**ARERA Del. 05/11/2024 n. 457/2024/R/efr**: uscita graduale dallo SSP
+      per gli impianti esistenti'
+    description: 'Delibera ARERA che rende non rinnovabili le convenzioni di scambio
+      sul posto al raggiungimento del limite di quindici anni dalla prima sottoscrizione:
+      il GSE liquida le eccedenze, attiva una nuova convenzione di ritiro dedicato
+      e avvisa gli operatori.'
+    description_origin: approved
+    metadata: {number: '06', area: B, url: '[arera.it](https://www.arera.it/fileadmin/allegati/docs/24/457-2024-R-efr.pdf)',
+      parts_to_index: 'solo il dispositivo: niente rinnovo dopo 15 anni; passaggio
+        al RID', requirements: RF_AI_2, status: In vigore, licence: Atto ufficiale
+        / ARERA, review: Rivedere quando ARERA attuerà la riforma RID dell'art. 4-ter
+        DL 181/2023}
+    file: 06_ARERA-Del-457-2024-R-efr_uscita-SSP.md
+  - id: ef9532b7-315d-4a04-8e28-6fb9596bc48c
+    kind: document
+    path: root.b_vendere.d_07
+    title: '**ARERA Del. 280/07, Allegato A vigente** (Ritiro Dedicato)'
+    description: 'Regole del ritiro dedicato dell''energia elettrica immessa in rete:
+      definizioni, energia ammessa e impianti esclusi, istanza al GSE e convenzione
+      annuale, prezzi di ritiro e prezzi minimi garantiti, portale informatico per
+      la gestione.'
+    description_origin: approved
+    metadata: {number: '07', area: B, url: '[arera.it](https://www.arera.it/fileadmin/allegati/docs/07/280-07ti.pdf)',
+      parts_to_index: 'definizioni; soggetti ammessi; regimi di prezzo (descritti,
+        senza valori); richiesta al GSE', requirements: RF_AI_2, status: 'In vigore
+        ([ARERA, RID](https://www.arera.it/elettricita/ritiro-dedicato-e-prezzi-minimi-garantiti))',
+      licence: Atto ufficiale / ARERA, review: Controllo annuale}
+    file: 07_ARERA-Del-280-07_Ritiro-Dedicato-Allegato-A.md
+  - id: 8cece962-5e30-4ce9-94d4-e364392edfe8
+    kind: document
+    path: root.b_vendere.d_08
+    title: '**GSE, Disposizioni tecniche di funzionamento RID/PMG**'
+    description: 'Pagina GSE su registrazione al portale e istanza di ritiro dedicato
+      e conguaglio a prezzi minimi garantiti: dati da inserire, attivazione del contratto,
+      misure al punto di immissione, pubblicazione dei corrispettivi e pagamento delle
+      fatture.'
+    description_origin: approved
+    metadata: {number: 08, area: B, url: '[gse.it](https://gse.it/documenti_site/Documenti%20GSE/Servizi%20per%20te/RITIRO%20DEDICATO/Regole%20e%20procedure/RID_TO_PMG_DTF.PDF)',
+      parts_to_index: solo i capitoli su accesso e tempi di pagamento, requirements: 'RF_AI_2,
+        RNF_US_4', status: Edizione da verificare, licence: GSE (nota legale da verificare),
+      review: Alla nuova edizione}
+    file: 08_GSE_DTF-RID-PMG.md
+  - id: cd2edd87-81f6-4530-8418-5eb162d83c7f
+    kind: set
+    path: root.c_detrazioni
+    title: Detrazioni e IVA
+    description: Detrazioni fiscali per il fotovoltaico e l'accumulo come intervento
+      di recupero edilizio, aliquote e limiti per anno, dati da comunicare per il
+      Bonus Casa e trattamento IVA e catastale degli impianti.
+    description_origin: approved
+    metadata: {area: C}
+    file: null
+  - id: bacf7eef-9e41-439c-b314-20cde6a1ce0d
+    kind: document
+    path: root.c_detrazioni.d_09
+    title: '**Agenzia delle Entrate, guida "Ristrutturazioni edilizie: le agevolazioni
+      fiscali"**, edizione febbraio 2026'
+    description: 'Guida dell''Agenzia delle Entrate sulle agevolazioni per le ristrutturazioni
+      edilizie: chi può detrarre, quali interventi rientrano, compreso il fotovoltaico,
+      percentuali, limiti e adempimenti come il pagamento con bonifico.'
+    description_origin: approved
+    metadata: {number: 09, area: C, url: '[agenziaentrate.gov.it](https://www.agenziaentrate.gov.it/portale/documents/d/guest/ristrutturazioni_edilizie_le_agevolazioni_fiscali-1)',
+      parts_to_index: 'introduzione e tabella delle aliquote; cap. 1: beneficiari
+        50%/36%, punto E (fotovoltaico), bonifico, 10 rate, comunicazione ENEA; cap.
+        2: IVA. Escludere capp. 3-6', requirements: 'RF_AI_2, RNF_US_4, RNF_AF_4',
+      status: Vale per le spese 2026, licence: AdE (da verificare), review: '**Scade
+        il 31/12/2026**; ricaricare la nuova edizione 2027'}
+    file: 09_AdE_Guida-Ristrutturazioni-edilizie-agevolazioni-fiscali.md
+  - id: ca98f897-11cf-43f8-a924-4784296d7c7b
+    kind: document
+    path: root.c_detrazioni.d_10
+    title: '**Art. 16-bis, c. 1 (alinea e lett. h), TUIR (DPR 22/12/1986 n. 917)**'
+    description: Articolo 16-bis del TUIR sulla detrazione del 36 per cento delle
+      spese per il recupero del patrimonio edilizio e la riqualificazione energetica,
+      inclusa l'installazione di impianti basati sull'impiego delle fonti rinnovabili
+      di energia.
+    description_origin: approved
+    metadata: {number: '10', area: C, url: normattiva.it (URL da ricavare), parts_to_index: 'solo
+        il comma 1, alinea e lett. h)', requirements: RF_AI_2 (base legale da citare),
+      status: In vigore fino al 31/12/2026; dal 2027 corrisponderebbe all'art. 17
+        del D.Lgs. 117/2026 (fonte secondaria), licence: Normattiva, review: '**Scade
+        il 31/12/2026**'}
+    file: 10_DPR-917-1986_TUIR_testo-vigente-Normattiva.md
+  - id: 412063fd-c260-49d7-82e0-1be45187d7af
+    kind: document
+    path: root.c_detrazioni.d_11
+    title: '**Art. 16, cc. 1 e 2-bis, DL 4/6/2013 n. 63** (conv. L. 90/2013), testo
+      consolidato. Metadati: modificato da L. 207/2024 art. 1 c. 55 e da L. 199/2025
+      art. 1 c. 22'
+    description: Regole sulla detrazione per gli interventi di recupero edilizio e
+      di efficienza energetica, con aliquote e limiti di spesa per gli anni 2025,
+      2026 e 2027, la misura più alta per l'abitazione principale e la comunicazione
+      dei dati all'ENEA a fine lavori.
+    description_origin: approved
+    metadata: {number: '11', area: C, url: 'normattiva.it (URL da ricavare). Comma
+        verificato su [L. 199/2025, estratto GU](https://www.dirittobancario.it/wp-content/uploads/2026/01/Legge-30-dicembre-2025-n.-199-estratto-della-Gazzetta-Ufficiale.pdf)',
+      parts_to_index: c. 1 (aliquote 2025-2027); c. 2-bis (obbligo di comunicazione
+        ENEA), requirements: 'RF_AI_2, RNF_AF_4', status: In vigore; aliquote 2027
+        in revisione nel DDL Bilancio 2027, licence: Normattiva, review: '**Scade
+        il 31/12/2026**'}
+    file: 11_DL-63-2013_testo-vigente-Normattiva.md
+  - id: c50ac87c-24d3-4f44-925d-ff783c79f31e
+    kind: document
+    path: root.c_detrazioni.d_12
+    title: '**ENEA, "Guida rapida Bonus Casa"**, rev. 4, ottobre 2021'
+    description: 'Guida ENEA sulla comunicazione dei dati degli interventi Bonus Casa
+      per fotovoltaico e sistemi di accumulo: i tre casi ammessi, il limite di potenza
+      di picco di 20 kW, i campi da compilare e il termine di 90 giorni per l''invio
+      dopo la fine dei lavori.'
+    description_origin: approved
+    metadata: {number: '12', area: C, url: '[enea.it](https://www.efficienzaenergetica.enea.it/media/attachments/2021/10/15/guida_rapida_bonus_casa_ottobre_2021.pdf)',
+      parts_to_index: 'solo la sezione "Fotovoltaico e sistemi di accumulo": tre casi,
+        limite di 20 kW, 90 giorni', requirements: RF_AI_2, status: L'obbligo è in
+        vigore; controllare se esiste un'edizione più recente, licence: '**CC BY-NC-ND
+        3.0**: solo chunk letterali, con attribuzione "ENEA www.enea.it"', review: Alla
+        nuova edizione}
+    file: 12_ENEA_Guida-rapida-Bonus-Casa-ott-2021.md
+  - id: 3e64256b-1d93-406d-b8e2-6825af6ea86a
+    kind: document
+    path: root.c_detrazioni.d_13
+    title: '**Circolare AdE n. 36/E del 19/12/2013**, "Impianti fotovoltaici – profili
+      catastali e aspetti fiscali"'
+    description: 'Circolare dell''Agenzia delle Entrate sulla qualificazione degli
+      impianti fotovoltaici come bene mobile o immobile ai fini IVA: cessioni, locazioni,
+      inversione contabile, lastrico solare, pertinenze e aliquota agevolata per i
+      beni finiti e per gli appalti.'
+    description_origin: approved
+    metadata: {number: '13', area: C, url: 'da recuperare su agenziaentrate.gov.it.
+        Contenuto noto da [ANCE](https://ance.it/2014/01/impianti-fotovoltaici-chiarimenti-dell-agenzia-delle-entrate-c-m-36-e-2013/?print=pdf)',
+      parts_to_index: 'solo il paragrafo IVA (10%, nn. 127-quinquies e 127-septies,
+        Tab. A, parte III, DPR 633/1972)', requirements: RF_AI_2, status: In vigore
+        per la parte IVA, licence: Atto di prassi (da verificare), review: Stabile}
+    file: 13_AdE-Circolare-36E-19-12-2013_fotovoltaico.md
+  - id: d3c71c3d-9362-4aa0-a8fe-82b325849d75
+    kind: set
+    path: root.d_isee_basso
+    title: Percorsi senza spesa per famiglie con ISEE basso
+    description: 'Percorsi senza spesa per famiglie con ISEE basso: Reddito Energetico
+      (riparto, requisiti, soggetti realizzatori, domanda) e bonus sociali per le
+      bollette con le soglie ISEE.'
+    description_origin: approved
+    metadata: {area: D}
+    file: null
+  - id: bb3e770c-2855-43ce-a393-1117312586b9
+    kind: document
+    path: root.d_isee_basso.d_14
+    title: '**DM MASE 8/8/2023**, "Fondo nazionale reddito energetico" (GU SG n. 261
+      dell''8/11/2023)'
+    description: Decreto che ripartisce le risorse del Fondo nazionale reddito energetico,
+      in gran parte alle regioni del Mezzogiorno inclusa la Campania, e fissa i requisiti
+      ISEE dei nuclei familiari, gli impianti fotovoltaici ammessi in autoconsumo
+      e il contributo in conto capitale.
+    description_origin: approved
+    metadata: {number: '14', area: D, url: '[minambiente.it](https://www.minambiente.it/sites/default/files/DM%2008-08-2023.pdf)',
+      parts_to_index: 'art. 4 (80% al Mezzogiorno, Campania inclusa); art. 6 (ISEE
+        sotto 15.000 €, sotto 30.000 € con 4 o più figli); art. 7 (2-6 kW); art. 9
+        (contributo e divieto di cumulo sugli stessi costi); art. 10 (sportello).
+        Escludere gli importi unitari dell''art. 9', requirements: 'RF_AI_2, RF_GCI_9',
+      status: 'In vigore, ma risorse 2024-2025 esaurite', licence: Atto ufficiale,
+      review: Rivedere se arriva un rifinanziamento}
+    file: 14_DM-MASE-08-08-2023_Fondo-Reddito-Energetico.md
+  - id: d1855cc9-12d9-47a1-bfec-cbe70644e093
+    kind: document
+    path: root.d_isee_basso.d_15
+    title: '**Regolamento del Fondo Nazionale Reddito Energetico 2025** (DD MASE n.
+      124 del 28/03/2025). Metadato: DD 474/2025, termine portato a 18 mesi'
+    description: 'Regolamento del Fondo Nazionale Reddito Energetico 2025: requisiti
+      e obblighi dei Soggetti Realizzatori (monitoraggio, manutenzione, polizza),
+      richiesta ed erogazione del contributo in conto capitale, tempi e registro dei
+      realizzatori.'
+    description_origin: approved
+    metadata: {number: '15', area: D, url: '[gse.it](https://www.gse.it/documenti_site/Documenti%20GSE/Servizi%20per%20te/Reddito%20Energetico/Regole%20e%20procedure/dd_124_28-03-2025%20-%20Regolamento%20del%20Fondo%20Nazionale%20Reddito%20Energetico%202025.pdf)',
+      parts_to_index: istanza; ruolo del Soggetto Realizzatore; documenti; tempi,
+      requirements: RF_AI_2, status: In vigore solo per le istanze già presentate,
+      licence: Atto ufficiale (decreto direttoriale), review: Al nuovo regolamento,
+      note: 'Il termine per la messa in esercizio è stato prorogato a 18 mesi dal
+        DD 474 del 20/11/2025, che non è in questa base di conoscenza: verificare
+        sul sito del MASE o del GSE.'}
+    file: 15_DD-MASE-124-2025_Regolamento-REN-2025.md
+  - id: fb1502e0-2293-492b-b9d8-b392eb38eabe
+    kind: document
+    path: root.d_isee_basso.d_16
+    title: '**GSE, pagina "Reddito Energetico Nazionale"**'
+    description: 'Pagina GSE sul Reddito Energetico: chi può accedere al fondo nazionale,
+      il requisito ISEE del nucleo familiare, la titolarità di superfici e del contratto
+      di fornitura, il ruolo delle imprese installatrici e gli impianti fotovoltaici
+      ammessi.'
+    description_origin: approved
+    metadata: {number: '16', area: D, url: '[gse.it](https://www.gse.it/servizi-per-te/fotovoltaico/reddito-energetico)',
+      parts_to_index: stato dello sportello e contatore delle risorse, requirements: 'RNF_AF_4,
+        RF_GCI_9', status: Chiuso per esaurimento fondi (fonte secondaria), licence: GSE
+        (da verificare), review: '**Riacquisire ogni settimana**', note: 'Pagina estratta
+        il 29/11/2026: le risorse disponibili e lo stato dello sportello cambiano
+        nel tempo; i dati aggiornati sono sul sito del GSE.'}
+    file: 16_GSE_pagina-Reddito-Energetico.md
+  - id: ea87922f-b80d-4cfd-a63a-584540f4f485
+    kind: document
+    path: root.d_isee_basso.d_17a
+    title: '**ARERA, pagina consumatori "Bonus sociale"**. Metadato: Del. 2/2026/R/com
+      (soglia ISEE 9.796 €; 20.000 € con 4 o più figli)'
+    description: Pagina ARERA sui bonus sociali per i nuclei familiari in condizione
+      di disagio economico o fisico, che riducono la spesa per energia elettrica,
+      gas, teleriscaldamento, servizio idrico e rifiuti, con il contributo straordinario
+      2025.
+    description_origin: approved
+    metadata: {number: 17a, area: D, url: '[arera.it](https://www.arera.it/consumatori/bonus-sociale);
+        [delibera](https://www.arera.it/fileadmin/allegati/docs/26/2-2026-R-com.pdf)',
+      parts_to_index: 'per intero, etichettato "non è un incentivo al fotovoltaico"',
+      requirements: 'RF_AI_2, RNF_US_4', status: 'In vigore; si ottiene automaticamente
+        presentando la DSU ([ARERA](https://www.arera.it/comunicati-stampa/dettaglio/bonus-sociali-arera-alza-a-9796-euro-la-soglia-isee-per-laccesso-alle-agevolazioni-per-acqua-luce-gas-e-rifiuti))',
+      licence: ARERA, review: '**Scade il 31/12/2026** (la soglia cambia ogni anno)',
+      note: 'Non è un incentivo al fotovoltaico: il bonus sociale riduce la spesa
+        delle bollette per le famiglie in disagio economico o fisico. Pagina estratta
+        il 29/11/2026: i valori dei bonus si aggiornano periodicamente, quelli in
+        vigore sono sul sito di ARERA.'}
+    file: 17a_ARERA_pagina-Bonus-sociale.md
+  - id: 2e0ebeb3-8eb5-4c84-a200-a15c645f295a
+    kind: document
+    path: root.d_isee_basso.d_17b
+    title: '**ARERA, pagina consumatori "Bonus sociale"**. Metadato: Del. 2/2026/R/com
+      (soglia ISEE 9.796 €; 20.000 € con 4 o più figli)'
+    description: Delibera ARERA che aggiorna il valore soglia dell'ISEE per l'accesso
+      ai bonus sociali elettrico, gas, idrico e rifiuti, con le classi di agevolazione
+      e il riconoscimento automatico tramite la DSU trasmessa dall'INPS al Sistema
+      Informativo Integrato.
+    description_origin: approved
+    metadata: {number: 17b, area: D, url: '[arera.it](https://www.arera.it/consumatori/bonus-sociale);
+        [delibera](https://www.arera.it/fileadmin/allegati/docs/26/2-2026-R-com.pdf)',
+      parts_to_index: 'per intero, etichettato "non è un incentivo al fotovoltaico"',
+      requirements: 'RF_AI_2, RNF_US_4', status: 'In vigore; si ottiene automaticamente
+        presentando la DSU ([ARERA](https://www.arera.it/comunicati-stampa/dettaglio/bonus-sociali-arera-alza-a-9796-euro-la-soglia-isee-per-laccesso-alle-agevolazioni-per-acqua-luce-gas-e-rifiuti))',
+      licence: ARERA, review: '**Scade il 31/12/2026** (la soglia cambia ogni anno)',
+      note: 'Non è un incentivo al fotovoltaico: il bonus sociale riduce la spesa
+        delle bollette per le famiglie in disagio economico o fisico.'}
+    file: 17b_ARERA-Del-2-2026-R-com_soglia-ISEE-bonus.md
+  - id: dcd44c1b-4cb9-4f6a-9bff-0c5e613145fc
+    kind: set
+    path: root.e_cer
+    title: CER e autoconsumo collettivo (quadro nazionale)
+    description: 'Comunità energetiche rinnovabili e autoconsumo collettivo a livello
+      nazionale: decreto CACER, incentivi sull''energia condivisa, contributo PNRR,
+      regole operative del GSE e pagine su adesione, recesso e mappa delle configurazioni.'
+    description_origin: approved
+    metadata: {area: E}
+    file: null
+  - id: 71def4d7-8790-422e-950b-263d0ba43028
+    kind: document
+    path: root.e_cer.d_18
+    title: '**D.Lgs. 8/11/2021 n. 199**, testo consolidato. Metadato: art. 31 modificato
+      dal DL 19/2025 (conv. L. 60/2025)'
+    description: 'Testo del decreto legislativo su autoconsumatori che agiscono collettivamente
+      e comunità energetiche rinnovabili: diritti dei clienti finali, contratto di
+      diritto privato, recesso, condivisione dell''energia sotto la stessa cabina
+      primaria e incentivi per la condivisione.'
+    description_origin: approved
+    metadata: {number: '18', area: E, url: '[Normattiva ELI](https://www.normattiva.it/eli/id/2021/11/30//21G00214/CONSOLIDATED)',
+      parts_to_index: 'artt. 8, 30, 31, 32, 33', requirements: 'RF_AI_2, RNF_AF_4',
+      status: In vigore, licence: Normattiva, review: A ogni modifica; seguire il
+        recepimento della dir. 2024/1711}
+    file: 18_DLgs-199-2021_testo-vigente-Normattiva.md
+  - id: 1c534919-927e-403b-a288-316e1ab9df48
+    kind: document
+    path: root.e_cer.d_19a
+    title: '**DM MASE 7/12/2023 n. 414** (Decreto CACER), come modificato dal **DM
+      MASE 16/05/2025 n. 127**'
+    description: 'Decreto CACER: definizioni di impianto, potenza nominale ed entrata
+      in esercizio, soggetti beneficiari e requisiti delle configurazioni per la condivisione
+      dell''energia, tariffa premio sull''energia condivisa e destinazione delle eccedenze
+      ai consumatori e a finalità sociali.'
+    description_origin: approved
+    metadata: {number: 19a, area: E, url: 'da reperire su mase.gov.it. Del DM 127
+        esiste solo una [copia non ufficiale su un sito comunale](https://lomagna-api.municipiumapp.it/s3/3636/allegati/m_amte-decreti_ministro_r_-0000127-16-05-2025.pdf)',
+      parts_to_index: 'definizioni; beneficiari; requisiti; struttura della tariffa
+        senza importi; destinazione delle eccedenze a consumatori e finalità sociali.
+        Se manca un testo coordinato, del DM 127 caricare solo gli articoli modificativi',
+      requirements: 'RF_AI_2, RNF_AF_4', status: 'In vigore; la tariffa resta aperta
+        fino a 5 GW e comunque non oltre il 31/12/2027 ([Camera](https://temi.camera.it/leg19/temi/le-configurazioni-per-l-autoconsumo-diffuso))',
+      licence: Atto ufficiale, review: '**Scade il 31/12/2027** o al raggiungimento
+        dei 5 GW'}
+    file: 19a_DM-MASE-414-07-12-2023_Decreto-CACER.md
+  - id: d21fcbee-0afb-4ac8-85d1-e5c9dcd4e4b9
+    kind: document
+    path: root.e_cer.d_19b
+    title: '**DM MASE 7/12/2023 n. 414** (Decreto CACER), come modificato dal **DM
+      MASE 16/05/2025 n. 127**'
+    description: 'Modifiche al Decreto CACER: estensione della misura PNRR alle comunità
+      energetiche e all''autoconsumo collettivo nei comuni sotto i 50.000 abitanti,
+      introduzione della data di completamento dei lavori, revisione di termini, rimborsi
+      e spese ammissibili, partecipazione estesa alle persone fisiche.'
+    description_origin: approved
+    metadata: {number: 19b, area: E, url: 'da reperire su mase.gov.it. Del DM 127
+        esiste solo una [copia non ufficiale su un sito comunale](https://lomagna-api.municipiumapp.it/s3/3636/allegati/m_amte-decreti_ministro_r_-0000127-16-05-2025.pdf)',
+      parts_to_index: 'definizioni; beneficiari; requisiti; struttura della tariffa
+        senza importi; destinazione delle eccedenze a consumatori e finalità sociali.
+        Se manca un testo coordinato, del DM 127 caricare solo gli articoli modificativi',
+      requirements: 'RF_AI_2, RNF_AF_4', status: 'In vigore; la tariffa resta aperta
+        fino a 5 GW e comunque non oltre il 31/12/2027 ([Camera](https://temi.camera.it/leg19/temi/le-configurazioni-per-l-autoconsumo-diffuso))',
+      licence: Atto ufficiale, review: '**Scade il 31/12/2027** o al raggiungimento
+        dei 5 GW'}
+    file: 19b_DM-MASE-127-16-05-2025_modifica-Decreto-CACER.md
+  - id: 333137fc-1604-486d-9cd1-dc10e06dd230
+    kind: document
+    path: root.e_cer.d_20
+    title: '**GSE, Regole operative CACER**, versione 16/07/2025 (DD MASE n. 228/2025)'
+    description: 'Regole operative GSE per l''accesso al servizio per l''autoconsumo
+      diffuso e al contributo PNRR: configurazioni ammesse, requisiti di referente,
+      produttori, clienti finali e punti di connessione sotto la stessa cabina primaria,
+      procedura di adesione, tariffa incentivante e contributo per la valorizzazione
+      dell''energia autoconsumata.'
+    description_origin: approved
+    metadata: {number: '20', area: E, url: da reperire su gse.it, parts_to_index: 'definizioni
+        e configurazioni; requisiti dei membri; cabina primaria; referente; adesione
+        e recesso; componenti del beneficio; eccedenze. Escludere portale, fideiussioni,
+        DNSH, controlli', requirements: 'RF_AI_2, RF_GCI_9, RNF_AF_4', status: 'In
+        vigore, integrate dal documento Facility', licence: GSE (da verificare), review: Alla
+        nuova versione}
+    file: 20_GSE_Regole-operative-CACER_Allegato-1.md
+  - id: 767179d2-e943-4e53-93a5-4502c19ff862
+    kind: document
+    path: root.e_cer.d_21
+    title: '**GSE, Regole operative Facility CACER** (PNRR M2C2 I.1.2), 27/03/2026.
+      Metadato: art. 27 DL 19/2026, conv. L. 50/2026'
+    description: 'Regole operative GSE per i contributi in conto capitale del PNRR
+      agli impianti CACER nei comuni sotto i 50.000 abitanti: procedimento di ammissione
+      e scorrimento degli elenchi, controlli, stipula degli accordi di concessione
+      e termini per avvio e fine lavori.'
+    description_origin: approved
+    metadata: {number: '21', area: E, url: 'da reperire su gse.it. [Copia](https://energiaoltre.it/wp-content/uploads/2026/03/MC2-I.1.2-Regole-Operative-Facility-CACER.pdf)',
+      parts_to_index: premessa; §3 (ammissione e scorrimento); §4 (scadenze), requirements: 'RNF_AF_4,
+        RF_AI_2', status: In vigore; domande chiuse il 30/11/2025; esercizio entro
+        il 31/12/2027, licence: GSE (da verificare), review: '**Scade il 31/12/2027**;
+        rivedere se cambiano le risorse'}
+    file: 21_GSE_Regole-operative-Facility-CACER-PNRR.md
+  - id: 1bf042b1-9a8f-4623-a103-ba029a07b461
+    kind: document
+    path: root.e_cer.d_22a
+    title: '**GSE, pagina informativa "Configurazioni per l''autoconsumo diffuso"**
+      (versione corrente)'
+    description: 'Pagina GSE sulle configurazioni per l''autoconsumo diffuso: tipi
+      ammessi, gruppi di autoconsumatori, comunità energetiche e clienti a distanza,
+      impianti ammessi agli incentivi, ruolo del soggetto referente e misure disponibili.'
+    description_origin: approved
+    metadata: {number: 22a, area: E, url: 'da reperire su gse.it. Esistenza segnalata
+        da [LavoriPubblici](https://www.lavoripubblici.it/news/comunita-energetiche-rinnovabili-faq-gse-32757)',
+      parts_to_index: 'FAQ su adesione come consumatore, recesso, cabina primaria,
+        referente', requirements: 'RNF_US_4, RF_AI_2', status: Da verificare, licence: GSE
+        (da verificare), review: Alla nuova versione}
+    file: 22a_configurazioni-autoconsumo-diffuso.md
+  - id: dfc128b6-b068-4cc2-96ec-dbe4f9f3f199
+    kind: document
+    path: root.e_cer.d_22b
+    title: '**GSE, pagina informativa "Comunità energetiche rinnovabili"** (versione
+      corrente)'
+    description: 'Pagina GSE sulle comunità energetiche rinnovabili: cos''è una CER,
+      chi può farne parte, perimetro e impianti, contributi economici, regole per
+      i comuni sotto i 50.000 abitanti e requisiti dello statuto.'
+    description_origin: approved
+    metadata: {number: 22b, area: E, url: 'da reperire su gse.it. Esistenza segnalata
+        da [LavoriPubblici](https://www.lavoripubblici.it/news/comunita-energetiche-rinnovabili-faq-gse-32757)',
+      parts_to_index: 'FAQ su adesione come consumatore, recesso, cabina primaria,
+        referente', requirements: 'RNF_US_4, RF_AI_2', status: Da verificare, licence: GSE
+        (da verificare), review: Alla nuova versione}
+    file: 22b_comunita-energetiche-rinnovabili.md
+  - id: b4447610-649e-4177-b07b-7074c68c454a
+    kind: document
+    path: root.e_cer.d_22c
+    title: '**GSE, pagina informativa "Gruppi di autoconsumatori"** (versione corrente)'
+    description: 'Pagina GSE sui gruppi di autoconsumatori: chi può partecipare, chi
+      può fare da referente, perimetro e impianti della configurazione, contributi
+      economici spettanti, contratto di diritto privato con facoltà di recesso e contributo
+      per i comuni sotto i 50.000 abitanti.'
+    description_origin: approved
+    metadata: {number: 22c, area: E, url: 'da reperire su gse.it. Esistenza segnalata
+        da [LavoriPubblici](https://www.lavoripubblici.it/news/comunita-energetiche-rinnovabili-faq-gse-32757)',
+      parts_to_index: 'FAQ su adesione come consumatore, recesso, cabina primaria,
+        referente', requirements: 'RNF_US_4, RF_AI_2', status: Da verificare, licence: GSE
+        (da verificare), review: Alla nuova versione}
+    file: 22c_gruppi-di-autoconsumatori.md
+  - id: 0a0d8c5e-8e6d-44e7-b2e9-e0ba0acc7fcc
+    kind: document
+    path: root.e_cer.d_22d
+    title: '**GSE, pagina informativa "Mappa cabine primarie"** (versione corrente)'
+    description: 'Pagina GSE sulla Mappa delle Comunità Energetiche e delle configurazioni,
+      nata dalla mappa delle cabine primarie: serve a trovare la propria cabina primaria
+      e a individuare e contattare le comunità attive sul territorio.'
+    description_origin: approved
+    metadata: {number: 22d, area: E, url: 'da reperire su gse.it. Esistenza segnalata
+        da [LavoriPubblici](https://www.lavoripubblici.it/news/comunita-energetiche-rinnovabili-faq-gse-32757)',
+      parts_to_index: 'FAQ su adesione come consumatore, recesso, cabina primaria,
+        referente', requirements: 'RNF_US_4, RF_AI_2', status: Da verificare, licence: GSE
+        (da verificare), review: Alla nuova versione, note: 'La mappa delle cabine
+        primarie è uno strumento interattivo: il dato si consulta solo sul sito del
+        GSE.'}
+    file: 22d_mappa-cabine-primarie.md
+  - id: 48f8d613-6ec1-4afd-a824-960b5e9c64fb
+    kind: document
+    path: root.e_cer.d_22e
+    title: '**GSE, pagina informativa "Dati e informazioni sulle CER"** (versione
+      corrente)'
+    description: 'Pagina GSE con i dati sulle comunità energetiche rinnovabili: domande
+      presentate e ammesse, atti di concessione dei contributi PNRR, chiarimenti sul
+      processo di valutazione e ammissione, motivi di esclusione e rinuncia, distribuzione
+      territoriale e sportello di assistenza.'
+    description_origin: approved
+    metadata: {number: 22e, area: E, url: 'da reperire su gse.it. Esistenza segnalata
+        da [LavoriPubblici](https://www.lavoripubblici.it/news/comunita-energetiche-rinnovabili-faq-gse-32757)',
+      parts_to_index: 'FAQ su adesione come consumatore, recesso, cabina primaria,
+        referente', requirements: 'RNF_US_4, RF_AI_2', status: Da verificare, licence: GSE
+        (da verificare), review: Alla nuova versione, note: 'Dati estratti il 29/11/2026:
+        le statistiche sulle CER cambiano nel tempo; i dati aggiornati sono sul sito
+        del GSE.'}
+    file: 22e_dati-e-informazioni-sulle-cer.md
+  - id: 6a35bb10-4f7a-4718-9e8b-97eac2e06dea
+    kind: set
+    path: root.f_campania
+    title: Regione Campania
+    description: 'Misure della Regione Campania sulle comunità energetiche: l''articolo
+      della legge regionale 38/2020 sulla loro costituzione, nel testo originale e
+      in quello aggiornato, e il sostegno alle rinnovabili e all''autoconsumo nel
+      programma regionale FESR.'
+    description_origin: approved
+    metadata: {area: F}
+    file: null
+  - id: 8e7b9125-15dc-45ce-9e00-a945d32f211e
+    kind: document
+    path: root.f_campania.d_23a
+    title: '**L.R. Campania 29/12/2020 n. 38, art. 20**, "Indirizzi regionali per
+      la costituzione delle Comunità energetiche in Campania" (BURC n. 250 del 29/12/2020),
+      testo originale'
+    description: 'Articolo della legge regionale Campania 38/2020 sulle comunità energetiche,
+      testo originale: finalità, soggetti che possono partecipare e quota minima del
+      60 per cento di energia rinnovabile destinata all''autoconsumo dei membri per
+      mantenere la qualifica.'
+    description_origin: approved
+    metadata: {number: 23a, area: F, url: '[PDF](https://www.regione.campania.it/assets/documents/lr-n-38-del-29-12-2020.pdf);
+        [testo coordinato](https://www.regione.campania.it/normativa/item.php?25a99636d340201ca19723d96c08cf6e=124a64f5a9761fe0a8a8fd8f3359d8b2&pgCode=G19I231R1916&id_doc_type=1&id_tema=1&refresh=on)',
+      parts_to_index: 'cc. 1-7 e 8-bis, con una nota: la soglia regionale del 60%
+        di autoconsumo non è un requisito GSE', requirements: 'RF_AI_2, RF_AI_6, RNF_AF_4',
+      status: 'In vigore, modificato', licence: Atto ufficiale, review: A ogni modifica
+        regionale, note: La soglia regionale del 60% di autoconsumo non è un requisito
+        GSE.}
+    file: 23a_LR-Campania-38-2020.md
+  - id: 7a687041-9f17-4cce-89c0-0cf1da575c7a
+    kind: document
+    path: root.f_campania.d_23b
+    title: '**L.R. Campania 29/12/2020 n. 38, art. 20**, "Indirizzi regionali per
+      la costituzione delle Comunità energetiche in Campania" (BURC n. 250 del 29/12/2020),
+      testo coordinato con le ll. rr. 29/06/2021 n. 5, 28/12/2021 n. 31, 29/12/2022
+      n. 18 e 25/07/2024 n. 13'
+    description: 'Legge regionale della Campania con gli indirizzi per la costituzione
+      delle comunità energetiche: partecipazione di soggetti pubblici e privati, obiettivo
+      di autoconsumo e scambio di energia rinnovabile, protocollo d''intesa dei comuni,
+      linee guida della Giunta e quota di autoconsumo per mantenere la qualifica di
+      produttore.'
+    description_origin: approved
+    metadata: {number: 23b, area: F, url: '[PDF](https://www.regione.campania.it/assets/documents/lr-n-38-del-29-12-2020.pdf);
+        [testo coordinato](https://www.regione.campania.it/normativa/item.php?25a99636d340201ca19723d96c08cf6e=124a64f5a9761fe0a8a8fd8f3359d8b2&pgCode=G19I231R1916&id_doc_type=1&id_tema=1&refresh=on)',
+      parts_to_index: 'cc. 1-7 e 8-bis, con una nota: la soglia regionale del 60%
+        di autoconsumo non è un requisito GSE', requirements: 'RF_AI_2, RF_AI_6, RNF_AF_4',
+      status: 'In vigore, modificato', licence: Atto ufficiale, review: A ogni modifica
+        regionale, note: La soglia regionale del 60% di autoconsumo non è un requisito
+        GSE.}
+    file: 23b_LR-Campania-38-2020_testo-coordinato.md
+  - id: 2d4adcaa-9dfc-46fa-b4e5-996fc6086095
+    kind: document
+    path: root.f_campania.d_24
+    title: '**PR Campania FESR 2021-2027, v3.1** (Decisione C(2025) 8398 final del
+      15/12/2025): solo l''azione 2.2.1'
+    description: 'Parte del programma regionale FESR della Campania sul sostegno alle
+      fonti rinnovabili: priorità all''autoconsumo, destinatari come pubbliche amministrazioni
+      e comunità energetiche, e strumenti finanziari previsti.'
+    description_origin: approved
+    metadata: {number: '24', area: F, url: '[prfesr2127](https://prfesr2127.regione.campania.it/wp-content/uploads/2026/01/PR_FESR_2127_COP_V3.1_15dic25.pdf)',
+      parts_to_index: 'estratto dell''azione 2.2.1: CER promosse da Comuni; beneficiari
+        PA e CER, non le famiglie', requirements: RF_AI_2, status: In vigore; nessun
+        bando CER aperto trovato, licence: Atto ufficiale (da verificare), review: Alla
+        nuova versione del programma}
+    file: 24_PR-FESR-Campania-2021-2027_v3.1.md
+  - id: 0bfb5b3c-9bdc-4075-8aa7-31f74464dffe
+    kind: set
+    path: root.g_bolletta
+    title: Bolletta, consumi e ISEE (campi dei moduli)
+    description: Come leggere la bolletta dell'energia elettrica e dove trovare i
+      dati dei propri consumi, più il calcolo dell'ISEE con la DSU precompilata e
+      la delega a un CAF.
+    description_origin: approved
+    metadata: {area: G}
+    file: null
+  - id: fb9aa273-1b0e-4cf5-b267-e4c2bff5ab47
+    kind: document
+    path: root.g_bolletta.d_25a
+    title: '**Glossario "La bolletta dei clienti finali di energia"**, approvato con
+      la Del. ARERA 13/05/2025 n. 204/2025/R/com'
+    description: 'Glossario della bolletta dell''energia elettrica: struttura della
+      bolletta sintetica, frontespizio, dati del cliente e della fornitura, importi
+      fatturati e voci di spesa, per domande su cosa significa ogni campo.'
+    description_origin: approved
+    metadata: {number: 25a, area: G, url: '[Allegato A](https://www.arera.it/fileadmin/allegati/docs/25/204-2025-R-com-ALLEGATO_A.pdf)
+        / [Allegato B](https://www.arera.it/fileadmin/allegati/docs/25/204-2025-R-com-ALLEGATO_B.pdf)
+        (verificare quale contiene il glossario)', parts_to_index: 'per intero, un
+        chunk per voce: POD, potenza impegnata, potenza disponibile, consumo annuo,
+        letture', requirements: '**RF_AI_4**, RNF_US_4', status: In vigore, licence: Atto
+        ufficiale / ARERA, review: Alla revisione del glossario}
+    file: 25a_ARERA-Del-204-2025-R-com_Allegato-A.md
+  - id: 3d59becc-45c1-40fb-b473-9ef549dd64bd
+    kind: document
+    path: root.g_bolletta.d_26
+    title: '**ARERA Del. 315/2024/R/com, Allegato A**: la nuova bolletta'
+    description: 'Regole ARERA sulla nuova bolletta sintetica di energia elettrica
+      e gas: frontespizio unificato, scontrino dell''energia, box dell''offerta ed
+      elementi informativi essenziali, con letture e consumi, ricalcoli, storico dei
+      consumi, pagamenti e rateizzazione.'
+    description_origin: approved
+    metadata: {number: '26', area: G, url: '[arera.it](https://arera.it/fileadmin/allegati/docs/24/315-2024-R-com-ALLEGATO_A.pdf)',
+      parts_to_index: 'struttura (frontespizio, "scontrino dell''energia", elementi
+        informativi essenziali) e dove si trovano consumi, storico e dati di fornitura',
+      requirements: RF_AI_4, status: 'In vigore dal 1/7/2025; sostituisce la Bolletta
+        2.0 ([ARERA](https://arera.it/comunicati-stampa/dettaglio/energia-tra-un-anno-la-nuova-bolletta-piu-semplice-e-chiara))',
+      licence: Atto ufficiale / ARERA, review: Stabile}
+    file: 26_ARERA-Del-315-2024-R-com_Allegato-A_nuova-bolletta.md
+  - id: 8f2b7855-6ed8-4907-94b8-62907c2d2ab3
+    kind: document
+    path: root.g_bolletta.d_27
+    title: '**ARERA, pagina "Il Portale Consumi"**'
+    description: 'Pagina ARERA sul Portale Consumi: come accedere con SPID ai dati
+      delle forniture di energia elettrica e gas, consultare lo storico dei consumi
+      e le autoletture, verificare le informazioni tecniche e contrattuali e contattare
+      lo sportello per il consumatore.'
+    description_origin: approved
+    metadata: {number: '27', area: G, url: '[arera.it](https://arera.it/consumatori/il-portale-consumi)',
+      parts_to_index: 'per intero: accesso con SPID; 36 mesi di dati; dettaglio al
+        quarto d''ora', requirements: 'RF_AI_4, RNF_US_4', status: Attivo, licence: ARERA,
+      review: Controllo annuale}
+    file: 27_ARERA_pagina-Portale-Consumi.md
+  - id: 5c12621a-fbaa-46ea-a98c-077902773d1a
+    kind: document
+    path: root.g_bolletta.d_28
+    title: '**INPS, scheda "Portale unico ISEE"** (aggiornata al 20/01/2026)'
+    description: 'Pagina INPS sul Portale unico ISEE: cos''è la DSU precompilata,
+      a chi è rivolta, come funziona, quali dati sono precompilati, autodichiarati
+      o precaricati e quanto dura la validità.'
+    description_origin: approved
+    metadata: {number: '28', area: G, url: '[inps.it](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.Portale-unico-ISEE.html)',
+      parts_to_index: 'che cos''è l''ISEE; DSU precompilata; canali (online, CAF)',
+      requirements: 'RF_AI_4 (fascia ISEE), RNF_US_4', status: Attiva; il contenuto
+        della pagina non è stato estratto, licence: INPS (da verificare), review: Controllo
+        annuale}
+    file: 28_INPS_scheda-Portale-unico-ISEE.md
+  - id: 23c8a3eb-2912-4e8f-a594-41e712c00e3b
+    kind: document
+    path: root.g_bolletta.d_28b
+    title: '**INPS, scheda "Mandato e delega al CAF per la compilazione della DSU
+      e il calcolo dell''ISEE"** (aggiornata al 28/04/2025)'
+    description: 'Scheda INPS sul mandato e la delega a un CAF per compilare la DSU
+      e calcolare l''ISEE: cosa sono, come funziona il mandato e quali moduli allegare.'
+    description_origin: approved
+    metadata: {number: 28b, area: G, url: '[inps.it](https://www.inps.it/it/it/dettaglio-approfondimento.schede-informative.mandato-e-delega-al-caf-per-la-compilazione-della-dsu-e-il-calcolo-dell-isee.html)',
+      parts_to_index: 'che cos''è l''ISEE; DSU precompilata; canali (online, CAF)',
+      requirements: 'RF_AI_4 (fascia ISEE), RNF_US_4', status: 'Attiva; aggiunta il
+        01/12/2026 per il canale CAF, che la scheda 28 non tratta', licence: INPS
+        (da verificare), review: Controllo annuale}
+    file: 28b_INPS_scheda-Mandato-delega-CAF.md

@@ -1,0 +1,50 @@
+document: root.d_isee_basso.d_16
+summaries:
+  - content_hash: 0aff85fbb962f557fe3d1ffdb113e2b20136e8fe58b2f358e7b980a29936a8fe
+    heading_path:
+      - Reddito Energetico
+      - COS'È IL REDDITO ENERGETICO
+    summary: Risorse disponibili per il 2025 pari a 103.166.077 euro, ripartiti tra
+      le regioni di Abruzzo, Campania, Puglia e Sicilia e le restanti regioni e province
+      autonome.
+  - content_hash: cfb984386e3484de757beedda7d160b6afd4e47097c4b15a2b32e5fc4decd371
+    heading_path:
+      - Reddito Energetico
+      - Chi può accedere al fondo nazionale Reddito Energetico
+    summary: 'Requisiti per accedere: ISEE sotto 15.000 euro, o 30.000 con almeno
+      quattro figli, titolarità di un diritto reale sulle superfici e intestazione
+      del contratto di fornitura elettrica.'
+  - content_hash: b8ae84fc4e27c575d9e37c2df58b1969cd2ebbe8544fad25998758e00b7cfb87
+    heading_path:
+      - Reddito Energetico
+      - Chi può accedere al fondo nazionale Reddito Energetico
+    summary: Domanda inviata al GSE con il supporto delle imprese installatrici, che
+      devono avere i requisiti di formazione; escluse le categorie catastali A1, A8,
+      A9 e A10.
+  - content_hash: cd95f09c4defe9a0fe202affc79127e4ca66a0c7d1761f21937ab622beb0da07
+    heading_path:
+      - Reddito Energetico
+      - Chi può accedere al fondo nazionale Reddito Energetico
+    summary: L'agevolazione si può ottenere una sola volta per nucleo familiare; la
+      domanda respinta si ripresentata sanando le incongruenze, quella non presentata
+      per esaurimento risorse va al bando successivo.
+  - content_hash: b80a6fd636b9796120c172b9d71a1dc6d74408664b37a52d90de07c80a470573
+    heading_path:
+      - Reddito Energetico
+      - INTERVENTI AMMISSIBILI
+    summary: Agevolazioni per impianti fotovoltaici domestici in autoconsumo con polizza,
+      manutenzione e monitoraggio per almeno dieci anni e potenza tra 2 kW e 6 kW.
+  - content_hash: 78eede491978d1c4aeeafdcd2f9a089eb2fa13dc6bf92661b5d859e91c8426c8
+    heading_path:
+      - Reddito Energetico
+      - INTERVENTI AMMISSIBILI
+    summary: Impianti censiti su GAUDI con il GSE come utente del dispacciamento e
+      Ritiro Dedicato; il punto di connessione non deve avere altri impianti e la
+      potenza non supera 6 kW.
+  - content_hash: 416f766fda849c8a6f5d2875e8834c96c2cff510cd04045e2452e44adb8b7ebc
+    heading_path:
+      - Reddito Energetico
+      - INTERVENTI AMMISSIBILI
+    summary: Il punto di connessione deve alimentare l'unità di residenza della famiglia,
+      nel gruppo catastale A escluse A1, A8, A9 e A10; esclusi gli impianti per la
+      quota d'obbligo.

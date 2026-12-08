@@ -1,0 +1,61 @@
+document: root.g_bolletta.d_28
+summaries:
+  - content_hash: 9fd7094d3cbd4c85a6abb5180f0cd2739cf96a47f822b207a5276771b6c13adc
+    heading_path:
+      - Portale unico ISEE
+      - Cos'è
+    summary: L'ISEE valuta e confronta la situazione economica delle famiglie; si
+      ottiene presentando la DSU precompilata con dati autodichiarati e dati precompilati
+      da Agenzia delle Entrate e INPS.
+  - content_hash: 6eb174b5194fb74fce3a5cc79465da186db83c10dbd038ed3b9516b98fd98b81
+    heading_path:
+      - Portale unico ISEE
+      - A chi è rivolto
+    summary: 'A chi è rivolto il Portale unico ISEE: ai nuclei familiari che presentano
+      la DSU all''INPS.'
+  - content_hash: aae19fd8252a6a524958b27f0c8c553410cb1af5375dc5b4f9beb52e549de731
+    heading_path:
+      - Portale unico ISEE
+      - Come funziona
+    summary: 'Come funziona: redditi al secondo anno precedente e patrimonio al 31
+      dicembre, modelli base, autorizzazione di tutti i maggiorenni con SPID o CIE
+      e dati accettati dal dichiarante.'
+  - content_hash: f40ab12334bd4cd8c37ac7490c1ef2efe0a59483dd00e81fd1b396a7e9043a4f
+    heading_path:
+      - Portale unico ISEE
+      - AUTORIZZAZIONE ALLA PRECOMPILAZIONE DEI DATI O ELEMENTI DI RISCONTRO
+    summary: Da agosto 2022 si autorizza con SPID, CIE o CNS la precompilazione dei
+      dati dei maggiorenni; in alternativa il dichiarante fornisce elementi di riscontro
+      su reddito e patrimonio mobiliare.
+  - content_hash: 011ddbd9e063682f6651fd0938cf711bb89ef88c0ddbd2681a62bcbd89f71d47
+    heading_path:
+      - Portale unico ISEE
+      - AUTORIZZAZIONE ALLA PRECOMPILAZIONE DEI DATI O ELEMENTI DI RISCONTRO
+      - DATI PRECOMPILATI
+    summary: 'Dati precompilati: redditi e spese dichiarati all''Agenzia delle Entrate,
+      trattamenti INPS, patrimonio mobiliare e immobiliare in Italia e canone di locazione
+      della casa di abitazione.'
+  - content_hash: 90bdcb1b1bfbf0fda2856f24cabd290a8528dc0165a0bdc734ad036e4388a3ca
+    heading_path:
+      - Portale unico ISEE
+      - AUTORIZZAZIONE ALLA PRECOMPILAZIONE DEI DATI O ELEMENTI DI RISCONTRO
+      - DATI AUTODICHIARATI DOPO LA PRECOMPILAZIONE
+    summary: 'Dati da autodichiarare dopo la precompilazione: quadro FC1 del componente,
+      redditi e trattamenti particolari, assegni periodici, veicoli e beni durevoli,
+      disabilità e patrimoni all''estero.'
+  - content_hash: eb1e7dc09a90f76cbcc6caad6a50a6f133859e5a0c758a6fa9f0cbe77775e929
+    heading_path:
+      - Portale unico ISEE
+      - AUTORIZZAZIONE ALLA PRECOMPILAZIONE DEI DATI O ELEMENTI DI RISCONTRO
+      - DATI PRECARICATI
+    summary: Dati precaricabili dai quadri DSU; per l'ISEE standard serve la DSU mini,
+      nei casi particolari quella integrale; previsti ISEE socio-sanitario, università
+      e minorenni, e ISEE corrente.
+  - content_hash: 390389b805b5835a76920386fc4834e2d27309501130af22e67feda21f724bf4
+    heading_path:
+      - Portale unico ISEE
+      - AUTORIZZAZIONE ALLA PRECOMPILAZIONE DEI DATI O ELEMENTI DI RISCONTRO
+      - VALIDITÀ
+    summary: Validità dell'ISEE fino al 31 dicembre dell'anno di presentazione della
+      DSU; ISEE corrente sei mesi se si aggiornano i redditi; attestazione entro dieci
+      giorni lavorativi.

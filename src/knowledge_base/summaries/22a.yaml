@@ -1,0 +1,76 @@
+document: root.e_cer.d_22a
+summaries:
+  - content_hash: 4792be345b88cafcafa02066e7d34fd56d80ed6f5394efd5563f4ae218b7b607
+    heading_path:
+      - CONFIGURAZIONI PER L’AUTOCONSUMO DIFFUSO
+      - TIPOLOGIE DI CONFIGURAZIONE
+    summary: Decreto CACER 414 del 7 dicembre 2023 sugli incentivi per comunità energetiche,
+      gruppi di autoconsumatori e autoconsumo a distanza, e regole TIAD sui contributi
+      dell'energia autoconsumata.
+  - content_hash: 14f90d8067ca2dce3c7a19bf8b079ff23a4fd14c5c20f31025204e960a5b76f0
+    heading_path:
+      - CONFIGURAZIONI PER L’AUTOCONSUMO DIFFUSO
+      - TIPOLOGIE DI CONFIGURAZIONE
+    summary: Definizione del TIAD, che prevede sette differenti tipi di configurazioni
+      possibili per l'autoconsumo diffuso.
+  - content_hash: afdbc1c2bbacbce1b88fb8f8a4881ca4e4318c48513f6f1f0c9fae9fd1e46e64
+    heading_path:
+      - CONFIGURAZIONI PER L’AUTOCONSUMO DIFFUSO
+      - TIPOLOGIE DI CONFIGURAZIONE
+    summary: 'Configurazioni ammesse: gruppi di autoconsumatori e clienti attivi collettivi,
+      comunità energetiche rinnovabili e dei cittadini, autoconsumatori e clienti
+      attivi a distanza con rete o linea diretta.'
+  - content_hash: 9d9091f0b9df70d791c663b092bd6ce2932e3e4addd110d5867b2671b1be665d
+    heading_path:
+      - CONFIGURAZIONI PER L’AUTOCONSUMO DIFFUSO
+      - TIPOLOGIE DI CONFIGURAZIONE
+    summary: Tipologie che accedono alla tariffa incentivante del Decreto CACER, autoconsumatore
+      a distanza, gruppo di autoconsumatori e CER, e quelle ammesse ai benefici della
+      misura PNRR, gruppi di autoconsumatori e CER.
+  - content_hash: 17d6558e3336cef7f09373b29468506d30c649f0ffb4c5812e00d6ba0a69a6be
+    heading_path:
+      - CONFIGURAZIONI PER L’AUTOCONSUMO DIFFUSO
+      - LE CONFIGURAZIONI DI AUTOCONSUMO PER LA CONDIVISIONE DI ENERGIA RINNOVABILE
+    summary: Diagramma che mostra cosa fa parte delle configurazioni CACER e annuncio
+      delle due misure previste dal Decreto.
+  - content_hash: 1c19ba9e7dbab76c7c10b59dbd8168a5d5aea0b4c43f6be59c6c4c14c79f90c2
+    heading_path:
+      - CONFIGURAZIONI PER L’AUTOCONSUMO DIFFUSO
+      - LE CONFIGURAZIONI DI AUTOCONSUMO PER LA CONDIVISIONE DI ENERGIA RINNOVABILE
+    summary: Il Decreto prevede due misure per le configurazioni di autoconsumo destinate
+      alla condivisione di energia rinnovabile.
+  - content_hash: 9465e8d161bf749d087aa7a8915daee64475ebb8bbb0ef7e8af85c30531495a8
+    heading_path:
+      - CONFIGURAZIONI PER L’AUTOCONSUMO DIFFUSO
+      - LE CONFIGURAZIONI DI AUTOCONSUMO PER LA CONDIVISIONE DI ENERGIA RINNOVABILE
+    summary: Tariffa incentivante in conto esercizio sull'energia condivisa fino a
+      5 GW e fino al 2027; contributo a fondo perduto PNRR al 40 per cento per comuni
+      sotto 50.000 abitanti.
+  - content_hash: 5b8c1e7c3cf780cad285a85a098e29d679743aeb5a125ab866beed0121a860b4
+    heading_path:
+      - CONFIGURAZIONI PER L’AUTOCONSUMO DIFFUSO
+      - LE CONFIGURAZIONI DI AUTOCONSUMO PER LA CONDIVISIONE DI ENERGIA RINNOVABILE
+    summary: Programma di sovvenzione da 795,5 milioni di euro, gestito dal GSE per
+      la continuità della misura PNRR, in attuazione dell'articolo 27 del Decreto
+      19 del 2026.
+  - content_hash: 595e02d70203e4c493725dde650143170da9d41e349f6d6632e4428f2c867a5c
+    heading_path:
+      - CONFIGURAZIONI PER L’AUTOCONSUMO DIFFUSO
+      - LE CONFIGURAZIONI DI AUTOCONSUMO PER LA CONDIVISIONE DI ENERGIA RINNOVABILE
+    summary: Il GSE ha adottato le Regole operative Facility CACER; le regole operative
+      per l'autoconsumo diffuso e il contributo PNRR restano valide per quanto non
+      espressamente derogate.
+  - content_hash: d373e3484c6f9a988735eae8f54cbc06e49a1d55fcc30c514cb67886762a39b9
+    heading_path:
+      - CONFIGURAZIONI PER L’AUTOCONSUMO DIFFUSO
+      - GLI IMPIANTI AMMESSI AGLI INCENTIVI DEL DM CACER
+    summary: 'Impianti ammessi agli incentivi: stessa cabina primaria, nuova costruzione
+      o potenziamento, potenza massima 1 MW, esercizio dal 16 dicembre 2021, rispetto
+      del principio DNSH.'
+  - content_hash: 38d4d2d25937b0e37c4b6e8cc0b39e0169afa04fb54fc3511a979513b7d638b1
+    heading_path:
+      - CONFIGURAZIONI PER L’AUTOCONSUMO DIFFUSO
+      - IL SOGGETTO REFERENTE
+    summary: 'Soggetto Referente: persona fisica o giuridica che gestisce la richiesta
+      di accesso al servizio per l''autoconsumo diffuso, responsabile del trattamento
+      dati e controparte del contratto con il GSE.'

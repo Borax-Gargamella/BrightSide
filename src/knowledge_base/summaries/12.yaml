@@ -1,0 +1,19 @@
+document: root.c_detrazioni.d_12
+summaries:
+  - content_hash: 1349d027aaa1b181df8b0ac4d8a82812925e18e81e30111566e405b51a721482
+    heading_path:
+      - BONUS CASA GUIDA RAPIDA
+      - D. Scadenze e fasi di inserimento
+    summary: Termine di 90 giorni dalla fine dei lavori o dal collaudo per trasmettere
+      all'ENEA i dati degli interventi realizzati; il testo elenca i passi da seguire
+      per l'inserimento.
+  - content_hash: 532f90ed1ccbb402797efeef9c61b20ed57b36ec9f1f7c751dc96d3afec349df
+    heading_path:
+      - BONUS CASA GUIDA RAPIDA
+      - D. Scadenze e fasi di inserimento
+      - 'FASE 3: Dati dell''intervento'
+      - 3.3 Impianti
+      - • Impianti fotovoltaici e sistemi di accumulo
+    summary: 'Dati da inserire per il fotovoltaico: i tre casi ammessi, potenza di
+      picco massima 20 kW, supporto di installazione ed esposizione; i soli campi
+      dell''accumulo non sono compilabili separatamente.'

@@ -1,0 +1,2355 @@
+document: root.a_installare.d_04
+summaries:
+  - content_hash: 785a15545801bb5a67309f470bd56436b94aaaae6699846f2b0596c8e3c8cc0e
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE I PARTE GENERALE
+      - TITOLO I DISPOSIZIONI GENERALI
+      - Articolo 1
+    summary: 'Definizioni del TICA: accettazione del preventivo per la connessione,
+      area critica, codice di rintracciabilita comunicato al richiedente e definizione
+      di connessione alla rete.'
+  - content_hash: 9d5314a767709b8bb1373089787c7d893e00883c8fff8ce66eb101adbbab1997
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE I PARTE GENERALE
+      - TITOLO I DISPOSIZIONI GENERALI
+      - Articolo 1
+    summary: 'Definizioni delle date del procedimento: invio e ricevimento delle comunicazioni
+      via fax, raccomandata, portale o posta elettronica certificata, completamento
+      dei lavori, connessione e impianto.'
+  - content_hash: 8ee003dcd6573cf6ab5a33da6eb40b02c40c5166da9ff29f6ad9f447a62a0c16
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE I PARTE GENERALE
+      - TITOLO I DISPOSIZIONI GENERALI
+      - Articolo 1
+    summary: Come si determina la data di ricevimento delle comunicazioni e definizioni
+      di GAUDI, gestore di rete e giorno lavorativo, con il sistema di anagrafica
+      unica degli impianti di Terna.
+  - content_hash: b4176d94f34658785517fcc381f6af7e3893801391d3fd86a2512eaea446e1e5
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE I PARTE GENERALE
+      - TITOLO I DISPOSIZIONI GENERALI
+      - Articolo 1
+    summary: 'Definizione di impianto di produzione: apparecchiature per convertire
+      l''energia primaria in energia elettrica, edifici, gruppi di generazione e interconnessione
+      funzionale tra componenti comuni.'
+  - content_hash: f956af99d0cab32c18de3bc890eb3abfc6b642cfa2d7f73051bc55b36e5a2eaa
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE I PARTE GENERALE
+      - TITOLO I DISPOSIZIONI GENERALI
+      - Articolo 1
+    summary: 'Definizione di impianto per la connessione e delle sue parti: l''impianto
+      di rete per la connessione di competenza del gestore e l''impianto di utenza
+      di competenza del richiedente.'
+  - content_hash: b3d71cba09b454938879d1507c7a5ba37a391a379acd2abd059d160cb139114c
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE I PARTE GENERALE
+      - TITOLO I DISPOSIZIONI GENERALI
+      - Articolo 1
+    summary: Definizione di impianto di utenza per la connessione, di impresa distributrice
+      e di lavori complessi, con le parti dell'impianto interne ed esterne al confine
+      di proprieta.
+  - content_hash: 3bddc41412c03a5e7002f5cbe74da1bc7c214484aaf3e23901b1f34f8742a6f8
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE I PARTE GENERALE
+      - TITOLO I DISPOSIZIONI GENERALI
+      - Articolo 1
+    summary: Definizione di lavori semplici, di linea critica, delle linee elettriche
+      transfrontaliere e di lotto di impianti di produzione su uno stesso terreno
+      o su terreni adiacenti.
+  - content_hash: 7a6cb92cbb35123fa8e525483415f99f397b93c8e14b00c9c3e615e80ae621b5
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE I PARTE GENERALE
+      - TITOLO I DISPOSIZIONI GENERALI
+      - Articolo 1
+    summary: 'Definizioni di potenza ai fini della connessione: potenza aggiuntiva
+      richiesta in immissione, potenza gia disponibile in immissione e potenza gia
+      disponibile in prelievo.'
+  - content_hash: 5126ffd9081a468157be973d21458592d3b54c13556304f6bf9fc5a10b097022
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE I PARTE GENERALE
+      - TITOLO I DISPOSIZIONI GENERALI
+      - Articolo 1
+    summary: Definizione di punto di connessione, detto anche punto di consegna, confine
+      fisico tra la rete e l'impianto del richiedente, e di potenza in immissione
+      richiesta.
+  - content_hash: 757bc1c07c1f8fb053766eede52b6b0a3fa4c6e4589df5b21c23c920bc7034c5
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE I PARTE GENERALE
+      - TITOLO I DISPOSIZIONI GENERALI
+      - Articolo 1
+    summary: Definizione di punto di inserimento sulla rete esistente, il punto della
+      rete nell'assetto precedente la connessione in cui si inserisce l'impianto di
+      rete per la connessione.
+  - content_hash: c3a59dd04d56ceca2654fb069f7670e874cbfa107037c500a538819ad62b9880
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE I PARTE GENERALE
+      - TITOLO I DISPOSIZIONI GENERALI
+      - Articolo 1
+    summary: Definizioni di servizio di connessione, di richiedente il servizio e
+      di richiesta di connessione, che può essere una nuova connessione o l'adeguamento
+      di una connessione esistente.
+  - content_hash: 6fab5aae7685a8e0d34fc526d77ca5e93ccda545baaa212858dc76dfb4d7bfaf
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE I PARTE GENERALE
+      - TITOLO I DISPOSIZIONI GENERALI
+      - Articolo 1
+    summary: Richiesta di nuova connessione e adeguamento di una connessione esistente
+      per modificare la potenza in immissione, e definizione della soluzione tecnica
+      minima elaborata dal gestore.
+  - content_hash: c4f00a0d1575a2e1435c53467d485c471791f6a0f34d4e479f5e50b1872ca8cb
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE I PARTE GENERALE
+      - TITOLO I DISPOSIZIONI GENERALI
+      - Articolo 1
+    summary: 'Definizione di sviluppo di rete e dei tempi del procedimento: tempo
+      di messa a disposizione del preventivo, comprese verifiche e sopralluoghi, e
+      tempo di realizzazione della connessione.'
+  - content_hash: 294b8eff44dadbf7473672ca94d13b2274d72b59697e0027bccf3ae0fd2de4a2
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE I PARTE GENERALE
+      - TITOLO I DISPOSIZIONI GENERALI
+      - Articolo 1
+    summary: 'Unità di produzione a configurazione complessa: potenza superiore a
+      6 MW, connessione in alta o altissima tensione o punto condiviso. Validazione
+      del progetto in 30 o 60 giorni lavorativi.'
+  - content_hash: 72b4a174dbce9c7b994fa7b1919ba4aaa3dca6c2ed1bf1258871145e2e913e6c
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE I PARTE GENERALE
+      - TITOLO I DISPOSIZIONI GENERALI
+      - Articolo 1
+    summary: Definizione di impianto o sezione di cogenerazione ad alto rendimento
+      secondo i criteri del decreto ministeriale 4 agosto 2011 e del decreto ministeriale
+      5 settembre 2011.
+  - content_hash: 6a4396006c4eaef15f1620299412811cdf78e13ad6fa53afb9a5d20ff9b17761
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE I PARTE GENERALE
+      - TITOLO I DISPOSIZIONI GENERALI
+      - Articolo 1
+    summary: Definizioni di potenza disponibile in immissione, di potenza immessa
+      come valore medio massimo nel quarto d'ora fisso e di dichiarazione sostitutiva
+      di atto di notorietà.
+  - content_hash: 6937a2a3a2f4e0b3b5632a9cf7b0dd29b9eed1b26e190ede6b41578aeb42fcb8
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE I PARTE GENERALE
+      - TITOLO I DISPOSIZIONI GENERALI
+      - Articolo 1
+    summary: Definizione di produttore di energia elettrica e di sistema di accumulo
+      che assorbe e rilascia energia in parallelo con la rete, esclusi i sistemi usati
+      solo in emergenza.
+  - content_hash: 031d737cc364ce9653fc0e2f620733016fad5ef3fda60a525ad58ce8b1d86f18
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE I PARTE GENERALE
+      - TITOLO I DISPOSIZIONI GENERALI
+      - Articolo 1
+    summary: Definizioni di sistema di accumulo bidirezionale, che assorbe dall'impianto
+      e dalla rete, monodirezionale, solo dall'impianto, e lato produzione, prima
+      del misuratore dell'energia prodotta.
+  - content_hash: 43034ee6e66722eec8147dd74a75c97503a4232f4f6db6ea10c34b6e3f1f2d38
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE I PARTE GENERALE
+      - TITOLO I DISPOSIZIONI GENERALI
+      - Articolo 1
+    summary: Definizione di sistema di accumulo post produzione, collocato tra il
+      misuratore di produzione e quello di scambio, e avvio della definizione di impianto
+      fotovoltaico ex decreto 2 agosto 2022.
+  - content_hash: b07119d82debb1423441977782b0957244051b0538978484b48b5f7b0da7cd6b
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE I PARTE GENERALE
+      - TITOLO I DISPOSIZIONI GENERALI
+      - Articolo 1
+    summary: 'Impianto fotovoltaico ex decreto 2 agosto 2022: presso clienti finali
+      con punti di prelievo attivi, potenza complessiva non superiore a 200 kW, con
+      ritiro GSE o cessione a mercato.'
+  - content_hash: 7e25dbc9fee5ca488e3e4d8ef26fd5b5a6676cd1b48c9bd38e9175c26aa64863
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE I PARTE GENERALE
+      - TITOLO I DISPOSIZIONI GENERALI
+      - Articolo 1
+    summary: Definizioni di unità o impianto di produzione messo in conservazione
+      e riattivato su richiesta del produttore, e avvio della microcogenerazione del
+      decreto ministeriale 16 marzo 2017.
+  - content_hash: df97477b1d1e77db1be535792a5d9e01a5595143abff1325b500fcaf7272a3c0
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE I PARTE GENERALE
+      - TITOLO I DISPOSIZIONI GENERALI
+      - Articolo 1
+    summary: 'Caratteristiche dell''impianto di microcogenerazione: presso clienti
+      finali con prelievo attivo, potenza non superiore a quella disponibile, biomasse
+      o metano e GPL, scambio sul posto, sotto 50 kWe.'
+  - content_hash: f481c19413214260ae71b37140ef699a55447f5de814cfd4be789514c9de682d
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE I PARTE GENERALE
+      - TITOLO I DISPOSIZIONI GENERALI
+      - Articolo 1
+    summary: 'Attività di collaudo dell''impianto di rete realizzato in proprio dal
+      richiedente: verifiche documentali sulla rispondenza a preventivo e agli standard,
+      e verifiche in corso d''opera.'
+  - content_hash: b267a846750ebdbd4547ccb4192449420a7f1a24d3d01c07a63a2c833e9458c0
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE I PARTE GENERALE
+      - TITOLO I DISPOSIZIONI GENERALI
+      - Articolo 1
+    summary: Collaudo finale dell'impianto di rete per la connessione, con prove elettriche
+      e meccaniche e verbale, e corrispettivo di collaudo a copertura dei costi del
+      gestore.
+  - content_hash: f440d6fdd17217e8c8cc20b0b15a24944faddab50a4046306f1bba3b8c279da0
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE I PARTE GENERALE
+      - TITOLO I DISPOSIZIONI GENERALI
+      - Articolo 1
+    summary: Corrispettivo di collaudo a conguaglio, basato sulla soluzione realizzata
+      e sulle verifiche in campo, corrispettivo a preventivo e corrispettivo unitario
+      orario definito dal gestore.
+  - content_hash: ddd53786a60815d72b622131c2c49a324c77a6e3085e974e69c79991bf89ea00
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE I PARTE GENERALE
+      - TITOLO I DISPOSIZIONI GENERALI
+      - Articolo 1
+    summary: Impianti di produzione sotto 800 W e impianti Plug and Play fino a 350
+      W con presa dedicata; iniziano le abbreviazioni, dall'Autorità al Codice di
+      rete.
+  - content_hash: 5e61a21cf36f6bf36fb6308db5074c553298f4eee40017a1648e90dc384b9a80
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE I PARTE GENERALE
+      - TITOLO I DISPOSIZIONI GENERALI
+      - Articolo 1
+    summary: 'Glossario delle abbreviazioni: GSE, Terna, MCC, STMG e STMD, le unità
+      di produzione e le principali norme richiamate, dal decreto legislativo 79/99
+      al 387/03.'
+  - content_hash: 75f3b19dfaa6d1405162a975adcf39c308d4c798cd3ec01fff52ae78bec36843
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE I PARTE GENERALE
+      - TITOLO I DISPOSIZIONI GENERALI
+      - Articolo 1
+    summary: Elenco delle deliberazioni dell'Autorità richiamate nel testo, dalla
+      42/02 alla ARG/elt 33/08, con il decreto del Presidente del Consiglio 11 maggio
+      2004.
+  - content_hash: c18db8e0b0b27823e0c0685dd14e7b6175433773867d075889305a0096704a26
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE I PARTE GENERALE
+      - TITOLO I DISPOSIZIONI GENERALI
+      - Articolo 1
+    summary: 'Sigle dei testi integrati: TIC per le connessioni, TIS per il dispacciamento
+      e TIT per trasmissione e distribuzione, con le deliberazioni dell''Autorità
+      che li approvano.'
+  - content_hash: 56e27f7c8e7638d97368d8d67801ccbc4dcf1dd6b767847e372a1b2043c4dbb1
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE I PARTE GENERALE
+      - TITOLO I DISPOSIZIONI GENERALI
+      - Articolo 1
+    summary: Sigle dei testi integrati TIME per il servizio di misura e TISSPC per
+      i sistemi semplici di produzione e consumo, più le apparecchiature di misura
+      e il modello unico.
+  - content_hash: 704e2de678e801b74331bf8a357d9311abef9b59c23eb0541ff92bb46c483ff9
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE I PARTE GENERALE
+      - TITOLO I DISPOSIZIONI GENERALI
+      - Articolo 1
+    summary: Il Modello Unico pubblicato dal GSE, previsto dal decreto interministeriale
+      2 agosto 2022 e dalla deliberazione 674/2022/R/efr, e i modelli per la microcogenerazione.
+  - content_hash: e06bbbaf114c272fa21c0c66aab1a80a5fc1e5bae255af14d116de0ec06ba530
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE I PARTE GENERALE
+      - TITOLO I DISPOSIZIONI GENERALI
+      - Articolo 1
+    summary: 'Dati da indicare nel Modello Unico per la microcogenerazione: fattore
+      di potenza, potenza efficiente lorda e netta, potenza termica e tipologia dell''impianto.'
+  - content_hash: 5d09aeacf15ab6a6d6148280e3c9129f30c11f8671d9d7a81bc3c1942fe2c253
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE I PARTE GENERALE
+      - TITOLO I DISPOSIZIONI GENERALI
+      - Articolo 1
+    summary: 'Modello Unico in due parti, prima e dopo i lavori, e Comunicazione Unica:
+      iter semplificato per chi rinuncia alla remunerazione dell''energia immessa,
+      con i requisiti del comma 6ter.'
+  - content_hash: 35ed6c6c6f572ab80f3e09a377a48e35bceb329470fe007285687a02c39c5a65
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE I PARTE GENERALE
+      - TITOLO I DISPOSIZIONI GENERALI
+      - Articolo 1
+    summary: 'Elenco delle deliberazioni e dei decreti richiamati: la 128/2022/R/eel,
+      il decreto interministeriale 2 agosto 2022 numero 297 e la deliberazione 674/2022/R/efr.'
+  - content_hash: c62be20a102040287b84347e5a168ec6154b90d10e5a5f76c42a6beb4a2699a8
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE I PARTE GENERALE
+      - TITOLO I DISPOSIZIONI GENERALI
+      - Articolo 2
+    summary: 'Ambito di applicazione: il TICA disciplina procedure e condizioni economiche
+      della connessione; le condizioni tecniche stanno nella Norma CEI 0-21 per la
+      bassa tensione e nella 33/08.'
+  - content_hash: 93ef796a8339baf51e5acffa9adedd0b41ddf4152fc301291be5d8a343239605
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE I PARTE GENERALE
+      - TITOLO I DISPOSIZIONI GENERALI
+      - Articolo 2
+    summary: 'Livello di tensione per la connessione: bassa tensione per potenze in
+      immissione fino a 100 kW e media tensione fino a 6.000 kW; il servizio è erogato
+      dai gestori di rete.'
+  - content_hash: 37a0e399822876f80c122a3144d08416a10c0fc1407351c6fd42aa34c5a944d8
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE I PARTE GENERALE
+      - TITOLO I DISPOSIZIONI GENERALI
+      - Articolo 2
+    summary: Connessione al livello di tensione di una connessione esistente nei limiti
+      della potenza già disponibile; il gestore può andare in bassa o media tensione
+      anche oltre 100 kW o 6.000 kW.
+  - content_hash: 630968d26333a70941f562b741382224e9abf11757b5cdcc43eb04599adfb245
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE II RICHIESTE DI CONNESSIONE
+      - Articolo 6
+    summary: 'A chi presentare la richiesta di connessione: all''impresa distributrice
+      sotto 10.000 kW e a Terna oltre; vale anche per gli adeguamenti e serve un mandato
+      se il richiedente non è il titolare.'
+  - content_hash: 336f0cb4ff743092233e3b1437190f9029f1ab26676131b4296a0a5f590d1015
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE II RICHIESTE DI CONNESSIONE
+      - Articolo 6
+    summary: 'Cosa deve contenere la richiesta di connessione: dati del richiedente,
+      potenza in immissione e nominale, fonte primaria, date di inizio e fine lavori
+      e piano particellare dei terreni.'
+  - content_hash: 905fab996ee1b0b9dea99615385c6d6d8d64d434a609c9833021535c1feb580d
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE II RICHIESTE DI CONNESSIONE
+      - Articolo 6
+    summary: 'Documenti della richiesta: dichiarazione sostitutiva sulla disponibilità
+      del sito e attestazione di cogenerazione ad alto rendimento o di centrale ibride
+      mediante dichiarazione sostitutiva.'
+  - content_hash: a8d80628bd8e4ef896f83dd1f03c41c5b15b11ac2fbd0347b4b80191a0437fc7
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE II RICHIESTE DI CONNESSIONE
+      - Articolo 6
+    summary: 'Documenti della richiesta di connessione: prova del pagamento del corrispettivo
+      per il preventivo, potenza dei servizi ausiliari e potenza richiesta in prelievo.'
+  - content_hash: 5ec1ba8f949590d9fbd7f28d106a62514933ef27e29b7e7c22897150f7f8b7bc
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE II RICHIESTE DI CONNESSIONE
+      - Articolo 6
+    summary: Potenza richiesta in prelievo da indicare nella domanda, distinguendo
+      i servizi ausiliari di impianto dagli altri centri di consumo e i punti di connessione
+      usati per alimentarli.
+  - content_hash: 4b524cad94ff4327177c11a8ca116a11ac428f054b662a79d2d91536e4548744
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE II RICHIESTE DI CONNESSIONE
+      - Articolo 6
+    summary: 'Schema unifilare firmato da un tecnico abilitato: trasformatori, dispositivo
+      generale, di interfaccia e di generatore, punti di misura e sistemi di accumulo,
+      con l''indicazione del POD.'
+  - content_hash: c1479fa3296dbc1cc57047a674344b543952e63c16ccd61c651d04039a309e0b
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE II RICHIESTE DI CONNESSIONE
+      - Articolo 6
+    summary: 'Ulteriori dati della richiesta: destinazione dell''energia prelevata,
+      cliente domestico, dichiarazione antimafia oltre 1 MW, sezioni con entrata in
+      esercizio differita e incentivi richiesti.'
+  - content_hash: 0d510c1015210e5698c207341e10af7348a1052d2eab09af3753725209bc48f2
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE II RICHIESTE DI CONNESSIONE
+      - Articolo 6
+    summary: 'Altri dati della richiesta: condivisione dell''impianto di rete con
+      altri richiedenti, autorizzazione a trasmettere i dati, recapito di posta elettronica
+      certificata e casi di ASSPC e SSPC.'
+  - content_hash: ca4000f8153fa1be2972bcb1ff07bc8fff491d65b25610dc3b016b12eb193e1e
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE II RICHIESTE DI CONNESSIONE
+      - Articolo 6
+    summary: 'Dati anagrafici del produttore da allegare alla richiesta: ragione sociale
+      o nome e cognome, partita IVA o codice fiscale, sede legale, CAP, codice ISTAT,
+      email e telefono.'
+  - content_hash: f90e020ecbe8a7848dbe87e549a3b4a73ca1dd4b96f0397e1896124d0d5be50b
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE II RICHIESTE DI CONNESSIONE
+      - Articolo 6
+    summary: 'Corrispettivo per ottenere il preventivo di connessione: 30, 50, 100,
+      200, 500 e 1.500 euro in base alla potenza in immissione richiesta, fino a 1.000
+      kW.'
+  - content_hash: 35df9a96fca745144f715c7b61070ed2a063cf396f73474f3e1009f456674671
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE II RICHIESTE DI CONNESSIONE
+      - Articolo 6
+    summary: Corrispettivo del preventivo di 2.500 euro oltre 1.000 kW; l'adeguamento
+      che non altera la configurazione in GAUDÌ è una mera comunicazione e non comporta
+      alcun corrispettivo.
+  - content_hash: 8991190f1ecbc2e7adf583257ce60b8e6ff55bee42df4f6d19795359606ae3f3
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE II RICHIESTE DI CONNESSIONE
+      - Articolo 6bis
+    summary: Per impianti fotovoltaici e di microcogenerazione la richiesta va al
+      gestore della rete del punto di connessione esistente con il Modello Unico,
+      inviando la Parte I prima dei lavori.
+  - content_hash: ccc772ef0ddf2553ae6b184f8795ecdb244ff8d00b4db561961521486291321a
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE II RICHIESTE DI CONNESSIONE
+      - Articolo 6bis
+    summary: Invio della Parte I del Modello Unico al gestore di rete prima dell'avvio
+      dei lavori, ammesso solo se l'impianto non condivide il punto di connessione
+      con altri impianti.
+  - content_hash: 726b44cad9b10f1206f767a769fc3ddbae934b1e9957166b7f85a23c055c1c45
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE II RICHIESTE DI CONNESSIONE
+      - Articolo 6bis
+    summary: 'Chi può usare il Modello Unico: il soggetto che intende essere il produttore,
+      che indica nella Parte I la cessione dell''energia con scambio sul posto, ritiro
+      dedicato o mercato.'
+  - content_hash: 20e2e26da05590644b3e3a21b4f5f1067764b9744239a73bd6430e30f4551575
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE II RICHIESTE DI CONNESSIONE
+      - Articolo 6bis
+    summary: Se il richiedente non è il cliente finale titolare del punto di connessione
+      deve allegare il mandato ottenuto dal cliente e indicare il codice IBAN per
+      lo scambio sul posto.
+  - content_hash: 6787fbc5ecc0743ca32af54a45ea3bca8e99a18ba9598e7e9b573a78180672bd
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE II RICHIESTE DI CONNESSIONE
+      - Articolo 6bis
+    summary: Mandato con rappresentanza del cliente finale per accettare il contratto
+      di scambio sul posto e codice IBAN da indicare nella Parte II del Modello Unico
+      per l'intestazione della convenzione.
+  - content_hash: 6e2c639a7b1a323a70feaea9e44c726306e2d2143dbef6bec42f165c3d73f3d6
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE II RICHIESTE DI CONNESSIONE
+      - Articolo 6bis
+    summary: Nella Parte II del Modello Unico il produttore indica l'IBAN per il ritiro
+      dedicato o gli incentivi, oppure i dati della controparte e il contratto di
+      dispacciamento per la vendita a mercato.
+  - content_hash: 2d30516ee7544b49ecaefc0b0000fd08dbb9c0668f8a2f34a2891122bc6d59ee
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE II RICHIESTE DI CONNESSIONE
+      - Articolo 6ter
+    summary: 'Comunicazione Unica per connettere impianti sotto 800 W: serve un punto
+      di connessione esistente con contratto attivo e potenza disponibile sufficiente,
+      senza altri impianti; vale l''articolo 13ter.'
+  - content_hash: e9f30a7cdce9e3900a08465867c0b9f97ce085b68dcbd9684d3acc2c9627979a
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE II RICHIESTE DI CONNESSIONE
+      - Articolo 6ter
+    summary: La Comunicazione Unica si presenta all'impresa distributrice con il modulo
+      dell'Allegato 1, senza pagare alcun corrispettivo, e può essere presentata solo
+      dal soggetto che sarà il produttore.
+  - content_hash: b859f87fcccfeffbd14fcebcd644d74ddb91241c6efc7a847529c10941693e50
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE II RICHIESTE DI CONNESSIONE
+      - Articolo 6ter
+    summary: 'Allegati della Comunicazione Unica per gli impianti sotto 800 W non
+      Plug and Play: schema unifilare, dichiarazioni di conformità e regolamento di
+      esercizio secondo le norme CEI.'
+  - content_hash: 60470061199d52c55d49197cd6616173b9f849596780c1ed0183ab0f1222749a
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE II RICHIESTE DI CONNESSIONE
+      - Articolo 6ter
+    summary: Potenziamento degli impianti sotto 800 W con le modalità della Comunicazione
+      Unica, che costituisce titolo abilitante per la connessione e l'attivazione
+      dell'impianto senza altre attività del richiedente.
+  - content_hash: 03c784229f3f9ca69be9490c5d36a2cdcf38411c24cf5a4b9949f3b9adb0cbd2
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 7
+    summary: 'Tempo massimo per il preventivo di connessione: 20 giorni lavorativi
+      fino a 100 kW, 45 fino a 1.000 kW e 60 oltre; il rinvio del sopralluogo non
+      si conta.'
+  - content_hash: 87ec663fed792e2a66bc5e30af8777418c1f761d4b3f6837f94b060b2e52dbd1
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 7
+    summary: Il tempo per il preventivo aumenta di 15 giorni lavorativi se servono
+      linee a tensione superiore, con comunicazione al richiedente; per il coordinamento
+      tra gestori vale la Parte V.
+  - content_hash: 22b3f30d053ad5799f6baa3cae572f76215fa0b553a54457481fb46beccd34b0
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 7
+    summary: Giorni lavorativi aggiuntivi per il preventivo quando servono linee elettriche
+      a tensione superiore; il coordinamento tra gestori segue la Parte V e le richieste
+      incomplete vanno comunicate.
+  - content_hash: c21b49027e61aaf8f78a0d0ef5339539ac32891315509abd15c4314994b983cf
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 7
+    summary: Validità del preventivo di connessione di 45 giorni lavorativi e nessun
+      corrispettivo non indicato; il gestore verifica l'impatto e indica lavori semplici
+      o complessi e soluzione minima.
+  - content_hash: 53d78b2e9c01c3c9f92ae07fb2f9bfeaf250ee8400f90fe524e856b3cf1b4f25
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 7
+    summary: 'Cosa contiene il preventivo: opere strettamente necessarie a carico
+      del richiedente, corrispettivo con le quote da versare, elenco degli adempimenti
+      autorizzativi e loro origine.'
+  - content_hash: 39e2be4516bfdf44587ac4ca0dd416fd8c9963c42cf50f51851dce2c1b266776
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 7
+    summary: Il preventivo indica il termine di realizzazione, il codice di rintracciabilità
+      con il responsabile della pratica, i riferimenti per il procedimento unico e
+      il codice POD.
+  - content_hash: 58423531a459485e876ccb35679f76e1be959805bb49bafdbe245ccd8d8cd43e
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 7
+    summary: Il preventivo riporta le specifiche tecniche delle opere e della misura,
+      le responsabilità sul servizio di misura, i costi di avvalimento e la modulistica
+      per l'accettazione.
+  - content_hash: 8c39d9a517e16f8e541cfc41f309caa4d8ae0a17df07bd021489009ec35f6348
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 7
+    summary: 'Attività parallele alla connessione indicate nel preventivo: contratti
+      di trasporto e dispacciamento, registrazione in GAUDÌ, comunicazioni per l''entrata
+      in esercizio e planimetria del tracciato.'
+  - content_hash: bab719b49a806117c27c895fbd3603e6e6d74ce642629ccfe5ee0a0314635566
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 7
+    summary: Corrispettivo di collaudo a preventivo calcolato per le tre fasi; se
+      il punto di rete indicato non basta, il gestore indica la potenza massima connettiva
+      e propone alternative.
+  - content_hash: 88629113f080944939d3de5e4cc0e4a778f193e43253443fac102e86d397489e
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 7
+    summary: Il gestore di rete può proporre soluzioni alternative che consentano
+      la connessione dell'intera potenza richiesta minimizzando la soluzione tecnica
+      per la connessione.
+  - content_hash: 3a52476ca722a7f07080cbc6bdc2d4c432e00c9fa077747323011470417d50ea
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 7
+    summary: 'Richiesta di modifica del preventivo: il richiedente versa metà del
+      corrispettivo e il gestore invia un nuovo preventivo o lo rifiuta motivando,
+      anche per rinnovabili e cogenerazione.'
+  - content_hash: a4ce1f17504df89d6b8f8be1d298774afa08ab7260b7fe7e9d88ae586eba6c92
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 7
+    summary: 'Termine per accettare il preventivo: decorre dal nuovo preventivo ricevuto
+      o dal primo se la modifica viene rifiutata; l''accettazione dell''uno annulla
+      l''altro e i giorni persi non si contano.'
+  - content_hash: 0d6830458a77046bbc211cc36df45ff90654e35b192782d01cc221df8065746b
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 7
+    summary: 'Documenti da allegare all''accettazione del preventivo: prova del pagamento
+      e, per impianti in media tensione sopra 20 kW, l''eventuale scelta del servizio
+      di misura del gestore.'
+  - content_hash: 9b2c8f326393bd520ffa09618bdcdf283615a341e3456d883124ce78e7a3d9f3
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 7
+    summary: Il richiedente può rinunciare al punto di rete indicato e chiedere un
+      nuovo preventivo, trattato come nuova richiesta; il preventivo accettato si
+      modifica gratuitamente per imposizioni autorizzative.
+  - content_hash: 76d5f47365374558ee9b5744ee58dcd1d7476fc17dc3a9e08f554f30833ba391
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 7
+    summary: 'Modifica del preventivo: il corrispettivo viene ricalcolato sulla nuova
+      soluzione tecnica minima con gli articoli 12 e 13; se la modifica non altera
+      la soluzione tecnica si paga metà corrispettivo.'
+  - content_hash: 8d4092899d7e295982d00b94b4b7589eac21d2f05687a9191003b189fd93e7ee
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 7
+    summary: 'Modifica del preventivo richiesta dal gestore: viene effettuata gratuitamente
+      e il corrispettivo è ricalcolato sulla nuova soluzione tecnica minima, come
+      per rinnovabili e cogenerazione.'
+  - content_hash: 8ddfe287174d1d17e2598edfe6f46c0f57b6af65000976081e15a98d29fa51d5
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 7
+    summary: Entro 5 giorni lavorativi dall'accettazione del preventivo il gestore
+      registra in GAUDÌ i dati del punto di connessione, il POD, il codice di rintracciabilità
+      e le potenze disponibili.
+  - content_hash: 9c37bb1dcbe78b56affbcf8a1fbb9285e980a4f242e56f45a4f4c4d09ee7f110
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 7
+    summary: Massimo due richieste di modifica del preventivo per ogni richiesta di
+      connessione, esclusi i casi di modifica chiesta dal gestore o imposta dall'iter
+      autorizzativo e la riduzione di potenza.
+  - content_hash: b6eba0d70b429288e163757ddb02496dae8aa670c0c1caaa9cc619bb5f61d7c4
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 7
+    summary: Restano fuori dal limite e senza corrispettivo le modifiche che non alterano
+      la configurazione in GAUDÌ; dopo l'accettazione il richiedente realizza le opere
+      strettamente necessarie.
+  - content_hash: 0530734be670e0161cc01dcf6e19cdefc22330b9b32559559352e610fba21d21
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 7
+    summary: Finite le opere il richiedente invia la comunicazione di completamento,
+      l'attestazione di registrazione in GAUDÌ rilasciata da Terna e la prova del
+      pagamento della quota del corrispettivo.
+  - content_hash: c27b4a26a8df6cd0a4f7ba0a1bfb46db7775b09e94bd23add9c4f66bfb18a260
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 8
+    summary: La soluzione tecnica minima generale non comprende la parte di impianto
+      tra il confine di proprietà e il punto di connessione e descrive le soluzioni
+      convenzionali e gli interventi sulle reti.
+  - content_hash: 66f8b6aa676d40afd9bc801cafe734df519cef21893587eddad22718397166d7
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 8
+    summary: 'Cosa deve corredare la soluzione tecnica minima generale: una relazione
+      sulle motivazioni tecniche, un documento sui tempi di realizzazione e i costi
+      medi della soluzione convenzionale.'
+  - content_hash: 84b290bacfcfd474ec9cf174f741a6ef6a6f7f6061fffd56f4af99f91e35a887
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 8
+    summary: Interventi sulle reti motivati da esigenze tecniche; i gestori possono
+      scegliere soluzioni diverse da quella minima tenendo i costi extra e prevedere
+      tratti in comune tra richiedenti.
+  - content_hash: b21aae598189a98862e90a28b5f528d7a84638455b7fbcd1b99092679fbecedb
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 8
+    summary: 'Spazi ulteriori chiesti al richiedente: ceduti gratuitamente se servono
+      a futuri sviluppi, altrimenti remunerati con accordi; stessa regola per la cabina
+      di trasformazione in bassa tensione.'
+  - content_hash: 72ebeeb9611921c33775f277f5676482083e85dadff991e724f44ecd2d2727d4
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 8
+    summary: Per un lotto di impianti con connessione in bassa tensione il terreno
+      o il locale per la cabina di trasformazione viene ceduto o reso disponibile
+      al gestore a titolo gratuito.
+  - content_hash: 354a0d5b026aa98f69e4bfb2f0f28a0702299abdb3af80d4ba95681e15670985
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 8
+    summary: Se la connessione può essere in bassa o media tensione il gestore può
+      proporre il livello inferiore; la soluzione minima deve garantire sviluppo razionale
+      e continuità del servizio.
+  - content_hash: 9c0c8e66b16b9b0737bc53660efd3fe6097a525c367881ca1dfaccf59965d8b9
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 9
+    summary: 'Coordinamento per le autorizzazioni e procedimento unico del decreto
+      legislativo 387/03: il gestore fornisce le informazioni senza oneri, la predisposizione
+      della documentazione è a pagamento.'
+  - content_hash: 51f934dd27b2c729c148458c2aabf480fec7d80f3d13d129b735cccbf988bf86
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 9
+    summary: Il gestore di rete fornisce gratuitamente le informazioni per il procedimento
+      unico; se il richiedente gli chiede di predisporre la documentazione paga un
+      corrispettivo previsto dalle MCC.
+  - content_hash: d03f1df125070126955d92e4ced99c9e2da666376451467f8542945aef24591e
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 9
+    summary: Entro 60 giorni lavorativi in bassa tensione e 90 in media tensione dall'accettazione
+      del preventivo va presentata la richiesta di avvio del procedimento autorizzativo
+      unico.
+  - content_hash: f9e116c81c48aea6ad0280fc32a7ae9dbfdf998de18973f13cd6f47f811a1cbe
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 9
+    summary: Dichiarazione sostitutiva entro 30 giorni lavorativi o il preventivo
+      decade; aggiornamenti semestrali sull'iter e attestazione di registrazione in
+      GAUDÌ alle autorizzazioni ottenute.
+  - content_hash: 8ce8e822dc8af20400b0d0bd889587b95ba6448e7cc5534bf6ab2f08beacdac0
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 9
+    summary: Per i procedimenti autorizzativi diversi dal procedimento unico la richiesta
+      di avvio va presentata entro 60 giorni lavorativi in bassa tensione e 90 in
+      media tensione.
+  - content_hash: 228048983cf561176131468f8ca790850380cea6c37d6be6c135f5445d06ecc4
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 9
+    summary: Richiesta di avvio del procedimento autorizzativo per costruzione e esercizio
+      dell'impianto, con dichiarazione sostitutiva e comunicazione del tipo di iter
+      e del responsabile del procedimento.
+  - content_hash: 3f85eac6de37d3884bfc285ed6f6ae23c6cd7159d15dcbe3a9a1ce2fe220ad4e
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 9
+    summary: Se la dichiarazione non arriva nei termini il gestore sollecita e il
+      preventivo decade; il richiedente aggiorna almeno ogni sei mesi l'iter e allega
+      l'attestazione di registrazione in GAUDÌ.
+  - content_hash: 12bc7d41eb7fed88eeae3bdc2eb4ceaf5620257c9500526a23e27667bd590e20
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 9
+    summary: Entro 30 giorni lavorativi in bassa tensione e 60 in media il gestore
+      presenta le proprie richieste di autorizzazione e aggiorna almeno ogni sei mesi
+      sull'iter autorizzativo.
+  - content_hash: 6ae3b70a9791008a9085f293a4f9256b9373adabc06f27f02e4846c3560627ff
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 9
+    summary: Corrispettivo da versare al gestore prima delle richieste di autorizzazione,
+      a copertura dei costi dell'iter, su condizioni pubblicate nelle MCC; per rinnovabili
+      e cogenerazione riguarda la sola rete.
+  - content_hash: 4a6435f12ae2b7d8b87258b4f2875289ceeda6a03269dc33966561ebe137d93c
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 9
+    summary: Il gestore può consentire al richiedente che ne fa istanza, accettando
+      il preventivo, di curare gli adempimenti autorizzativi per l'impianto di rete
+      e per gli interventi sulla rete esistente.
+  - content_hash: 86e5fc600acf5aaf37a32540660a6245fc775c62f240e967e56ae957e04cfb94
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 9
+    summary: Se il richiedente cura le procedure autorizzative, il gestore fornisce
+      entro 30 giorni lavorativi le informazioni necessarie senza oneri; il progetto
+      va validato e gli avanzamenti comunicati almeno con cadenza semestrale.
+  - content_hash: 8212114c67edbba017295f9f6aa9dc5466e7f4f3c1fa5b1715eab069a7273374
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 9
+    summary: Se l'autorizzazione dell'impianto di produzione ha esito negativo decade
+      il preventivo e il gestore restituisce entro 30 giorni lavorativi la quota versata,
+      maggiorata degli interessi legali maturati.
+  - content_hash: 01b1892f3b34fc7db9df67899245926ee05cecca3c1cd263783e592b286e5da2
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 9
+    summary: Con esito negativo delle autorizzazioni di rete, se l'iter era curato
+      dal gestore questi chiede se riavviare con nuova soluzione o annullare il preventivo
+      e rimborsare; risposta in 30 giorni lavorativi.
+  - content_hash: 8dd0fdfd2f74779ad39ed6080c32dd9658c57685cc747d73f2439e4e7b78d3e5
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 9
+    summary: Se l'iter era curato dal richiedente, questi comunica l'esito negativo
+      entro 30 giorni lavorativi chiedendo nuova soluzione tecnica o annullamento
+      con rimborso; la nuova soluzione non fa decadere il preventivo.
+  - content_hash: ca0df6018b28174553d16b012acce241f276ee64493046d1fd440c39d6bcca40
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 9
+    summary: 'Impianto di rete condiviso tra più richiedenti: possono accordarsi sulla
+      gestione dell''iter autorizzativo dandone comunicazione; se l''impianto di produzione
+      non è realizzato nei tempi autorizzati, il preventivo decade.'
+  - content_hash: 04b577517c9c56599a6983acee791690dbfb7a064a9b4aef1e855b9c16b673c1
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 10
+    summary: 'Tempo di realizzazione della connessione: massimo 30 giorni lavorativi
+      per i lavori semplici, 90 per quelli complessi, più 15 per ogni km di linea
+      in media tensione oltre il primo.'
+  - content_hash: 5b4d52f48b3ce95f1706709919f387760176f4a7a83207056bd52c21c72411b0
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 10
+    summary: Se il terreno sul sito di connessione è impraticabile, il gestore comunica
+      la sospensione della prestazione e il tempo di realizzazione decorre dalla data
+      in cui il richiedente dichiara la praticabilità.
+  - content_hash: 816a4a77204d321f7949bd7456801e0ae14249600cb2656742122131e53868a4
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 10
+    summary: Il rinvio del sopralluogo e il tempo per ottenere le autorizzazioni non
+      rientrano nei tempi di realizzazione; durante i lavori il richiedente invia
+      l'aggiornamento trimestrale del crono-programma.
+  - content_hash: dbc58bb997d476984ff09b188ca8bdff9876219ce3ebc2da39fa426bad292e09
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 10
+    summary: 'Fine lavori dell''impianto di produzione: il richiedente invia al gestore
+      la comunicazione di ultimazione con dichiarazione sostitutiva di atto di notorietà
+      e quella sulle opere per le misure.'
+  - content_hash: 14fa5eed783e2fa3a83534fb551317d8649d9270c9d8406e9fdce791702014ef
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 10
+    summary: Entro 5 giorni lavorativi dalla documentazione completa il gestore comunica
+      a GAUDÌ la data di ultimazione dei lavori; se è incompleta invia richiesta di
+      integrazione al richiedente.
+  - content_hash: 64fe6ab8589bce6c3847f82e41cc6d8afdd2664b58ebcb96a195486bc4060444
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 10
+    summary: Finita la connessione il gestore invia al richiedente la comunicazione
+      di completamento con gli obblighi per l'attivazione e segnala a Terna tramite
+      GAUDÌ; attivazione entro 10 giorni lavorativi.
+  - content_hash: f16d3a92883e41ba88778ee5534b12b1d4707ae50cd8a87854ec649ce3a793c0
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 10
+    summary: L'attivazione della connessione avviene entro 10 giorni lavorativi dall'ultima
+      tra l'abilitazione su GAUDÌ e il ricevimento dei documenti dalla società di
+      vendita per il prelievo.
+  - content_hash: ee8c9f75f7a21633ee4ce71df54ebb429d9ec9724c7457eed3a2bf14fea3b3bb
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 10
+    summary: Comunicazione al richiedente della disponibilità all'attivazione della
+      connessione con alcune date possibili, trasmessa con fax, posta elettronica
+      certificata o portale informatico.
+  - content_hash: 27e8430a660333840c1816472179b5eb7d305988480cb7632cf2af25af013996
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 10
+    summary: 'Regolamento di esercizio: inviato dal gestore entro 20 giorni lavorativi
+      per i lavori semplici o prima del completamento; firmato dal richiedente e dal
+      cliente finale in ASSPC, va segnalato su GAUDÌ.'
+  - content_hash: 37b4879ae8746b3cdd3cda4844a255c40cc38dc80e2290a74fcb65787a270e20
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 10
+    summary: Per il primo parallelo il gestore verifica sul posto lo schema unifilare
+      e le schede tecniche di misura, la corrispondenza dei dati GAUDÌ con lo stato
+      dei luoghi e le condizioni per l'attivazione.
+  - content_hash: 078d258057629a2725cdd4f1469b5a2e9d70dcc8678012af03dc03ddf9cdaa2c
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 10
+    summary: Se il produttore si oppone all'accesso del personale del gestore, l'attivazione
+      della connessione non avviene e il termine si sospende, con comunicazione al
+      produttore e al GSE per gli impianti incentivati.
+  - content_hash: 107f1a5b7e6d2907beb8718cf3e3353f30e22dc3470d3a0b47f9e54956c69988
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 10
+    summary: All'attivazione i gestori redigono un verbale con documentazione fotografica;
+      per impianti fino a 20 kW esenti da accise, su unica UP e senza incentivi GSE
+      con misura, valgono verifiche semplificate.
+  - content_hash: 082e570cf3d0334c4340ad93ab007eb892af173647bf7be5576515f87fcfb674
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 10
+    summary: 'Impianti che non accedono a incentivi GSE con misura e non condividono
+      il punto di connessione: il gestore può sostituire le verifiche in loco e il
+      verbale con una dichiarazione sostitutiva.'
+  - content_hash: 77333b6630cb16623a79cf81cb328a10e825a595c2e148fa5b0d3278f994f6f7
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 10
+    summary: Dichiarazione sostitutiva con cui il richiedente o il produttore attesta
+      la conformità dell'impianto alle Norme tecniche del CEI, alla normativa vigente
+      e a quanto dichiarato nella richiesta di connessione.
+  - content_hash: 5af15ea3d1e9ef97915bab36da885398484df6c5cd047ea3e687be51200bcf2a
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 10
+    summary: Per l'attivazione serve un contratto di fornitura per l'energia prelevata;
+      se usata solo per servizi ausiliari il gestore inserisce il punto nel dispacciamento
+      e dopo 10 giorni attiva comunque.
+  - content_hash: 7d790adfb11763fb2e6efc21034ba1699cbf1f5ad1ed01d319527a48c98d61ca
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 10
+    summary: Entro 5 giorni lavorativi dall'attivazione il gestore conferma su GAUDÌ
+      l'entrata in esercizio dell'impianto con la data e comunica la tipologia di
+      ASSPC associata.
+  - content_hash: d1bba860feec0a4c0c8f998f9d0526c26a184ca676cdb3874b9d9ef89742c83c
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 10
+    summary: Comunicazione al sistema GAUDÌ della tipologia di ASSPC associata, secondo
+      le modalità previste da Terna e sulla base della dichiarazione resa dal richiedente
+      a fine lavori.
+  - content_hash: ed3c52c2d7ba8159919387c61f5ba6185985381a991cc983ed3018943dc12098
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 10
+    summary: GAUDÌ aggiorna lo stato in UP Connessa e in Esercizio e notifica il richiedente,
+      il distributore, Terna e il GSE; se il caricamento dei dati è incompleto comunica
+      al gestore l'esito negativo.
+  - content_hash: 389af0c44267ebcb1d2e4b9851ccf5e0d9fbd0d4c55caa1658aa8ab4f05c3001
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 10
+    summary: Entro 30 giorni dall'entrata in esercizio, per le UP a configurazione
+      complessa, si concludono i test di telelettura sulle misure; poi GAUDÌ aggiorna
+      lo stato di validazione post connessione.
+  - content_hash: 8cf38859321925b1eb672a4d29308e05743fd654b3faba2ec2027cfa48ddd4d3
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 10
+    summary: Per le UP a configurazione complessa il richiedente scarica da GAUDÌ
+      l'Allegato 5 definitivamente validato, lo sottoscrive e lo invia al responsabile
+      delle misure comunicandolo al sistema.
+  - content_hash: 597a151070987368145feeae6b201edf1102ddaf712b8ad58eff0e0c59a4b5df
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 10
+    summary: Ricevuto l'Allegato 5 firmato dal richiedente, il responsabile delle
+      misure lo segnala a GAUDÌ, che aggiorna lo stato come sottoscritto da entrambe
+      le parti e notifica i soggetti interessati.
+  - content_hash: 77c17c16bc76a8f873d9aa79e78cb1cd2f38dfdfb15a1924d9cc1850a6ba99d7
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 10
+    summary: Concluse le attività di validazione post connessione, GAUDÌ aggiorna
+      lo stato di UP e impianto e notifica Terna, il distributore, il richiedente
+      e l'utente del dispacciamento.
+  - content_hash: f66f6fc93df165c5ce4a84809c71f1865d7e03eb1b0613855cf837da7274f165
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 10
+    summary: Se le attività non sono concluse nei tempi previsti, GAUDÌ invia solleciti
+      automatici con la data ultima; dopo 30 giorni lavorativi ulteriori comunica
+      il mancato completamento ai soggetti interessati.
+  - content_hash: 0c070aa04ec736be3635750c84a4e2a6319e70693fc4278b99753f47317e849e
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 10
+    summary: Dopo l'attivazione il richiedente può immettere e prelevare energia nei
+      limiti della potenza richiesta, nel rispetto delle condizioni dell'Autorità,
+      del contratto di connessione e del Codice di rete.
+  - content_hash: 7084941a9ddf1752ce6ed7d77c149773b4c6c8c7d5925a8b7400ea7a367af411
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 10
+    summary: I rapporti tra gestore e richiedente per il servizio di connessione sono
+      regolati dal contratto di connessione, che include il regolamento di esercizio
+      e l'interoperabilità tra gli impianti.
+  - content_hash: 8505973a767cc8dd42e9beab3b270931ccab8d54c0f0db832172a8405527b3da
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 10
+    summary: 'Superamento della potenza in immissione in almeno due mesi distinti
+      dell''anno solare: è sistematico e porta il gestore a modificare il contratto
+      applicando il doppio del corrispettivo.'
+  - content_hash: a176a4e22c26e8d15bfe78d6ba2cfa053aaf04c07b5bb81149daa20721f63d4f
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO I CONDIZIONI PROCEDURALI PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 11
+    summary: Nelle aree critiche i gestori possono attivare un'open season trimestrale,
+      con informativa sui siti internet un mese prima; non riguarda i clienti domestici
+      e le richieste con potenza zero.
+  - content_hash: e55ac905c1d738cc9868058e8fed8ea61e9127fe5c51251448e0c7554ed7d263
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO II CONDIZIONI ECONOMICHE PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 12
+    summary: 'Corrispettivo per la connessione di rinnovabili e cogenerazione ad alto
+      rendimento: il minor valore tra due formule, con CP di 35 e 4 euro/kW, costi
+      di percorrenza e una quota fissa.'
+  - content_hash: b82ad9ebf35402d08d7cd317a6bf80a18f22167baebf7133e85e56bc89b71cd9
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO II CONDIZIONI ECONOMICHE PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 12
+    summary: Nelle nuove connessioni in cavo interrato i corrispettivi CM si moltiplicano
+      per 2; le distanze si misurano in linea d'aria alle cabine di trasformazione
+      in servizio da almeno 5 anni.
+  - content_hash: 3fb9cc0e6ef9a5708a3178cb24d19c3e7826ad192821a24616b0c72fc7010ba5
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO II CONDIZIONI ECONOMICHE PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 12
+    summary: Nelle nuove connessioni con linea in parte in cavo interrato e in parte
+      aerea, il corrispettivo usa le lunghezze reali dei due tratti, ponderate su
+      quella totale della linea di connessione.
+  - content_hash: 1b04a25882239c12ec5200353ccdc733a42d9061923eeec2bb29071dafa82ec6
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO II CONDIZIONI ECONOMICHE PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 12
+    summary: Il corrispettivo si versa al 30% con il preventivo e al 70% a fine opere;
+      per gli adeguamenti i CM non si raddoppiano e per impianti non raggiungibili
+      da automezzi si triplicano.
+  - content_hash: 6a353741b0eb05a9c074349bd9049c37a22d3bcb4a5c1818c4fa12899ee83bb0
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO II CONDIZIONI ECONOMICHE PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 12
+    summary: Per la cogenerazione con corrispettivi convenzionali il richiedente invia
+      al gestore e al GSE la comunicazione sui dati di progetto; le MCC prevedono
+      un unico versamento fino a 2.000 euro.
+  - content_hash: 9eb7da968921ff402ff8fa4b0fe1ef53161d767e711c1e05e451296147585c1c
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO II CONDIZIONI ECONOMICHE PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 12
+    summary: 'Comunicazione annuale fino al terzo anno dall''entrata in esercizio:
+      se una sezione non è cogenerazione ad alto rendimento si versa il 25% della
+      differenza tra i corrispettivi degli articoli 12 e 13.'
+  - content_hash: 344e923b74aa5b05076b9d60a5ea5e9c90f6e1a46cfc5b486474b03ce9a070e2
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO II CONDIZIONI ECONOMICHE PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 12
+    summary: 'Centrali ibride con corrispettivi convenzionali: all''atto della richiesta
+      il richiedente invia al gestore e al GSE una dichiarazione sostitutiva sui requisiti
+      del decreto legislativo 387/03.'
+  - content_hash: 55f8c9171d54325204114c05bc899feddca8c6e0a1608b04982853c97d3e2c24
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO II CONDIZIONI ECONOMICHE PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 12
+    summary: Per le centrali ibride va inviata ogni anno fino al terzo anno dall'entrata
+      in esercizio la dichiarazione sui requisiti; se mancano, si versa il 25% del
+      corrispettivo al gestore.
+  - content_hash: 26a8e6b80b3dcd3815e132435d45fa8bfd0b54a7f7150cc6d33dc212713c4e10
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO II CONDIZIONI ECONOMICHE PER GLI IMPIANTI DIVERSI DAGLI IMPIANTI FOTOVOLTAICI
+        EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, DAGLI IMPIANTI DI MICROCOGENERAZIONE
+        EX DECRETO MINISTERIALE 16 MARZO 2017 E DAGLI IMPIANTI DI PRODUZIONE DI POTENZA
+        INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA
+      - Articolo 13
+    summary: Per gli impianti non alimentati da fonti rinnovabili né in cogenerazione
+      ad alto rendimento il corrispettivo è il massimo tra quello dell'articolo 12
+      e il costo nella STMG, versato con le MCC.
+  - content_hash: 4da2d0aa5553ecbed5fd4284fa0c0f6401aae3eeb4b3f8bbc381616408236270
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO II BIS
+    summary: Titolo dedicato alle condizioni procedurali ed economiche per gli impianti
+      fotovoltaici ex decreto 2 agosto 2022, la microcogenerazione e gli impianti
+      sotto 800 W con Comunicazione Unica.
+  - content_hash: 2366e580d27c1f7291b8286c1cb15296ed0bf24d7211aa20db9aae5fb871eaca
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO II BIS
+      - Articolo 13bis
+    summary: Per fotovoltaico e microcogenerazione con lavori semplici, entro 20 giorni
+      lavorativi dal Modello Unico il gestore avvia la connessione, informa Comune
+      e GSE e addebita 100 euro.
+  - content_hash: eccf5bea7064a4f76d0dfe10fd6b0f718db8bf7750241b0805932dfa3ce772de
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO II BIS
+      - Articolo 13bis
+    summary: Con lavori complessi il gestore dà motivata informazione, predispone
+      il preventivo e addebita il relativo corrispettivo; se mancano i requisiti del
+      Modello Unico si torna alla procedura ordinaria.
+  - content_hash: a82909d23c5a1a78bc6a8f04a2cf0f3f3b98e92a1fc7e8c3d619c0d316f7efcd
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO II BIS
+      - Articolo 13bis
+    summary: Gli addebiti avvengono con le modalità autorizzate nella Parte I del
+      Modello Unico sullo stesso IBAN; se l'addebito non riesce, la procedura di connessione
+      è sospesa fino al pagamento.
+  - content_hash: 458c8e0bec16c0562cfb1e949bd0fdfebd492029a528ccf4f652cd57630640ec
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO II BIS
+      - Articolo 13bis
+    summary: Il gestore comunica a GAUDÌ le informazioni del Modello Unico e quelle
+      aggiuntive definite dal GSE, indicando che il punto di immissione e prelievo
+      è un SSPC, con le tempistiche previste.
+  - content_hash: 513fa7e2bbc0325a2f00cdea43a3b56528566fc4e51440b5961f46ea9ddb0f27
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO II BIS
+      - Articolo 13bis
+    summary: La comunicazione a GAUDÌ va fatta entro 25 giorni lavorativi dal Modello
+      Unico per la lettera a ed entro 5 giorni dall'accettazione del preventivo per
+      la lettera b, con copia delle ricevute.
+  - content_hash: 090737e194a92581cb7bc14d9643acd5652e0c3aa9c09d8ce6bb7e90bdc7f674
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO II BIS
+      - Articolo 13bis
+    summary: Per i casi con lavori semplici il richiedente invia la Parte II del Modello
+      Unico firmata con i dati aggiornati dell'impianto, allegando regolamento di
+      esercizio e contratto per il servizio di misura.
+  - content_hash: 819934d4c1dc8e95b02b2e23427ccc41c571ce2e3b770fa9e976bed6762228a4
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO II BIS
+      - Articolo 13bis
+    summary: Entro 5 giorni lavorativi dal ricevimento della Parte II del Modello
+      Unico il gestore aggiorna GAUDÌ con la data di ultimazione lavori e comunica
+      il codice dell'UP all'utente del dispacciamento.
+  - content_hash: 555b67b5eab3e5c4a3c9867d2222e4a62f722d1c2b451a69b91e2605ea514155
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO II BIS
+      - Articolo 13bis
+    summary: Il gestore inserisce in GAUDÌ le informazioni della Parte II completa,
+      inclusa la data di ricevimento e di ultimazione dei lavori, e il codice dell'UP
+      se l'utente del dispacciamento non è il GSE.
+  - content_hash: 26071931e1a02b896d35596f3fde5b842aa1206b26daefc9f07d677686a2738f
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO II BIS
+      - Articolo 13bis
+    summary: Verificate le condizioni, il gestore attiva la connessione entro 10 giorni
+      lavorativi dalla Parte II completa e comunica le date possibili; se le verifiche
+      falliscono serve modifica al preventivo.
+  - content_hash: 0e7ef359d53a0a8170773d33e581592f1fefcc278417d4fa91e5db01fa4721e4
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO II BIS
+      - Articolo 13bis
+    summary: Per accettare il preventivo il richiedente invia la comunicazione entro
+      il termine di validità con la documentazione del pagamento del corrispettivo
+      per la connessione; fa fede la data di accettazione.
+  - content_hash: 559023da59020964b2aa0822611f029a6d43118a211e82718c56b974ea2194f6
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO II BIS
+      - Articolo 13bis
+    summary: Il tempo di realizzazione della connessione decorre dal ricevimento della
+      comunicazione di completamento delle opere o, se successivo, dal termine ultimo
+      per le richieste di autorizzazione.
+  - content_hash: 5a1258362dd1ab1aba46a65e586f45a65cb3e59079b5c3b4a9ebf282f679dd95
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO II BIS
+      - Articolo 13bis
+    summary: Terminati i lavori e le opere necessarie, il richiedente invia la Parte
+      II del Modello Unico firmata con i dati dell'impianto, il regolamento di esercizio
+      e il contratto per il servizio di misura.
+  - content_hash: c3331d3f01c5e9614706785129ed0ccf6260d5f6872e6b0e3cebbf9f1a3e536f
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO II BIS
+      - Articolo 13bis
+    summary: Modello Unico Parte II da compilare e firmare con conferma o aggiornamento
+      dei dati dell'impianto e della potenza richiesta in immissione, allegando regolamento
+      di esercizio e contratto di misura.
+  - content_hash: 530fec054893e8b11dc85fe06ee7b160438268160a828c8de63b25c58507ea3f
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO II BIS
+      - Articolo 13bis
+    summary: Entro 5 giorni lavorativi il gestore inserisce in GAUDÌ i dati della
+      Parte II, che sostituisce la dichiarazione di ultimazione lavori, e verifica
+      con Terna l'inserimento dell'UP nel dispacciamento.
+  - content_hash: 68291b9c26513be0a36fbd9c63445e98b19ed28be2cd7e3ae208ab5cefb1c2ea
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO II BIS
+      - Articolo 13bis
+    summary: Con esito positivo delle verifiche si dà seguito all'iter e l'attivazione
+      segue i commi 10.7 e 10.8; se la documentazione è incompleta il gestore invia
+      una richiesta di integrazione.
+  - content_hash: 3f2c1710c7981e7a81124690f0d4b78954a413ebf62c73d710e9bb4033dca7b6
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO II BIS
+      - Articolo 13bis
+    summary: Entro 10 giorni lavorativi dall'attivazione il gestore invia al GSE i
+      dati del cliente titolare del POD per la convenzione di scambio sul posto, con
+      IBAN, recapito e codici.
+  - content_hash: e1e78a1de02910d387922e741ea9a6a52033d6c113b7e3773a4eb9f1c6e9b54d
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO II BIS
+      - Articolo 13bis
+    summary: Dopo l'attivazione il gestore invia al GSE, entro 10 giorni lavorativi,
+      anagrafica del cliente titolare del POD, IBAN, recapito e codici per attivare
+      la convenzione di scambio sul posto.
+  - content_hash: ac88d3f2e4d3214fb233fba1b6a941eb8b4f61ded3dad290c134d8ec95451eca
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO II BIS
+      - Articolo 13bis
+    summary: Negli altri casi anagrafica, IBAN e codici vanno al GSE per la convenzione
+      di ritiro dedicato o per gli incentivi; gli adempimenti dei richiedenti sono
+      svolti dal gestore con il mandato ricevuto.
+  - content_hash: 9fafd8240b1be13a4cf14257fab45bf651a7393a63e34291aece8426a0823a62
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO II BIS
+      - Articolo 13bis
+    summary: Il gestore verifica lo schema unifilare allegato alla Parte I del Modello
+      Unico e comunica entro 20 giorni lavorativi eventuali inesattezze da correggere,
+      poi lo inserisce in GAUDÌ.
+  - content_hash: 8644746ab3205dba9a431f659b328b6248d354a2973956c8820465cb02e1be9f
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO II BIS
+      - Articolo 13bis
+    summary: L'aggiornamento dei dati dell'impianto con la Parte II non fa riavviare
+      la procedura se non aumenta la potenza richiesta in immissione e non modifica
+      i corrispettivi per la connessione.
+  - content_hash: c5da3a6025c611ae8b3d2795930ee258aa8f6d777ebfe05feb08f435d638cd0c
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO II BIS
+      - Articolo 13ter
+    summary: Per gli impianti sotto 800 W con Comunicazione Unica i lavori sono sempre
+      semplici; entro 5 giorni il distributore riprogramma il misuratore bidirezionale
+      e censisce l'impianto in GAUDÌ.
+  - content_hash: 3aac55dbf1bb110322c8ff99151061ca92aab9ff33a2501e4d4a0a499aeb2f79
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO II BIS
+      - Articolo 13ter
+    summary: Il distributore comunica al produttore e al cliente finale il codice
+      CENSIMP e inserisce in GAUDÌ i dati dell'impianto in base al mandato ricevuto
+      con la Comunicazione Unica.
+  - content_hash: 98dee73d9ede2f3525eeb335bc878b6afe84f1aed76b384b52f4ce9d35335aec
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO II BIS
+      - Articolo 13ter
+    summary: 'Con la Comunicazione Unica non serve contratto di dispacciamento: si
+      può immettere l''eccedenza nei limiti della potenza installata e sotto 800 W,
+      rinunciando a qualsiasi remunerazione dell''immesso.'
+  - content_hash: 59674b41ffe5233c48de9155836f4fc680c3e440783f0d3c3af0e42940aa6c45
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO III
+    summary: Titolo dedicato agli indennizzi automatici, alla priorità di trattamento,
+      alla realizzazione in proprio della connessione, alle procedure sostitutive
+      e ai lotti di impianti.
+  - content_hash: c0d7442dba99beb8c1a9744957f0cd0047c7213164b58f6c83622efeba693015
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO III
+      - Articolo 14
+    summary: 'Ritardo nel mettere a disposizione il preventivo: indennizzo automatico
+      di 20 euro per ogni giorno lavorativo; oltre 60 giorni si può segnalare il caso
+      all''Autorità, anche per procedure sostitutive.'
+  - content_hash: 6d123e53e434c27b0011d4b91b5c7bbdd4d7dd65e9106dc2d75b419713608779
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO III
+      - Articolo 14
+    summary: Indennizzo di 20 euro al giorno per il ritardo nella consegna del preventivo
+      non imputabile al richiedente o a terzi; oltre 60 giorni lavorativi di ritardo
+      scatta la segnalazione all'Autorità.
+  - content_hash: 9b8a304fb0916a942a13adfa8e2d42cde652c61c4170346d590621108e65d1cb
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO III
+      - Articolo 14
+    summary: 'Ritardo nella realizzazione della connessione: indennizzo pari al massimo
+      tra 20 euro al giorno e il 5% del corrispettivo per ogni giorno lavorativo,
+      fino a 120 giorni lavorativi.'
+  - content_hash: dc067c3dc4d314c92396259be54da66602f5835c5526c3dd7280f54e836e2b74
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO III
+      - Articolo 14
+    summary: Per gli altri termini della Parte III l'indennizzo è di 20 euro al giorno;
+      il gestore deve comunicare tempestivamente le cause di forza maggiore che escludono
+      l'indennizzo automatico.
+  - content_hash: 36a96cafb7e957d741cbfe3784f4cf5cc076c1c8ed2713b0130cd566dd4884cc
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO III
+      - Articolo 15
+    summary: Priorità di trattamento per le connessioni di impianti da fonte rinnovabile
+      e di cogenerazione ad alto rendimento; per gli altri impianti i termini possono
+      raddoppiare nelle MCC.
+  - content_hash: a3c4b3169f7c579eaf47141ac19855471288abcacb3b5e5d89718b5088943090
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO III
+      - Articolo 16
+    summary: Per rinnovabili e cogenerazione sopra 1 kV, il gestore su richiesta consente
+      di realizzare in proprio la linea e l'impianto di consegna, e può consentire
+      interventi sulla rete esistente.
+  - content_hash: 6573ddbbcaa16448b331795fae22503334d33ae8b1f2c3481fa5f30c198077d9
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO III
+      - Articolo 16
+    summary: Interventi sulla rete elettrica esistente realizzabili dal richiedente
+      solo se compatibili con le esigenze di sicurezza e con la continuità del servizio
+      elettrico.
+  - content_hash: 46e5f6cbea931f376d77793970a1e4ae15ccdafae40e27c94f5ef5d5b157e643
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO III
+      - Articolo 16
+    summary: Entro 10 giorni lavorativi il gestore invia gli elementi per realizzare
+      la connessione; un contratto regola tempi, corrispettivi e responsabilità, anche
+      per difetti strutturali.
+  - content_hash: 6f9ceea68a88aa55cb6b1bd9b59d70cf001d98f6ac8b5e60c94e72866e896ccf
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO III
+      - Articolo 16
+    summary: Ottenute le autorizzazioni, il richiedente invia il progetto esecutivo
+      per il parere di rispondenza ai requisiti tecnici, con la documentazione del
+      pagamento del collaudo a preventivo.
+  - content_hash: e0628202d3652af555be7971f661acd8e28f4ee036c6d6e8ad7f24dd0517ef5b
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO III
+      - Articolo 16
+    summary: Ottenuto il parere positivo il richiedente avvia i lavori; il gestore
+      svolge le verifiche in corso d'opera con verbale sottoscritto da entrambi e
+      alla fine riceve la comunicazione di fine lavori.
+  - content_hash: b73ae118cb66a47e20a65c3cdf66a5678051118418711097d9197668742fd045
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO III
+      - Articolo 16
+    summary: Verifiche in corso d'opera in contradditorio con verbale firmato da gestore
+      e richiedente; a fine lavori servono i documenti per collaudo, esercizio e gestione
+      dei tratti di rete.
+  - content_hash: 83a9e2854366e1d5f58662b78b5ffa2fa708a9f9918ea070141db6d0231c8e0b
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO III
+      - Articolo 16
+    summary: Il collaudo finale si svolge entro 20 giorni lavorativi con verbale firmato
+      da entrambi; il corrispettivo di collaudo viene conguagliato sulle ore effettive,
+      con interessi legali sui ritardi.
+  - content_hash: 387cdc62414e1e7b6af4e5cfee05d9dd047e12da36b4ef0a7445594dfb5c296e
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO III
+      - Articolo 16
+    summary: I costi del collaudo restano a carico del richiedente anche se negativo;
+      se non c'è la cessione degli impianti realizzati si invia un primo sollecito
+      e si può aprire una controversia.
+  - content_hash: 5d7365722fe1188d8742d70d8c5c3bd3690f956b2d8761897bb4ef4a25e8710d
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO III
+      - Articolo 16
+    summary: Dopo tre mesi dal primo sollecito senza cessione arriva l'ultimo sollecito
+      con l'avviso di disconnessione; dopo altri tre mesi l'impianto viene disconnesso
+      fino all'atto di acquisizione.
+  - content_hash: 8601227d14c01e6c729d3287ea1d0c8b6f9df610f86b9322ee7fb66a2b341a9f
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO III
+      - Articolo 16
+    summary: 'Realizzazione in proprio: entro 60 giorni lavorativi dal collaudo il
+      gestore restituisce il corrispettivo già versato con gli interessi e conguaglia
+      la differenza con il costo delle opere.'
+  - content_hash: 5a611cf0c4fccaf713edd9647262c25921be7f298684ae02cf1923ca0651291c
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO III
+      - Articolo 16
+    summary: Disposizione che si applica quando l'impianto di rete condiviso tra più
+      richiedenti non ha ancora un contratto sottoscritto da nessuno di essi per la
+      realizzazione in proprio.
+  - content_hash: 30833a787b2a824ee2820e4e9e06a7f5e2e9b7b620f5313f36cb001f896be210
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO III
+      - Articolo 16
+    summary: I richiedenti che condividono l'impianto si accordano sulla realizzazione
+      in proprio e indicano un referente unico; senza accordo la parte condivisa la
+      realizza il gestore di rete.
+  - content_hash: 10ccf2ee4d2f945b5b7d8e5b5840281cabd8d3bf811319e11f9e1064d7012ef0
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO III
+      - Articolo 16
+    summary: Se un richiedente ha già sottoscritto il contratto per la realizzazione
+      in proprio, il gestore ne dà comunicazione a tutti i soggetti coinvolti e gli
+      applica le clausole contrattuali previste.
+  - content_hash: 5d90b4918e66fbc67d316fadb56609bc5ae24c5a33212cbc118bea476eb2ee50
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO III
+      - Articolo 17
+    summary: Segnalato il ritardo di 60 giorni lavorativi sul preventivo, l'Autorità
+      può avviare la procedura sostitutiva; il gestore fornisce la documentazione
+      e l'Autorità definisce modalità e tempi.
+  - content_hash: c06892c0de53decec63f3c24443b4bae37a19fe571c4463237bebdc7f43d4e93
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO III
+      - Articolo 17
+    summary: Con oltre 120 giorni lavorativi di ritardo nella realizzazione della
+      connessione l'Autorità individua le attività che il gestore deve eseguire e
+      ne dispone l'esecuzione nei tempi stabiliti.
+  - content_hash: e3811260b72aefc0fe40d7a7510c2c75a70b222529183210cbd29dd18c9d3433
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO III
+      - Articolo 18
+    summary: Per un lotto di impianti la richiesta di connessione è unica e va presentata
+      al distributore, indicando tutti gli impianti e la potenza in immissione complessivamente
+      richiesta.
+  - content_hash: 298e4a60d26ef5146c0d364dc1bd5131c2a672f22c87b6f62f3266343343a0a3
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO III
+      - Articolo 18
+    summary: Il gestore predispone un unico preventivo con connessioni separate per
+      ogni impianto del lotto; se la potenza complessiva supera 6.000 kW si applicano
+      le regole dell'alta tensione.
+  - content_hash: 4bdcd554074f8fd38a9942978b58c3af9b18a92551936bdd10bcf243b9bf7c86
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO III
+      - Articolo 18
+    summary: Sotto 6.000 kW si applicano le condizioni per bassa e media tensione,
+      con distanze calcolate come media su tutti i punti di connessione; la realizzazione
+      in proprio vale per tutte le connessioni.
+  - content_hash: 4c38330f8e257687a67bac15f614f7120c5509e42957696fe3d1475554c7d94a
+    heading_path:
+      - TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE
+        ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE
+        (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)
+      - PARTE III CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI
+        CONNESSIONE DI TERZI IN BASSA E MEDIA TENSIONE
+      - TITOLO III
+      - Articolo 18
+    summary: Se lo stesso richiedente presenta più richieste di connessione per lotti
+      entro 6 mesi, i tempi per le richieste successive alla prima sono raddoppiati.

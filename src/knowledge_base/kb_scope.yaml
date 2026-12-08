@@ -1,0 +1,1366 @@
+# Cleanup rules of the knowledge base documents: what each document keeps, from the «Parti da indicizzare» column of the reference sources document (kb_sources.yaml).
+documents:
+  01_DLgs-190-2024_TU-FER_testo-vigente-Normattiva.md:
+    title: {line: 7, text: "DECRETO LEGISLATIVO 25 novembre 2024, n. 190", ref: "struttura: titolo dell'atto"}
+    levels:
+      - {line: 13, text: "IL PRESIDENTE DELLA REPUBBLICA", level: 0, ref: "struttura: formula dell'atto"}
+      - {line: 109, text: "Emana", level: 0, ref: "struttura: formula dell'atto"}
+      - {line: 119, text: "SOPPRESSO DAL D.LGS. 26 NOVEMBRE 2025, N. 178)).", level: 0, ref: "struttura: nota redazionale di Normattiva"}
+      - {line: 886, text: "AGGIORNAMENTO (5)", level: 0, ref: "struttura: nota redazionale di Normattiva"}
+      - {line: 1377, text: "AGGIORNAMENTO (6)", level: 0, ref: "struttura: nota redazionale di Normattiva"}
+      - {line: 1693, text: "( ( (Articolo 11-bis)", level: 0, ref: "struttura: nota redazionale di Normattiva"}
+      # rubriche degli articoli: nel PDF sono righe di testo sotto il numero dell'articolo
+      - {line: 115, text: "Oggetto e finalità", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 143, text: "Principi generali", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 157, text: "Interesse pubblico prevalente", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 169, text: "Definizioni", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 253, text: "Regimi amministrativi", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 277, text: "Attività libera", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 331, text: "Procedura abilitativa semplificata", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 552, text: "Coordinamento del regime concessorio", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 728, text: "(Aree idonee su terraferma)", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 852, text: "(Aree idonee a mare)", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 983, text: "((Risoluzione alternativa delle controversie).))", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 1085, text: "Disposizioni di coordinamento", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 1151, text: "Clausola di invarianza finanziaria", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {match: 'Art\. \d+(-[a-z]+)?', level: 2, ref: "struttura: articoli"}
+      - {match: 'Allegato (A|B|C|C-BIS|D)', level: 2, ref: "struttura: allegati"}
+      - {match: 'Sezione I{1,2} - .+', level: 3, ref: "struttura: sezioni degli allegati"}
+    corrections:
+      - {line: 117, before: "elettroilizzatori", after: "elettrolizzatori", ref: "PDF p. 4"}
+      - {line: 121, before: "ecosystemi", after: "ecosistemi", ref: "PDF p. 5"}
+      - {line: 299, before: "quindi ciorni", after: "quindici giorni", count: 2, ref: "PDF p. 13"}
+      - {line: 299, before: "decorrerere", after: "decorrere", ref: "PDF p. 13"}
+      - {line: 1231, before: "eociti", after: "eolici", ref: "PDF p. 57"}
+      - {line: 1231, before: "compressiva", after: "complessiva", ref: "PDF p. 57"}
+    keep:
+      - ref: "art. 1 (ambito, accumuli inclusi)"
+        range: {from: "Art. 1", to: "Art. 2"}
+      - ref: "art. 7 (attività libera, cc. 2, 4-6, 8-10: PAS, centri storici, Modello Unico/SUER)"
+        range: {from: "Art. 7", to: "Art. 8"}
+      - ref: "art. 8 (solo il comma su quando si applica la PAS)"
+        range:
+          from: "si applica la procedura abilitativa semplificata (PAS) di cui al presente articolo"
+          to: "accelerazione ai sensi dell'articolo 12"
+      - ref: "art. 14 c. 9 (impianti ibridi)"
+        range:
+          from: "Nel caso di interventi relativi a impianti ibridi"
+          to: "Presidente della Repubblica 6 giugno 2001, n. 380, sono apportate"
+      - ref: "All. A sez. I e sez. II lett. a)"
+        range:
+          from: "Interventi in attività libera"
+          to: "a-bis) ripotenziamento"
+  02_DM-MASE-297-2022_Modello-Unico.md:
+    title: {add: "DM MASE 2/8/2022 n. 297: Modello Unico, Parti I e II, per FV fino a 200 kW su edifici", ref: "decisione 01/12/2026: titolo dell'atto"}
+    levels:
+      - {line: 53, text: "Decreta", level: 0, ref: "struttura: formula dell'atto"}
+      - {match: 'Art\. ?\d+', level: 2, ref: "struttura: articoli"}
+      # rubriche degli articoli: nel PDF sono righe di testo sotto il numero dell'articolo
+      - {line: 57, text: "(Finalità e oggetto)", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 73, text: "(Campo di applicazione del Modello Unico)", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 85, text: "(Modalità di trasmissione e lavorazione delle richieste inviate con Modello Unico)", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 143, text: "(Compiti dei soggetti interessati)", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 163, text: "(Disposizioni transitorie)", level: 0, ref: "struttura: rubrica dell'articolo"}
+      # verbi del modulo: paragrafi come quelli dell'atto, li distinguono PARTE I e PARTE II
+      - {match: "(COMUNICA|RICHIEDE|AUTORIZZA|DICHIARA|ALLEGA)", level: 0, ref: "struttura: formula del modulo"}
+      - {line: 185, text: "PARTE I", level: 4, ref: "struttura: parte dell'allegato"}
+    corrections:
+      - {line: 55, before: "Art.1", after: "Art. 1", ref: "PDF p. 3"}
+      - {line: 59, before: "simplificato", after: "semplificato", ref: "PDF p. 3"}
+      - {line: 69, before: "mercado", after: "mercato", ref: "PDF p. 3"}
+      - {line: 103, before: "Gaudi", after: "Gaudì", count: 2, ref: "PDF p. 4"}
+      - {line: 105, before: "inviaire", after: "inviare", ref: "PDF p. 4"}
+      - {line: 107, before: "adebitare", after: "addebitare", ref: "PDF p. 4"}
+      - {line: 111, before: "autonomia", after: "autonoma", ref: "PDF p. 4"}
+      - {line: 133, before: "Gaudi", after: "Gaudì", ref: "PDF p. 5"}
+      - {line: 147, before: "simplificati", after: "semplificati", ref: "PDF p. 5"}
+      - {line: 151, before: "aggiornare", after: "aggiorna", ref: "PDF p. 5"}
+      - {line: 155, before: "adebitato", after: "addebitato", ref: "PDF p. 6"}
+      - {line: 157, before: "aggiornata", after: "aggiorna", ref: "PDF p. 6"}
+      - {line: 197, before: "condominique", after: "condominiale", ref: "PDF p. 7"}
+      - {line: 255, before: "applicable", after: "applicabile", ref: "PDF p. 8"}
+      - {line: 259, before: "rispetto", after: "rispetta", ref: "PDF p. 8"}
+      - {line: 265, before: "Gaudi", after: "Gaudì", ref: "PDF p. 8"}
+      - {line: 265, before: "ritido", after: "ritiro", ref: "PDF p. 8"}
+      - {line: 267, before: "informazioni", after: "informazione", ref: "PDF p. 8"}
+      - {line: 283, before: "condice", after: "con codice", ref: "PDF p. 9"}
+      - {line: 331, before: "informazioni", after: "informazione", ref: "PDF p. 9"}
+    rewrites:
+      - {start: 183, end: 183, file: "02_dm297-allegato-1.md", ref: "struttura: titolo dell'allegato", differences: [{before: "", after: "Allegato 1", ref: "PDF p. 7"}]}
+      - {start: 281, end: 281, file: "02_dm297-parte-ii.md", ref: "struttura: parte II del modello", differences: [{before: "", after: "PARTE II", ref: "PDF p. 8"}]}
+    keep:
+      - ref: "articolato"
+        range: {from: "Decreta", to: "Per il concerto:"}
+      - ref: "campi della Parte I (comunicazione e richiesta di connessione) e della Parte II (fine lavori)"
+        range:
+          from: "MODELLO UNICO PER LA REALIZZAZIONE, LA CONNESSIONE E L'ESERCIZIO DI IMPIANTI FOTOVOLTAICI SU EDIFICI O SU STRUTTURE E MANUFATTI FUORI TERRA DIVERSI DAGLI EDIFICI"
+  03_DM-MASE-223-15-07-2026_Modello-Unico-Parte-III.md:
+    title: {add: "DM MASE 15/7/2026 n. 223: Modello Unico Parte III per l'attività libera, da trasmettere al SUER", ref: "decisione 01/12/2026: titolo dell'atto"}
+    levels:
+      - {line: 72, text: "DECRETA", level: 0, ref: "struttura: formula dell'atto"}
+      - {match: 'Articolo \d+( \(.+\))?', level: 2, ref: "struttura: articoli"}
+      - {line: 88, text: "(Modifiche al Modello Unico Parte I e II)", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 102, text: "(Disposizioni transitorie e finali)", level: 0, ref: "struttura: rubrica dell'articolo"}
+    keep:
+      - ref: "articolato"
+        range: {from: "Decreta", to: "On. Gilberto Pichetto Fratin"}
+  04_ARERA-ARG-elt-99-08_TICA-Allegato-A.md:
+    title: {line: 9, text: "TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE PER LA CONNESSIONE ALLE RETI CON OBBLIGO DI CONNESSIONE DI TERZI DEGLI IMPIANTI DI PRODUZIONE (TESTO INTEGRATO DELLE CONNESSIONI ATTIVE – TICA)", ref: "struttura: titolo dell'atto"}
+    levels:
+      - {line: 25, text: "Indice", level: 2, ref: "struttura: indice"}
+      - {match: 'PARTE (I|II|III|IV|V) .+', level: 2, ref: "struttura: parti"}
+      - {match: 'TITOLO (I|II|III|IV|V)( ?BIS)?( .+)?', level: 3, ref: "struttura: titoli"}
+      - {match: 'Articolo \d+[a-z]*', level: 4, ref: "struttura: articoli"}
+      # articoli 6, 6bis e 6ter: nel PDF sono figli diretti della PARTE II, non di un titolo
+      - {line: 662, text: "Articolo 6", level: 3, ref: "struttura: articoli di PARTE II, figli diretti del titolo"}
+      - {line: 770, text: "Articolo 6bis", level: 3, ref: "struttura: articoli di PARTE II, figli diretti del titolo"}
+      - {line: 788, text: "Articolo 6ter", level: 3, ref: "struttura: articoli di PARTE II, figli diretti del titolo"}
+      - {line: 2511, text: "Allegato 1 – Comunicazione Unica per impianti di produzione di potenza inferiore a 800 W", level: 2, ref: "struttura: allegati"}
+      # rubriche degli articoli: nel PDF sono righe di testo sotto il numero dell'articolo
+      - {line: 472, text: "Ambito di applicazione", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 604, text: "Strumenti finalizzati a migliorare la trasparenza delle connessioni", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 656, text: "Codice identificativo del punto di connessione", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 790, text: "Richieste di connessione tramite Comunicazione Unica nel caso di impianti di produzione di potenza inferiore a 800 W", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 964, text: "Soluzione tecnica minima generale (STMG)", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 1008, text: "Coordinamento delle attività ai fini dell'ottenimento delle autorizzazione", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 1058, text: "Realizzazione e attivazione della connessione", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 1174, text: "Attivazione dell'open season", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 1406, text: "Indennizzi automatici", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 1492, text: "Disposizioni per le connessioni di un lotto di impianti di produzione", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 1636, text: "Soluzione tecnica minima generale (STMG)", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 1734, text: "Soluzione tecnica minima di dettaglio (STMD)", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 1754, text: "Realizzazione e attivazione della connessione", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 1840, text: "Attivazione dell'open season", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 1852, text: "Condizioni economiche per la connessione di impianti alimentati da fonti non rinnovabili né di cogenerazione ad alto rendimento", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 2014, text: "Validità del preventivo accettato", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 2048, text: "Soppresso", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 2102, text: "Modalità di coordinamento tra gestori di rete nel caso in cui la connessione debba essere effettuata a una rete diversa dalla rete gestita dal gestore di rete a cui è presentata la richiesta di connessione", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 2232, text: "Elementi per l'abilitazione ai fini della misura delle unità di produzione a configurazione semplice", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 2274, text: "Elementi per l'abilitazione ai fini della misura delle unità di produzione a configurazione complessa", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 2318, text: "Elementi per l'abilitazione ai fini commerciali delle unità di produzione", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 2356, text: "Modalità di comunicazione della messa in conservazione di una unità o di un impianto di produzione", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 2402, text: "Obblighi informativi tra le imprese distributrici e Terna", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 2420, text: "Obblighi informativi in capo a Terna e alle imprese distriburici nei confronti dell'Autorità", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 2430, text: "Disposizioni relative ai sistemi di accumulo", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 2436, text: "Disposizioni transitorie relative ai sistemi di accumulo", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 2444, text: "Disposizioni transitorie", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 2454, text: "Disposizioni finali", level: 0, ref: "struttura: rubrica dell'articolo"}
+      # righe di testo che l'OCR ha segnato come titoli
+      - {line: 190, text: "i) data di invio di una comunicazione è:", level: 0, ref: "struttura: testo del comma"}
+      - {line: 440, text: "ee) Modello Unico è:", level: 0, ref: "struttura: testo del comma"}
+      - {line: 892, text: "7.4 Nei casi di cui al comma 6.4:", level: 0, ref: "struttura: testo del comma"}
+      - {line: 932, text: "Nel primo caso:", level: 0, ref: "struttura: testo del comma"}
+      - {line: 980, text: "8.3 La STMG deve, inoltre:", level: 0, ref: "struttura: testo del comma"}
+      - {line: 1038, text: "9.10 Soppresso", level: 0, ref: "struttura: testo del comma"}
+      - {line: 1652, text: "20.3 La STMG deve, inoltre:", level: 0, ref: "struttura: testo del comma"}
+      - {line: 2346, text: "36sexties.2", level: 0, ref: "struttura: testo del comma"}
+      - {line: 2350, text: "36sexties.3", level: 0, ref: "struttura: testo del comma"}
+      - {line: 2374, text: "36octies.1", level: 0, ref: "struttura: testo del comma"}
+      - {line: 2533, text: "COMUNICA", level: 0, ref: "struttura: testo del comma"}
+      - {line: 2549, text: "DICHIARA", level: 0, ref: "struttura: testo del comma"}
+      - {line: 2504, text: "Tabella 1", level: 0, ref: "struttura: didascalia della tabella"}
+      # denominazioni dei titoli spezzate dall'OCR sulla riga sotto
+      - {line: 1270, text: "CONDIZIONI PROCEDURALI ED ECONOMICHE PER GLI IMPIANTI FOTOVOLTAICI EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022 E PER GLI IMPIANTI DI MICROCOGENERAZIONE EX DECRETO MINISTERIALE 16 MARZO 2017 E PER GLI IMPIANTI DI PRODUZIONE DI POTENZA INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA", level: 0, ref: "struttura: denominazione del titolo"}
+      - {line: 1402, text: "INDENNIZZI AUTOMATICI, PRIORITÀ DI TRATTAMENTO, REALIZZAZIONE IN PROPRIO DELLA CONNESSIONE, PROCEDURE SOSTITUTIVE E LOTTI DI IMPIANTI", level: 0, ref: "struttura: denominazione del titolo"}
+      # voci dell'indice che le match dei titoli raggiungono
+      - {line: 52, text: "TITOLO IIBIS CONDIZIONI PROCEDURALI ED ECONOMICHE PER GLI IMPIANTI FOTOVOLTAICI EX DECRETO INTERMINISTERIALE 2 AGOSTO 2022, PER GLI IMPIANTI DI MICROCOGENERAZIONE EX DECRETO MINISTERIALE 16 MARZO 2017 E PER GLI IMPIANTI DI PRODUZIONE DI POTENZA INFERIORE A 800 W CHE SI AVVALGONO DELLA COMUNICAZIONE UNICA.....49", level: 0, ref: "struttura: indice"}
+      - {line: 58, text: "TITOLO III INDENNIZZI AUTOMATICI, PRIORITÀ DI TRATTAMENTO, REALIZZAZIONE IN PROPRIO DELLA CONNESSIONE, PROCEDURE SOSTITUTIVE E LOTTI DI IMPIANTI.....55", level: 0, ref: "struttura: indice"}
+      - {line: 70, text: "PARTE IV CONDIZIONI PER LA CONNESSIONE ALLE RETI ELETTRICHE CON OBBLIGO DI CONNESSIONE DI TERZI IN ALTA E ALTISSIMA TENSIONE.....61", level: 0, ref: "struttura: indice"}
+      - {line: 72, text: "TITOLO I CONDIZIONI PROCEDURALI.....61", level: 0, ref: "struttura: indice"}
+      - {line: 86, text: "TITOLO II CONDIZIONI ECONOMICHE.....77", level: 0, ref: "struttura: indice"}
+    corrections:
+      - {line: 214, before: "GAUDİ", after: "GAUDÌ", ref: "PDF p. 7"}
+      - {line: 258, before: "prevalato", after: "prelevata", ref: "PDF p. 8"}
+      - {line: 272, before: "modificazione", after: "modifica", ref: "PDF p. 9"}
+      - {line: 280, before: "intervali", after: "intervalli", ref: "PDF p. 10"}
+      - {line: 284, before: "II)", after: "ll)", ref: "PDF p. 10"}
+      - {line: 306, before: "n.445/00", after: "n. 445/00", ref: "PDF p. 11"}
+      - {line: 318, before: "prevale", after: "prelevata", ref: "PDF p. 11"}
+      - {line: 326, before: "mercado", after: "mercato", ref: "PDF p. 12"}
+      - {line: 348, before: "determina", after: "determini", ref: "PDF p. 12"}
+      - {line: 354, before: "respondenza", after: "rispondenza", ref: "PDF p. 12"}
+      - {line: 668, before: "distribuzione", after: "distributrice", ref: "PDF p. 23"}
+      - {line: 710, before: "contempti", after: "contempli", count: 2, ref: "PDF p. 24"}
+      - {line: 714, before: "prevalata", after: "prelevata", count: 3, ref: "PDF p. 24"}
+      - {line: 768, before: "GAUDI", after: "GAUDÌ", ref: "PDF p. 26"}
+      - {line: 778, before: "mercado", after: "mercato", ref: "PDF p. 27"}
+      - {line: 786, before: "mercado", after: "mercato", ref: "PDF p. 27"}
+      # parte 2a: righe 822-1160
+      - {line: 840, before: "il gestore di rete ne da tempestivamente", after: "il gestore di rete ne dà tempestivamente", ref: "PDF p. 29"}
+      - {line: 868, before: "prevale", after: "prelevata", ref: "PDF p. 30"}
+      - {line: 884, before: "GAUDI", after: "GAUDÌ", ref: "PDF p. 31"}
+      - {line: 914, before: "prevalata", after: "prelevata", ref: "PDF p. 33"}
+      - {line: 946, before: "GAUDI", after: "GAUDÌ", ref: "PDF p. 34"}
+      - {line: 950, before: "sviluppo di rete", after: "sviluppi di rete", ref: "PDF p. 34"}
+      - {line: 994, before: "sviluppelli, impianto", after: "sviluppi dell'impianto", ref: "PDF p. 35"}
+      - {line: 1008, before: "dell'ottenimento delle autorizzazione", after: "dell'ottenimento delle autorizzazioni", ref: "PDF p. 36"}
+      - {line: 1020, before: "delle propri MCC", after: "delle proprie MCC", ref: "PDF p. 37"}
+      - {line: 1022, before: "dell'anografica impianto", after: "dell'anagrafica impianto", ref: "PDF p. 37"}
+      - {line: 1022, before: "GAUDI", after: "GAUDÌ", ref: "PDF p. 37"}
+      - {line: 1024, before: "per l'ottenimento delle autorizzazione, di pertinenza", after: "per l'ottenimento delle autorizzazioni, di pertinenza", ref: "PDF p. 37"}
+      - {line: 1028, before: "dell'anografica impianto", after: "dell'anagrafica impianto", ref: "PDF p. 38"}
+      - {line: 1028, before: "GAUDI", after: "GAUDÌ", ref: "PDF p. 38"}
+      - {line: 1030, before: "informazioni", after: "informazione", count: 2, ref: "PDF p. 38"}
+      - {line: 1036, before: "dando tempestiva informazioni", after: "dando tempestiva informazione", ref: "PDF p. 39"}
+      - {line: 1090, before: "GAUDI", after: "GAUDÌ", ref: "PDF p. 42"}
+      - {line: 1090, before: "risulta incompleta", after: "risulti incompleta", ref: "PDF p. 42"}
+      - {line: 1092, before: "GAUDI", after: "GAUDÌ", ref: "PDF p. 42"}
+      - {line: 1096, before: "GAUDI", after: "GAUDÌ", ref: "PDF p. 42"}
+      - {line: 1104, before: "GAUDI aggiornata lo stato", after: "GAUDÌ aggiorna lo stato", ref: "PDF p. 42"}
+      - {line: 1134, before: "prevalata", after: "prelevata", count: 4, ref: "PDF p. 44"}
+      - {line: 1138, before: "GAUDI", after: "GAUDÌ", ref: "PDF p. 44"}
+      - {line: 1140, before: "GAUDI", after: "GAUDÌ", ref: "PDF p. 44"}
+      - {line: 1142, before: "inserimento in GAUDI della data", after: "inserimento in GAUDÌ della data", ref: "PDF p. 44"}
+      - {line: 1142, before: "GAUDI aggiornata lo stato", after: "GAUDÌ aggiorna lo stato", ref: "PDF p. 44"}
+      - {line: 1142, before: "sistema GAUDI notifica al gestore", after: "sistema GAUDÌ notifica al gestore", ref: "PDF p. 44"}
+      - {line: 1142, before: "trasmetta al sistema GAUDI, secondo le modalità", after: "trasmetta al sistema GAUDÌ, secondo le modalità", ref: "PDF p. 44"}
+      - {line: 1142, before: "all'impresa distribuzione", after: "all'impresa distributrice", ref: "PDF p. 44"}
+      - {line: 1146, before: "notifica tale informazioni", after: "notifica tale informazione", ref: "PDF p. 45"}
+      - {line: 1148, before: "GAUDI", after: "GAUDÌ", count: 4, ref: "PDF p. 45"}
+      - {line: 1150, before: "GAUDI", after: "GAUDÌ", count: 2, ref: "PDF p. 45"}
+      - {line: 1150, before: "da entrambe le parti notificando", after: "da entrambe le parti e notificando", ref: "PDF p. 45"}
+      - {line: 1150, before: "notificando tale informazioni", after: "notificando tale informazione", ref: "PDF p. 45"}
+      - {line: 1152, before: "GAUDI", after: "GAUDÌ", ref: "PDF p. 45"}
+      - {line: 1154, before: "Nelso in cui", after: "Nel caso in cui", ref: "PDF p. 45"}
+      - {line: 1154, before: "GAUDI", after: "GAUDÌ", count: 2, ref: "PDF p. 45"}
+      - {line: 1154, before: "comunica tale informazioni", after: "comunica tale informazione", ref: "PDF p. 45"}
+      - {line: 1156, before: "e/o prevale energia", after: "e/o prelevare energia", ref: "PDF p. 45"}
+      # parte 2b: righe 1161-1510 + riga 1054
+      - {line: 1054, before: "all'esercizio,ivi", after: "all'esercizio, ivi", ref: "PDF p. 40"}
+      - {line: 1054, before: "autorizzante,decade", after: "autorizzante, decade", ref: "PDF p. 40"}
+      - {line: 1186, before: "risultica", after: "risulti", ref: "PDF p. 46"}
+      - {line: 1244, before: "una comunicazione analogia a quella", after: "una comunicazione analoga a quella", ref: "PDF p. 48"}
+      - {line: 1246, before: "consentivo", after: "consuntivo", count: 2, ref: "PDF p. 48"}
+      - {line: 1282, before: "ne dà informazioni al richiedente", after: "ne dà informazione al richiedente", ref: "PDF p. 50"}
+      - {line: 1294, before: "ne dà motivata informazioni al richiedente", after: "ne dà motivata informazione al richiedente", ref: "PDF p. 50"}
+      - {line: 1300, before: "ne da motivata informazioni al richiedente", after: "ne dà motivata informazione al richiedente", ref: "PDF p. 50"}
+      - {line: 1302, before: "ne da comunicazione al richiedente", after: "ne dà comunicazione al richiedente", ref: "PDF p. 50"}
+      - {line: 1304, before: "GAUDI", after: "GAUDÌ", ref: "PDF p. 50"}
+      - {line: 1304, before: "informazioni di cui all'articolo 7.8bis", after: "informazioni di cui al comma 7.8bis", ref: "PDF p. 50"}
+      - {line: 1312, before: "sul sistema GAUD.", after: "sul sistema GAUDÌ.", ref: "PDF p. 51"}
+      - {line: 1318, before: "GAUDI", after: "GAUDÌ", ref: "PDF p. 51"}
+      - {line: 1328, before: "alla connessione nº siano necessarie", after: "alla connessione né siano necessarie", ref: "PDF p. 52"}
+      - {line: 1332, before: "GAUDI i vi inclusa", after: "GAUDÌ ivi inclusa", ref: "PDF p. 52"}
+      - {line: 1332, before: "in prelevio", after: "in prelievo", ref: "PDF p. 52"}
+      - {line: 1354, before: "GAUDI", after: "GAUDÌ", ref: "PDF p. 53"}
+      - {line: 1362, before: "GAUDI l'o schema unifilare", after: "GAUDÌ lo schema unifilare", ref: "PDF p. 54"}
+      - {line: 1364, before: "senza che ciò comporta alcun", after: "senza che ciò comporti alcun", ref: "PDF p. 54"}
+      - {line: 1374, before: "prevalata", after: "prelevata", ref: "PDF p. 54"}
+      - {line: 1376, before: "GAUDI", after: "GAUDÌ", ref: "PDF p. 54"}
+      - {line: 1380, before: "GAUDİ", after: "GAUDÌ", count: 2, ref: "PDF p. 54"}
+      - {line: 1416, before: "correspondence", after: "corresponsione", ref: "PDF p. 56"}
+      - {line: 1434, before: "GAUDI", after: "GAUDÌ", ref: "PDF p. 56"}
+      - {line: 1438, before: "dell'ottenimento delle autorizzazione necessarie", after: "dell'ottenimento delle autorizzazioni necessarie", ref: "PDF p. 57"}
+      - {line: 1442, before: "GAUDI", after: "GAUDÌ", ref: "PDF p. 57"}
+      - {line: 1450, before: "completare la cession", after: "completare la cessione", ref: "PDF p. 58"}
+      - {line: 1460, before: "realizzata da medesimo gestore", after: "realizzata dal medesimo gestore", ref: "PDF p. 58"}
+      - {line: 1470, before: "inergia", after: "inerzia", ref: "PDF p. 59"}
+    noise: {drop_toc: true}
+    keep:
+      - ref: "definizioni (Titolo I)"
+        heading: ["TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE", "PARTE I PARTE GENERALE", "TITOLO I DISPOSIZIONI GENERALI"]
+      - ref: "connessioni BT/MT: richiesta, preventivo, tempi, indennizzi"
+        heading: ["TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE", "PARTE II RICHIESTE DI CONNESSIONE"]
+      - ref: "connessioni BT/MT: richiesta, preventivo, tempi, indennizzi"
+        heading: ["TESTO INTEGRATO DELLE CONDIZIONI TECNICHE ED ECONOMICHE", "PARTE III CONDIZIONI PER LA CONNESSIONE"]
+  05_ARERA-Del-213-2025-R-efr_cessazione-SSP.md:
+    title: {line: 7, text: "DELIBERAZIONE 27 MAGGIO 2025", ref: "struttura: titolo dell'atto"}
+    levels:
+      # nel PDF le parti della deliberazione sono tutte in grassetto allo stesso livello: il titolo
+      # dell'atto è l'unico H1, le ripetizioni della formula restano paragrafi
+      - {line: 13, text: "L'AUTORITÀ DI REGOLAZIONE PER ENERGIA RETI E AMBIENTE", level: 0, ref: "struttura: formula dell'atto"}
+      - {line: 17, text: "VISTI:", level: 2, ref: "struttura: parti della deliberazione"}
+      - {line: 79, text: "CONSIDERATO CHE:", level: 2, ref: "struttura: parti della deliberazione"}
+      - {line: 91, text: "CONSIDERATO CHE:", level: 0, ref: "struttura: formula dell'atto"}
+      - {line: 117, text: "CONSIDERATO CHE:", level: 0, ref: "struttura: formula dell'atto"}
+      - {line: 129, text: "CONSIDERATO CHE:", level: 0, ref: "struttura: formula dell'atto"}
+      - {line: 151, text: "RITENUTO CHE:", level: 2, ref: "struttura: parti della deliberazione"}
+      - {line: 155, text: "DELIBERA", level: 2, ref: "struttura: parti della deliberazione"}
+    corrections:
+      - {line: 15, before: "Nella 1341 $ ^{a} $ riunione", after: "Nella 1341ª riunione", ref: "PDF p. 1"}
+      - {line: 85, before: "prevalata", after: "prelevata", ref: "PDF p. 2"}
+      - {line: 87, before: "correspondence", after: "corresponsione", ref: "PDF p. 3"}
+      - {line: 87, before: "prevalata", after: "prelevata", ref: "PDF p. 3"}
+      - {line: 121, before: "scambio sul pos", after: "scambio sul posto;", ref: "PDF p. 5"}
+      - {line: 123, before: "trova", after: "trovi", ref: "PDF p. 5"}
+      - {line: 127, before: "prevalata", after: "prelevata", ref: "PDF p. 5"}
+      - {line: 133, before: "a fini", after: "ai fini", ref: "PDF p. 5"}
+      - {line: 137, before: "informo", after: "informino", ref: "PDF p. 5"}
+      - {line: 141, before: "la risilativo", after: "legislativo", ref: "PDF p. 6"}
+      - {line: 147, before: "rronoste:", after: "proposte;", ref: "PDF p. 6"}
+      - {line: 149, before: "78/2025/R/ef", after: "78/2025/R/efr", ref: "PDF p. 6"}
+    keep:
+      - ref: "premessa (quadro normativo)"
+        heading: ["DELIBERAZIONE 27 MAGGIO 2025", "VISTI"]
+      - ref: "premessa (quadro normativo)"
+        heading: ["DELIBERAZIONE 27 MAGGIO 2025", "CONSIDERATO CHE"]
+      - ref: "dispositivo (esercizio entro il 29/05/2025, domanda entro il 26/09/2025)"
+        heading: ["DELIBERAZIONE 27 MAGGIO 2025", "DELIBERA"]
+    drop:
+      - ref: "rumore: data e firma del Presidente"
+        range: {from: "27 maggio 2025"}
+        within: ["DELIBERAZIONE 27 MAGGIO 2025", "DELIBERA"]
+  06_ARERA-Del-457-2024-R-efr_uscita-SSP.md:
+    title: {line: 7, text: "DELIBERAZIONE 5 NOVEMBRE 2024", ref: "struttura: titolo dell'atto"}
+    levels:
+      # nel PDF le parti della deliberazione sono tutte in grassetto allo stesso livello: il titolo
+      # dell'atto è l'unico H1, le ripetizioni della formula restano paragrafi
+      - {line: 13, text: "L'AUTORITÀ DI REGOLAZIONE PER ENERGIA RETI E AMBIENTE", level: 0, ref: "struttura: formula dell'atto"}
+      - {line: 17, text: "VISTI:", level: 2, ref: "struttura: parti della deliberazione"}
+      - {line: 79, text: "CONSIDERATO CHE:", level: 2, ref: "struttura: parti della deliberazione"}
+      - {line: 87, text: "CONSIDERATO CHE:", level: 0, ref: "struttura: formula dell'atto"}
+      - {line: 99, text: "CONSIDERATO, INOLTRE, CHE:", level: 0, ref: "struttura: formula dell'atto"}
+      - {line: 141, text: "CONSIDERATO, INFINE, CHE:", level: 0, ref: "struttura: formula dell'atto"}
+      - {line: 151, text: "RITENUTO OPPORTUNO:", level: 2, ref: "struttura: parti della deliberazione"}
+      - {line: 171, text: "DELIBERA", level: 2, ref: "struttura: parti della deliberazione"}
+    corrections:
+      - {line: 15, before: "Nella 1315 $ ^{a} $ riunione", after: "Nella 1315ª riunione", ref: "PDF p. 1"}
+      - {line: 149, before: "GAUDI", after: "GAUDÌ", ref: "PDF p. 6"}
+      - {line: 161, before: "mese  $ m-1 $)", after: "mese m-1)", ref: "PDF p. 7"}
+      - {line: 165, before: "GAUDI", after: "GAUDÌ", ref: "PDF p. 7"}
+      - {line: 185, before: "GAUDI", after: "GAUDÌ", ref: "PDF p. 8"}
+    keep:
+      - ref: "solo il dispositivo: niente rinnovo dopo 15 anni; passaggio al RID"
+        heading: ["DELIBERAZIONE 5 NOVEMBRE 2024", "DELIBERA"]
+    drop:
+      - ref: "rumore: firma del Presidente"
+        range: {from: "IL PRESIDENTE"}
+        within: ["DELIBERAZIONE 5 NOVEMBRE 2024", "DELIBERA"]
+  07_ARERA-Del-280-07_Ritiro-Dedicato-Allegato-A.md:
+    title: {line: 9, text: "Modalità e condizioni tecnico economiche per il ritiro dell'energia elettrica ai sensi dell'articolo 13, commi 3 e 4, del decreto legislativo 29 dicembre 2003, n. 387, e del comma 41 della legge 23 agosto 2004, n. 239", ref: "struttura: titolo dell'atto"}
+    levels:
+      # titoli in grassetto nel PDF, uno per livello; il nome del titolo sta su una riga sua e resta paragrafo
+      - {line: 11, text: "Titolo I", level: 2, ref: "struttura: titoli"}
+      - {line: 13, text: "Disposizioni generali", level: 0, ref: "struttura: denominazione del titolo"}
+      - {line: 63, text: "Titolo II Modalità procedurali", level: 2, ref: "struttura: titoli"}
+      - {line: 117, text: "Titolo III Condizioni economiche del ritiro dedicato", level: 2, ref: "struttura: titoli"}
+      - {line: 209, text: "Titolo IV Accesso al sistema elettrico dell'energia elettrica ritirata", level: 2, ref: "struttura: titoli"}
+      - {line: 219, text: "Titolo V", level: 2, ref: "struttura: titoli"}
+      - {line: 221, text: "Disposizioni finali", level: 0, ref: "struttura: denominazione del titolo"}
+      - {match: 'Articolo \d+', level: 3, ref: "struttura: articoli"}
+      # rubriche degli articoli: nel PDF sono in corsivo sotto il numero dell'articolo
+      - {line: 57, text: "Oggetto e finalità", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 67, text: "Procedure per il ritiro dell'energia elettrica", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 83, text: "Gestione della convenzione per il ritiro dedicato", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 107, text: "Obblighi procedurali per i produttori", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 121, text: "Prezzi di ritiro dell'energia elettrica", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 127, text: "Prezzi minimi garantiti", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 169, text: "Determinazione dei corrispettivi di sibilanciamento", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 205, text: "Oneri o ricavi derivanti al GSE per la partecipazione al Mercato Infragiornaliero", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 253, text: "Ulteriori obblighi informativi", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 269, text: "Accesso al ritiro dedicato a decorrere dalla data di entrata in esercizio", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 285, text: "Applicazione dei prezzi minimi garantiti nel caso in cui l'energia elettrica sia commercializzata sul libero mercato", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 259, text: "13.3 Soppresso", level: 0, ref: "struttura: comma, non titolo"}
+      # «Tabella 1» (riga 309) resta heading: nel PDF è in grassetto come gli articoli e sta sotto l'articolo 15
+    corrections:
+      # errori d'OCR confermati sul PDF, nelle parti tenute
+      - {line: 21, before: "tariffhe", after: "tariffe", ref: "PDF p. 1"}
+      - {line: 25, before: "tariffhe", after: "tariffe", ref: "PDF p. 2"}
+      - {line: 27, before: "sibilanciamenti", after: "sbilanciamenti", ref: "PDF p. 2"}
+      - {line: 31, before: "distriburici", after: "distributrici", ref: "PDF p. 2"}
+      - {line: 33, before: "idroeletrico", after: "idroelettrico", ref: "PDF p. 2"}
+      - {line: 33, before: "idroeletrici", after: "idroelettrici", ref: "PDF p. 2"}
+      - {line: 33, before: "idroeletrica", after: "idroelettrica", ref: "PDF p. 2"}
+      - {line: 35, before: "idroeletrico", after: "idroelettrico", ref: "PDF p. 3"}
+      - {line: 45, before: "intervalo", after: "intervallo", ref: "PDF p. 3"}
+      - {line: 45, before: "termoeletrici", after: "termoelettrici", ref: "PDF p. 3"}
+      - {line: 45, before: "termoeletrico", after: "termoelettrico", ref: "PDF p. 3"}
+      - {line: 47, before: "idroeletrico", after: "idroelettrico", count: 2, ref: "PDF p. 3"}
+      - {line: 51, before: "idroeletrici", after: "idroelettrici", ref: "PDF p. 3"}
+      - {line: 133, before: "idroeletrici", after: "idroelettrici", ref: "PDF p. 6"}
+      - {line: 135, before: "idroeletrici", after: "idroelettrici", ref: "PDF p. 6"}
+      - {line: 151, before: "idroeletrici", after: "idroelettrici", ref: "PDF p. 7"}
+      - {line: 155, before: "idroeletrici", after: "idroelettrici", ref: "PDF p. 7"}
+      - {line: 165, before: "famiglia", after: "famiglie", ref: "PDF p. 7"}
+      # errori d'OCR confermati sul PDF fuori dalle parti tenute
+      - {line: 95, before: "sibilanciamento", after: "sbilanciamento", ref: "PDF p. 5"}
+      - {line: 115, before: "a consentivo", after: "a consuntivo", ref: "PDF p. 6"}
+      - {line: 171, before: "II GSE", after: "Il GSE", ref: "PDF p. 7"}
+      - {line: 171, before: "sibilanciamento", after: "sbilanciamento", ref: "PDF p. 7"}
+      - {line: 173, before: "somma algebra", after: "somma algebrica", ref: "PDF p. 8"}
+      - {line: 173, before: "sibilanciamento", after: "sbilanciamento", count: 2, ref: "PDF p. 8"}
+      - {line: 181, before: "sibilanciamento", after: "sbilanciamento", ref: "PDF p. 8"}
+      - {line: 201, before: "sibilanciamento", after: "sbilanciamento", ref: "PDF p. 8"}
+      - {line: 207, before: "Infragionaliero", after: "Infragiornaliero", ref: "PDF p. 9"}
+      - {line: 213, before: "mercado", after: "mercato", ref: "PDF p. 9"}
+      - {line: 231, before: "segnalò", after: "segnala", ref: "PDF p. 9"}
+      - {line: 315, before: "ritiirata", after: "ritirata", ref: "PDF p. 13"}
+      - {line: 317, before: "per le famiglia", after: "per le famiglie", ref: "PDF p. 13"}
+    keep:
+      - ref: "definizioni"
+        range: {from: "1.1 Ai fini del presente provvedimento", to: "Oggetto e finalità"}
+      - ref: "soggetti ammessi"
+        heading: ["Modalità e condizioni tecnico economiche", "Titolo II", "Articolo 3"]
+      - ref: "richiesta al GSE"
+        heading: ["Modalità e condizioni tecnico economiche", "Titolo II", "Articolo 3"]
+      - ref: "regimi di prezzo (descritti, senza valori)"
+        heading: ["Modalità e condizioni tecnico economiche", "Titolo III", "Articolo 6"]
+      - ref: "regimi di prezzo (descritti, senza valori)"
+        heading: ["Modalità e condizioni tecnico economiche", "Titolo III", "Articolo 7"]
+  08_GSE_DTF-RID-PMG.md:
+    title: {line: 7, text: "Ritiro Dedicato dell'energia elettrica Conguaglio a Prezzi Minimi Garantiti Tariffa Onnicomprensiva", ref: "struttura: titolo dell'atto"}
+    levels:
+      # «Indice» (16) e «Aggiornamenti» (60): nel PDF sono voci dell'indice allo stesso livello dei capitoli numerati
+      # (grassetto 10 pt, p. 2 e p. 4) -> H2 sotto il titolo; la riga 16 era gia H2, la 60 era H4.
+      - {line: 16, text: "Indice", level: 2, ref: "struttura: voce dell'indice, stesso livello dei capitoli (PDF p. 2)"}
+      - {line: 60, text: "Aggiornamenti", level: 2, ref: "struttura: sezione aggiornata, stesso livello dei capitoli (PDF p. 4)"}
+      # riga 534: nel PDF (p. 15) e la seconda riga in grassetto del titolo 5.11, non una frase -> resta heading come 5.11
+      - {line: 534, text: "programmabili", level: 3, ref: "PDF p. 15: seconda riga in grassetto del titolo 5.11"}
+      # riga 637: nel PDF (p. 18) e la formula CA=max[S;(0,50xP)] in mezzo al testo, non un titolo -> paragrafo
+      - {line: 637, text: 'CA=max[S;(0,50\times P)]', level: 0, ref: "PDF p. 18: formula nel testo, non titolo"}
+    corrections:
+      # errori d'OCR confermati sul PDF, tutti dentro le parti tenute
+      - {line: 172, before: "GAUDI", after: "GAUDÍ", count: 2, ref: "PDF p. 7"}
+      - {line: 186, before: "simplificazione", after: "semplificazione", ref: "PDF p. 7"}
+      - {line: 188, before: "idroeletrici", after: "idroelettrici", count: 2, ref: "PDF p. 7"}
+      - {line: 192, before: "differmi", after: "difformi", ref: "PDF p. 7"}
+      - {line: 200, before: "differmità", after: "difformità", ref: "PDF p. 8"}
+      - {line: 360, before: "sibilanciamento", after: "sbilanciamento", ref: "PDF p. 12"}
+      - {line: 362, before: "sibilanciamento", after: "sbilanciamento", ref: "PDF p. 12"}
+      - {line: 516, before: "sibilanciamento", after: "sbilanciamento", ref: "PDF p. 15"}
+      - {line: 518, before: "sibilanciamento", after: "sbilanciamento", ref: "PDF p. 15"}
+      - {line: 669, before: "riproporziondoli", after: "riproporzionandoli", ref: "PDF p. 19"}
+      - {line: 669, before: "recomprensione", after: "ricomprensione", ref: "PDF p. 19"}
+    keep:
+      - ref: "solo i capitoli su accesso e tempi di pagamento"
+        heading: ["Ritiro Dedicato dell'energia elettrica", "3. Registrazione"]
+      - ref: "solo i capitoli su accesso e tempi di pagamento"
+        heading: ["Ritiro Dedicato dell'energia elettrica", "4. Istanza"]
+      - ref: "solo i capitoli su accesso e tempi di pagamento"
+        heading: ["Ritiro Dedicato dell'energia elettrica", "5. Gestione", "5.7."]
+      - ref: "solo i capitoli su accesso e tempi di pagamento"
+        heading: ["Ritiro Dedicato dell'energia elettrica", "5. Gestione", "5.10."]
+      - ref: "solo i capitoli su accesso e tempi di pagamento"
+        heading: ["Ritiro Dedicato dell'energia elettrica", "6. Attivazione", "6.4."]
+    noise: {drop_toc: true}
+  09_AdE_Guida-Ristrutturazioni-edilizie-agevolazioni-fiscali.md:
+    title: {line: 7, text: "RISTRUTTURAZIONI EDILIZIE: LE AGEVOLAZIONI FISCALI", ref: "struttura: titolo della guida (copertina/indice, PDF p. 2)"}
+    levels:
+      # --- copertina / occhietto: il titolo e gia la riga 7, qui non e un titolo ---
+      - {line: 22, text: "RISTRUTTURAZIONI EDILIZIE: LE AGEVOLAZIONI FISCALI", level: 0, ref: "struttura: occhietto della pagina dell'indice (PDF p. 2), non e un titolo"}
+      - {line: 24, text: "(FEBBRAIO 2026)", level: 0, ref: "struttura: data della pagina dell'indice (PDF p. 2), non e un titolo"}
+      # --- capitoli: INTRODUZIONE e i numeri della guida sono tutti H2 (PDF: 14 pt grassetto) ---
+      - {line: 56, text: "INTRODUZIONE", level: 2, ref: "struttura: introduzione al livello dei capitoli (PDF p. 3, 14 pt grassetto)"}
+      # --- paragrafo 1.2: riquadri un livello sotto la sezione ---
+      - {line: 130, text: "Futuro acquirente", level: 4, ref: "struttura: riquadro nel paragrafo 1.2 (PDF p. 5)"}
+      - {line: 142, text: "Lavori eseguiti in proprio", level: 4, ref: "struttura: riquadro nel paragrafo 1.2 (PDF p. 5)"}
+      - {line: 146, text: "INTERVENTI SU PARTI CONDOMINIALI", level: 4, ref: "struttura: riquadro nel paragrafo 1.2 (PDF p. 5)"}
+      - {line: 170, text: "Condominio minimo", level: 4, ref: "struttura: riquadro nel paragrafo 1.2 (PDF p. 6)"}
+      - {line: 186, text: "Unico proprietario di un intero edificio", level: 4, ref: "struttura: riquadro nel paragrafo 1.2 (PDF p. 7)"}
+      # --- paragrafo 1.3: I-V sono voci di elenco numerate (PDF p. 9), non titoli ---
+      - {line: 196, text: "I. Spese sostenute dal 26 giugno 2012 al 31 dicembre 2024:", level: 0, ref: "struttura: voce di elenco del paragrafo 1.3 (PDF p. 9)"}
+      - {line: 200, text: "II. Spese sostenute negli anni 2025 - 2026:", level: 0, ref: "struttura: voce di elenco del paragrafo 1.3 (PDF p. 9)"}
+      - {line: 208, text: "III. Spese sostenute nel 2027:", level: 0, ref: "struttura: voce di elenco del paragrafo 1.3 (PDF p. 9)"}
+      - {line: 216, text: "IV. Spese sostenute dal 2028 al 2033:", level: 0, ref: "struttura: voce di elenco del paragrafo 1.3 (PDF p. 10)"}
+      - {line: 220, text: "V. Spese sostenute dal 2034:", level: 0, ref: "struttura: voce di elenco del paragrafo 1.3 (PDF p. 10)"}
+      - {line: 234, text: "QUANDO E A CHI SPETTANO LE DETRAZIONI MAGGIORI", level: 4, ref: "struttura: riquadro nel paragrafo 1.3"}
+      - {line: 264, text: "CONTRIBUENTI CON REDDITO SUPERIORE A 75.000 EURO", level: 4, ref: "struttura: riquadro nel paragrafo 1.3"}
+      - {line: 296, text: "CUMULABILITÀ CON ALTRE AGEVOLAZIONI", level: 4, ref: "struttura: riquadro nel paragrafo 1.3"}
+      # --- paragrafo 1.4: riquadri un livello sotto la sezione, lettere dell'art. 3 e lettere A-I un livello sotto ---
+      - {line: 322, text: "INTERVENTI SULLE PARTI COMUNI", level: 4, ref: "struttura: riquadro nel paragrafo 1.4"}
+      - {line: 338, text: "INTERVENTI SULLE SINGOLE ABITAZIONI", level: 4, ref: "struttura: riquadro nel paragrafo 1.4"}
+      - {line: 352, text: "GLI INTERVENTI DEFINITI DALL'ARTICOLO 3 DEL DPR N. 380/2001", level: 4, ref: "struttura: riquadro nel paragrafo 1.4"}
+      - {line: 354, text: "Manutenzione ordinaria (articolo 3, comma 1, lett. a)", level: 5, ref: "struttura: lettera a) dell'elenco dell'art. 3 (PDF p. 14-15)"}
+      - {line: 384, text: "Manutenzione straordinaria (articolo 3, comma 1, lett. b)", level: 5, ref: "struttura: lettera b) dell'elenco dell'art. 3 (PDF p. 15)"}
+      - {line: 390, text: "Esempi di manutenzione straordinaria:", level: 5, ref: "struttura: elenco di esempi della lettera b), stesso livello delle lettere (PDF p. 15)"}
+      - {line: 408, text: "Restauro e risanamento conservativo (articolo 3, comma 1, lett. c)", level: 5, ref: "struttura: lettera c) dell'elenco dell'art. 3 (PDF p. 15)"}
+      - {line: 418, text: "Ristrutturazione edilizia (articolo 3, comma 1, lett. d)", level: 5, ref: "struttura: lettera d) dell'elenco dell'art. 3 (PDF p. 15)"}
+      - {line: 426, text: "Esempi di ristrutturazione edilizia:", level: 5, ref: "struttura: elenco di esempi della lettera d), stesso livello delle lettere"}
+      - {line: 450, text: "ALTRI LAVORI AGEVOLABILI", level: 4, ref: "struttura: riquadro nel paragrafo 1.4"}
+      - {line: 454, text: "A. Interventi necessari alla ricostruzione o al ripristino dell'immobile danneggiato a seguito di eventi calamitosi, indipendentemente dalla categoria edilizia alla quale appartengono e a condizione che sia stato dichiarato lo stato di emergenza a seguito del verificarsi dell'evento.", level: 5, ref: "struttura: voce A dell'elenco sotto ALTRI LAVORI AGEVOLABILI (PDF p. 17-18)"}
+      - {line: 456, text: "B. I lavori finalizzati:", level: 5, ref: "struttura: voce B dell'elenco sotto ALTRI LAVORI AGEVOLABILI (PDF p. 17-18)"}
+      - {line: 476, text: "Installazione di montacarichi e ascensori nei condomini", level: 6, ref: "struttura: sottotitolo dentro la voce B dell'elenco, non e il genitore della lettera E (PDF p. 18)"}
+      - {line: 484, text: "C. Interventi relativi all'adozione di misure finalizzate a prevenire il rischio del compimento di atti illeciti da parte di terzi.", level: 5, ref: "struttura: voce C dell'elenco sotto ALTRI LAVORI AGEVOLABILI (PDF p. 18)"}
+      - {line: 514, text: "D. Gli interventi finalizzati alla cablatura degli edifici e al contenimento dell'inquinamento acustico.", level: 5, ref: "struttura: voce D dell'elenco sotto ALTRI LAVORI AGEVOLABILI (PDF p. 19-20)"}
+      - {line: 516, text: "E. Gli interventi effettuati per il conseguimento di risparmi energetici, con particolare riguardo all'installazione di impianti basati sull'impiego delle fonti rinnovabili di energia.", level: 5, ref: "struttura: voce E dell'elenco sotto ALTRI LAVORI AGEVOLABILI, sorella di A-D e F-I (PDF p. 20)"}
+      - {line: 526, text: "ATTENZIONE", level: 4, ref: "struttura: riquadro ATTENZIONE nel paragrafo 1.4 (PDF p. 20)"}
+      - {line: 540, text: "F. Gli interventi per l'adozione di misure antisismiche, con particolare riguardo all'esecuzione di opere per la messa in sicurezza statica. Tali opere devono essere realizzate sulle parti strutturali degli edifici o complessi di edifici collegati", level: 5, ref: "struttura: voce F dell'elenco sotto ALTRI LAVORI AGEVOLABILI (PDF p. 20)"}
+      - {line: 546, text: "G. Gli interventi di bonifica dall'amianto e di esecuzione di opere volte a evitare gli infortuni domestici.", level: 5, ref: "struttura: voce G dell'elenco sotto ALTRI LAVORI AGEVOLABILI (PDF p. 21)"}
+      - {line: 562, text: "H. Gli interventi, su singole unità immobiliari e su parti comuni, finalizzati alla messa a norma degli edifici.", level: 5, ref: "struttura: voce H dell'elenco sotto ALTRI LAVORI AGEVOLABILI (PDF p. 21)"}
+      - {line: 568, text: "I. I lavori di sostituzione del gruppo elettrogeno di emergenza esistente con generatori di emergenza a gas di ultima generazione. Per questi interventi la detrazione spetta sempre nella misura del 50% (art. 16-bis, comma 3.bis del Tuir).", level: 5, ref: "struttura: voce I dell'elenco sotto ALTRI LAVORI AGEVOLABILI (PDF p. 21-22)"}
+      - {line: 570, text: "ALTRE SPESE AMMESSE ALL'AGEVOLAZIONE", level: 4, ref: "struttura: riquadro nel paragrafo 1.4"}
+      # --- paragrafo 1.5: riquadri un livello sotto la sezione ---
+      - {line: 596, text: "ADEMPIMENTI", level: 4, ref: "struttura: riquadro nel paragrafo 1.5"}
+      - {line: 606, text: "COME PAGARE I LAVORI", level: 4, ref: "struttura: riquadro nel paragrafo 1.5"}
+      - {line: 632, text: "Ritenuta sui bonifici", level: 4, ref: "struttura: sottotitolo nel paragrafo 1.5 (PDF p. 23)"}
+      - {line: 648, text: "Spese pagate tramite finanziamento", level: 4, ref: "struttura: sottotitolo nel paragrafo 1.5"}
+      - {line: 660, text: "INTESTAZIONE DEI DOCUMENTI DI SPESA", level: 4, ref: "struttura: riquadro nel paragrafo 1.5"}
+      - {line: 668, text: "COMUNICAZIONE ALL'AZIENDA SANITARIA LOCALE", level: 4, ref: "struttura: riquadro nel paragrafo 1.5 (PDF p. 25)"}
+      - {line: 686, text: "COMUNICAZIONE ALL'ENEA", level: 4, ref: "struttura: riquadro nel paragrafo 1.5 (PDF p. 25)"}
+      - {line: 702, text: "I DOCUMENTI DA CONSERVARE", level: 4, ref: "struttura: riquadro nel paragrafo 1.5"}
+      - {line: 724, text: "Titoli abilitativ", level: 4, ref: "struttura: sottotitolo nel paragrafo 1.5"}
+      - {line: 734, text: "QUANDO SI POSSONO PERDERE", level: 4, ref: "struttura: riquadro nel paragrafo 1.5"}
+      # --- paragrafo 1.6: riquadri un livello sotto la sezione ---
+      - {line: 760, text: "VENDITA DELL'IMMOBILE", level: 4, ref: "struttura: riquadro nel paragrafo 1.6"}
+      - {line: 774, text: "IMMOBILE IN USUFRUTTO", level: 4, ref: "struttura: riquadro nel paragrafo 1.6"}
+      - {line: 780, text: "IMMOBILE IN EREDITÀ", level: 4, ref: "struttura: riquadro nel paragrafo 1.6"}
+      # --- capitolo 2 ---
+      - {line: 857, text: "QUANDO NON SPETTA L'AGEVOLAZIONE", level: 4, ref: "struttura: riquadro nel paragrafo 2.1"}
+      # --- capitoli 4, 5, 7: riquadri un livello sotto il capitolo o sotto la sezione ---
+      - {line: 987, text: "ATTENZIONE", level: 3, ref: "struttura: riquadro in apertura del capitolo 4"}
+      - {line: 1017, text: "ACQUISTO CONTEMPORANEO DI CASA E BOX", level: 4, ref: "struttura: riquadro nel paragrafo 4.2"}
+      - {line: 1023, text: "ASSEGNAZIONE DI ALLOGGI E DI BOX AUTO PERTINENZIALI", level: 4, ref: "struttura: riquadro nel paragrafo 4.2"}
+      - {line: 1053, text: "Spese pagate senza bonifico", level: 4, ref: "struttura: sottotitolo nel paragrafo del capitolo 4"}
+      - {line: 1101, text: "COME CALCOLARE LA DETRAZIONE", level: 4, ref: "struttura: riquadro nel paragrafo 5.3"}
+      - {line: 1105, text: "ESEMPIO", level: 4, ref: "struttura: riquadro nel paragrafo 5.3"}
+      - {line: 1157, text: "ATTENZIONE", level: 4, ref: "struttura: riquadro nel paragrafo 5.4"}
+      - {line: 1237, text: "NORMATIVA", level: 3, ref: "struttura: blocco NORMATIVA del capitolo 7"}
+      - {line: 1285, text: "PRASSI", level: 3, ref: "struttura: blocco PRASSI del capitolo 7"}
+      - {line: 1366, text: "L'AGENZIA INFORMA", level: 2, ref: "struttura: capitolo finale della guida, il titolo H1 e solo la riga 7"}
+      - {line: 1368, text: "PUBBLICAZIONE A CURA DELL'AGENZIA DELLE ENTRATE SETTORE COMUNICAZIONE - UFFICIO COMUNICAZIONE ISTITUZIONALE", level: 3, ref: "struttura: sottotitolo del capitolo finale"}
+    corrections:
+      - {line: 232, before: '\n', after: " ", count: 8, ref: "PDF p. 10"}
+      - {line: 698, before: '\n', after: " ", count: 14, ref: "PDF p. 27"}
+      # --- refusi di OCR verificati sull'originale PDF (riga dell'ingestione) ---
+      - {line: 86, before: "spettta", after: "spetta", ref: "PDF p. 4"}
+      - {line: 158, before: "impianti a locali", after: "impianti ai locali", ref: "PDF p. 7"}
+      - {line: 158, before: "dei singoli condomini", after: "dei singoli condòmini", ref: "PDF p. 7"}
+      - {line: 160, before: "del condomino o di altro", after: "del condominio o di altro", ref: "PDF p. 7"}
+      - {line: 166, before: "del condomínio indichi", after: "del condominio indichi", ref: "PDF p. 7"}
+      - {line: 172, before: "otto condomini", after: "otto condòmini", ref: "PDF p. 7"}
+      - {line: 182, before: "i condomini devono indicare", after: "i condòmini devono indicare", ref: "PDF p. 8"}
+      - {line: 194, before: "edificia,", after: "edifici", ref: "PDF p. 9"}
+      - {line: 202, before: "immobiliaire", after: "immobiliare", ref: "PDF p. 9"}
+      - {line: 210, before: "immobiliaire", after: "immobiliare", ref: "PDF p. 9"}
+      - {line: 226, before: "fossilica", after: "fossili", ref: "PDF p. 9"}
+      - {line: 226, before: "fossilici", after: "fossili", ref: "PDF p. 9"}
+      - {line: 238, before: "immobiliaire", after: "immobiliare", ref: "PDF p. 10"}
+      - {line: 250, before: "immobiliaire", after: "immobiliare", ref: "PDF p. 11"}
+      - {line: 252, before: "immobiliaire", after: "immobiliare", ref: "PDF p. 11"}
+      - {line: 258, before: "immobiliaire", after: "immobiliare", ref: "PDF p. 11"}
+      - {line: 604, before: "a fatto che", after: "a patto che", ref: "PDF p. 23"}
+      - {line: 618, before: "le autorizzazione e", after: "le autorizzazioni e", ref: "PDF p. 23"}
+      - {line: 630, before: "fruta", after: "fruita", ref: "PDF p. 24"}
+      - {line: 634, before: "1\u00BA marzo 2024", after: "1\u00B0 marzo 2024", ref: "PDF p. 24, il PDF usa il grado, l'ingestione l'ordinale"}
+      - {line: 650, before: "financiamento", after: "finanziamento", ref: "PDF p. 25"}
+      - {line: 698, before: "COMPONENT", after: "COMPONENTI", ref: "PDF p. 27, cella della tabella"}
+      - {line: 847, before: "un\uFFFDinffiso", after: "un infisso", ref: "PDF p. 33, l'ingestione ha un carattere non decodificato al posto dello spazio"}
+    keep:
+      - ref: "introduzione e tabella delle aliquote"
+        heading: ["RISTRUTTURAZIONI EDILIZIE", "INTRODUZIONE"]
+      - ref: "cap. 1: beneficiari 50%/36%"
+        range: {from: "1.1 In cosa consiste", to: "1.4 Per quali interventi"}
+        within: ["RISTRUTTURAZIONI EDILIZIE", "1. LA DETRAZIONE"]
+      - ref: "punto E (fotovoltaico)"
+        range:
+          from: "E. Gli interventi effettuati per il conseguimento di risparmi energetici"
+          to: "ATTENZIONE"
+        within: ["RISTRUTTURAZIONI EDILIZIE", "1. LA DETRAZIONE"]
+      - ref: "bonifico, 10 rate, comunicazione ENEA"
+        range: {from: "1.5 Le regole da rispettare", to: "I DOCUMENTI DA CONSERVARE"}
+        within: ["RISTRUTTURAZIONI EDILIZIE", "1. LA DETRAZIONE"]
+      - ref: "cap. 2: IVA"
+        heading: ["RISTRUTTURAZIONI EDILIZIE", "2. L'AGEVOLAZIONE IVA"]
+    noise: {drop_toc: true}
+  10_DPR-917-1986_TUIR_testo-vigente-Normattiva.md:
+    title: {line: 7, text: "DECRETO DEL PRESIDENTE DELLA REPUBBLICA 22 dicembre 1986, n. 917", ref: "struttura: titolo dell'atto"}
+    levels:
+      - {line: 13, text: "IL PRESIDENTE DELLA REPUBBLICA", level: 0, ref: "struttura: formula dell'atto"}
+      - {line: 953, text: "((IL D.LGS. 12 DICEMBRE 2003, N.344 HA DISPOSTO LA TOTALE MODIFICA DEL PRESENTE PROVVEDIMENTO RIDEFINENDONE LA STRUTTURA DI TITOLI, CAPI ED ARTICOLI)) ((115))", level: 0, ref: "struttura: nota redazionale di Normattiva"}
+      - {line: 1349, text: "Art. 16-bis", level: 2, ref: "struttura: articoli"}
+    keep:
+      - ref: "solo il comma 1, alinea e lett. h)"
+        range: {from: "Art. 16-bis", to: "a) di cui alle lett. a) b), c) e d)"}
+        within: ["DECRETO DEL PRESIDENTE DELLA REPUBBLICA", "Art. 16-bis"]
+      - ref: "solo il comma 1, alinea e lett. h)"
+        range:
+          from: "h) relativi alla realizzazione di opere finalizzate al conseguimento di risparmi energetici"
+          to: "i) relativi all'adozione di misure"
+        within: ["DECRETO DEL PRESIDENTE DELLA REPUBBLICA", "Art. 16-bis"]
+  11_DL-63-2013_testo-vigente-Normattiva.md:
+    title: {line: 7, text: "DECRETO-LEGGE 4 giugno 2013, n. 63", ref: "struttura: titolo dell'atto"}
+    levels:
+      - {line: 19, text: "IL PRESIDENTE DELLA REPUBBLICA", level: 0, ref: "struttura: formula dell'atto"}
+      - {line: 833, text: "(((Banca dati degli incentivi in materia di efficienza energetica e di produzione di energia da fonti rinnovabili).))", level: 0, ref: "struttura: rubrica dell'articolo 15-bis, nota di Normattiva"}
+      - {line: 864, text: "Art. 16", level: 2, ref: "struttura: articoli"}
+    corrections:
+      - {line: 868, before: "fossil", after: "fossili", ref: "PDF p. 33"}
+    keep:
+      - ref: "c. 1 (aliquote 2025-2027)"
+        range:
+          from: "1. Ferme restando le ulteriori disposizioni contenute nell'articolo 16-bis"
+          to: "1-bis. Per le spese sostenute dal"
+      - ref: "c. 2-bis (obbligo di comunicazione ENEA)"
+        range:
+          from: "2-bis. Al fine di garantire la corretta attuazione del Piano nazionale"
+          to: "AGGIORNAMENTO (3)"
+  12_ENEA_Guida-rapida-Bonus-Casa-ott-2021.md:
+    title: {add: "BONUS CASA GUIDA RAPIDA", ref: "struttura: titolo della guida, le due righe piu grandi della copertina (PDF p. 1); il sottotitolo resta nel testo"}
+    levels:
+      # gerarchia dal PDF: titolo della copertina (36 pt) = H1; Sommario, Premessa, sezioni A-D ed
+      # gli elenchi finali sono tutti a 13,9 pt = stesso livello; FASI a 13 pt; paragrafi numerati
+      # 3.x e sottotitoli delle fasi a 12 pt grassetto; elenchi puntati -> livello sotto
+      - {line: 44, text: "Sommario", level: 2, ref: "PDF p. 3: sommario, stesso livello delle sezioni A-D (13,9 pt)"}
+      - {line: 59, text: "Premessa", level: 2, ref: "PDF p. 4: premessa, stesso livello delle sezioni A-D (13,9 pt)"}
+      - {line: 69, text: "A. Il sito", level: 2, ref: "PDF p. 4: sezioni della guida (13,9 pt)"}
+      - {line: 77, text: "B. Gli interventi", level: 2, ref: "PDF p. 5: sezioni della guida (13,9 pt)"}
+      - {line: 84, text: "C. Ammissibilità degli interventi", level: 2, ref: "PDF p. 6: sezioni della guida (13,9 pt)"}
+      - {line: 88, text: "D. Scadenze e fasi di inserimento", level: 2, ref: "PDF p. 6: sezioni della guida (13,9 pt)"}
+      - {line: 102, text: "FASE 0: Registrazione dell'utente e accesso al portale", level: 3, ref: "PDF p. 7: fasi di inserimento (13 pt) sotto la sezione D"}
+      - {line: 200, text: "FASE 1: Dati del beneficiario", level: 3, ref: "PDF p. 11: fasi di inserimento (13 pt) sotto la sezione D"}
+      - {line: 256, text: "FASE 2: Dati dell'immobile", level: 3, ref: "PDF p. 13: fasi di inserimento (13 pt) sotto la sezione D"}
+      - {line: 320, text: "FASE 3: Dati dell'intervento", level: 3, ref: "PDF p. 14: fasi di inserimento (13 pt) sotto la sezione D"}
+      - {line: 727, text: "FASE 4: Verifica, invio e stampa", level: 3, ref: "PDF p. 26: fasi di inserimento (13 pt) sotto la sezione D"}
+      - {line: 342, text: "3.1 Interventi di coibentazione delle strutture edilizie (pulsante \"Strutture opache\")", level: 4, ref: "PDF p. 15: paragrafi numerati dentro FASE 3 (12 pt grassetto)"}
+      - {line: 463, text: "3.3 Impianti", level: 4, ref: "PDF p. 18: paragrafi numerati dentro FASE 3 (12 pt grassetto)"}
+      - {line: 707, text: "3.4 Grandi elettrodomestici destinati all'arredo dell'immobile oggetto di ristrutturazione", level: 4, ref: "PDF p. 25: paragrafi numerati dentro FASE 3 (12 pt grassetto)"}
+      - {line: 755, text: "Elenco delle figure", level: 2, ref: "PDF p. 27: stesso livello delle sezioni A-D (13,9 pt)"}
+      - {line: 786, text: "Elenco delle tabelle", level: 2, ref: "PDF p. 28: stesso livello delle sezioni A-D (13,9 pt)"}
+    corrections:
+      # errore d'OCR confermato sul PDF: nel menu a tendina manque "Sud"
+      - {line: 667, before: "Sud-est Sud-ovest", after: "Sud-est Sud Sud-ovest", ref: "PDF p. 23"}
+    keep:
+      - ref: "solo la sezione \"Fotovoltaico e sistemi di accumulo\": tre casi, limite di 20 kW"
+        heading: ["BONUS CASA GUIDA RAPIDA", "D. Scadenze", "FASE 3", "3.3 Impianti", "• Impianti fotovoltaici e sistemi di accumulo"]
+      - ref: "90 giorni"
+        range: {from: "trasmessi all'ENEA entro il termine di 90 giorni", to: "FASE 0: Registrazione"}
+    noise: {drop_toc: true}
+  13_AdE-Circolare-36E-19-12-2013_fotovoltaico.md:
+    title: {line: 7, text: "CIRCOLARE N.36/E", ref: "struttura: titolo dell'atto, riga di apertura della copertina (PDF p. 1)"}
+    levels:
+      # gerarchia dal PDF: titolo in copertina = H1; INDICE (16 pt, il piu grande) e Premessa (12,5 pt)
+      # vanno allo stesso livello dei capitoli numerati (12,5 pt grassetto) perche l'H1 e unico;
+      # capitoli -> 2, paragrafi x.y -> 3, paragrafi x.y.z -> 4, elenchi puntati gia a 5
+      - {line: 25, text: "INDICE", level: 2, ref: "PDF p. 2: indice, stesso livello dei capitoli (16 pt, il piu grande del documento)"}
+      - {line: 108, text: "Premessa", level: 2, ref: "PDF p. 4: premessa, stesso livello dei capitoli (12,5 pt grassetto)"}
+      - {line: 122, text: "1 Prassi pregresse concernenti la qualificazione mobiliare o immobiliare degli impianti fotovoltaici", level: 2, ref: "PDF p. 5: capitolo 1"}
+      - {line: 166, text: "2 Profili catastali relativi agli immobili ospitanti gli impianti fotovoltaici", level: 2, ref: "PDF p. 9: capitolo 2"}
+      - {line: 214, text: "3 Profili fiscali relativi agli impianti fotovoltaici", level: 2, ref: "PDF p. 13: capitolo 3"}
+      - {line: 432, text: "4 Impianti fotovoltaici realizzati su beni di terzi disciplina ai fini delle Imposte Dirette e IVA", level: 2, ref: "PDF p. 28: capitolo 4"}
+      - {line: 444, text: "5 Impianti fotovoltaici acquistati in leasing", level: 2, ref: "PDF p. 29: capitolo 5"}
+      - {line: 536, text: "6 Disciplina dello scorporo del valore del terreno ai fini dell'ammortamento", level: 2, ref: "PDF p. 34: capitolo 6"}
+      - {line: 556, text: "7 Applicazione della disciplina delle società non operative", level: 2, ref: "PDF p. 36: capitolo 7"}
+      - {line: 636, text: "8 Diritto di superficie su terreni destinati alla realizzazione di impianti fotovoltaici –", level: 2, ref: "PDF p. 43: capitolo 8"}
+      - {line: 694, text: "9 Locazione di terreni destinati alla realizzazione di impianti fotovoltaici", level: 2, ref: "PDF p. 48: capitolo 9"}
+      - {line: 718, text: "10 Trattamento fiscale V Conto Energia", level: 2, ref: "PDF p. 50: capitolo 10"}
+      - {line: 800, text: "11 Allegato tecnico", level: 2, ref: "PDF p. 57: allegato tecnico, stesso livello dei capitoli"}
+      - {line: 124, text: "1.1 Profili catastali", level: 3, ref: "PDF p. 5: paragrafo x.y (12,5 pt grassetto)"}
+      - {line: 146, text: "1.2 Profili fiscali", level: 3, ref: "PDF p. 7: paragrafo x.y (12,5 pt grassetto)"}
+      - {line: 168, text: "2.1 Criteri generali per l'attribuzione della categoria e della rendita.", level: 3, ref: "PDF p. 9: paragrafo x.y (12,5 pt grassetto)"}
+      - {line: 186, text: "2.2 La ruralità degli immobili ospitanti gli impianti fotovoltaici", level: 3, ref: "PDF p. 11: paragrafo x.y (12,5 pt grassetto)"}
+      - {line: 240, text: "3.1 Impianti fotovoltaici beni mobili o immobili imposte dirette", level: 3, ref: "PDF p. 15: paragrafo x.y (12,5 pt grassetto)"}
+      - {line: 272, text: "3.2 IVA Trattamento degli impianti fotovoltaici", level: 3, ref: "PDF p. 17: paragrafo x.y (12,5 pt grassetto)"}
+      - {line: 382, text: "3.3 Imposte di Registro e ipocatastali", level: 3, ref: "PDF p. 25: paragrafo x.y (12,5 pt grassetto)"}
+      - {line: 446, text: "5.1 Imposte dirette", level: 3, ref: "PDF p. 29: paragrafo x.y (12,5 pt grassetto)"}
+      - {line: 478, text: "5.2 IVA", level: 3, ref: "PDF p. 30: paragrafo x.y (12,5 pt grassetto)"}
+      - {line: 494, text: "5.3 Imposte di registro e ipocatastali", level: 3, ref: "PDF p. 32: paragrafo x.y (12,5 pt grassetto)"}
+      - {line: 618, text: "7.2 Holding e disciplina società di comodo", level: 3, ref: "PDF p. 42: paragrafo x.y (13 pt grassetto)"}
+      - {line: 734, text: "10.1 Le tariffe incentivanti: tariffa premio, tariffa omnicomprensiva e", level: 3, ref: "PDF p. 52: paragrafo x.y (13 pt grassetto)"}
+      - {line: 736, text: "differenza tra tariffa omnicomprensiva e prezzo zonale", level: 3, ref: "PDF p. 52: seconda riga in grassetto del titolo 10.1"}
+      - {line: 752, text: "10.2 Soggetti beneficiari", level: 3, ref: "PDF p. 53: paragrafo x.y (13 pt grassetto)"}
+      - {line: 758, text: "10.3 Tariffa premio", level: 3, ref: "PDF p. 53: paragrafo x.y (13 pt grassetto)"}
+      - {line: 776, text: "10.4 Tariffa omnicomprensiva", level: 3, ref: "PDF p. 54: paragrafo x.y (13 pt grassetto)"}
+      - {line: 784, text: "10.5 Differenza tra tariffa omnicomprensiva e prezzo zonale orario", level: 3, ref: "PDF p. 55: paragrafo x.y (13 pt grassetto)"}
+      - {line: 804, text: "1. Esempi di rappresentazione in mappa:", level: 3, ref: "PDF p. 57: paragrafo dell'allegato"}
+      - {line: 884, text: "3. Particolari casi di intestazione di immobili ospitanti gli impianti fotovoltaici.", level: 3, ref: "PDF p. 62: paragrafo dell'allegato"}
+      - {line: 242, text: "3.1.1 Bene mobile", level: 4, ref: "PDF p. 15: paragrafo x.y.z (12,5 pt grassetto)"}
+      - {line: 252, text: "3.1.2 Bene immobile", level: 4, ref: "PDF p. 16: paragrafo x.y.z (12,5 pt grassetto)"}
+      - {line: 276, text: "3.2.1 Bene mobile", level: 4, ref: "PDF p. 17: paragrafo x.y.z (12,5 pt grassetto)"}
+      - {line: 290, text: "3.2.2 Bene immobile", level: 4, ref: "PDF p. 18: paragrafo x.y.z (12,5 pt grassetto)"}
+      - {line: 320, text: "3.2.3 Impianto realizzato su lastrico solare", level: 4, ref: "PDF p. 20: paragrafo x.y.z (12,5 pt grassetto)"}
+      - {line: 332, text: "3.2.4 Impianto di pertinenza di immobile abitativo.", level: 4, ref: "PDF p. 21: paragrafo x.y.z (12,5 pt grassetto)"}
+      - {line: 340, text: "3.2.5 Aliquota IVA", level: 4, ref: "PDF p. 21: paragrafo x.y.z (12,5 pt grassetto)"}
+      - {line: 384, text: "3.3.1 Cessione di impianti fotovoltaici qualificati come beni mobili", level: 4, ref: "PDF p. 25: paragrafo x.y.z (12,5 pt grassetto)"}
+      - {line: 398, text: "3.3.2 Cessione di impianti fotovoltaici qualificati come beni immobili", level: 4, ref: "PDF p. 25: paragrafo x.y.z (12,5 pt grassetto)"}
+      - {line: 416, text: "3.3.3 Impianto realizzato su lastrico solare", level: 4, ref: "PDF p. 27: paragrafo x.y.z (12,5 pt grassetto)"}
+      - {line: 450, text: "5.1.1 Bene mobile", level: 4, ref: "PDF p. 29: paragrafo x.y.z (12,5 pt grassetto)"}
+      - {line: 458, text: "5.1.2 Bene immobile", level: 4, ref: "PDF p. 30: paragrafo x.y.z (12,5 pt grassetto)"}
+      - {line: 496, text: "5.3.1 Locazione, anche finanziaria, di impianti fotovoltaici qualificati come beni mobili", level: 4, ref: "PDF p. 32: paragrafo x.y.z (12,5 pt grassetto)"}
+      - {line: 508, text: "5.3.2 Locazione di impianto fotovoltaico qualificato come bene immobile", level: 4, ref: "PDF p. 32: paragrafo x.y.z (12,5 pt grassetto)"}
+      - {line: 518, text: "5.3.3 Locazione finanziaria di impianto fotovoltaico qualificato come bene immobile", level: 4, ref: "PDF p. 33: paragrafo x.y.z (12,5 pt grassetto)"}
+      - {line: 835, text: "2.1 Installazioni fotovoltaiche integrate o parzialmente integrate", level: 4, ref: "PDF p. 59: paragrafo x.y dell'allegato"}
+      - {line: 847, text: "2.2 Installazioni fotovoltaiche realizzate sulle serre", level: 4, ref: "PDF p. 59: paragrafo x.y dell'allegato"}
+      - {line: 878, text: "2.3 Individuazione autonoma dell'installazione fotovoltaica realizzata sulla copertura di un fabbricato", level: 4, ref: "PDF p. 62: paragrafo x.y dell'allegato"}
+      - {line: 886, text: "3.1 Impianto fotovoltaico realizzato su terreno di proprietà di terzi", level: 4, ref: "PDF p. 62: paragrafo x.y dell'allegato"}
+    corrections:
+      # errori d'OCR confermati sul PDF, dentro la parte tenuta
+      - {line: 292, before: "applicable", after: "applicabile", ref: "PDF p. 18"}
+      - {line: 292, before: "Circolaren", after: "Circolare n.", ref: "PDF p. 18: l'ingestione ha perso la 'e' e il punto (nel PDF 'con la Circolare n. 22/E del 28 giugno 2013')"}
+      - {line: 308, before: "applicable", after: "applicabile", ref: "PDF p. 19"}
+    keep:
+      - ref: "solo il paragrafo IVA (10%, nn. 127-quinquies e 127-septies, Tab. A, parte III, DPR 633/1972)"
+        heading: ["CIRCOLARE N.36/E", "3 Profili fiscali", "3.2 IVA"]
+  14_DM-MASE-08-08-2023_Fondo-Reddito-Energetico.md:
+    title: {add: "DM MASE 8/8/2023: Fondo nazionale reddito energetico", ref: "decisione 01/12/2026: titolo dell'atto"}
+    levels:
+      - {line: 7, text: "Il Ministro dell'Ambiente e della Sicurezza Energetica", level: 0, ref: "struttura: intestazione dell'atto (formula di rito)"}
+      # nel PDF gli articoli sono tutti in grassetto 12 pt, stesso livello delle rubriche e del corpo:
+      # titolo = H1 (unica riga grande della copertina), articoli = livello 2, rubriche e DECRETA = paragrafi
+      - {line: 89, text: "DECRETA", level: 0, ref: "formula di rito, nel PDF in corpo testo (12 pt grassetto)"}
+      - {match: 'Articolo \d+', level: 2, ref: "struttura: articoli, tutti allo stesso livello nel PDF (12 pt grassetto, pp. 5-11)"}
+      - {line: 93, text: "(Finalità e ambito di applicazione)", level: 0, ref: "struttura: rubrica dell'articolo 1, nel PDF in corpo testo"}
+      - {line: 233, text: "(Interventi ammissibili)", level: 0, ref: "struttura: rubrica dell'articolo 7, nel PDF in corpo testo"}
+      - {line: 289, text: "(Disposizioni finali)", level: 0, ref: "struttura: rubrica dell'articolo 11, nel PDF in corpo testo"}
+    corrections:
+      # errore d'OCR confermato sul PDF p. 6: «da parte di amministrazioni centrali»
+      - {line: 163, before: "amministrazione centrali", after: "amministrazioni centrali", ref: "PDF p. 6"}
+    keep:
+      - ref: "art. 4 (80% al Mezzogiorno, Campania inclusa)"
+        range: {from: "## Articolo 4", to: "## Articolo 5"}
+      - ref: "art. 6 (ISEE sotto 15.000 €, sotto 30.000 € con 4 o più figli)"
+        range: {from: "## Articolo 6", to: "## Articolo 7"}
+      - ref: "art. 7 (2-6 kW)"
+        range: {from: "## Articolo 7", to: "## Articolo 8"}
+      - ref: "art. 9 (contributo e divieto di cumulo sugli stessi costi)"
+        range: {from: "## Articolo 9", to: "## Articolo 10"}
+      - ref: "art. 10 (sportello)"
+        range: {from: "## Articolo 10", to: "## Articolo 11"}
+    rewrites:
+      - {start: 267, end: 271, file: "14_tabella-art-9.md", ref: "struttura: tabella dell'art. 9 comma 3 in Markdown", differences: [{before: '\leq', after: "≤", ref: "PDF p. 10"}, {before: '\leq', after: "≤", ref: "PDF p. 10"}]}
+  15_DD-MASE-124-2025_Regolamento-REN-2025.md:
+    title: {add: "DD MASE 28/3/2025 n. 124: Regolamento del Fondo Nazionale Reddito Energetico", ref: "decisione 01/12/2026: titolo dell'atto"}
+    levels:
+      # formule dell'atto: nel PDF sono righe di testo, non titoli
+      - {line: 11, text: "DIREZIONE GENERALE PROGRAMMI E INCENTIVI FINANZIARI", level: 0, ref: "struttura: intestazione dell'atto"}
+      - {line: 13, text: "IL DIRETTORE GENERALE", level: 0, ref: "struttura: formula dell'atto"}
+      - {line: 87, text: "DECRETA", level: 0, ref: "struttura: formula dell'atto"}
+      - {line: 99, text: "(Disposizioni ulteriori e finali)", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 122, text: "INDICE", level: 0, ref: "struttura: indice del regolamento"}
+      # l'Allegato 1 e il regolamento: il titolo dell'atto e' la riga aggiunta, l'allegato e' il livello 2
+      - {line: 118, text: "Allegato 1", level: 2, ref: "struttura: allegato 1, il regolamento del Fondo"}
+      # gerarchia numerata del regolamento
+      - {match: '^Articolo \d+', level: 2, ref: "struttura: articoli del decreto"}
+      # le voci dell'indice finiscono con il numero di pagina: il match le esclude
+      - {match: '\d+\. [A-Z].*[^0-9\s]', level: 3, ref: "struttura: capitoli del regolamento"}
+      - {match: '\d+\.\d+\.? [A-Z].*[^0-9\s]', level: 4, ref: "struttura: paragrafi del regolamento"}
+      - {match: '\d+\.\d+\.\d+ .*[^0-9\s]', level: 5, ref: "struttura: sotto-paragrafi del regolamento"}
+      # sottotitoli in grassetto senza numerazione: un livello sotto il paragrafo numerato
+      - {line: 288, text: "ISEE", level: 5, ref: "struttura: sottotitolo in grassetto del paragrafo 2.1"}
+      - {line: 292, text: "Diritto reale", level: 5, ref: "struttura: sottotitolo in grassetto del paragrafo 2.1"}
+      - {line: 296, text: "Intestazione contratto di fornitura", level: 5, ref: "struttura: sottotitolo in grassetto del paragrafo 2.1"}
+      - {line: 328, text: "Energia non autocosumata e ceduta al GSE", level: 5, ref: "struttura: sottotitolo in grassetto del paragrafo 2.2"}
+      - {line: 332, text: "Consenso al trattamento dei dati", level: 5, ref: "struttura: sottotitolo in grassetto del paragrafo 2.2"}
+      - {line: 338, text: "Comunicazione modifiche", level: 5, ref: "struttura: sottotitolo in grassetto del paragrafo 2.2"}
+      - {line: 398, text: "Servizio di monitoraggio delle performance dell'impianto", level: 6, ref: "struttura: sottotitolo in grassetto del paragrafo 2.4.1"}
+      - {line: 406, text: "Servizio di manutenzione", level: 6, ref: "struttura: sottotitolo in grassetto del paragrafo 2.4.1"}
+      - {line: 440, text: "Polizza multi-rischi", level: 6, ref: "struttura: sottotitolo in grassetto del paragrafo 2.4.1"}
+      - {line: 510, text: "Definizione della potenza dell'impianto ai fini del calcolo dell'agevolazione", level: 5, ref: "struttura: sottotitolo in grassetto del paragrafo 2.5"}
+      - {line: 537, text: "Esempio 1 (casistica 2 della Tabella 3)", level: 5, ref: "struttura: esempio del paragrafo 2.5"}
+      - {line: 551, text: "Esempio 2 (casistica 3 della Tabella 3)", level: 5, ref: "struttura: esempio del paragrafo 2.5"}
+      - {line: 565, text: "Esempio 3 (casistica 4 della Tabella 3)", level: 5, ref: "struttura: esempio del paragrafo 2.5"}
+      - {line: 579, text: "Esempio 4 (casistica 2 della Tabella 3)", level: 5, ref: "struttura: esempio del paragrafo 2.5"}
+      - {line: 591, text: "Esempio 5 (casistica 1 della Tabella 3)", level: 5, ref: "struttura: esempio del paragrafo 2.5"}
+      - {line: 597, text: "Esempio 6 (casistica 1 della Tabella 3)", level: 5, ref: "struttura: esempio del paragrafo 2.5"}
+      - {line: 603, text: "Esempio 7", level: 5, ref: "struttura: esempio del paragrafo 2.5"}
+      - {line: 609, text: "Esempio 8", level: 5, ref: "struttura: esempio del paragrafo 2.5"}
+      - {line: 627, text: "Esempio 9", level: 5, ref: "struttura: esempio del paragrafo 2.5"}
+      - {line: 647, text: "Potenza dell'impianto", level: 5, ref: "struttura: sottotitolo in grassetto del paragrafo 2.5"}
+      - {line: 664, text: "Esempio 1", level: 5, ref: "struttura: esempio del paragrafo 2.5"}
+      - {line: 678, text: "Esempio 2", level: 5, ref: "struttura: esempio del paragrafo 2.5"}
+      - {line: 688, text: "Esempio 3", level: 5, ref: "struttura: esempio del paragrafo 2.5"}
+      - {line: 702, text: "Esempio 4", level: 5, ref: "struttura: esempio del paragrafo 2.5"}
+      - {line: 716, text: "Esempio 5", level: 5, ref: "struttura: esempio del paragrafo 2.5"}
+      - {line: 722, text: "Esempio 6", level: 5, ref: "struttura: esempio del paragrafo 2.5"}
+      - {line: 728, text: "Esempio 7", level: 5, ref: "struttura: esempio del paragrafo 2.5"}
+      - {line: 748, text: "Esempio 8", level: 5, ref: "struttura: esempio del paragrafo 2.5"}
+      - {line: 832, text: "Processo di valutazione delle richieste da parte del GSE", level: 5, ref: "struttura: sottotitolo in grassetto del paragrafo 3.1"}
+      - {line: 908, text: "Documentazione da allegare alla richiesta di erogazione", level: 5, ref: "struttura: sottotitolo in grassetto del paragrafo 3.3"}
+      - {line: 928, text: "Processo di valutazione della richiesta di erogazione del contributo in conto capitale", level: 5, ref: "struttura: sottotitolo in grassetto del paragrafo 3.3"}
+      - {line: 986, text: "Esempio 10", level: 5, ref: "struttura: esempio del paragrafo 3.5"}
+      - {line: 1004, text: "Esempio 11", level: 5, ref: "struttura: esempio del paragrafo 3.5"}
+      - {line: 1020, text: "Esempio 12", level: 5, ref: "struttura: esempio del paragrafo 3.5"}
+      - {line: 1034, text: "Esempio 13", level: 5, ref: "struttura: esempio del paragrafo 3.5"}
+      # frasi che l'OCR ha segnato come titoli: sono paragrafi
+      - {line: 362, text: "Il Soggetto Realizzatore deve:", level: 0, ref: "struttura: testo del paragrafo"}
+      - {line: 892, text: "Il Soggetto Realizzatore, in particolare, dovrà:", level: 0, ref: "struttura: testo del paragrafo"}
+      - {line: 1108, text: "6.1. Bandi per la presentazione delle richieste di accesso al contributo in conto capitale Con riferimento all'anno 2025, il GSE aprira la nuova procedura a sportello entro il 5 maggio pubblicando il relativo Bando almeno 7 giorni prima dall'apertura della procedura, ferma restando la preliminare registrazione del decreto di approvazione del presente Regolamento da parte degli Organi di Controllo.", level: 0, ref: "struttura: titolo 6.1 fuso dall'OCR con il primo periodo (PDF p. 39)"}
+    corrections:
+      - {line: 404, before: "autoconsumo.gse.it/che", after: "autoconsumo.gse.it/ che", ref: "PDF p. 17"}
+      - {line: 418, before: "fotovoltaicie", after: "fotovoltaici e", ref: "PDF p. 17"}
+      - {line: 442, before: "assieurare", after: "assicurare", ref: "PDF p. 18"}
+      - {line: 442, before: "deennale", after: "decennale", ref: "PDF p. 18"}
+      - {line: 444, before: "dovra", after: "dovrà", ref: "PDF p. 18"}
+      - {line: 444, before: "trazionamento", after: "frazionamento", ref: "PDF p. 18"}
+      - {line: 446, before: "sarà ed e rimborsabile", after: "sarà ed è rimborsabile", ref: "PDF p. 18"}
+      - {line: 490, before: "assicuratriċi", after: "assicuratrici", ref: "PDF p. 19"}
+      - {line: 782, before: "rinuncée", after: "rinunce", ref: "PDF p. 28"}
+      - {line: 810, before: "autodichiarare", after: "autodichiarerà", ref: "PDF p. 29"}
+      - {line: 944, before: "risultati incompleta", after: "risulti incompleta", ref: "PDF p. 33"}
+      - {line: 944, before: "decorrerere", after: "decorrere", ref: "PDF p. 33"}
+      - {line: 1108, before: "aprira", after: "aprirà", ref: "PDF p. 39"}
+      - {line: 1112, before: "diniegħi", after: "dinieghi", ref: "PDF p. 39"}
+      - {line: 1114, before: "rinuncio dinieghi", after: "rinunce o dinieghi", ref: "PDF p. 39"}
+      - {line: 1116, before: "mercado", after: "mercato", ref: "PDF p. 39"}
+      - {line: 1124, before: "aprira", after: "aprirà", ref: "PDF p. 39"}
+      - {line: 1126, before: "opportuna informazioni", after: "opportuna informazione", ref: "PDF p. 39"}
+      - {line: 1128, before: "specificia comunieazione", after: "specifica comunicazione", ref: "PDF p. 40"}
+      - {line: 1136, before: "25, il GSE aprià la nuova procedura a sportello entro il primo marzo almeno 15 giorni", after: "Con riferimento all'anno 2025, il GSE aprirà la nuova procedura a sportello entro il primo marzo pubblicando il relativo Bando almeno 15 giorni", ref: "PDF p. 40"}
+      - {line: 1140, before: "Sieilia", after: "Sicilia", ref: "PDF p. 40"}
+      - {line: 1140, before: "rinuncio dinieghi", after: "rinunce o dinieghi", ref: "PDF p. 40"}
+      - {line: 1142, before: "rinuncio dinieghi", after: "rinunce o dinieghi", ref: "PDF p. 40"}
+      - {line: 1144, before: "mereato", after: "mercato", ref: "PDF p. 40"}
+      - {line: 1176, before: "differmità", after: "difformità", count: 2, ref: "PDF p. 41"}
+    keep:
+      - ref: "istanza"
+        heading: ["DD MASE 28/3/2025 n. 124: Regolamento del Fondo Nazionale Reddito Energetico", "Allegato 1", "3. MODALITÀ PER ACCEDERE", "3.1."]
+      - ref: "ruolo del Soggetto Realizzatore"
+        heading: ["DD MASE 28/3/2025 n. 124: Regolamento del Fondo Nazionale Reddito Energetico", "Allegato 1", "2. REQUISITI", "2.3."]
+      - ref: "ruolo del Soggetto Realizzatore"
+        heading: ["DD MASE 28/3/2025 n. 124: Regolamento del Fondo Nazionale Reddito Energetico", "Allegato 1", "2. REQUISITI", "2.4."]
+      - ref: "ruolo del Soggetto Realizzatore"
+        heading: ["DD MASE 28/3/2025 n. 124: Regolamento del Fondo Nazionale Reddito Energetico", "Allegato 1", "3. MODALITÀ PER ACCEDERE", "3.2."]
+      - ref: "documenti"
+        heading: ["DD MASE 28/3/2025 n. 124: Regolamento del Fondo Nazionale Reddito Energetico", "Allegato 1", "3. MODALITÀ PER ACCEDERE", "3.3."]
+      - ref: "tempi"
+        heading: ["DD MASE 28/3/2025 n. 124: Regolamento del Fondo Nazionale Reddito Energetico", "Allegato 1", "4. MODALITÀ E TEMPISTICHE"]
+      - ref: "tempi"
+        heading: ["DD MASE 28/3/2025 n. 124: Regolamento del Fondo Nazionale Reddito Energetico", "Allegato 1", "6. MODALITÀ E TEMPISTICHE"]
+  16_GSE_pagina-Reddito-Energetico.md:
+    title: {line: 7, text: "Reddito Energetico", ref: "struttura: h1 della pagina GSE (titolo della pagina)"}
+    levels:
+      # gerarchia dai font dell'HTML: h1 Reddito Energetico; h2 COS'E', Chi puo accedere, INTERVENTI AMMISSIBILI;
+      # "Contenuto pagina" e un'etichetta di navigazione e la riga prima dell'elenco non e un titolo nel sito
+      - {line: 25, text: "Contenuto pagina", level: 0, ref: "etichetta di navigazione della pagina HTML, non un titolo"}
+      - {line: 27, text: "COS'È IL REDDITO ENERGETICO", level: 2, ref: "struttura: h2 della pagina"}
+      - {line: 55, text: "Chi può accedere al fondo nazionale Reddito Energetico", level: 2, ref: "struttura: h2 della pagina"}
+      - {line: 75, text: "INTERVENTI AMMISSIBILI", level: 2, ref: "struttura: h2 della pagina"}
+      - {line: 79, text: "Gli interventi devono soddisfare le seguenti condizioni:", level: 0, ref: "nel sito non e un titolo: e l'introduzione all'elenco puntato"}
+    corrections:
+      # errori d'OCR confermati sulla pagina HTML salvata (p. 1), requisiti ISEE nella parte tenuta
+      - {line: 61, before: "titoliarita", after: "titolarità", ref: "PDF p. 1"}
+      - {line: 61, before: "proprieta", after: "proprietà", ref: "PDF p. 1"}
+      - {line: 61, before: "entiteusi", after: "enfiteusi", ref: "PDF p. 1"}
+      - {line: 61, before: "usurutto", after: "usufrutto", ref: "PDF p. 1"}
+      - {line: 97, before: "immobiliaire", after: "immobiliare", ref: "PDF p. 1"}
+    keep:
+      - ref: "contatore delle risorse"
+        range:
+          from: "Le risorse finanziarie rese disponibili per l'anno 2024"
+          to: "consente quindi a coloro che presentano domanda"
+      - ref: "decisione 01/12/2026: chi può accedere e interventi ammissibili; lo stato dello sportello è dinamico e si rimanda al sito del GSE"
+        heading: ["Reddito Energetico", "Chi può accedere al fondo nazionale Reddito Energetico"]
+      - ref: "decisione 01/12/2026: chi può accedere e interventi ammissibili; lo stato dello sportello è dinamico e si rimanda al sito del GSE"
+        heading: ["Reddito Energetico", "INTERVENTI AMMISSIBILI"]
+  17a_ARERA_pagina-Bonus-sociale.md:
+    title: {line: 7, text: "Bonus sociali", ref: "struttura: h1 della pagina ARERA (titolo della pagina)"}
+    levels:
+      # gerarchia dai font della pagina HTML: h1 Bonus sociali; h2 I bonus sociali; h3 le due voci;
+      # "Scopri" e un link di navigazione (renderizzato come formula), non un titolo
+      - {line: 13, text: "I bonus sociali", level: 2, ref: "struttura: h2 della pagina"}
+      - {line: 15, text: "Bonus sociali per disagio economico", level: 3, ref: "struttura: h3 della pagina"}
+      - {line: 17, text: "Scopri", level: 0, ref: "link di navigazione della pagina, non un titolo"}
+      - {line: 37, text: "Consulta anche", level: 3, ref: "struttura: h3 della pagina"}
+    drop:
+      - ref: "rumore: link di navigazione del sito"
+        heading: ["Bonus sociali", "I bonus sociali", "Consulta anche"]
+  17b_ARERA-Del-2-2026-R-com_soglia-ISEE-bonus.md:
+    title: {line: 7, text: "DELIBERAZIONE 20 GENNAIO 2026 2/2026/R/COM", ref: "struttura: titolo dell'atto"}
+    levels:
+      # nel PDF titolo, oggetto e formula sono tutti in grassetto allo stesso livello (12 pt):
+      # il titolo dell'atto è l'unico H1, oggetto e formula restano paragrafi
+      - {line: 9, text: "AGGIORNAMENTO DEI VALORI SOGLIA DELL'ISEE PER L'ACCESSO AI BONUS SOCIALI", level: 0, ref: "struttura: oggetto dell'atto"}
+      - {line: 11, text: "ELETTRICO, GAS, IDRICO E RIFIUTI DAL  $ 1^{\\circ} $ GENNAIO 2026", level: 0, ref: "struttura: oggetto dell'atto"}
+      - {line: 13, text: "L'AUTORITÀ DI REGOLAZIONE PER ENERGIA RETI E AMBIENTE", level: 0, ref: "struttura: formula dell'atto"}
+      # le parti della deliberazione: tutte allo stesso livello (H2), nessuna ripetizione da declassare
+      - {line: 17, text: "VISTI:", level: 2, ref: "struttura: parti della deliberazione"}
+      - {line: 63, text: "CONSIDERATO CHE:", level: 2, ref: "struttura: parti della deliberazione"}
+      - {line: 87, text: "CONSIDERATO, INOLTRE, CHE:", level: 2, ref: "struttura: parti della deliberazione"}
+      - {line: 107, text: "RITENUTO, PERTANTO, NECESSARIO:", level: 2, ref: "struttura: parti della deliberazione"}
+      - {line: 125, text: "DELIBERA", level: 2, ref: "struttura: parti della deliberazione"}
+    corrections:
+      # nel PDF «1°» e «1370a» sono testo normale, non apici LaTeX
+      - {line: 11, before: '$ 1^{\circ} $', after: "1°", ref: "PDF p. 1"}
+      - {line: 15, before: "Nella 1370 $ ^{a} $ riunione", after: "Nella 1370a riunione", ref: "PDF p. 1"}
+      - {line: 129, before: '$ 1^{\circ} $', after: "1°", ref: "PDF p. 6"}
+      - {line: 135, before: '$ 1^{\circ} $', after: "1°", ref: "PDF p. 6"}
+      # «º» (ordinale) nell'ingestione, «°» nel PDF
+      - {line: 35, before: "Finanze 1º giugno 2016", after: "Finanze 1° giugno 2016", ref: "PDF p. 1"}
+      - {line: 43, before: "bonus sociali dal 1º gennaio 2020", after: "bonus sociali dal 1° gennaio 2020", ref: "PDF p. 2"}
+      - {line: 49, before: "agevolazione dal 1º gennaio 2023", after: "agevolazione dal 1° gennaio 2023", ref: "PDF p. 2"}
+      - {line: 73, before: "decorrenza dal 1º gennaio 2017", after: "decorrenza dal 1° gennaio 2017", ref: "PDF p. 3"}
+      - {line: 121, before: "attestate a partire dal 1º gennaio 2026", after: "attestate a partire dal 1° gennaio 2026", ref: "PDF p. 6"}
+      - {line: 141, before: "attestate a partire dal 1º gennaio 2026", after: "attestate a partire dal 1° gennaio 2026", ref: "PDF p. 6"}
+      # errori di OCR sul testo
+      - {line: 69, before: "che le famiglia economicamente", after: "che le famiglie economicamente", ref: "PDF p. 3"}
+      - {line: 73, before: "famiglia di operai", after: "famiglie di operai", ref: "PDF p. 3"}
+      - {line: 73, before: "aggiornati il valore", after: "aggiorni il valore", ref: "PDF p. 3"}
+      - {line: 91, before: "sulla base dei principi e dei criteri", after: "sulla base dei princìpi e dei criteri", ref: "PDF p. 4"}
+      - {line: 99, before: "del soprécitato d.P.C.M.", after: "del sopracitato d.P.C.M.", ref: "PDF p. 5"}
+      - {line: 99, before: "famiglia di operai", after: "famiglie di operai", ref: "PDF p. 5"}
+      - {line: 127, before: "delle famiglia economicamente", after: "delle famiglie economicamente", ref: "PDF p. 6"}
+      - {line: 119, before: "- conformare l'invio", after: "- confermare l'invio", ref: "PDF p. 5"}
+    drop:
+      - ref: "rumore: data e firma del Presidente"
+        range: {from: "20 gennaio 2026"}
+        within: ["DELIBERAZIONE 20 GENNAIO 2026 2/2026/R/COM", "DELIBERA"]
+  18_DLgs-199-2021_testo-vigente-Normattiva.md:
+    title: {line: 7, text: "DECRETO LEGISLATIVO 8 novembre 2021, n. 199", ref: "struttura: titolo dell'atto"}
+    levels:
+      # formule dell'atto: nel PDF sono in grassetto ma non sono titoli della gerarchia
+      - {line: 19, text: "IL PRESIDENTE DELLA REPUBBLICA", level: 0, ref: "struttura: formula dell'atto"}
+      - {line: 161, text: "EMANA", level: 0, ref: "struttura: formula dell'atto"}
+      # gerarchia del decreto: titolo dell'atto (H1) > titoli > capi > articoli;
+      # le rubriche tra parentesi restano paragrafi
+      - {match: '^TITOLO [IVX]+( .*)?$', level: 2, ref: "struttura: titoli"}
+      - {match: '^CAPO [IVX]+( .*)?$', level: 3, ref: "struttura: capi"}
+      - {match: 'Art\. \d+(-[a-z]+)?', level: 4, ref: "struttura: articoli"}
+      - {match: '^\(.*\)$', level: 0, ref: "struttura: rubrica dell'articolo"}
+    corrections:
+      - {line: 1481, before: "numero 1) e 2.1)", after: "numeri 1) e 2.1)", ref: "PDF p. 58"}
+      - {line: 1505, before: "stesso edificio o condomínio", after: "stesso edificio o condominio", ref: "PDF p. 59"}
+      - {line: 1547, before: "incentivi di cui al Titolo Il", after: "incentivi di cui al Titolo II", ref: "PDF p. 60"}
+      - {line: 1565, before: "sull'energia prevalta dalla rete", after: "sull'energia prelevata dalla rete", ref: "PDF p. 61"}
+    keep:
+      - ref: "artt. 8, 30, 31, 32, 33"
+        range: {from: "#### Art. 8", to: "#### Art. 9"}
+      - ref: "artt. 8, 30, 31, 32, 33"
+        range: {from: "#### Art. 30", to: "### CAPO II Reti di teleriscaldamento"}
+  19a_DM-MASE-414-07-12-2023_Decreto-CACER.md:
+    title: {add: "DM MASE 7/12/2023 n. 414: Decreto CACER", ref: "decisione 01/12/2026: titolo dell'atto"}
+    levels:
+      # nel PDF ogni riga è in corpo 12 pt: l'unica riga più grande è l'intestazione a 48 pt, che è il
+      # frammento dell'immagine della carta intestata. Gerarchia reale dell'atto: titoli > articoli,
+      # tutto il resto (rubriche, formule di rito, allegati, tabelle) resta corpo testo.
+      - {match: '.*', level: 0, ref: "corpo del testo: grassetto a corpo 12 pt, non è un titolo"}
+      - {line: 13, text: "e della Sicurezza Energetica", level: 0, ref: "frammento dell'intestazione, nel PDF a 48 pt sopra il titolo"}
+      - {line: 231, text: "Decreta", level: 0, ref: "formula di rito, nel PDF in corpo testo (12 pt grassetto)"}
+      - {match: '^TITOLO [IVX]+( .*)?$', level: 2, ref: "struttura: titoli del decreto"}
+      - {match: '^Art\. \d+( .*)?$', level: 3, ref: "struttura: articoli del decreto"}
+      - {match: '^\(.*\)$', level: 0, ref: "rubrica dell'articolo, nel PDF in corpo testo (12 pt grassetto)"}
+    corrections:
+      # OCR: la I finale senza accento; nel PDF p. 12 «(nel seguito: GAUDÌ)»
+      - {line: 263, before: "GAUDI", after: "GAUDÌ", ref: "PDF p. 12"}
+      - {line: 267, before: "eletrica", after: "elettrica", ref: "PDF p. 12"}
+      # OCR: nel PDF p. 14 «risulta non superiore a 1 MW», due parole: cambia il senso della frase
+      - {line: 303, before: "risultano", after: "risulta non", ref: "PDF p. 14"}
+      - {line: 327, before: "mercado", after: "mercato", ref: "PDF p. 14"}
+    rewrites:
+      - {start: 331, end: 331, file: "19a_art-4.md", ref: "struttura: rubrica dell'art. 4 persa dall'OCR", differences: [{before: "", after: "(Determinazione delle tariffe incentivanti e periodo di diritto)", ref: "PDF p. 14"}]}
+    keep:
+      - ref: "definizioni"
+        range: {from: "### Art. 2", to: "### Art. 3"}
+      - ref: "beneficiari; requisiti"
+        range: {from: "### Art. 3", to: "### Art. 4"}
+      - ref: "struttura della tariffa senza importi"
+        range: {from: "### Art. 4", to: "### Art. 5"}
+  19b_DM-MASE-127-16-05-2025_modifica-Decreto-CACER.md:
+    title: {add: "DM MASE 16/5/2025 n. 127: modifica del Decreto CACER", ref: "decisione 01/12/2026: titolo dell'atto"}
+    levels:
+      # nel PDF tutto è in corpo 12 pt: l'unica riga più grande è l'intestazione a 48 pt, che è il
+      # frammento dell'immagine della carta intestata. Gerarchia reale dell'atto: articoli; le lettere
+      # dell'art. 1 (c/d/e/f) e le rubriche tra parentesi sono corpo testo in grassetto.
+      - {line: 13, text: "e della Sicurezza Energetica", level: 0, ref: "frammento dell'intestazione, nel PDF a 48 pt sopra il titolo"}
+      - {line: 115, text: "Decreta", level: 0, ref: "formula di rito, nel PDF in corpo testo (12 pt grassetto)"}
+      - {line: 119, text: "(Modificazioni al decreto del Ministro dell'ambiente e della sicurezza energetica 7 dicembre 2023, n. 414)", level: 0, ref: "rubrica dell'articolo, nel PDF in corpo testo (12 pt grassetto)"}
+      - {line: 129, text: "c) all'articolo 7:", level: 0, ref: "lettere modificative dell'art. 1, nel PDF in corpo testo"}
+      - {line: 143, text: "d) all'articolo 8:", level: 0, ref: "lettere modificative dell'art. 1, nel PDF in corpo testo"}
+      - {line: 149, text: "e) all'articolo 10:", level: 0, ref: "lettere modificative dell'art. 1, nel PDF in corpo testo"}
+      - {line: 165, text: "f) all'Allegato 1, paragrafo 3:", level: 0, ref: "lettere modificative dell'art. 1, nel PDF in corpo testo"}
+      - {match: '^Art\. \d+( .*)?$', level: 2, ref: "struttura: articoli del decreto, nel PDF in corpo testo (12 pt grassetto)"}
+    corrections:
+      # OCR: nel PDF p. 6 «completamento dei lavori» e «e comunque» sono due righe, unendole è sparito lo spazio
+      - {line: 141, before: "lavorie", after: "lavori e", ref: "PDF p. 6"}
+    keep:
+      - ref: "Se manca un testo coordinato, del DM 127 caricare solo gli articoli modificativi"
+        range: {from: "## Art. 1", to: "## Art. 2 (Disposizioni finali)"}
+  20_GSE_Regole-operative-CACER_Allegato-1.md:
+    title: {line: 7, text: "DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo diffuso e al contributo PNRR", ref: "struttura: titolo del documento"}
+    levels:
+      # gerarchia dell'indice (PDF pp. 2-3): PARTE › CAPITOLO › Sezione › n.n.n › n.n.n.n (› n.n.n.n.n, al livello 6 come il genitore: il Markdown ha 6 livelli)
+      - {match: 'PARTE (I|II|III|IV|V)\b.*', level: 2, ref: "struttura: parti"}
+      - {match: 'CAPITOLO \d+ .+', level: 3, ref: "struttura: capitoli"}
+      - {match: 'Sezione \d+ [^-–].+', level: 4, ref: "struttura: sezioni"}
+      - {match: '\d+\.\d+\.\d+ .+', level: 5, ref: "struttura: paragrafi a tre numeri"}
+      - {match: '\d+\.\d+\.\d+\.\d+ .+', level: 6, ref: "struttura: paragrafi a quattro numeri"}
+      - {match: '\d+\.\d+\.\d+\.\d+\.\d+ .+', level: 6, ref: "struttura: paragrafi a cinque numeri, al livello 6 per il limite del Markdown"}
+      # i due capitoli della Parte I
+      - {line: 159, text: "1. Premessa", level: 3, ref: "struttura: capitoli della Parte I"}
+      - {line: 201, text: "2. Tipologie di configurazioni ammesse", level: 3, ref: "struttura: capitoli della Parte I"}
+      # frasi del testo promosse a titolo dall'OCR; 2.2.2.2.3 (riga 1497) resta: la numerazione e' quella del PDF p. 47
+      - {line: 167, text: "Più nello specifico:", level: 0, ref: "struttura: frase del testo"}
+      - {line: 181, text: "Si tratta, in particolare dell'estensione della:", level: 0, ref: "struttura: frase del testo"}
+      - {line: 329, text: "É necessario, inoltre, che per il Referente non ricorrano le cause di esclusione di seguito rappresentate.", level: 0, ref: "struttura: frase del testo"}
+      - {line: 525, text: "Al riguardo si precisa che:", level: 0, ref: "struttura: frase del testo"}
+      - {line: 561, text: "La tariffa incentivante è cumulabile con:", level: 0, ref: "struttura: frase del testo"}
+      - {line: 1153, text: "2.2.1.2 Parte II.", level: 0, ref: "struttura: coda di una frase spezzata dall'OCR (PDF p. 38)"}
+      - {line: 1311, text: "Pz è il prezzo zonale orario", level: 0, ref: "struttura: frase del testo"}
+      # sottotitoli in grassetto dentro un paragrafo a quattro numeri (livello 6): non c'e' un livello 7, restano paragrafi
+      - {line: 331, text: "Imprese in difficoltà", level: 0, ref: "struttura: sottotitolo dentro 1.2.1.1, oltre il livello 6"}
+      - {line: 349, text: "Cause di esclusione di cui agli artt. 94 a 98 del D.lgs. 36 del 2023", level: 0, ref: "struttura: sottotitolo dentro 1.2.1.1, oltre il livello 6"}
+      - {line: 353, text: "Impegno Deggendorf", level: 0, ref: "struttura: sottotitolo dentro 1.2.1.1, oltre il livello 6"}
+      - {line: 417, text: "Nuova costruzione", level: 0, ref: "struttura: sottotitolo dentro 1.2.1.2, oltre il livello 6"}
+      - {line: 435, text: "Potenziamento", level: 0, ref: "struttura: sottotitolo dentro 1.2.1.2, oltre il livello 6"}
+      - {line: 461, text: "Moduli fotovoltaici", level: 0, ref: "struttura: sottotitolo dentro 1.2.1.3, oltre il livello 6"}
+      - {line: 489, text: "Generatori e alternatori elettrici", level: 0, ref: "struttura: sottotitolo dentro 1.2.1.3, oltre il livello 6"}
+      - {line: 493, text: "Macchine: turbine, motori, aerogeneratori", level: 0, ref: "struttura: sottotitolo dentro 1.2.1.3, oltre il livello 6"}
+      - {line: 1509, text: "Cessione dei crediti", level: 0, ref: "struttura: sottotitolo dentro 2.2.2.4, oltre il livello 6"}
+      - {line: 1547, text: "Mandato all'incasso", level: 0, ref: "struttura: sottotitolo dentro 2.2.2.4, oltre il livello 6"}
+    # correzioni OCR della fascia 1 (righe preparate 1-510): la riga e' quella dell'ingestione, la pagina e' quella dell'originale
+    corrections:
+      # Sezione 1 (parte tenuta "requisiti dei membri; cabina primaria; referente")
+      - {line: 265, before: "delle autorizzazione alla realizzazione", after: "delle autorizzazioni alla realizzazione", ref: "PDF p. 7"}
+      - {line: 285, before: "distriburici", after: "distributrici", ref: "PDF p. 8"}
+      - {line: 289, before: "l'energia elettrica prevale tramite", after: "l'energia elettrica prelevata tramite", ref: "PDF p. 8"}
+      - {line: 299, before: "dell'energia elettrica prevalata, assorbita", after: "dell'energia elettrica prelevata, assorbita", ref: "PDF p. 8"}
+      - {line: 301, before: "necessarie a caratterizzare l'installazione", after: "necessarie a caratterizzarne l'installazione", ref: "PDF p. 9"}
+      - {line: 303, before: "sistema GAUDI gestito", after: "sistema GAUDÌ gestito", ref: "PDF p. 9"}
+      - {line: 305, before: "prevalata", after: "prelevata", count: 2, ref: "PDF p. 9"}
+      # Sezione 2 - CER (1.2.2)
+      - {line: 615, before: "profititi", after: "profitti", ref: "PDF p. 19"}
+      - {line: 623, before: "equie proporzionati", after: "equi e proporzionati", ref: "PDF p. 19"}
+      - {line: 627, before: 'imprese e o utilizato per', after: 'imprese e\o utilizzato per', ref: "PDF p. 19"}
+      - {line: 657, before: "sito lstat", after: "sito Istat", ref: "PDF p. 20"}
+      - {line: 665, before: "viene/venge", after: "viene/venga", ref: "PDF p. 21"}
+      - {line: 685, before: "condomínio", after: "condominio", ref: "PDF p. 21"}
+      - {line: 685, before: "assemblea condominique", after: "assemblea condominiale", ref: "PDF p. 21"}
+      - {line: 687, before: "del condomínio", after: "del condominio", ref: "PDF p. 21"}
+      - {line: 687, before: "assemblea condominique", after: "assemblea condominiale", ref: "PDF p. 21"}
+      - {line: 695, before: "Parte ll", after: "Parte II", ref: "PDF p. 21"}
+      # Sezione 2 - gruppo di autoconsumatori (1.2.3)
+      - {line: 707, before: "sito lstat", after: "sito Istat", ref: "PDF p. 22"}
+      - {line: 719, before: 'imprese e o utilizato per', after: 'imprese e\o utilizzato per', ref: "PDF p. 22"}
+      - {line: 721, before: "Nel caso di condomini,", after: "Nel caso di condomìni,", ref: "PDF p. 22"}
+      - {line: 721, before: "firmato dai condomini che aderiscono al suddetto gruppo", after: "firmato dai condòmini che aderiscono al suddetto gruppo", ref: "PDF p. 22"}
+      - {line: 731, before: "dell'energia elettrica prevalata afferenti", after: "dell'energia elettrica prelevata afferenti", ref: "PDF p. 23"}
+      - {line: 737, before: "edificio o condomínio.", after: "edificio o condominio.", ref: "PDF p. 23"}
+      - {line: 739, before: "edificio o condomínio a cui", after: "edificio o condominio a cui", ref: "PDF p. 23"}
+      - {line: 747, before: "Per condomínio si intende un edificio", after: "Per condominio si intende un edificio", ref: "PDF p. 23"}
+      - {line: 747, before: "I condomini possono essere costituiti", after: "I condomìni possono essere costituiti", ref: "PDF p. 23"}
+      - {line: 749, before: "più condomini di unità immobiliari", after: "più condominii di unità immobiliari", ref: "PDF p. 24"}
+      # Sezione 3 - CEC (1.3.1)
+      - {line: 831, before: "la comunità è autonomia e ha", after: "la comunità è autonoma e ha", ref: "PDF p. 26"}
+      - {line: 833, before: "membri/soci all'a comunità", after: "membri/soci alla comunità", ref: "PDF p. 26"}
+      - {line: 851, before: "dopo il 1º aprile 2025", after: "dopo il 1° aprile 2025", ref: "PDF p. 26"}
+      - {line: 851, before: "sito lstat", after: "sito Istat", ref: "PDF p. 26"}
+      - {line: 859, before: "viene/venge", after: "viene/venga", ref: "PDF p. 26"}
+      # Sezione 3 - gruppo dei clienti attivi (1.3.2)
+      - {line: 877, before: "condomínio", after: "condominio", ref: "PDF p. 28"}
+      - {line: 877, before: "assemblea condominique", after: "assemblea condominiale", ref: "PDF p. 28"}
+      - {line: 879, before: "del condomínio", after: "del condominio", ref: "PDF p. 28"}
+      - {line: 879, before: "assemblea condominique", after: "assemblea condominiale", ref: "PDF p. 28"}
+      - {line: 893, before: "edificio o condomínio;", after: "edificio o condominio;", ref: "PDF p. 28"}
+      - {line: 899, before: "dopo il 1º aprile 2025", after: "dopo il 1° aprile 2025", ref: "PDF p. 28"}
+      - {line: 899, before: "sito lstat", after: "sito Istat", ref: "PDF p. 28"}
+      - {line: 911, before: "Nel caso di condomini,", after: "Nel caso di condomìni,", ref: "PDF p. 28"}
+      - {line: 911, before: "firmato dai condomini che aderiscono al gruppo di clienti attivi", after: "firmato dai condòmini che aderiscono al gruppo di clienti attivi", ref: "PDF p. 28"}
+      - {line: 921, before: "dell'energia elettrica prevalata afferenti", after: "dell'energia elettrica prelevata afferenti", ref: "PDF p. 28"}
+      - {line: 929, before: "condivisanell'ambito", after: "condivisa nell'ambito", ref: "PDF p. 29"}
+      - {line: 937, before: "Per condomínio si intende, un edificio", after: "Per condominio si intende, un edificio", ref: "PDF p. 30"}
+      - {line: 937, before: "I condomini possono essere costituiti", after: "I condomìni possono essere costituiti", ref: "PDF p. 30"}
+      - {line: 939, before: "più condomini di unità immobiliari", after: "più condominii di unità immobiliari", ref: "PDF p. 30"}
+      - {line: 941, before: "le norme sul condomino negli edifici", after: "le norme sul condominio negli edifici", ref: "PDF p. 30"}
+      # correzioni OCR della fascia 2 (righe dell'ingestione 1149-1330)
+      - {line: 1179, before: "prevalata", after: "prelevata", ref: "PDF p. 38"}
+      - {line: 1267, before: "prevalata", after: "prelevata", ref: "PDF p. 40"}
+      - {line: 1297, before: "hè la generica ora", after: "h è la generica ora", ref: "PDF p. 41"}
+      - {line: 1303, before: "prevalata", after: "prelevata", ref: "PDF p. 41"}
+      - {line: 1305, before: "mercado", after: "mercato", ref: "PDF p. 41"}
+      # correzioni OCR della fascia 3 (righe dell'ingestione 1331-1509)
+      - {line: 1333, before: "statutaria, pattuzione privatistica", after: "statutaria, pattuizione privatistica", ref: "PDF p. 42"}
+      - {line: 1333, before: 'consumatori diversi dalle imprese e o utilizato per', after: 'consumatori diversi dalle imprese e\o utilizzato per', ref: "PDF p. 42"}
+      - {line: 1343, before: "in due insieme:", after: "in due insiemi:", ref: "PDF p. 43"}
+      - {line: 1359, before: "energia elettrica ecedentaria", after: "energia elettrica eccedentaria", ref: "PDF p. 43"}
+      - {line: 1441, before: "1.500 ore per impianti idroeletrici", after: "1.500 ore per impianti idroelettrici", ref: "PDF p. 45"}
+      # formula della paragrafo 2.2.2.1.1 (task formule): parola nel testo della formula, non la matematica
+      - {line: 1211, before: "imianto", after: "impianto", ref: "PDF p. 39"}
+      - {line: 1323, before: '&+4€/MWh\\ &+10€/MWh', after: '&+4€/MWh&\quad&Regioni\ del\ centro\\ &+10€/MWh&\quad&Regioni\ del\ nord', ref: "PDF p. 42: condizioni della tabella perse dall'OCR"}
+      # formule da mostrare come immagine (A7): il LaTeX deve dire quello che dice il PDF
+      - {line: 1207, before: 'A C l,m}=\sum A_{A C l,i}', after: 'A C I,m}=\sum A_{A C I,i}', ref: "PDF p. 39: pedice ACI"}
+      - {line: 1239, before: 'FC_{zonal e}', after: 'FC_{zonale}', ref: "PDF p. 40: FCzonale"}
+      - {line: 1245, before: 'FC $ _{zonal} $', after: 'FC $ _{zonale} $', ref: "PDF p. 40: FCzonale"}
+      - {line: 1247, before: 'FC_{zonal e}', after: 'FC_{zonale}', ref: "PDF p. 40: FCzonale"}
+      - {line: 1321, before: 'FC $ _{zonal} $', after: 'FC $ _{zonale} $', ref: "PDF p. 42: FCzonale"}
+      - {line: 1323, before: 'FC_{zonal e}', after: 'FC_{zonale}', ref: "PDF p. 42: FCzonale"}
+      - {line: 1419, before: 'AcV,', after: 'ACV,', count: 2, ref: "PDF p. 45: pedice ACV"}
+      - {line: 1471, before: 'E_{A C V+}C U_{A f b),m}', after: 'E_{A C V}+C U_{A f b),m}', ref: "PDF p. 46: il segno + sta fuori dal pedice"}
+    noise: {drop_toc: true}
+    keep:
+      - ref: "definizioni e configurazioni"
+        range: {from: "### 2. Tipologie di configurazioni ammesse", to: "PARTE II – CONTRIBUTI IN CONTO ESERCIZIO"}
+      - ref: "requisiti dei membri; cabina primaria; referente"
+        range: {from: "##### 1.1.1 Referente", to: "##### 1.2.1 Requisiti generali"}
+      - ref: "requisiti dei membri; cabina primaria; referente; adesione e recesso"
+        range: {from: "##### 1.2.2 Comunità energetiche rinnovabili", to: "CAPITOLO 2 PROCEDURA PER L'ACCESSO"}
+      - ref: "componenti del beneficio"
+        range: {from: "##### 2.2.2 Contributi economici", to: "Cessione dei crediti"}
+  21_GSE_Regole-operative-Facility-CACER-PNRR.md:
+    title: {line: 7, text: "Regole operative per la concessione di contributi in conto capitale in relazione a investimenti in impianti di produzione CACER M2C2 I.1.2 Promozione rinnovabili per le comunità energetiche e l'autoconsumo del PNRR (Facility CACER)", ref: "struttura: titolo dell'atto, nel PDF a 20 pt (unica riga più grande)"}
+    levels:
+      # gerarchia reale dal PDF: titolo a 20 pt (unica riga più grande), paragrafi numerati «n.» a 12 pt
+      # = livello 2, sottoparagrafi «n.n.» = livello 3, «n.n.n» = livello 4. Il riga 9 è a 16 pt ma è la
+      # fonte normativa, non un titolo; le righe in grassetto a corpo (11 pt) non sono titoli.
+      - {line: 9, text: "Ai sensi del D.L. 19 febbraio 2026, n. 19, articolo 27", level: 0, ref: "riferimento normativo sotto il titolo, nel PDF a 16 pt ma non è un titolo di sezione"}
+      - {line: 32, text: "1. Premessa", level: 2, ref: "struttura: paragrafi numerati del documento (12 pt nel PDF)"}
+      - {line: 56, text: "2. Requisiti degli impianti di produzione", level: 2, ref: "struttura: paragrafi numerati del documento (12 pt nel PDF)"}
+      - {line: 66, text: "3. Procedimento di ammissione al programma di sovvenzione PNRR per la concessione del contributo in conto capitale", level: 2, ref: "struttura: paragrafi numerati del documento (12 pt nel PDF)"}
+      - {line: 94, text: "3.1. Modalità di scorrimento degli elenchi per la selezione di progetti ammissibili al finanziamento", level: 3, ref: "struttura: sottoparagrafo del paragrafo 3"}
+      - {line: 104, text: "4. Avvio lavori e comunicazione di fine lavori dell'impianto di produzione", level: 2, ref: "struttura: paragrafi numerati del documento (12 pt nel PDF)"}
+      # riga in grassetto a corpo nel PDF (p. 5): occhiello del paragrafo, non un titolo numerato
+      - {line: 68, text: "Istruttoria delle domande pervenute al GSE entro il termine perentorio del 30 novembre 2025", level: 0, ref: "nel PDF è grassetto a corpo (11 pt), non un titolo di sezione"}
+      - {line: 72, text: "In particolare, il GSE comunica al soggetto richiedente:", level: 0, ref: "frase di corpo testo, non un titolo"}
+      - {line: 82, text: "Oppure", level: 0, ref: "voce di elenco nel corpo testo, non un titolo"}
+      - {line: 138, text: "Opzione 2", level: 0, ref: "voce di elenco in grassetto a corpo nel PDF, non un titolo"}
+      - {line: 290, text: " $ ^{5} $ Ad eccezione di:", level: 0, ref: "nota a piè di pagina, non un titolo"}
+    corrections:
+      # OCR: nel PDF p. 3 «sulla revisione del Piano Nazionale di Ripresa e Resilienza»
+      - {line: 34, before: "revision", after: "revisione", ref: "PDF p. 3"}
+      # OCR: nel PDF p. 7 «il sistema GAUDÌ gestito da Terna»
+      - {line: 108, before: "GAUDi", after: "GAUDÌ", ref: "PDF p. 7"}
+    keep:
+      # percorsi riscritti: il titolo dell'atto è diventato l'H1, quindi entra nel percorso
+      - ref: "premessa"
+        heading: ["Regole operative", "1. Premessa"]
+      - ref: "§3 (ammissione e scorrimento)"
+        heading: ["Regole operative", "3. Procedimento di ammissione"]
+      - ref: "§4 (scadenze)"
+        heading: ["Regole operative", "4. Avvio lavori"]
+    noise: {drop_toc: true}
+  22a_configurazioni-autoconsumo-diffuso.md:
+    title: {line: 9, text: "CONFIGURAZIONI PER L’AUTOCONSUMO DIFFUSO", ref: "struttura: titolo della pagina (h1 dell'HTML)"}
+    levels:
+      - {line: 11, text: "TIPOLOGIE DI CONFIGURAZIONE", level: 2, ref: "struttura: sezioni della pagina"}
+      - {line: 37, text: "LE CONFIGURAZIONI DI AUTOCONSUMO PER LA CONDIVISIONE DI ENERGIA RINNOVABILE", level: 2, ref: "struttura: sezioni della pagina"}
+      - {line: 51, text: "GLI IMPIANTI AMMESSI AGLI INCENTIVI DEL DM CACER", level: 2, ref: "struttura: sezioni della pagina"}
+      - {line: 69, text: "IL SOGGETTO REFERENTE", level: 2, ref: "struttura: sezioni della pagina"}
+    corrections:
+      # nell'ingestione manca lo spazio: la pagina salvata ha «configurazione ammesse ai benefici della misura PNRR»
+      - {line: 32, before: "configurazioneammesse", after: "configurazione ammesse", ref: "pagina salvata 02/12/2026"}
+    noise: {}
+  22b_comunita-energetiche-rinnovabili.md:
+    title: {line: 9, text: "Comunità energetiche rinnovabili", ref: "struttura: titolo della pagina (h1 dell'HTML)"}
+    levels:
+      - {line: 11, text: "COS’È UNA CER?", level: 2, ref: "struttura: sezioni della pagina"}
+      - {line: 29, text: "CHI PUÒ FAR PARTE DI UNA CER?", level: 2, ref: "struttura: sezioni della pagina"}
+      - {line: 40, text: "IL PERIMETRO E GLI IMPIANTI DI UNA CER", level: 2, ref: "struttura: sezioni della pagina"}
+      - {line: 50, text: "CONTRIBUTI ECONOMICI", level: 2, ref: "struttura: sezioni della pagina"}
+      - {line: 61, text: "CER NEI COMUNI SOTTO I 50.000 ABITANTI", level: 2, ref: "struttura: sezioni della pagina"}
+      - {line: 65, text: "REQUISITI DELLE CER: LO STATUTO", level: 2, ref: "struttura: sezioni della pagina"}
+    noise: {}
+  22c_gruppi-di-autoconsumatori.md:
+    title: {line: 9, text: "Gruppi di autoconsumatori", ref: "struttura: titolo della pagina (h1 dell'HTML)"}
+    levels:
+      - {line: 11, text: "GRUPPI DI AUTOCONSUMATORI DI ENERGIA RINNOVABILE", level: 2, ref: "struttura: sezioni della pagina"}
+      - {line: 23, text: "CHI PUÒ PARTECIPARE A UN GRUPPO DI AUTOCONSUMATORI?", level: 2, ref: "struttura: sezioni della pagina"}
+      - {line: 31, text: "IL PERIMETRO E GLI IMPIANTI DELLA CONFIGURAZIONE", level: 2, ref: "struttura: sezioni della pagina"}
+      - {line: 39, text: "CONTRIBUTI ECONOMICI", level: 2, ref: "struttura: sezioni della pagina"}
+      - {line: 50, text: "I GRUPPI DI AUTOCONSUMATORI NEI COMUNI CON MENO DI 50.000 ABITANTI", level: 2, ref: "struttura: sezioni della pagina"}
+      - {line: 54, text: "REQUISITI DEI GRUPPI DI AUTOCONSUMATORI", level: 2, ref: "struttura: sezioni della pagina"}
+    noise: {}
+  22d_mappa-cabine-primarie.md:
+    noise: {}
+  22e_dati-e-informazioni-sulle-cer.md:
+    # il titolo (riga 9) e le due sezioni (righe 11 e 59) sono già ai livelli giusti nell'ingestione
+    levels:
+      # nella pagina è un h4 con una frase di corpo testo: diventa paragrafo, come le frasi gemelle delle righe 63 e 65
+      - {match: '.*Inoltre, il termine di.*', level: 0, ref: "frase di corpo testo resa come titolo nella pagina: non è una sezione"}
+    noise: {}
+  23a_LR-Campania-38-2020.md:
+    title: {line: 7, text: "Legge regionale 29 dicembre 2020, n. 38.", ref: "struttura: titolo dell'atto"}
+    levels:
+      # formule dell'atto: non sono titoli della gerarchia, restano paragrafi
+      - {line: 9, text: "“Disposizioni per la formazione del bilancio di previsione finanziario per il triennio 2021-2023 della Regione Campania - Legge di stabilità regionale per il 2021”", level: 0, ref: "struttura: oggetto della legge"}
+      - {line: 11, text: "IL CONSIGLIO REGIONALE ha approvato", level: 0, ref: "struttura: formula dell'atto"}
+      - {line: 13, text: "IL PRESIDENTE DELLA GIUNTA REGIONALE promulga", level: 0, ref: "struttura: formula dell'atto"}
+      # gerarchia della legge: titolo (H1) > titoli > articoli; le rubriche tra parentesi restano paragrafi
+      - {match: '^TITOLO [IVX]+( .*)?$', level: 2, ref: "struttura: titoli della legge"}
+      - {match: 'Art\. \d+(-[a-z]+)?', level: 3, ref: "struttura: articoli"}
+      - {match: '^\(.*\)$', level: 0, ref: "struttura: rubrica dell'articolo"}
+    corrections:
+      - {line: 229, before: "poverty", after: "povertà", ref: "PDF p. 8"}
+    keep:
+      - ref: "cc. 1-7 e 8-bis"
+        range: {from: "### Art. 20", to: "### Art. 21"}
+  23b_LR-Campania-38-2020_testo-coordinato.md:
+    title: {line: 25, text: "Legge Regionale 29 dicembre 2020, n. 38.", ref: "struttura: titolo dell'atto"}
+    levels:
+      # gerarchia della legge come nella 23a: titolo (H1) > titoli > articoli;
+      # le rubriche tra parentesi restano paragrafi, le voci di menu prima del titolo pure
+      - {match: '^TITOLO [IVX]+( .*)?$', level: 2, ref: "struttura: titoli della legge"}
+      - {match: 'Art\. \d+(-[a-z]+)?', level: 3, ref: "struttura: articoli"}
+      - {match: '^\(.*\)$', level: 0, ref: "struttura: rubrica dell'articolo"}
+    corrections:
+      - {line: 303, before: "poverty", after: "povertà", ref: "PDF p. 1"}
+    keep:
+      - ref: "cc. 1-7 e 8-bis"
+        range: {from: "### Art. 20", to: "### Art. 21"}
+  24_PR-FESR-Campania-2021-2027_v3.1.md:
+    # il titolo (H1) resta quello rilevato in automatico, riga 138
+    levels:
+      - {match: '^2\. Priorità$', level: 2, ref: "struttura: priorità del programma"}
+      - {match: '^2\.1\.1\.1\. Obiettivo specifico.*$', level: 3, ref: "struttura: obiettivo specifico"}
+      - {match: '^Azione \d.*$', level: 4, ref: "struttura: azioni"}
+      - {line: 1793, text: "I principali gruppi di destinatari - articolo 22, paragrafo 3, lettera d), punto iii), del CPR:", level: 4, ref: "struttura: sezione dell'obiettivo specifico RSO2.2, allo stesso livello delle azioni"}
+    keep:
+      - ref: "estratto dell'azione 2.2.1: CER promosse da Comuni; beneficiari PA e CER, non le famiglie"
+        range: {from: "#### 2.2.1 – Sostegno alla produzione energetica", to: "###### 2.1.1.1.2. Indicatori"}
+  25a_ARERA-Del-204-2025-R-com_Allegato-A.md:
+    corrections:
+      - {line: 12, before: '\n', after: " ", count: 12, ref: "PDF p. 1"}
+      - {line: 29, before: '\n', after: " ", count: 15, ref: "PDF p. 6"}
+      - {line: 65, before: '\n', after: " ", count: 15, ref: "PDF p. 11"}
+      - {line: 12, before: "identificati", after: "identificativi", count: 2, ref: "PDF p. 1 e p. 3"}
+      - {line: 12, before: "mercado", after: "mercato", count: 3, ref: "PDF p. 1 e p. 3"}
+      - {line: 12, before: "cassette", after: "cassetto", count: 1, ref: "PDF p. 1"}
+      - {line: 12, before: "domicilazione", after: "domiciliazione", count: 1, ref: "PDF p. 2"}
+      - {line: 12, before: "gusti", after: "guasti", count: 3, ref: "PDF p. 2"}
+      - {line: 12, before: "distriburici", after: "distributrici", count: 1, ref: "PDF p. 2"}
+      - {line: 12, before: "autolettture", after: "autoletture", count: 5, ref: "PDF p. 2"}
+      - {line: 12, before: "Frontepizio", after: "Frontespizio", count: 2, ref: "PDF p. 3"}
+      - {line: 12, before: "dettaggio", after: "dettaglio", count: 1, ref: "PDF p. 3"}
+      - {line: 12, before: "prevalata", after: "prelevata", count: 2, ref: "PDF p. 3"}
+      - {line: 12, before: "prevalati", after: "prelevati", count: 1, ref: "PDF p. 3"}
+      - {line: 12, before: "grandezza", after: "grandezze", count: 3, ref: "PDF p. 3"}
+      - {line: 12, before: "informazioni o inoltre reclami", after: "informazioni o inoltrare reclami", count: 1, ref: "PDF p. 2"}
+      - {line: 12, before: "indirizzo e-mail dedicato", after: "indirizzo email dedicato", count: 1, ref: "PDF p. 2"}
+      - {line: 12, before: "ritenuto opportu dal", after: "ritenuto opportuno dal", count: 1, ref: "PDF p. 2"}
+      - {line: 12, before: "casi particolare", after: "casi particolari", count: 1, ref: "PDF p. 3"}
+      - {line: 12, before: "Lettuce", after: "Letture", count: 1, ref: "PDF p. 3"}
+      - {line: 13, before: "prevale", after: "prelevata", count: 1, ref: "PDF p. 4"}
+      - {line: 15, before: "€/ giorno", after: "€/giorno", count: 1, ref: "PDF p. 4"}
+      - {line: 18, before: "multiplicata", after: "moltiplicata", count: 1, ref: "PDF p. 4"}
+      - {line: 22, before: "sviluppo", after: "sviluppi", count: 1, ref: "PDF p. 5"}
+      - {line: 29, before: "in conseguenza di consumo effettivo", after: "in conseguenza al consumo effettivo", count: 1, ref: "PDF p. 5"}
+      - {line: 29, before: "adebitato", after: "addebitato", count: 1, ref: "PDF p. 6"}
+      - {line: 29, before: "più fase orarie", after: "più fasce orarie", count: 1, ref: "PDF p. 6"}
+      - {line: 29, before: "per fasse orarie di prezzo", after: "per fasce orarie di prezzo", count: 1, ref: "PDF p. 7"}
+      - {line: 29, before: "diverse fasse orarie", after: "diverse fasce orarie", count: 1, ref: "PDF p. 8"}
+      - {line: 29, before: "voce Fasee orarie", after: "voce Fasce orarie", count: 1, ref: "PDF p. 8"}
+      - {line: 29, before: "eletricità", after: "elettricità", count: 2, ref: "PDF p. 7 e p. 8"}
+      - {line: 29, before: "autolettare", after: "autoletture", count: 1, ref: "PDF p. 8"}
+      - {line: 29, before: "veicoli eletrici", after: "veicoli elettrici", count: 1, ref: "PDF p. 8"}
+      - {line: 29, before: "scopii", after: "scopi", count: 1, ref: "PDF p. 8"}
+      - {line: 29, before: "indiciazazione", after: "indicizzazione", count: 1, ref: "PDF p. 7"}
+      - {line: 29, before: "iene rilevata direttamente dal distributore", after: "viene rilevata direttamente dal distributore", count: 1, ref: "PDF p. 8"}
+      - {line: 29, before: "prevalata", after: "prelevata", count: 4, ref: "PDF p. 9"}
+      - {line: 29, before: "che ecede", after: "che eccede", count: 1, ref: "PDF p. 9"}
+      - {line: 29, before: "Tale informazioni può", after: "Tale informazione può", count: 1, ref: "PDF p. 9"}
+      - {line: 29, before: "segnate", after: "segnalate", count: 1, ref: "PDF p. 9"}
+      - {line: 29, before: "che non risultano pagate dal cliente finale</td>", after: "che non risultino pagate dal cliente finale</td>", count: 1, ref: "PDF p. 9"}
+      - {line: 29, before: "che risultano non pagate", after: "che risultino non pagate", count: 1, ref: "PDF p. 9"}
+      - {line: 29, before: "data informazioni al cliente", after: "data informazione al cliente", count: 1, ref: "PDF p. 9"}
+      - {line: 29, before: "deve essere riportata la possibilità", after: "deve esserne riportata la possibilità", count: 1, ref: "PDF p. 10"}
+      - {line: 29, before: "elettrica relative all'offerta", after: "elettrica relativo all'offerta", count: 1, ref: "PDF p. 10"}
+      - {line: 29, before: "le informazioni relativi a", after: "le informazioni relativa a", count: 1, ref: "PDF p. 10 (refuso dell'originale conservato)"}
+      - {line: 65, before: "lunedi", after: "lunedì", count: 1, ref: "PDF p. 11"}
+      - {line: 65, before: "giormi", after: "giorni", count: 1, ref: "PDF p. 11"}
+      - {line: 65, before: "paggerà", after: "pagherà", count: 1, ref: "PDF p. 11"}
+      - {line: 65, before: "tariffè", after: "tariffe", count: 1, ref: "PDF p. 12"}
+      - {line: 65, before: "integazioni", after: "integrazioni", count: 1, ref: "PDF p. 12"}
+      - {line: 65, before: "delle energia rinnovabili", after: "delle energie rinnovabili", count: 1, ref: "PDF p. 12"}
+      - {line: 65, before: "finanziare le energia rinnovabili", after: "finanziare le energie rinnovabili", count: 1, ref: "PDF p. 12"}
+      - {line: 65, before: "adebitato", after: "addebitato", count: 2, ref: "PDF p. 12"}
+    noise: {}
+    levels:
+      - {line: 9, text: "in vigore dal 1 luglio 2025 per il Mercato Libero e i Servizi a Tutele Graduali", level: 0, ref: "struttura: sottotitolo dell'atto"}
+    rewrites:
+      - {start: 12, end: 65, file: "25a_glossario.md", ref: "struttura: una voce del glossario per titolo", differences: [{before: "", after: 'È il caso di un contratto per utenza "bassa tensione altri usi" che ha aderito alla sperimentazione 541/2020/R/eel finalizzata a facilitare la ricarica dei veicoli elettrici in luoghi non accessibili al pubblico.', ref: "PDF p. 8: cella persa dall'OCR"}, {before: "", after: "dicitura: “per maggiori dettagli si veda lo Scontrino dell'energia nella pagina seguente”", ref: "PDF p. 2: fine del titolo della voce, messa dall'OCR nella cella accanto"}, {before: "dicitura: “per maggiori dettagli si veda lo Scontrino dell'energia nella pagina seguente”", after: "", ref: "PDF p. 2: fine del titolo della voce, messa dall'OCR nella cella accanto"}, {before: "", after: "Informazioni relative alla voce di spesa per il servizio di vendita da inserire a cura del venditore per ciascuna offerta", ref: "PDF p. 7: titolo del gruppo, messo dall'OCR dopo il suo testo"}, {before: "Informazioni relative alla voce di spesa per il servizio di vendita da inserire a cura del venditore per ciascuna offerta", after: "", ref: "PDF p. 7: titolo del gruppo, messo dall'OCR dopo il suo testo"}]}
+  25b_ARERA-Del-204-2025-R-com_Allegato-B.md:
+    noise: {}
+    exclude: "decisione 01/12/2026: glossario della bolletta del gas, fuori dal perimetro di BrightSide (il glossario elettrico è il 25a)"
+  26_ARERA-Del-315-2024-R-com_Allegato-A_nuova-bolletta.md:
+    title: {line: 7, text: "LA BOLLETTA DEI CLIENTI FINALI DI ENERGIA", ref: "struttura: titolo dell'atto"}
+    levels:
+      # titoli dell'Allegato
+      - {match: 'TITOLO (I|II|III) .+', level: 2, ref: "struttura: titoli dell'Allegato"}
+      # sezioni del Titolo II
+      - {match: 'SEZIONE [1-4]( .+)?', level: 3, ref: "struttura: sezioni del Titolo II"}
+      - {line: 639, text: "RECAPITO DELLA BOLLETTA", level: 0, ref: "struttura: nome della sezione 3, la riga sopra e il numero"}
+      # articoli: livello 4 dentro le sezioni del Titolo II
+      - {match: 'Articolo \d+( .+)?', level: 4, ref: "struttura: articoli"}
+      # articoli 1-3 (Titolo I) e 19 (Titolo III): titoli senza sezioni, un livello sopra
+      - {line: 13, text: "Articolo 1", level: 3, ref: "struttura: articoli del Titolo I"}
+      - {line: 91, text: "Articolo 2", level: 3, ref: "struttura: articoli del Titolo I"}
+      - {line: 113, text: "Articolo 3", level: 3, ref: "struttura: articoli del Titolo I"}
+      - {line: 759, text: "Articolo 19", level: 3, ref: "struttura: articoli del Titolo III"}
+      # sottotitoli dentro l'articolo 8 (figli dell'articolo, livello 5)
+      - {line: 397, text: "Lettuce e consumi", level: 5, ref: "struttura: sottotitoli dell'articolo 8"}
+      - {line: 411, text: "Ricalcoli", level: 5, ref: "struttura: sottotitoli dell'articolo 8"}
+      - {line: 461, text: "Informazioni storiche", level: 5, ref: "struttura: sottotitoli dell'articolo 8"}
+      - {line: 491, text: "Informazioni relative ai pagamenti e rateizzazione", level: 5, ref: "struttura: sottotitoli dell'articolo 8"}
+      - {line: 517, text: "Come trovare gli altri strumenti di trasparenza", level: 5, ref: "struttura: sottotitoli dell'articolo 8"}
+      - {line: 541, text: "Comunicazioni dell'Autorità di Regolazione per Energia Reti e Ambiente", level: 5, ref: "struttura: sottotitoli dell'articolo 8"}
+      - {line: 549, text: "Imposte", level: 5, ref: "struttura: sottotitoli dell'articolo 8"}
+      - {line: 565, text: "Ulteriori obblighi informativi in capo ai venditori", level: 5, ref: "struttura: sottotitolo dell'articolo 9"}
+      # rubriche degli articoli: nel PDF sono righe di testo sotto il numero dell'articolo
+      - {line: 93, text: "Ambito di applicazione", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 115, text: "Disposizioni generali", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 161, text: "Frontespizio unificato", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 221, text: "Scontrino dell'energia", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 327, text: "Box dell'offerta", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 371, text: "Elementi informativi essenziali", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 527, text: "8.17 Le ulteriori informazioni sono:", level: 0, ref: "struttura: comma diventato titolo"}
+      - {line: 571, text: "Disposizioni speciali della bolletta sintetica", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 613, text: "Disponibilità degli Elementi di dettaglio", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 643, text: "Modalità di recapito della bolletta per gli esercenti il servizio a tutele graduali e dei regimi di tutela della vulnerabilità", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 661, text: "Modalità di recapito per il mercato libero", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 719, text: "Sintesi degli importi fatturati", level: 0, ref: "struttura: rubrica dell'articolo"}
+      - {line: 745, text: "Ulteriori elementi minimi", level: 0, ref: "struttura: rubrica dell'articolo"}
+    corrections:
+      - {line: 149, before: "Frontepizio", after: "Frontespizio", ref: "PDF p. 6"}
+      - {line: 157, before: "ciascuna informazioni", after: "ciascuna informazione", ref: "PDF p. 6"}
+      - {line: 163, before: "Frontepizio", after: "Frontespizio", count: 2, ref: "PDF p. 6"}
+      - {line: 165, before: "Frontepizio", after: "Frontespizio", ref: "PDF p. 6"}
+      - {line: 171, before: "mercado libero", after: "mercato libero", ref: "PDF p. 7"}
+      - {line: 201, before: "servizio gusti elettrici", after: "servizio guasti elettrici", ref: "PDF p. 7"}
+      - {line: 217, before: "lettera 1)", after: "lettera l)", ref: "PDF p. 8"}
+      - {line: 235, before: "reattiva prevalato", after: "reattiva prelevata", ref: "PDF p. 8"}
+      - {line: 245, before: "energia prevalata", after: "energia prelevata", ref: "PDF p. 9"}
+      - {line: 317, before: "6.10Per", after: "6.10 Per", ref: "PDF p. 11"}
+      - {line: 319, before: "6.11I", after: "6.11 I", ref: "PDF p. 11"}
+      - {line: 323, before: "la sommatoria di risultato", after: "la sommatoria dia risultato", ref: "PDF p. 11"}
+      - {line: 365, before: "Altresi", after: "Altresì", ref: "PDF p. 13"}
+      - {line: 365, before: "particolaremente", after: "particolarmente", ref: "PDF p. 13"}
+      - {line: 397, before: "Lettuce", after: "Letture", ref: "PDF p. 14"}
+      - {line: 409, before: "l'autoletura", after: "l'autolettura", ref: "PDF p. 14"}
+      - {line: 433, before: "da adebitare", after: "da addebitare", ref: "PDF p. 15"}
+      - {line: 471, before: "potenza prevalata", after: "potenza prelevata", ref: "PDF p. 16"}
+      - {line: 473, before: "8.10Ai", after: "8.10 Ai", ref: "PDF p. 16"}
+      - {line: 475, before: "consumo annouo", after: "consumo annuo", ref: "PDF p. 16"}
+      - {line: 489, before: "aggiornata", after: "aggiorna", ref: "PDF p. 16"}
+      - {line: 489, before: "spesma", after: "spesa", ref: "PDF p. 16"}
+      - {line: 497, before: "tale informazioni è riportata", after: "tale informazione è riportata", ref: "PDF p. 17"}
+      - {line: 501, before: "siano segnate bollette", after: "siano segnalate bollette", ref: "PDF p. 17"}
+      - {line: 501, before: "data informazioni al cliente", after: "data informazione al cliente", ref: "PDF p. 17"}
+      - {line: 515, before: "mercado libero", after: "mercato libero", ref: "PDF p. 17"}
+    keep:
+      - ref: "struttura (frontespizio, \"scontrino dell'energia\", elementi informativi essenziali) e dove si trovano consumi, storico e dati di fornitura"
+        range: {from: "## TITOLO II STRUTTURA E CONTENUTO DELLA BOLLETTA", to: "##### Comunicazioni dell'Autorità di Regolazione"}
+  27_ARERA_pagina-Portale-Consumi.md:
+    title: {line: 7, text: "II Portale Consumi", ref: "struttura: titolo della pagina"}
+    levels:
+      - {line: 9, text: "Accedi ai dati dei tuoi consumi", level: 2, ref: "struttura: sottotitolo della pagina"}
+      - {line: 11, text: "ACCEDI AL PORTALE", level: 0, ref: "struttura: pulsante della pagina, non un titolo"}
+    corrections:
+      - {line: 7, before: "II", after: "Il", ref: "PDF p. 1"}
+      - {line: 15, before: "1º", after: "1°", ref: "PDF p. 1"}
+    noise: {}
+  28_INPS_scheda-Portale-unico-ISEE.md:
+    title: {line: 23, text: "Portale unico ISEE", ref: "struttura: titolo della pagina (h1 dell'HTML)"}
+    levels:
+      - {line: 49, text: "Cos'è", level: 2, ref: "struttura: sezione della pagina"}
+      - {line: 65, text: "A chi è rivolto", level: 2, ref: "struttura: sezione della pagina"}
+      - {line: 69, text: "Come funziona", level: 2, ref: "struttura: sezione della pagina"}
+      - {line: 107, text: "AUTORIZZAZIONE ALLA PRECOMPILAZIONE DEI DATI O ELEMENTI DI RISCONTRO", level: 2, ref: "struttura: sezione della pagina"}
+      - {line: 123, text: "DATI PRECOMPILATI", level: 3, ref: "struttura: sotto-sezione della pagina"}
+      - {line: 137, text: "DATI AUTODICHIARATI DOPO LA PRECOMPILAZIONE", level: 3, ref: "struttura: sotto-sezione della pagina"}
+      - {line: 163, text: "DATI PRECARICATI", level: 3, ref: "struttura: sotto-sezione della pagina"}
+      - {line: 199, text: "VALIDITÀ", level: 3, ref: "struttura: sotto-sezione della pagina"}
+    corrections:
+      - {line: 51, before: "famiglia", after: "famiglie", ref: "PDF p. 1"}
+      - {line: 113, before: "maggiorne", after: "maggiorenne", ref: "PDF p. 1"}
+      - {line: 121, before: "adesempio", after: "ad esempio", ref: "PDF p. 1"}
+      - {line: 179, before: "particolare", after: "particolari", ref: "PDF p. 1"}
+      - {line: 197, before: "1º", after: "1°", ref: "PDF p. 1"}
+      - {line: 219, before: "o nella situazione occupazionale;", after: "nella situazione occupazionale;", ref: "PDF p. 1"}
+    keep:
+      - ref: "che cos'è l'ISEE"
+        heading: ["Portale unico ISEE", "Cos'è"]
+      # «Come funziona» è un h2 come «A chi è rivolto»: il range tiene insieme le due sezioni
+      - ref: "DSU precompilata; canali (online, CAF)"
+        range:
+          from: "## A chi è rivolto"
+          to: "## AUTORIZZAZIONE ALLA PRECOMPILAZIONE DEI DATI O ELEMENTI DI RISCONTRO"
+      - ref: "DSU precompilata"
+        range:
+          from: "## AUTORIZZAZIONE ALLA PRECOMPILAZIONE DEI DATI O ELEMENTI DI RISCONTRO"
+          to: "### Aggiungi ai preferiti"
+
+  28b_INPS_scheda-Mandato-delega-CAF.md:
+    title: {line: 7, text: "Mandato e delega al CAF per la compilazione della DSU e il calcolo dell'ISEE", ref: "struttura: titolo della pagina (h1 dell'HTML)"}
+    levels:
+      - {line: 9, text: "Dettaglio", level: 2, ref: "struttura: sezione della pagina"}
+      - {line: 17, text: "Come funziona il mandato", level: 2, ref: "struttura: sezione della pagina"}
+      - {line: 37, text: "Allegati", level: 2, ref: "struttura: sezione della pagina"}
+    keep:
+      - ref: "canali (online, CAF)"
+        heading: ["Mandato e delega al CAF per la compilazione della DSU e il calcolo dell'ISEE"]
