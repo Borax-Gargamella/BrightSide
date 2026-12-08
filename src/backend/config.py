@@ -122,6 +122,9 @@ class Config:
     VALIDATOR_MODEL = _str_setting("VALIDATOR_MODEL") or _str_setting("LLM_MODEL")
     EMBEDDING_MODEL = _str_setting("EMBEDDING_MODEL")
     EMBEDDING_DIM = _int_setting("EMBEDDING_DIM", 768)
+    # Ask the provider for vectors of `EMBEDDING_DIM` (`dimensions` of the OpenAI API): needed by
+    # the models whose native size is larger, such as OpenAI text-embedding-3 (1536).
+    EMBEDDING_SEND_DIMENSIONS = _parse_bool(os.environ.get("EMBEDDING_SEND_DIMENSIONS"))
     # The endpoint of the embeddings, the LLM one above when this one is empty.
     EMBEDDING_BASE_URL = _str_setting("EMBEDDING_BASE_URL") or _str_setting("LLM_BASE_URL")
     # Prefixes the embedding model wants before a query and before a document; the trailing

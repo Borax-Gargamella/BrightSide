@@ -457,3 +457,15 @@ def test_client_reads_flask_config_when_no_settings(app, mocker):
     assert sent_url(post) == "http://flask.test/v1/chat/completions"
     assert sent_body(post)["model"] == "flask-model"
     assert post.call_args.kwargs["headers"] == {}
+
+
+def test_embed_asks_for_the_index_size_when_configured(mocker):
+    llm = LlmClient({**SETTINGS, "EMBEDDING_SEND_DIMENSIONS": True})
+    post = mocked_post(mocker, answer(mocker, embeddings_body([[0.5] * DIM])))
+
+    assert llm.embed(["uno"], role="query") == [[0.5] * DIM]
+    assert sent_body(post) == {
+        "model": SETTINGS["EMBEDDING_MODEL"],
+        "input": ["uno"],
+        "dimensions": DIM,
+    }

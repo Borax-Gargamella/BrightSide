@@ -104,6 +104,7 @@ class LlmClient(LlmClientInterface):
             settings: The configuration the connector reads, `flask.current_app.config` when
                 None: `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`, `VALIDATOR_MODEL`,
                 `EMBEDDING_BASE_URL`, `EMBEDDING_MODEL`, `EMBEDDING_DIM`,
+                `EMBEDDING_SEND_DIMENSIONS`,
                 `EMBEDDING_QUERY_PREFIX` and `EMBEDDING_DOCUMENT_PREFIX` (`.env.example`).
                 `VALIDATOR_MODEL` is only read here, the callers pass it to `complete_json`.
         """
@@ -209,6 +210,8 @@ class LlmClient(LlmClientInterface):
                 for index, text in enumerate(texts)
             ],
         }
+        if self._settings.get("EMBEDDING_SEND_DIMENSIONS"):
+            body["dimensions"] = self._settings.get("EMBEDDING_DIM")
         data = self._data(self._post(self._embeddings_url(), body))
         if len(data) != len(texts):
             raise self._failed()

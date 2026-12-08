@@ -244,3 +244,11 @@ def test_config_embedding_prefixes_keep_trailing_spaces(monkeypatch):
 
     assert settings.EMBEDDING_QUERY_PREFIX == "task: search result | query: "
     assert settings.EMBEDDING_DOCUMENT_PREFIX == "title: {title} | text: "
+
+
+@pytest.mark.parametrize(("value", "expected"), [(None, False), ("true", True), ("no", False)])
+def test_config_reads_whether_to_send_the_embedding_size(monkeypatch, value, expected):
+    monkeypatch.delenv("EMBEDDING_SEND_DIMENSIONS", raising=False)
+    settings = reload_config(monkeypatch, EMBEDDING_SEND_DIMENSIONS=value)
+
+    assert settings.Config.EMBEDDING_SEND_DIMENSIONS is expected
