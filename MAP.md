@@ -59,6 +59,7 @@ To change a role, edit `roles/<name>.md` only. Wrappers never contain instructio
 | `docs/spec/sdd/` | Design: `component.puml`, `deployment.puml`, subsystem interfaces | English |
 | `docs/spec/test/` | Category partition and test frames per use case: `cp_<UC>.md` | English |
 | `docs/deliverables/` | Final approved documents, PDF only | Italian |
+| `docs/proposals/` | Proposed changes to the official documents (RAD, test plan), with their reasons, waiting for the team's approval; once approved they move into the official documents and `docs/spec/` | Italian |
 
 `docs/spec/` must match the official documents. A change to a model goes in the same PR as the code that needs it, listed in the PR with its reason, and the reviewer checks it.
 
