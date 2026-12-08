@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+import datetime
 import enum
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Enum, ForeignKey, String
+from sqlalchemy import DateTime, Enum, ForeignKey, String, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from extensions import db
@@ -37,6 +38,11 @@ class Question(db.Model):
         Enum(QuestionCategory, name="question_category")
     )
     conversation_id: Mapped[int] = mapped_column(ForeignKey("conversation.id"))
+    asked_at: Mapped[datetime.datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=lambda: datetime.datetime.now(datetime.UTC),
+        server_default=func.now(),
+    )
 
     conversation: Mapped[Conversation] = relationship(back_populates="questions")
     answer: Mapped[Answer | None] = relationship(back_populates="question")

@@ -1,12 +1,15 @@
 """Test data and the `flask --app app seed` command (`docs/conventions.md` section 7).
 
-The data are fictional and come from the RAD scenarios. The command empties every table
-first, so running it twice gives the same data. Run `flask --app app db upgrade` before it.
+The data are fictional and come from the RAD scenarios, except the static FAQs and the office
+contacts, which are read from the YAML files of the knowledge base. The command empties every
+table first, so running it twice gives the same data. Run `flask --app app db upgrade` before it.
 """
 
 import datetime
+from pathlib import Path
 
 import click
+import yaml
 from flask import Flask
 from flask.cli import with_appcontext
 from werkzeug.security import generate_password_hash
@@ -39,6 +42,46 @@ from models import (
 
 # Same fictional password for every test account; never use it outside development.
 SEED_PASSWORD = "BrightSide2026"
+
+KNOWLEDGE_BASE = Path(__file__).resolve().parent.parent / "knowledge_base"
+"""The folder of the knowledge base, with the static FAQs and the office contacts."""
+
+
+def load_static_faqs(path: Path = KNOWLEDGE_BASE / "faq.yaml") -> list[StaticFaq]:
+    """Read the static FAQs of a knowledge base file (`RNF_AF_7`).
+
+    Args:
+        path: The YAML file, with one `domanda`/`risposta` entry per FAQ.
+
+    Returns:
+        One `StaticFaq` per entry, in the order of the file.
+    """
+    return [
+        StaticFaq(question=entry["domanda"].strip(), answer=entry["risposta"].strip())
+        for entry in yaml.safe_load(path.read_text(encoding="utf-8")) or []
+    ]
+
+
+def load_office_contacts(path: Path = KNOWLEDGE_BASE / "contatti.yaml") -> list[OfficeContact]:
+    """Read the public offices of a knowledge base file (`RF_AI_6`).
+
+    The name of the office joins the authority and the office with a dash; `pec` and `fonte`
+    stay in the file.
+
+    Args:
+        path: The YAML file, with one entry per office.
+
+    Returns:
+        One `OfficeContact` per entry, in the order of the file.
+    """
+    return [
+        OfficeContact(
+            office=f"{entry['ente']} – {entry['ufficio']}",
+            email=entry["email"].strip(),
+            phone=entry["telefono"].strip(),
+        )
+        for entry in yaml.safe_load(path.read_text(encoding="utf-8")) or []
+    ]
 
 
 def _credentials(username: str, role: Role) -> Credentials:
@@ -405,26 +448,8 @@ def seed_database() -> None:
 
         session.add_all(
             [
-                OfficeContact(
-                    office="Ufficio Energia del Comune di Cicciano",
-                    email="energia@comune.cicciano.example.com",
-                    phone="081 000 0001",
-                ),
-                OfficeContact(
-                    office="Sportello Energia della Regione Campania",
-                    email="sportello.energia@regione.campania.example.com",
-                    phone="081 000 0002",
-                ),
-                StaticFaq(
-                    question="Che cos'è un acquisto di gruppo?",
-                    answer="Il Comune raccoglie le adesioni dei cittadini e chiede offerte "
-                    "agli installatori per tutti insieme, così il prezzo scende.",
-                ),
-                StaticFaq(
-                    question="Che cos'è una comunità energetica (CER)?",
-                    answer="Un gruppo di cittadini, imprese ed enti che condivide l'energia "
-                    "prodotta da impianti rinnovabili della stessa zona.",
-                ),
+                *load_office_contacts(),
+                *load_static_faqs(),
                 KnowledgeBaseContent(
                     title="Acquisto di gruppo",
                     topic="Campagne",

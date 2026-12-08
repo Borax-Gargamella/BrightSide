@@ -8,11 +8,13 @@ from flask_cors import CORS
 
 import controllers
 import models  # noqa: F401  (registers every model on db.metadata for the migrations)
+from assistant_cli import register_assistant_commands
 from config import Config
 from controllers.auth import SERVICE_KEY
 from dao.user_dao import UserDAO
 from errors import register_error_handlers
 from extensions import db, migrate
+from kb_cli import register_kb_commands
 from seed import register_seed_command
 from services.user.authentication_service import AuthenticationService
 
@@ -41,6 +43,8 @@ def create_app(config: type[Config] = Config) -> Flask:
     register_error_handlers(app)
     _register_blueprints(app)
     register_seed_command(app)
+    register_kb_commands(app)
+    register_assistant_commands(app)
     return app
 
 

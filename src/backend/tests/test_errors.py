@@ -1,14 +1,18 @@
+import datetime
+
 import pytest
 
 from app import create_app
 from config import TestConfig
 from errors import (
     BrightSideError,
+    ConversationBlockedError,
     DatabaseConnectionError,
     DataPersistenceError,
     ExternalServiceError,
     InconsistentDatesError,
     InvalidDataError,
+    RateLimitError,
     UngroundedAnswerError,
 )
 
@@ -179,3 +183,75 @@ def test_external_service_error_prints_its_message():
 
     assert str(error) == "Il servizio di calcolo non risponde, riprovare più tardi"
     assert error.args == ("Il servizio di calcolo non risponde, riprovare più tardi",)
+
+
+def test_conversation_blocked_error_body():
+    blocked_until = datetime.datetime(2026, 12, 5, 9, 10, tzinfo=datetime.UTC)
+
+    error = ConversationBlockedError(blocked_until)
+
+    assert error.status == 409
+    assert error.fields == []
+    assert error.message == "Chat sospesa fino alle 10:10 per messaggi non consentiti"
+    assert error.to_dict() == {
+        "error": {
+            "code": "CONVERSATION_BLOCKED",
+            "message": "Chat sospesa fino alle 10:10 per messaggi non consentiti",
+            "fields": [],
+            "blocked_until": "2026-12-05T09:10:00+00:00",
+        }
+    }
+
+
+def test_conversation_blocked_error_shows_the_italian_hour_in_summer_time():
+    error = ConversationBlockedError(datetime.datetime(2026, 6, 5, 9, 10, tzinfo=datetime.UTC))
+
+    assert error.message == "Chat sospesa fino alle 11:10 per messaggi non consentiti"
+    assert error.to_dict()["error"]["blocked_until"] == "2026-06-05T09:10:00+00:00"
+
+
+def test_conversation_blocked_error_through_flask():
+    app = create_app(TestConfig)
+
+    @app.route("/raise/blocked")
+    def raise_blocked():
+        raise ConversationBlockedError(datetime.datetime(2026, 12, 5, 9, 10, tzinfo=datetime.UTC))
+
+    response = app.test_client().get("/raise/blocked")
+
+    assert response.status_code == 409
+    assert response.is_json
+    assert response.get_json() == {
+        "error": {
+            "code": "CONVERSATION_BLOCKED",
+            "message": "Chat sospesa fino alle 10:10 per messaggi non consentiti",
+            "fields": [],
+            "blocked_until": "2026-12-05T09:10:00+00:00",
+        }
+    }
+
+
+def test_rate_limit_error_body():
+    error = RateLimitError()
+
+    assert error.status == 429
+    assert error.to_dict() == {
+        "error": {
+            "code": "RATE_LIMITED",
+            "message": "Hai fatto troppe domande nell'ultima ora, riprova più tardi",
+            "fields": [],
+        }
+    }
+
+
+def test_conversation_blocked_error_pickles():
+    import copy
+    import pickle
+
+    blocked_until = datetime.datetime(2026, 12, 5, 9, 10, tzinfo=datetime.UTC)
+    error = ConversationBlockedError(blocked_until)
+
+    for clone in (copy.copy(error), pickle.loads(pickle.dumps(error))):
+        assert clone.blocked_until == blocked_until
+        assert clone.message == "Chat sospesa fino alle 10:10 per messaggi non consentiti"
+        assert clone.to_dict() == error.to_dict()
