@@ -1,0 +1,152 @@
+document: root.b_vendere.d_08
+summaries:
+  - content_hash: a64f59dba64abe03414487fa4a487d7444d83451202923cb174b36272b676c3b
+    heading_path:
+      - Ritiro Dedicato dell'energia elettrica Conguaglio a Prezzi Minimi Garantiti
+        Tariffa Onnicomprensiva
+      - 3. Registrazione sul portale informatico
+    summary: Chi chiede ritiro dedicato, tariffa onnicomprensiva o conguaglio deve
+      registrarsi sul portale con i propri dati anagrafici e di contatto, ricevendo
+      userID e password personali.
+  - content_hash: 104aada2d6517f8df448fb1ac8933da41ee3a3f0cfa3da65fa1b003de0cc9a52
+    heading_path:
+      - Ritiro Dedicato dell'energia elettrica Conguaglio a Prezzi Minimi Garantiti
+        Tariffa Onnicomprensiva
+      - 4. Istanza di Ritiro Dedicato e Conguaglio PMG-ML
+    summary: 'Istanza sul portale con impianto in esercizio su GAUDÍ: il contratto
+      decorre dalla data di attivazione della connessione o dall''entrata in esercizio
+      se entro 60 giorni.'
+  - content_hash: acec6ff1cae2ec326f7e7da1c9fa814b8fdfcfcf96f990f3c7c8340ca5a1a3c9
+    heading_path:
+      - Ritiro Dedicato dell'energia elettrica Conguaglio a Prezzi Minimi Garantiti
+        Tariffa Onnicomprensiva
+      - 4. Istanza di Ritiro Dedicato e Conguaglio PMG-ML
+    summary: 'Dati richiesti nell''istanza: codice Censimp e codice richiesta GAUDÍ,
+      regime di prezzo scelto, regime fiscale, IBAN per gli accrediti e recapiti;
+      il sistema genera il numero istanza.'
+  - content_hash: cae4e2906a4b4055e03bf70002c6fe1b5244619868873cdd70693316750a18df
+    heading_path:
+      - Ritiro Dedicato dell'energia elettrica Conguaglio a Prezzi Minimi Garantiti
+        Tariffa Onnicomprensiva
+      - 4. Istanza di Ritiro Dedicato e Conguaglio PMG-ML
+    summary: L'istanza generata dal portale va sottoscritta e inviata in formato digitale
+      con copia del documento d'identità; per gli idroelettrici serve anche il disciplinare
+      di concessione.
+  - content_hash: b7f80b04aed6f953dc9e7bd0761fe665c1f2f8167f1d65a3b259b23ce1d810d5
+    heading_path:
+      - Ritiro Dedicato dell'energia elettrica Conguaglio a Prezzi Minimi Garantiti
+        Tariffa Onnicomprensiva
+      - 4. Istanza di Ritiro Dedicato e Conguaglio PMG-ML
+    summary: Le istanze create e non inviate entro 60 giorni sono eliminate automaticamente;
+      non sono ammesse richieste difformi dal modulo generato dal sistema, descritto
+      nel manuale utente.
+  - content_hash: fbc90e2c8669443d0ca6968baa2d19fb1eb8c7f37947717c8f40c0e5db7448a5
+    heading_path:
+      - Ritiro Dedicato dell'energia elettrica Conguaglio a Prezzi Minimi Garantiti
+        Tariffa Onnicomprensiva
+      - 4. Istanza di Ritiro Dedicato e Conguaglio PMG-ML
+      - 4.1. Valutazione dell'istanza RID/PMG-ML e attivazione del contratto
+    summary: Il GSE verifica dichiarazioni e documenti e, se c'è qualcosa che non
+      va, dà 60 giorni per integrarli; con esito positivo comunica l'attivazione del
+      contratto via e-mail.
+  - content_hash: b2b9a38bd632628ff37ec7602fd7a9b841f6224a2ec99e187971f7b402f55b74
+    heading_path:
+      - Ritiro Dedicato dell'energia elettrica Conguaglio a Prezzi Minimi Garantiti
+        Tariffa Onnicomprensiva
+      - 4. Istanza di Ritiro Dedicato e Conguaglio PMG-ML
+      - 4.1. Valutazione dell'istanza RID/PMG-ML e attivazione del contratto
+    summary: Per il conguaglio a prezzi minimi garantiti il produttore carica la dichiarazione
+      di accettazione firmata col documento d'identità; poi il GSE attiva il contratto.
+  - content_hash: 30d860ba6bfc79cefb63d1d65971b9ea89decfeb4df1a5c6c0a94553a43d5aac
+    heading_path:
+      - Ritiro Dedicato dell'energia elettrica Conguaglio a Prezzi Minimi Garantiti
+        Tariffa Onnicomprensiva
+      - 4. Istanza di Ritiro Dedicato e Conguaglio PMG-ML
+      - 4.2. Misure e caratteristiche AdM nel punto di immissione
+    summary: Le misure dell'energia immessa sono rilevate dal gestore di rete con
+      codice SAPR e POD; nel portale il produttore inserisce matricola del contatore
+      e codice presa.
+  - content_hash: 81fad3f04db5c63f8720aa4cf14bb2744b37bb30419d461f055dc7f8a1b89494
+    heading_path:
+      - Ritiro Dedicato dell'energia elettrica Conguaglio a Prezzi Minimi Garantiti
+        Tariffa Onnicomprensiva
+      - 4. Istanza di Ritiro Dedicato e Conguaglio PMG-ML
+      - 4.3. Cessione in rete dell'energia elettrica (impianti di potenza attiva nominale
+        ≤ 20 kW)
+    summary: Per l'impianto al servizio dell'abitazione si indica la cessione parziale,
+      con i contatori di produzione e di scambio; negli altri casi cessione totale
+      e partita IVA.
+  - content_hash: dd985eaa318f4d7d10d415c457978b61267d83ec54a6a4276d72db279dd874b7
+    heading_path:
+      - Ritiro Dedicato dell'energia elettrica Conguaglio a Prezzi Minimi Garantiti
+        Tariffa Onnicomprensiva
+      - 5. Gestione del contratto RID/TO/PMG-ML
+      - 5.7. Tempistiche di condivisione dei corrispettivi sul portale informatico
+    summary: Le tempistiche di pubblicazione dei corrispettivi sul portale informatico
+      sono le stesse per il Ritiro Dedicato e per la Tariffa Onnicomprensiva.
+  - content_hash: b257d191262abd14971e3215e62e3a525df8f94d129af557c2bd7b37822882e4
+    heading_path:
+      - Ritiro Dedicato dell'energia elettrica Conguaglio a Prezzi Minimi Garantiti
+        Tariffa Onnicomprensiva
+      - 5. Gestione del contratto RID/TO/PMG-ML
+      - 5.7. Tempistiche di condivisione dei corrispettivi sul portale informatico
+      - 5.7.1. Pubblicazione dei corrispettivi per la cessione in rete dell'energia
+        elettrica
+    summary: I corrispettivi della cessione in rete sono pubblicati sul portale entro
+      il giorno 25 del mese successivo a quello di competenza, con conferma via e-mail
+      al produttore.
+  - content_hash: b2b6a3fec76bc123524c1e30887b7437080e3c74a92adb1405bd4a4657df8cbd
+    heading_path:
+      - Ritiro Dedicato dell'energia elettrica Conguaglio a Prezzi Minimi Garantiti
+        Tariffa Onnicomprensiva
+      - 5. Gestione del contratto RID/TO/PMG-ML
+      - 5.7. Tempistiche di condivisione dei corrispettivi sul portale informatico
+      - 5.7.2. Pubblicazione dei corrispettivi di sbilanciamento
+    summary: Il corrispettivo di sbilanciamento e il controvalore della partecipazione
+      ai mercati infragiornalieri sono pubblicati sul portale entro il giorno 20 del
+      secondo mese successivo.
+  - content_hash: 738c2258231148352d4ea2c8b4fc74f62c284720bb33b959bfaa3fc515c4b531
+    heading_path:
+      - Ritiro Dedicato dell'energia elettrica Conguaglio a Prezzi Minimi Garantiti
+        Tariffa Onnicomprensiva
+      - 5. Gestione del contratto RID/TO/PMG-ML
+      - 5.10. Pagamento delle fatture
+    summary: Le fatture di cessione e del servizio GSE scadono il giorno 20 lavorativo
+      del secondo mese successivo, se emesse entro l'ultimo giorno del mese precedente.
+  - content_hash: 4f8f7fac76dbe0b17c0488b5b63aad7b772acf2d0c141b57b1ce68afc1b1b3aa
+    heading_path:
+      - Ritiro Dedicato dell'energia elettrica Conguaglio a Prezzi Minimi Garantiti
+        Tariffa Onnicomprensiva
+      - 5. Gestione del contratto RID/TO/PMG-ML
+      - 5.10. Pagamento delle fatture
+    summary: Lo scarto nei termini dipende dai tempi di comunicazione delle misure;
+      ogni mese il GSE calcola la posizione finanziaria netta di ogni operatore sul
+      portale.
+  - content_hash: 5d8dc4d299eb09f0a10eb98385158c18efe9e2387284c85071c825a8d6e84e10
+    heading_path:
+      - Ritiro Dedicato dell'energia elettrica Conguaglio a Prezzi Minimi Garantiti
+        Tariffa Onnicomprensiva
+      - 5. Gestione del contratto RID/TO/PMG-ML
+      - 5.10. Pagamento delle fatture
+    summary: Il saldo mensile avviene con accredito sul conto corrente indicato nella
+      scheda anagrafica o su quello del GSE; le coordinate bancarie si cambiano solo
+      dall'applicazione web.
+  - content_hash: d67a64a6323cdaed463f4bc14677fdd320ec92e12773e098377f1374cdc438a0
+    heading_path:
+      - Ritiro Dedicato dell'energia elettrica Conguaglio a Prezzi Minimi Garantiti
+        Tariffa Onnicomprensiva
+      - 6. Attivazione e gestione del contratto per il Conguaglio a Prezzi Minimi
+        Garantiti
+      - 6.4. Tempistiche di pubblicazione dei corrispettivi sul portale informatico
+    summary: Il corrispettivo integrativo del conguaglio si fattura annualmente; il
+      GSE pubblica i dati di valorizzazione entro il 15 aprile dell'anno successivo.
+  - content_hash: 8e0445055bbe6426f96bf2455efdacdeb689c973d2488c0053f52e8cf2583310
+    heading_path:
+      - Ritiro Dedicato dell'energia elettrica Conguaglio a Prezzi Minimi Garantiti
+        Tariffa Onnicomprensiva
+      - 6. Attivazione e gestione del contratto per il Conguaglio a Prezzi Minimi
+        Garantiti
+      - 6.4. Tempistiche di pubblicazione dei corrispettivi sul portale informatico
+    summary: La fattura elettronica si compila sul portale e scade l'ultimo giorno
+      lavorativo del mese successivo; col recesso anticipato i prezzi minimi si riproporzionano
+      ai giorni utili.

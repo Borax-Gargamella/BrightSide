@@ -1,0 +1,238 @@
+document: root.g_bolletta.d_26
+summaries:
+  - content_hash: 574f50e4eeab9579934f982281e1430e2f653e8dd78cbbbe4754d4e8c942f0c7
+    heading_path:
+      - LA BOLLETTA DEI CLIENTI FINALI DI ENERGIA
+      - TITOLO II STRUTTURA E CONTENUTO DELLA BOLLETTA
+      - SEZIONE 1 BOLLETTA SINTETICA
+      - Articolo 4
+    summary: 'Struttura della bolletta sintetica: frontespizio unificato, scontrino
+      dell''energia, box dell''offerta ed elementi informativi essenziali; i venditori
+      scelgono liberamente la grafica con caratteri leggibili.'
+  - content_hash: b72b17174dbde9fbc86fe6dd57fa289abe387d5b5f7cbf257d9d4763870e7c59
+    heading_path:
+      - LA BOLLETTA DEI CLIENTI FINALI DI ENERGIA
+      - TITOLO II STRUTTURA E CONTENUTO DELLA BOLLETTA
+      - SEZIONE 1 BOLLETTA SINTETICA
+      - Articolo 5
+    summary: 'Frontespizio unificato, prima facciata della bolletta: dati del cliente,
+      servizio di riferimento, mercato libero o tutele, data di emissione, termine
+      di pagamento e periodo di competenza.'
+  - content_hash: 6ed5ed035e9b2e11a8bca086de0022961fae559b3e8d4d1773414664938e463c
+    heading_path:
+      - LA BOLLETTA DEI CLIENTI FINALI DI ENERGIA
+      - TITOLO II STRUTTURA E CONTENUTO DELLA BOLLETTA
+      - SEZIONE 1 BOLLETTA SINTETICA
+      - Articolo 5
+    summary: 'Elementi del frontespizio: consumo fatturato e consumi stimati, importo
+      totale con il canone televisivo, domiciliazione bancaria o carta, recapiti guasti
+      e reclami, consumo annuo aggiornato.'
+  - content_hash: 17b68485695c63abc60db47712fb2d735ae36d38ab47f326047178f4840d7ed4
+    heading_path:
+      - LA BOLLETTA DEI CLIENTI FINALI DI ENERGIA
+      - TITOLO II STRUTTURA E CONTENUTO DELLA BOLLETTA
+      - SEZIONE 1 BOLLETTA SINTETICA
+      - Articolo 5
+    summary: Nel frontespizio anche la scadenza delle condizioni economiche per il
+      mercato libero, quella del bonus sociale, lo spazio informativo del venditore
+      e l'importo totale di ogni voce.
+  - content_hash: cf9af3ffdae30a6522119bc0a59b15b9e4b33a696c771acb06157597131bea58
+    heading_path:
+      - LA BOLLETTA DEI CLIENTI FINALI DI ENERGIA
+      - TITOLO II STRUTTURA E CONTENUTO DELLA BOLLETTA
+      - SEZIONE 1 BOLLETTA SINTETICA
+      - Articolo 5
+    summary: Lo spazio informativo per il venditore è un riquadro in basso nel frontespizio,
+      distinto dalle altre informazioni e massimo il 15 per cento dell'area totale.
+  - content_hash: 6c334ea36d086d4fb0f5832ee0becc2a47de3521bba76611e3b1b37f0bf4bbf9
+    heading_path:
+      - LA BOLLETTA DEI CLIENTI FINALI DI ENERGIA
+      - TITOLO II STRUTTURA E CONTENUTO DELLA BOLLETTA
+      - SEZIONE 1 BOLLETTA SINTETICA
+      - Articolo 6
+    summary: Lo scontrino dell'energia riporta i dati del punto POD o PDR, la potenza
+      impegnata e la formazione del costo in quota consumi e quota fissa.
+  - content_hash: 13745de182d9b51dc81e207663f93f3dc3396b0dcfcca7f460f1190c7531399e
+    heading_path:
+      - LA BOLLETTA DEI CLIENTI FINALI DI ENERGIA
+      - TITOLO II STRUTTURA E CONTENUTO DELLA BOLLETTA
+      - SEZIONE 1 BOLLETTA SINTETICA
+      - Articolo 6
+    summary: La quota per consumi indica quantità in kWh o Smc, prezzo medio ponderato
+      e importo totale, senza fasce o scaglioni; oltre 16,5 kW anche l'energia reattiva.
+  - content_hash: 83152caa679b3205d5fb9c510a844f34f93efb6999a1010c8cb6d735d4877a30
+    heading_path:
+      - LA BOLLETTA DEI CLIENTI FINALI DI ENERGIA
+      - TITOLO II STRUTTURA E CONTENUTO DELLA BOLLETTA
+      - SEZIONE 1 BOLLETTA SINTETICA
+      - Articolo 6
+    summary: La quota per consumi si divide in spesa per la vendita di energia e spesa
+      per rete e oneri generali, con prezzi medi ponderati e importi totali.
+  - content_hash: d55abda74bfb61fdf2489964e5f88b3ea295651037fcb5a76128a10869f44fcd
+    heading_path:
+      - LA BOLLETTA DEI CLIENTI FINALI DI ENERGIA
+      - TITOLO II STRUTTURA E CONTENUTO DELLA BOLLETTA
+      - SEZIONE 1 BOLLETTA SINTETICA
+      - Articolo 6
+    summary: La quota fissa riporta i mesi del periodo di fatturazione, il prezzo
+      medio mensile e l'importo totale; in alcuni casi i corrispettivi sono espressi
+      al giorno.
+  - content_hash: 9f76ef8095b139b7ea861b051aab404837c81896ee7ebf7cbb5d89748a2b4154
+    heading_path:
+      - LA BOLLETTA DEI CLIENTI FINALI DI ENERGIA
+      - TITOLO II STRUTTURA E CONTENUTO DELLA BOLLETTA
+      - SEZIONE 1 BOLLETTA SINTETICA
+      - Articolo 6
+    summary: 'Quota fissa e quota potenza nello scontrino: potenza in kW e prezzo
+      medio, con spesa per la vendita e spesa per rete e oneri generali su righe separate.'
+  - content_hash: 295cb66aa149cec7ced89ae8555bcdde23acb3975ba9c7cf32272f3cc6bdeab6
+    heading_path:
+      - LA BOLLETTA DEI CLIENTI FINALI DI ENERGIA
+      - TITOLO II STRUTTURA E CONTENUTO DELLA BOLLETTA
+      - SEZIONE 1 BOLLETTA SINTETICA
+      - Articolo 6
+    summary: 'Legenda dello scontrino: la spesa per la vendita deriva dai corrispettivi
+      del contratto nel Box offerta, quella per rete e oneri generali copre trasporto,
+      distribuzione e misura.'
+  - content_hash: aca9230cf4fa24bd70ea3f2ffb3a4772a5b848d9b29bba344ac9edfeed5b1538
+    heading_path:
+      - LA BOLLETTA DEI CLIENTI FINALI DI ENERGIA
+      - TITOLO II STRUTTURA E CONTENUTO DELLA BOLLETTA
+      - SEZIONE 1 BOLLETTA SINTETICA
+      - Articolo 6
+    summary: Dopo quota fissa e quota consumi si espongono bonus sociale in detrazione,
+      altre partite, servizi aggiuntivi e totale ricalcoli; gli oneri generali comprendono
+      il sostegno alle rinnovabili.
+  - content_hash: 534140d92a992da347052211498c0c3f315d73e497bf8733b2dd381373499b7d
+    heading_path:
+      - LA BOLLETTA DEI CLIENTI FINALI DI ENERGIA
+      - TITOLO II STRUTTURA E CONTENUTO DELLA BOLLETTA
+      - SEZIONE 1 BOLLETTA SINTETICA
+      - Articolo 6
+    summary: 'Voci finali dello scontrino: restituzione crediti, importi collegati
+      all''offerta con adeguamento, accise e IVA fino al totale bolletta, canone televisivo
+      e rimborso per i domestici.'
+  - content_hash: 7a0c82e812f6ab2ead64c41d4cee1ac3990324a9a1066060cd0005bb1d57223f
+    heading_path:
+      - LA BOLLETTA DEI CLIENTI FINALI DI ENERGIA
+      - TITOLO II STRUTTURA E CONTENUTO DELLA BOLLETTA
+      - SEZIONE 1 BOLLETTA SINTETICA
+      - Articolo 6
+    summary: La somma delle voci forma il totale da pagare; se è negativa si indica
+      il credito rimanente a favore del cliente, col rimborso del canone televisivo
+      separato.
+  - content_hash: 1ed8468d139170530ce9998623b52fbf2415c3f786ad1341c4929718518bd7e2
+    heading_path:
+      - LA BOLLETTA DEI CLIENTI FINALI DI ENERGIA
+      - TITOLO II STRUTTURA E CONTENUTO DELLA BOLLETTA
+      - SEZIONE 1 BOLLETTA SINTETICA
+      - Articolo 7
+    summary: 'Box dell''offerta dopo lo scontrino: nome e codice dell''offerta, prezzo
+      fisso o variabile, monoraria o per fasce, decorrenza e scadenza delle condizioni,
+      oneri di recesso anticipato.'
+  - content_hash: 3d355a0039b9098e16e5787b5b86dad9671c1eeafc59cd54faff54b7f0ac332e
+    heading_path:
+      - LA BOLLETTA DEI CLIENTI FINALI DI ENERGIA
+      - TITOLO II STRUTTURA E CONTENUTO DELLA BOLLETTA
+      - SEZIONE 1 BOLLETTA SINTETICA
+      - Articolo 7
+    summary: Nel Box dell'offerta il totale di spesa del periodo e la formula del
+      prezzo della quota consumi; per i prezzi variabili anche indice di riferimento
+      e sua periodicità.
+  - content_hash: 08eeb420e218c73d2a2e7a667050dd1d1925e7bd8423fabcdf4d75c8d9314fe1
+    heading_path:
+      - LA BOLLETTA DEI CLIENTI FINALI DI ENERGIA
+      - TITOLO II STRUTTURA E CONTENUTO DELLA BOLLETTA
+      - SEZIONE 1 BOLLETTA SINTETICA
+      - Articolo 7
+    summary: 'Offerte a prezzo non convenzionale: il Box può rinviare ad app o siti
+      dedicati; accanto a scontrino e Box compaiono QR code e URL per i dettagli online.'
+  - content_hash: b85fbd041c16941d78d291f43d203457bc5273c3d954e991d8ba0302b9697498
+    heading_path:
+      - LA BOLLETTA DEI CLIENTI FINALI DI ENERGIA
+      - TITOLO II STRUTTURA E CONTENUTO DELLA BOLLETTA
+      - SEZIONE 1 BOLLETTA SINTETICA
+      - Articolo 8
+    summary: 'Elementi informativi essenziali dopo il Box offerta: per l''elettrico
+      cliente e tensione nominale; per il gas tipologia d''uso, potere calorifico,
+      coefficiente correttivo e classe del misuratore.'
+  - content_hash: adf985dcf9a609bd5f126d6cba9560b072e98e9099a9d7b36d30f69dfbdc98c0
+    heading_path:
+      - LA BOLLETTA DEI CLIENTI FINALI DI ENERGIA
+      - TITOLO II STRUTTURA E CONTENUTO DELLA BOLLETTA
+      - SEZIONE 1 BOLLETTA SINTETICA
+      - Articolo 8
+      - Letture e consumi
+    summary: 'Letture e consumi in bolletta: dettaglio separato di letture rilevate,
+      autoletture, ricondotte e stimate per fascia oraria, energia reattiva oltre
+      16,5 kW e finestra per l''autolettura.'
+  - content_hash: d758ed896eb2bd2e34ddc9a4ed6db3fd0fb968e07052c05587972b822f7370ce
+    heading_path:
+      - LA BOLLETTA DEI CLIENTI FINALI DI ENERGIA
+      - TITOLO II STRUTTURA E CONTENUTO DELLA BOLLETTA
+      - SEZIONE 1 BOLLETTA SINTETICA
+      - Articolo 8
+      - Ricalcoli
+    summary: 'Ricalcoli in bolletta: periodo di riferimento, consumi e importi già
+      fatturati in detrazione, lettura iniziale e finale e il motivo, da lettura errata
+      o ricostruzione dei consumi.'
+  - content_hash: 3e5c7163620c984fef17e815be4d259533cae1c000ca4b9d0ec37a78b870dd40
+    heading_path:
+      - LA BOLLETTA DEI CLIENTI FINALI DI ENERGIA
+      - TITOLO II STRUTTURA E CONTENUTO DELLA BOLLETTA
+      - SEZIONE 1 BOLLETTA SINTETICA
+      - Articolo 8
+      - Ricalcoli
+    summary: Ricalcoli per modifica dei prezzi, norma contrattuale o errore di fatturazione;
+      con più ricalcoli la bolletta indica motivi, periodi e importo complessivo,
+      anche per clienti multisito.
+  - content_hash: 21d40f6bfa985164ff1de08a832a350787b6491e527103dc4df90caf0a874421
+    heading_path:
+      - LA BOLLETTA DEI CLIENTI FINALI DI ENERGIA
+      - TITOLO II STRUTTURA E CONTENUTO DELLA BOLLETTA
+      - SEZIONE 1 BOLLETTA SINTETICA
+      - Articolo 8
+      - Informazioni storiche
+    summary: 'Informazioni storiche in bolletta: consumo annuo aggiornato, spesa annua,
+      dettaglio degli ultimi 18 mesi con grafico e potenze massime prelevate negli
+      ultimi 12 mesi.'
+  - content_hash: dda265d845250f0d48c522602204ed1aacf0c8c869495c78ed9855e2e5f9a0a2
+    heading_path:
+      - LA BOLLETTA DEI CLIENTI FINALI DI ENERGIA
+      - TITOLO II STRUTTURA E CONTENUTO DELLA BOLLETTA
+      - SEZIONE 1 BOLLETTA SINTETICA
+      - Articolo 8
+      - Informazioni storiche
+    summary: 'Come determinare il consumo annuo: con letture rilevate o autoletture,
+      con pro-quota die oltre 12 mesi, sulla miglior stima del venditore o come consumo
+      da inizio fornitura.'
+  - content_hash: d6771891667b470d84d3e7926e9391cceeb9da195b9ffb2d37fff832fdf048b2
+    heading_path:
+      - LA BOLLETTA DEI CLIENTI FINALI DI ENERGIA
+      - TITOLO II STRUTTURA E CONTENUTO DELLA BOLLETTA
+      - SEZIONE 1 BOLLETTA SINTETICA
+      - Articolo 8
+      - Informazioni storiche
+    summary: 'Spesa annua sostenuta: solo la fornitura delle ultime dodici o sei bollette,
+      senza canone televisivo, altre partite e servizi aggiuntivi, aggiornata in ciascuna
+      bolletta.'
+  - content_hash: cc913b25b323e6b0badac01ca7115bc05557ac5ee0c7757ae5e5a3467f4ef450
+    heading_path:
+      - LA BOLLETTA DEI CLIENTI FINALI DI ENERGIA
+      - TITOLO II STRUTTURA E CONTENUTO DELLA BOLLETTA
+      - SEZIONE 1 BOLLETTA SINTETICA
+      - Articolo 8
+      - Informazioni relative ai pagamenti e rateizzazione
+    summary: 'Pagamenti e rateizzazione: modalità di pagamento, bollette non pagate
+      con l''insoluto e il tasso di interesse per il ritardo, procedure di morosità
+      e come chiedere la rateizzazione.'
+  - content_hash: 36f38d376ef8ba176c9ecc4d7611d9dc4fb73d67be59d96ef258b50b87f3ccdb
+    heading_path:
+      - LA BOLLETTA DEI CLIENTI FINALI DI ENERGIA
+      - TITOLO II STRUTTURA E CONTENUTO DELLA BOLLETTA
+      - SEZIONE 1 BOLLETTA SINTETICA
+      - Articolo 8
+      - Come trovare gli altri strumenti di trasparenza
+    summary: Altri strumenti di trasparenza, aggiornamenti dei corrispettivi, canoni
+      comunali, agevolazioni per eventi calamitosi, energia immessa negativa e mix
+      energetico con il suo impatto ambientale.

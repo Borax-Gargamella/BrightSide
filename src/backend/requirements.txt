@@ -9,3 +9,9 @@ pgvector==0.4.2
 requests==2.34.2
 gunicorn==27.0.1
 tzdata==2026.5
+
+# Assistant knowledge base (Markdown parsing, token counting, YAML files)
+markdown-it-py==4.3.0
+mdit-py-plugins==0.7.0
+tiktoken==0.14.0
+PyYAML==6.0.2

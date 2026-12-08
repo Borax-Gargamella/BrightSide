@@ -29,7 +29,7 @@ from models import (
     campaign_package,
     lot_package,
 )
-from seed import SEED_PASSWORD, seed_database
+from seed import SEED_PASSWORD, load_office_contacts, load_static_faqs, seed_database
 
 EXPECTED_ROWS = {
     Credentials: 44,
@@ -44,8 +44,8 @@ EXPECTED_ROWS = {
     Property: 10,
     EnergySheet: 10,
     Enrollment: 36,
-    OfficeContact: 2,
-    StaticFaq: 2,
+    OfficeContact: 3,
+    StaticFaq: 14,
     KnowledgeBaseContent: 1,
     Conversation: 0,
     Question: 0,
@@ -198,3 +198,53 @@ def test_rf_gco_6_seed_free_citizens_have_example_accounts(database):
         assert citizen.credentials.username == citizen.email
         assert citizen.credentials.role is Role.CITIZEN
         assert citizen.isee_band is None
+
+
+def test_seed_loads_static_faqs_from_yaml(database):
+    seed_database()
+
+    faqs = database.session.query(StaticFaq).order_by(StaticFaq.id).all()
+
+    assert len(faqs) == 14
+    assert faqs[0].question == "Che cos'è BrightSide?"
+    assert faqs[0].answer.startswith("BrightSide è la piattaforma pubblica")
+
+
+def test_seed_office_name_includes_the_authority(database):
+    seed_database()
+
+    contacts = database.session.query(OfficeContact).order_by(OfficeContact.id).all()
+
+    assert len(contacts) == 3
+    assert contacts[0].office == "Comune di Cicciano – Ufficio Affari Generali"
+    assert contacts[0].email == "affarigenerali@comune.cicciano.na.it"
+    assert contacts[0].phone == "+39 081 3150447"
+    for contact in contacts:
+        values = (contact.office, contact.email, contact.phone)
+        assert not any("pec" in value.lower() for value in values)
+
+
+def test_load_functions_read_a_given_file(tmp_path):
+    faq_file = tmp_path / "faq.yaml"
+    faq_file.write_text(
+        "- domanda: Domanda di prova? \n  risposta: Risposta di prova. \n", encoding="utf-8"
+    )
+    contact_file = tmp_path / "contatti.yaml"
+    contact_file.write_text(
+        "- ente: Comune di Prova\n"
+        "  ufficio: Ufficio di Prova\n"
+        "  email: prova@example.com\n"
+        "  pec: prova@pec.example.com\n"
+        "  telefono: 000 000 000\n",
+        encoding="utf-8",
+    )
+
+    faqs = load_static_faqs(faq_file)
+    contacts = load_office_contacts(contact_file)
+
+    assert [(faq.question, faq.answer) for faq in faqs] == [
+        ("Domanda di prova?", "Risposta di prova.")
+    ]
+    assert [(c.office, c.email, c.phone) for c in contacts] == [
+        ("Comune di Prova – Ufficio di Prova", "prova@example.com", "000 000 000")
+    ]

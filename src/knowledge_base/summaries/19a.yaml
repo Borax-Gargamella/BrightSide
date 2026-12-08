@@ -1,0 +1,106 @@
+document: root.e_cer.d_19a
+summaries:
+  - content_hash: 05afb479714d6ee45514ba62ee03b15a182f17f36bc6c87c24dca813ef455ac2
+    heading_path:
+      - 'DM MASE 7/12/2023 n. 414: Decreto CACER'
+      - TITOLO I FINALITÀ, AMBITO DI APPLICAZIONE E DEFINIZIONI
+      - Art. 2
+    summary: 'Definizione di impianto alimentato da fonti rinnovabili: opere, edifici
+      e macchinari per la conversione in energia elettrica, gruppi di generazione,
+      trasformatori a monte della connessione e misuratori.'
+  - content_hash: 67db1774c90304bf7515d664d0df16cd5a592460a9191b6cea91bf72cda5ddc8
+    heading_path:
+      - 'DM MASE 7/12/2023 n. 414: Decreto CACER'
+      - TITOLO I FINALITÀ, AMBITO DI APPLICAZIONE E DEFINIZIONI
+      - Art. 2
+    summary: 'Definizione di potenza nominale di un impianto: somma in MW delle potenze
+      nominali degli alternatori o dei generatori, determinata con la norma CEI EN
+      60034 sui dati di targa.'
+  - content_hash: c860e0ba60173de435cbb7ac878a8655158fa0865eb8354b04b1a954769dca08
+    heading_path:
+      - 'DM MASE 7/12/2023 n. 414: Decreto CACER'
+      - TITOLO I FINALITÀ, AMBITO DI APPLICAZIONE E DEFINIZIONI
+      - Art. 2
+    summary: Potenza nominale per l'eolico, somma delle potenze degli aerogeneratori,
+      e per il fotovoltaico, il valore minore tra i moduli alle condizioni STC e il
+      gruppo di conversione.
+  - content_hash: a817a74b97184da1101d2b9118dea7fb5906440e5f247846601e51b6a9c6a4dd
+    heading_path:
+      - 'DM MASE 7/12/2023 n. 414: Decreto CACER'
+      - TITOLO I FINALITÀ, AMBITO DI APPLICAZIONE E DEFINIZIONI
+      - Art. 2
+    summary: Definizione di data di entrata in esercizio, primo funzionamento in parallelo
+      con il sistema elettrico secondo l'anagrafica GAUDÌ, e di entrata in esercizio
+      commerciale, comunicata al GSE.
+  - content_hash: 7c0a11580198c282d2e4ecbf3c751e391eb8eaa4eed92f8249c1adf5d58e2ac0
+    heading_path:
+      - 'DM MASE 7/12/2023 n. 414: Decreto CACER'
+      - TITOLO I FINALITÀ, AMBITO DI APPLICAZIONE E DEFINIZIONI
+      - Art. 2
+    summary: Definizioni di autoconsumo a distanza, autoconsumo collettivo, comunità
+      energetiche e CACER, che usano la rete di distribuzione per condividere l'energia
+      da fonti rinnovabili.
+  - content_hash: b7a649c6c5bdd88275d2711438f7c4bbe72e4718167772513605c654ea52a9b7
+    heading_path:
+      - 'DM MASE 7/12/2023 n. 414: Decreto CACER'
+      - TITOLO I FINALITÀ, AMBITO DI APPLICAZIONE E DEFINIZIONI
+      - Art. 2
+    summary: Definizioni di potenziamento di un impianto già in esercizio, con nuove
+      sezioni e misura separata dell'energia, e di tariffa spettante calcolata in
+      base all'allegato indicato dal decreto.
+  - content_hash: 09120ba4a3c61d40121feb2b37dbe0218482131364f84c1ae7b8e30d161c5904
+    heading_path:
+      - 'DM MASE 7/12/2023 n. 414: Decreto CACER'
+      - TITOLO I FINALITÀ, AMBITO DI APPLICAZIONE E DEFINIZIONI
+      - Art. 2
+    summary: 'Definizioni operative: linee guida per i soggetti attuatori dei progetti
+      finanziati, il PNRR approvato nel 2021 e il sistema di gestione e controllo
+      Si.Ge.Co del Ministero.'
+  - content_hash: b08417e85e38c22dee74c40b04b6c22f2fb373751757f138e2a7931fd2b867a8
+    heading_path:
+      - 'DM MASE 7/12/2023 n. 414: Decreto CACER'
+      - TITOLO I FINALITÀ, AMBITO DI APPLICAZIONE E DEFINIZIONI
+      - Art. 2
+    summary: Soggetto gestore è il GSE, che supporta l'investimento PNRR per comunità
+      energetiche e autoconsumo; il soggetto attuatore risponde di avvio, attuazione,
+      monitoraggio e rendicontazione.
+  - content_hash: 857ea494e504d108a2501176da00759169980e9646346c5a3253244f2b4c5003
+    heading_path:
+      - 'DM MASE 7/12/2023 n. 414: Decreto CACER'
+      - TITOLO II INCENTIVI PER LA CONDIVISIONE DELL'ENERGIA
+      - Art. 3
+    summary: Soggetti beneficiari degli incentivi sono le configurazioni di condivisione
+      dell'energia, con potenza massima di 1 MW per impianto e comunità già costituite,
+      aperte alle PMI.
+  - content_hash: a33e5e50bf6e77b9784aa6e0190a208bf21f5acc4a7320aaa8ee28e1c45fb6f6
+    heading_path:
+      - 'DM MASE 7/12/2023 n. 414: Decreto CACER'
+      - TITOLO II INCENTIVI PER LA CONDIVISIONE DELL'ENERGIA
+      - Art. 3
+    summary: 'Requisiti per gli incentivi: connessione alla rete sotto la stessa cabina
+      primaria, criteri di sostenibilità e rispetto del principio DNSH, e contributo
+      agli obiettivi climatici europei.'
+  - content_hash: 5f76721bf6a8bb24adb6ab69857157a018970807b9f4cf39b2818a5ec4efd9e2
+    heading_path:
+      - 'DM MASE 7/12/2023 n. 414: Decreto CACER'
+      - TITOLO II INCENTIVI PER LA CONDIVISIONE DELL'ENERGIA
+      - Art. 3
+    summary: Le configurazioni devono destinare la parte eccedente della tariffa premio
+      ai consumatori diversi dalle imprese o a finalità sociali sui territori, e informare
+      preventivamente i consumatori sui benefici.
+  - content_hash: 188f9326ed27a7d2306c8d7a37922ba8553806d30f1d20981fdac0c7a4440940
+    heading_path:
+      - 'DM MASE 7/12/2023 n. 414: Decreto CACER'
+      - TITOLO II INCENTIVI PER LA CONDIVISIONE DELL'ENERGIA
+      - Art. 3
+    summary: Esclusi dagli incentivi le imprese in difficoltà, chi ha cause di esclusione
+      o interdittive, chi deve recuperare aiuti precedenti e i progetti sull'idrogeno
+      con emissioni oltre il limite.
+  - content_hash: 78985ce8e68abb999d6f254d7f8da507e50f78e800a677ee3cb49aba070f4421
+    heading_path:
+      - 'DM MASE 7/12/2023 n. 414: Decreto CACER'
+      - TITOLO II INCENTIVI PER LA CONDIVISIONE DELL'ENERGIA
+      - Art. 4
+    summary: Tariffa premio sull'energia condivisa sotto la stessa cabina primaria,
+      diritto di 20 anni dalla entrata in esercizio commerciale, tariffa ferma nel
+      periodo e risorse a copertura definite dall'ARERA.

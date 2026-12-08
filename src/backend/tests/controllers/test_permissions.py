@@ -109,6 +109,13 @@ ROUTES: dict[tuple[str, str], str | frozenset[Role]] = {
     ("GET", "/api/admin/regions"): ADMIN,
     ("PUT", "/api/admin/regions/<int:region_id>"): ADMIN,
     ("POST", "/api/admin/regions/<int:region_id>/credentials"): ADMIN,
+    # assistant
+    ("PUT", "/api/assistant/conversation"): CITIZEN,
+    ("POST", "/api/assistant/conversation/questions"): CITIZEN,
+    ("DELETE", "/api/assistant/conversation/messages"): CITIZEN,
+    ("GET", "/api/assistant/faqs"): CITIZEN,
+    ("GET", "/api/assistant/contacts"): CITIZEN,
+    ("GET", "/api/assistant/sources/<int:content_id>"): CITIZEN,
 }
 """Every route of the app, `(method, rule)`, with the roles allowed to call it."""
 
@@ -370,6 +377,11 @@ OWNERSHIP: dict[tuple[str, str], tuple[str, Callable, str]] = {
         "regione.campania@example.com",
         _regione_campania,
         REGION_NOT_OWNED_MESSAGE,
+    ),
+    ("GET", "/api/assistant/sources/<int:content_id>"): (
+        "comune.cicciano@example.com",
+        lambda session: UNKNOWN_ID,
+        FORBIDDEN_BODY["message"],
     ),
 }
 """Every route with an id in the path: an account, a resolver of the id of a resource of

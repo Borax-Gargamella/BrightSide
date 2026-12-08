@@ -1,0 +1,201 @@
+document: root.c_detrazioni.d_13
+summaries:
+  - content_hash: 2b7e324c373e4374e85a31774d877a76df117fda75f24d9248c18cd6a0ead17f
+    heading_path:
+      - CIRCOLARE N.36/E
+      - 3 Profili fiscali relativi agli impianti fotovoltaici
+      - 3.2 IVA Trattamento degli impianti fotovoltaici
+    summary: La qualificazione dell'impianto fotovoltaico come bene mobile o immobile
+      determina, ai fini IVA, regole diverse su regime d'imposta, momento e luogo
+      di effettuazione dell'operazione.
+  - content_hash: c16be2abbffcc1870fa8984268b469dc60b55dcb73cbf7b5966928c7ad657b45
+    heading_path:
+      - CIRCOLARE N.36/E
+      - 3 Profili fiscali relativi agli impianti fotovoltaici
+      - 3.2 IVA Trattamento degli impianti fotovoltaici
+      - 3.2.1 Bene mobile
+    summary: 'Impianto fotovoltaico come bene mobile: cessione imponibile IVA, momento
+      di effettuazione alla consegna, spedizione, fattura o pagamento, e regole sul
+      territorio per le prestazioni rese a soggetti passivi.'
+  - content_hash: dd55e049cf5db2dd5f1fe54054f765d889ad7fe810b6213e70a466f935917f79
+    heading_path:
+      - CIRCOLARE N.36/E
+      - 3 Profili fiscali relativi agli impianti fotovoltaici
+      - 3.2 IVA Trattamento degli impianti fotovoltaici
+      - 3.2.2 Bene immobile
+    summary: 'Impianto in categoria catastale D/1 o D/10: bene immobile strumentale
+      per natura, cessioni e locazioni in regime di esenzione IVA, con le eccezioni
+      dell''articolo 10.'
+  - content_hash: b3acea29b594ea9912241150654350bc083cbaa960c4ed9ef6630ac09e801125
+    heading_path:
+      - CIRCOLARE N.36/E
+      - 3 Profili fiscali relativi agli impianti fotovoltaici
+      - 3.2 IVA Trattamento degli impianti fotovoltaici
+      - 3.2.2 Bene immobile
+    summary: Esenzione IVA sulle cessioni di fabbricati strumentali, tranne le imprese
+      costruttrici e gli interventi edilizi; la cessione si effettua con la stipula
+      dell'atto.
+  - content_hash: a1a459d18bd2f6d6de00ea0888e9564f4460b3742ed145306c536e75a00b4e6d
+    heading_path:
+      - CIRCOLARE N.36/E
+      - 3 Profili fiscali relativi agli impianti fotovoltaici
+      - 3.2 IVA Trattamento degli impianti fotovoltaici
+      - 3.2.2 Bene immobile
+    summary: 'Cessione imponibile su opzione: scatta il reverse charge, il cessionario
+      soggetto passivo è il debitore dell''imposta e deve integrare la fattura del
+      cedente o emettere autofattura.'
+  - content_hash: eb527324ac923b43132451d40c7dd213d9ce0eb3fdd0c1d08074cd3ca45b607e
+    heading_path:
+      - CIRCOLARE N.36/E
+      - 3 Profili fiscali relativi agli impianti fotovoltaici
+      - 3.2 IVA Trattamento degli impianti fotovoltaici
+      - 3.2.2 Bene immobile
+    summary: 'Prestazioni su impianti fotovoltaici immobili: si considerano effettuate
+      al pagamento del corrispettivo o alla fattura, sono rilevanti sul territorio
+      se l''immobile è in Italia e rientrano nel reverse charge.'
+  - content_hash: cce249c83316767bdedfe6447756b6be77df0b01f112e115077b406099b6ce86
+    heading_path:
+      - CIRCOLARE N.36/E
+      - 3 Profili fiscali relativi agli impianti fotovoltaici
+      - 3.2 IVA Trattamento degli impianti fotovoltaici
+      - 3.2.2 Bene immobile
+    summary: 'Condizioni per il reverse charge sull''installazione di impianto fotovoltaico
+      secondo la risoluzione del 2008: appaltatore e subappaltatore con attività edile
+      e una prestazione di servizi come oggetto del contratto.'
+  - content_hash: 86b951fe8ebe01d8dcf9b1ec6870007ab7583afb21967fdd098b63e700a49e0c
+    heading_path:
+      - CIRCOLARE N.36/E
+      - 3 Profili fiscali relativi agli impianti fotovoltaici
+      - 3.2 IVA Trattamento degli impianti fotovoltaici
+      - 3.2.3 Impianto realizzato su lastrico solare
+    summary: 'Lastrico solare censito in categoria F/5: per locazioni e cessioni vale
+      il regime dei fabbricati non strumentali; la centrale censibile in D/1 va dichiarata
+      sopprimendo l''identificativo.'
+  - content_hash: e8dd9ac5fd962c4c36b9d28c5d9858e924e591998bbbf65d1ca06262cad0dc45
+    heading_path:
+      - CIRCOLARE N.36/E
+      - 3 Profili fiscali relativi agli impianti fotovoltaici
+      - 3.2 IVA Trattamento degli impianti fotovoltaici
+      - 3.2.4 Impianto di pertinenza di immobile abitativo.
+    summary: 'Impianto pertinenziale di un''abitazione: il vincolo pertinenziale gli
+      dà la stessa natura del bene principale e si applica la disciplina dei fabbricati,
+      restando autonoma la rilevanza fiscale.'
+  - content_hash: 2c517b6c65e2a5b196498b51eb6458f27584b46a679f13c4f7b66ea26628de32
+    heading_path:
+      - CIRCOLARE N.36/E
+      - 3 Profili fiscali relativi agli impianti fotovoltaici
+      - 3.2 IVA Trattamento degli impianti fotovoltaici
+      - 3.2.5 Aliquota IVA
+    summary: Aliquota IVA da applicare alle cessioni di impianti fotovoltaici quando
+      si configurano i casi di esclusione dall'esenzione previsti dall'articolo 10,
+      numeri 8-bis e 8-ter.
+  - content_hash: b9358e45d966b18f29e521278e93370ddd3d43774cda4191fc7afab6835ca718
+    heading_path:
+      - CIRCOLARE N.36/E
+      - 3 Profili fiscali relativi agli impianti fotovoltaici
+      - 3.2 IVA Trattamento degli impianti fotovoltaici
+      - 3.2.5 Aliquota IVA
+      - • Bene immobile
+    summary: Aliquota agevolata al 10 per cento per l'acquisto o la realizzazione
+      dell'impianto, secondo la circolare del 2007 sugli impianti da fonte solare-fotovoltaica
+      ed eolica.
+  - content_hash: 8ca40ebf4468bf8f3dc54e2a0cda0425cbc331c1a4cb8f718736e4fef3ab0d02
+    heading_path:
+      - CIRCOLARE N.36/E
+      - 3 Profili fiscali relativi agli impianti fotovoltaici
+      - 3.2 IVA Trattamento degli impianti fotovoltaici
+      - 3.2.5 Aliquota IVA
+      - • Bene immobile
+    summary: 'Definizione tecnica di impianto fotovoltaico nei decreti del 2010 e
+      2012: gruppi di conversione e componenti elettrici, secondo le norme tecniche,
+      tra cui la CEI 82-25.'
+  - content_hash: defc927c269262e12498dd39bb627461e2bd4b079a499ada69c648b62d8bc442
+    heading_path:
+      - CIRCOLARE N.36/E
+      - 3 Profili fiscali relativi agli impianti fotovoltaici
+      - 3.2 IVA Trattamento degli impianti fotovoltaici
+      - 3.2.5 Aliquota IVA
+      - • Bene immobile
+    summary: 'Definizione CEI di impianto fotovoltaico: moduli che producono elettricità
+      per effetto fotovoltaico più il resto del sistema, interruttori, controlli,
+      misure, strutture di supporto ed eventuali accumuli.'
+  - content_hash: 8b1f7d43e5325e7b6d39eae952487020bd5ec0c2e62cdd3a6be3ca0c59ce5262
+    heading_path:
+      - CIRCOLARE N.36/E
+      - 3 Profili fiscali relativi agli impianti fotovoltaici
+      - 3.2 IVA Trattamento degli impianti fotovoltaici
+      - 3.2.5 Aliquota IVA
+      - • Bene immobile
+    summary: 'Quali impianti hanno l''aliquota ridotta del 10 per cento: quelli che
+      producono e forniscono energia da usare o immettere in rete, con tutti i componenti
+      previsti dalla norma CEI.'
+  - content_hash: f24900369d7e2e9b91bc985a778705f5d39d17237fde618d8ef12aa79d380e4b
+    heading_path:
+      - CIRCOLARE N.36/E
+      - 3 Profili fiscali relativi agli impianti fotovoltaici
+      - 3.2 IVA Trattamento degli impianti fotovoltaici
+      - 3.2.5 Aliquota IVA
+      - • Bene immobile
+    summary: Aliquota agevolata del 10 per cento anche per la cessione delle singole
+      parti dell'impianto, purché si tratti di beni finiti destinati alla costruzione,
+      escluse materie prime e semilavorate.
+  - content_hash: efaf588667f5e587983d66dfa094725c2468d5df62e315bb21863d96920629fd
+    heading_path:
+      - CIRCOLARE N.36/E
+      - 3 Profili fiscali relativi agli impianti fotovoltaici
+      - 3.2 IVA Trattamento degli impianti fotovoltaici
+      - 3.2.5 Aliquota IVA
+      - • Bene immobile
+    summary: 'Cosa sono i beni finiti cui spetta l''aliquota ridotta, secondo una
+      risoluzione del 2007: beni con processo produttivo già compiuto, acquistati
+      per costruire l''impianto.'
+  - content_hash: 61810742069b43e040430d88ab063600d2f785cda5fef5f8c4467cf4a803a2b4
+    heading_path:
+      - CIRCOLARE N.36/E
+      - 3 Profili fiscali relativi agli impianti fotovoltaici
+      - 3.2 IVA Trattamento degli impianti fotovoltaici
+      - 3.2.5 Aliquota IVA
+      - • Bene immobile
+    summary: 'Beni finiti cui spetta laliquota ridotta: quelli il cui processo produttivo
+      è già compiuto e si trovano nellultima fase di commercializzazione, e quelli
+      acquistati per costruire limpianto.'
+  - content_hash: 08b667fdea6294e087fb227e4dd698b6b61cbc3f032090fe14c11ebba5c3f583
+    heading_path:
+      - CIRCOLARE N.36/E
+      - 3 Profili fiscali relativi agli impianti fotovoltaici
+      - 3.2 IVA Trattamento degli impianti fotovoltaici
+      - 3.2.5 Aliquota IVA
+      - • Bene immobile
+    summary: Aliquota agevolata del 10 per cento per la cessione di moduli, inverters
+      e strutture metalliche, beni finiti che non perdono la loro individualità, a
+      chi installa o costruisce impianti.
+  - content_hash: cba6205bdb3bb30549f42012993e535d871a4ff148d0877fa3bb32fba9be60c0
+    heading_path:
+      - CIRCOLARE N.36/E
+      - 3 Profili fiscali relativi agli impianti fotovoltaici
+      - 3.2 IVA Trattamento degli impianti fotovoltaici
+      - 3.2.5 Aliquota IVA
+      - • Bene immobile
+    summary: 'Risoluzione del 2008: aliquota agevolata per le parti componenti di
+      impianti a energia solare, considerate beni finiti, solo se chi acquista le
+      installa o le usa per costruire limpianto.'
+  - content_hash: 5eb1c6941dfb28ba6ecc73b22157b7bb0b2772fd72f275d3be69d648da2bc412
+    heading_path:
+      - CIRCOLARE N.36/E
+      - 3 Profili fiscali relativi agli impianti fotovoltaici
+      - 3.2 IVA Trattamento degli impianti fotovoltaici
+      - 3.2.5 Aliquota IVA
+      - • Bene immobile
+    summary: Laliquota agevolata si applica alle cessioni dei componenti degli impianti
+      alle condizioni indicate e anche alle prestazioni di servizi dei contratti di
+      appalto per la costruzione degli impianti fotovoltaici.
+  - content_hash: 3c2133a23f7cb58d026ad81f33881d96f6d6def9f4a662a839b951ddac14fa25
+    heading_path:
+      - CIRCOLARE N.36/E
+      - 3 Profili fiscali relativi agli impianti fotovoltaici
+      - 3.2 IVA Trattamento degli impianti fotovoltaici
+      - 3.2.5 Aliquota IVA
+      - • Bene mobile
+    summary: Le regole sullaliquota valgono anche per le cessioni e le prestazioni
+      di realizzazione di impianti fotovoltaici qualificati come beni mobili, comprese
+      le cessioni delle loro componenti.

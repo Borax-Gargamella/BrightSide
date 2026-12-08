@@ -3,7 +3,8 @@
 from typing import Any
 
 from pgvector.sqlalchemy import Vector
-from sqlalchemy import JSON
+from sqlalchemy import JSON, Text
+from sqlalchemy.dialects import postgresql
 from sqlalchemy.engine import Dialect
 from sqlalchemy.types import TypeDecorator, TypeEngine
 
@@ -46,3 +47,27 @@ class VectorEmbedding(TypeDecorator):
         if value is None:
             return None
         return [float(component) for component in value]
+
+
+class FullTextVector(TypeDecorator):
+    """tsvector of the lexical channel, computed by the database with `to_tsvector('italian', ...)`.
+
+    It is a `tsvector` on PostgreSQL and plain text elsewhere, so that the tests can run on
+    SQLite. The value is written by the database, the application only reads it back.
+    """
+
+    impl = Text
+    cache_ok = True
+
+    def load_dialect_impl(self, dialect: Dialect) -> TypeEngine[Any]:
+        """Choose the column type for the database in use.
+
+        Args:
+            dialect: The SQLAlchemy dialect of the connection.
+
+        Returns:
+            `TSVECTOR` on PostgreSQL, `Text` on any other database.
+        """
+        if dialect.name == "postgresql":
+            return dialect.type_descriptor(postgresql.TSVECTOR())
+        return dialect.type_descriptor(Text())

@@ -3,6 +3,9 @@
 Format and table: `docs/conventions.md` section 4.1.
 """
 
+import datetime
+from zoneinfo import ZoneInfo
+
 from flask import Flask, Response, jsonify
 from werkzeug.exceptions import HTTPException
 
@@ -149,6 +152,50 @@ class ExternalServiceError(BrightSideError):
     def __reduce__(self) -> tuple:
         """Rebuild the error with its service and message when copied or pickled."""
         return (type(self), (self.service, self.message))
+
+
+class ConversationBlockedError(BrightSideError):
+    """Chat that is suspended because the user sent messages that are not allowed.
+
+    Attributes:
+        blocked_until: When the chat opens again, as an aware datetime; the service keeps it in
+            UTC. It is sent to the client in the body, so that the app can count the time left.
+        message_template: Italian text with the `{ora}` placeholder, which is filled with the
+            hour in Italian local time.
+    """
+
+    status = 409
+    code = "CONVERSATION_BLOCKED"
+    message_template = "Chat sospesa fino alle {ora} per messaggi non consentiti"
+
+    def __init__(self, blocked_until: datetime.datetime) -> None:
+        """Create the error for a chat that is still suspended.
+
+        Args:
+            blocked_until: When the chat opens again, an aware datetime (UTC in the service).
+                The message shows the same moment in Italian local time.
+        """
+        self.blocked_until = blocked_until
+        ora = blocked_until.astimezone(ZoneInfo("Europe/Rome")).strftime("%H:%M")
+        super().__init__(self.message_template.format(ora=ora))
+
+    def to_dict(self) -> dict:
+        """Return the JSON body of the error response, with the hour the chat opens again."""
+        body = super().to_dict()
+        body["error"]["blocked_until"] = self.blocked_until.isoformat()
+        return body
+
+    def __reduce__(self) -> tuple:
+        """Rebuild the error with its hour when copied or pickled."""
+        return (type(self), (self.blocked_until,))
+
+
+class RateLimitError(BrightSideError):
+    """Hourly limit on the questions of a chat that the user went over."""
+
+    status = 429
+    code = "RATE_LIMITED"
+    message = "Hai fatto troppe domande nell'ultima ora, riprova più tardi"
 
 
 def _error_response(status: int, code: str, message: str) -> Response:

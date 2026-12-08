@@ -13,6 +13,24 @@ It is static: it changes only with a new release of the backend.
 | `contenuti/*.md` | One Markdown file per content (guide or explanation) | `KnowledgeBaseContent` (`title`, `topic`, `text`) |
 | `faq.yaml` | Static FAQ shown when the assistant is not available (`RNF_AF_7`) | `StaticFaq` (`question`, `answer`) |
 | `contatti.yaml` | Public offices suggested for out-of-scope questions (`RF_AI_6`) | `OfficeContact` (`office`, `email`, `phone`) |
+| `kb/*.md`, `kb/imgs/` | The official documents the assistant answers from, cleaned and reduced to the parts it needs (generated, do not edit) | the knowledge base index |
+| `kb_sources.yaml` | Source metadata of every official document: title, URL, parts to index, status, licence, review, optional note | the knowledge base index |
+| `kb_scope.yaml` | Cleanup rules of every official document: parts kept, parts dropped, noise, exclusion, each with its reason | `flask kb prepare` |
+
+## Official documents (`kb/`)
+
+`kb/` is generated from the original documents (OCR Markdown files and their images, kept outside the repository) by:
+
+```
+cd src/backend
+flask --app app kb prepare <originals>/ingestion ../knowledge_base/kb \n    --add-source <added originals>/ingestion --report <report.md>
+```
+
+For every document the command normalizes the OCR artefacts, keeps the parts `kb_scope.yaml` selects, copies only the images the kept parts reference and validates the result; it exits with 1 when a rule matches nothing, an image is missing or a blocking issue is found. A document whose entry has `exclude` is not written. Running it twice gives the same files.
+
+The original documents are in two folders with the same layout (`fonti/`, `ingestion/`): the first copy (`KB_SOURCE_DIR`) and the documents added after it (`KB_ADDED_SOURCE_DIR`), passed with `--add-source`. A file name may be in only one of them; the images of a document are taken from its own folder.
+
+To change what a document contributes, edit its rules in `kb_scope.yaml` (every rule cites the parts to index of `kb_sources.yaml`, a dated decision of the product owner or `rumore: …`) and run the command again; never edit `kb/` by hand.
 
 ## Content files (`contenuti/`)
 

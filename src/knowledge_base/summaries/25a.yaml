@@ -1,0 +1,912 @@
+document: root.g_bolletta.d_25a
+summaries:
+  - content_hash: 64de9fc2fe61b95d1681c7a857d9aad369359ab4e72e6e6ffe5287739e154992
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+    summary: Intestazione del glossario della bolletta elettrica in vigore dal 1 luglio
+      2025 per il Mercato Libero e i Servizi a Tutele Graduali.
+  - content_hash: 390aaae452f093094db66fffd41bc96dd7dfc9a25c6251242d671414f01c8199
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+    summary: Documento periodico con consumi, importi fatturati, offerta applicata
+      e modalità di pagamento; si compone di Frontespizio unificato, Scontrino dell’energia,
+      Box dell’offerta ed Elementi informativi essenziali.
+  - content_hash: 95adde094623e7e82a255dee9226ece6c77061d0af51b3f494c97e80275f79d2
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Frontespizio unificato
+    summary: Il Frontespizio unificato è la prima facciata della bolletta e riporta
+      gli elementi obbligatori indicati nella delibera 315/2024/R/com, con voce presente
+      in bolletta e descrizione.
+  - content_hash: e67b30e252d67ce80e9ee0b4d95eee7beddd30a7f2542680c22025e1144082f7
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Frontespizio unificato
+      - Dati del cliente
+      - dati identificativi del cliente (nome/ragione sociale, partita IVA/codice
+        fiscale, indirizzo di fatturazione ecc.)
+    summary: Dati identificativi del cliente intestatario del contratto, con codice
+      fiscale o partita IVA e indirizzo di fatturazione, che può non coincidere con
+      quello del punto di prelievo POD.
+  - content_hash: 5722745a5892d82b1417e77260741487870213dee738cf6f2d077da8b6888fc0
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Frontespizio unificato
+      - Servizio di riferimento e indicazione del settore energetico
+      - i. mercato libero ii. servizio a tutele graduali
+    summary: Differenza tra mercato libero, dove le condizioni sono concordate tra
+      cliente e venditore nei limiti della regolazione, e servizio a Tutele Graduali,
+      con condizioni definite dall’Autorità.
+  - content_hash: d1310d03872218bf94392587a528138640d4c7152247c5c2884fd069b8279d0d
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Frontespizio unificato
+      - Dati relativi alla fatturazione e al pagamento
+      - data di emissione e il termine di pagamento della bolletta
+    summary: Data di emissione della bolletta, cioè quando il documento è stato prodotto,
+      e termine di pagamento oltre il quale il venditore può attivare le procedure
+      di gestione della morosità.
+  - content_hash: 03675b649874f29d56c7d213114506abdff69431035b23af024735dd2c2377c7
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Frontespizio unificato
+      - Dati relativi alla fatturazione e al pagamento
+      - riferimento alla correlata fattura elettronica valida ai fini fiscali trasmessa
+        al Sistema di interscambio
+    summary: 'Riferimento alla fattura elettronica valida ai fini fiscali trasmessa
+      al Sistema di interscambio: il numero sulla bolletta rimanda al documento nel
+      cassetto fiscale.'
+  - content_hash: 942edbb1ae41bbc84875c55a3b1613d124683b6bedcf9f5eedc91b9b12d41f43
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Frontespizio unificato
+      - Dati relativi alla fatturazione e al pagamento
+      - situazione di regolarità dei pagamenti
+    summary: 'Indicazione della regolarità dei pagamenti: la bolletta segnala se il
+      cliente è regolare o se, alla data di emissione, risultano bollette precedenti
+      insolute.'
+  - content_hash: 3419487a07303039e2d1675c92fc51135e8a6d6266be9b87d34dcbdc2018236d
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Frontespizio unificato
+      - Dati relativi alla fatturazione e al pagamento
+      - periodo oggetto di fatturazione
+    summary: Periodo di consumo a cui si riferisce la fattura, di norma il mese o
+      il bimestre, esclusi i periodi cui si riferiscono i ricalcoli di periodi precedenti.
+  - content_hash: 32143149c7bdca772b43c98c62614815c861b532eb108a4e727aff38de09d840
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Frontespizio unificato
+      - Dati relativi alla fatturazione e al pagamento
+      - consumo totale fatturato del periodo oggetto di fatturazione
+    summary: Consumo totale fatturato nel periodo, in kWh, non comprensivo degli eventuali
+      ricalcoli per consumi precedentemente stimati, che possono essere indicati a
+      parte.
+  - content_hash: d41ef607d00b4c9ed7466b0697255c62f7156933c76b38e4b4b223acbe681ca7
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Frontespizio unificato
+      - Dati relativi alla fatturazione e al pagamento
+      - la parte di eventuali consumi stimati, se presenti, del consumo fatturato
+    summary: Consumi stimati indicati separatamente nel Frontespizio quando il totale
+      fatturato comprende anche letture stimate; si riferiscono sempre al periodo
+      oggetto di fatturazione.
+  - content_hash: 0081a664a4f3710fd9248a44defc9d4ca026c61ab5d12386082b24623073667c
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Frontespizio unificato
+      - Importo totale da pagare
+      - 'importo totale da pagare seguito dalla seguente dicitura: “per maggiori dettagli
+        si veda lo Scontrino dell''energia nella pagina seguente”'
+    summary: Importo totale da pagare, somma di tutte le voci contabilizzate, pari
+      al totale dello Scontrino dell’energia; nelle bollette multiservizi riporta
+      i dati di ogni servizio e il canone TV.
+  - content_hash: 195a82a9fb94c10d88394d72b471bd85851648d2013129a7d61b99a8de10d6ac
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Frontespizio unificato
+      - Informazioni relative alla domiciliazione
+    summary: Informazioni sulla domiciliazione bancaria, postale o su carta di credito,
+      riportate nel Frontespizio quando la domiciliazione è attiva.
+  - content_hash: 772bec30fd6b916758bc351d94aa55f65901231b2fcb7d0bde14b72b0bad259b
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Frontespizio unificato
+      - Recapiti telefonici per il servizio guasti elettrici
+    summary: Recapiti per segnalare guasti e malfunzionamenti del servizio elettrico,
+      riferiti alle imprese distributrici responsabili dell’intervento; sempre evidenziati
+      in bolletta.
+  - content_hash: 098371c48fcf525bd15c6ad2caea4bcd4dceef90c0af402fe79fed3c263d1745
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Frontespizio unificato
+      - Recapiti per la presentazione di reclami scritti e per le richieste di informazioni
+    summary: Recapiti telefonici, postali o telematici del venditore per reclami e
+      richieste di informazioni, con email dedicata o canale telematico tracciabile,
+      da tenere aggiornati.
+  - content_hash: b9001358b983b43066ca755ec530850a4289baf0bae248540ac5e4d8052ff334
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Frontespizio unificato
+      - Consumo annuo aggiornato
+    summary: 'Consumo annuo aggiornato: consumo di 12 mesi consecutivi determinato
+      per differenza tra letture; se mancano letture per 12 mesi si applica il pro
+      quota die o la miglior stima del venditore, con l’indicazione del periodo.'
+  - content_hash: 19bf2c2cd63ea5b75dcc3785e020d16f80d341cf0a6bd3b6098308f8fc897efe
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Frontespizio unificato
+      - Nome dell'offerta commerciale o la denominazione commerciale dell'offerta
+    summary: Nome dato all’offerta commerciale del mercato libero relativa al contratto
+      sottoscritto dal cliente.
+  - content_hash: 854afc19ca6ce15369651fd74c400ce3ab68a1af6eb8f3ac1408dcad50ccc913
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Frontespizio unificato
+      - Data di scadenza delle condizioni economiche applicate
+    summary: Per le offerte di mercato libero che lo prevedono, indica la scadenza
+      delle condizioni economiche vigenti all’emissione della bolletta, cioè le ultime
+      applicate.
+  - content_hash: 5d2d932739aba711299d16f6c31bec6a1a945878d263ccee75e2ed919665561d
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Frontespizio unificato
+      - Data di scadenza del bonus sociale per disagio economico
+    summary: Data di scadenza del bonus sociale per disagio economico, rinnovabile
+      presentando nuova Dichiarazione Sostitutiva Unica; nelle bollette che lo riconoscono
+      è indicata l’ammissione alla compensazione della spesa.
+  - content_hash: 3418d7f91cadc8be844dec01eecd11f04c0045aac9dcce875b44835f4efec694
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Frontespizio unificato
+      - Spazio informativo per il venditore
+    summary: Riquadro nella parte bassa del Frontespizio dove il venditore può inserire
+      informazioni ulteriori, chiaramente distinto dagli elementi obbligatori previsti
+      dall’Autorità.
+  - content_hash: 133436bb03ab2f20eff9c139174c65386a2dd9747d9439435e9d5b0115912a4a
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Seconda pagina
+    summary: Seconda pagina della bolletta con lo Scontrino dell’energia e il Box
+      dell’offerta, i dati del punto di prelievo, il QR code per gli elementi di dettaglio
+      e la legenda delle voci di spesa.
+  - content_hash: 41353cb5a8739867e3691d2abf16b310ea79112e8daaeefdb9e241e8fde7cadf
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Seconda pagina
+      - Dati identificativi del punto
+      - Indirizzo di fornitura
+    summary: 'Indirizzo di fornitura: luogo fisico dove l’energia viene consegnata,
+      cioè dove si trova il punto di prelievo; può essere diverso dall’indirizzo di
+      fatturazione del Frontespizio.'
+  - content_hash: 38d226b8238701025e1c080113ee54771fb26fe58dd7ecef70196d7fdc2aa08f
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Seconda pagina
+      - Dati identificativi del punto
+      - POD
+    summary: Codice alfanumerico di 14 o 15 caratteri che inizia con IT e identifica
+      in modo certo il punto di prelievo; non cambia se il cliente cambia venditore.
+  - content_hash: 3a4962ad5232106a80e54b12519a64aa5d3120b89a491a5c6c3c65917bc15f66
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Seconda pagina
+      - Dati identificativi del punto
+      - Potenza impegnata
+    summary: 'Potenza impegnata: livello di potenza indicato nel contratto e reso
+      disponibile dal venditore, definito in base agli apparecchi elettrici usati
+      e, per i domestici, ai prelievi massimi mensili.'
+  - content_hash: 3afc78dd861360c0aa57c5682e37dc919a83bc76f864724d1808927c9b2208f8
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Seconda pagina
+      - Scontrino dell'energia
+    summary: 'Scontrino dell’energia: riga con gli importi ottenuti moltiplicando
+      le quantità, consumi in kWh, mesi e potenza, per il prezzo medio applicato;
+      mostra come la spesa segue i consumi.'
+  - content_hash: 10f0e0a57ca8b72921365bcc20496a5d004039de08f9ba09fba4b02dda5da074
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Seconda pagina
+      - Scontrino dell'energia
+      - Quota consumi
+    summary: Riga dello scontrino con i kWh consumati, il prezzo medio e l’importo
+      totale; ripartisce la spesa tra vendita, rete e oneri e oltre 15 kW indica l’energia
+      reattiva.
+  - content_hash: ccae7f18c448a2c8a1699ed9b4072f38a0aa44c6b50932e9a6f277925f840056
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Seconda pagina
+      - Scontrino dell'energia
+      - Quota fissa
+    summary: 'Riga dello scontrino con mesi o giorni, prezzo medio e importo totale:
+      si paga anche a consumo zero perché il punto è attivo; include la potenza in
+      kW e la ripartizione tra vendita, rete e oneri.'
+  - content_hash: 33c5a73b208ce22cf99cc9039a710d5eb57273b73d7e60d0a854aa2f7fcf9e44
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Seconda pagina
+      - Scontrino dell'energia
+      - Spesa per la vendita di energia elettrica
+    summary: 'Spesa per la vendita di energia elettrica: copre acquisto dell’energia,
+      dispacciamento e commercializzazione al dettaglio; per i clienti PLACET con
+      bolletta elettronica include lo sconto previsto.'
+  - content_hash: cd5cb8d7abd258cdb5b63134aeab70d0b6502b022a35158c5c9159014cc870db
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Seconda pagina
+      - Scontrino dell'energia
+      - Spesa per la rete e Spesa per oneri generali di sistema
+    summary: Voce con gli importi dei servizi di trasmissione, distribuzione e misura,
+      gli incentivi allo sviluppo delle reti e alla qualità del servizio, più gli
+      oneri generali di sistema.
+  - content_hash: de087002bbecab2045d93520ebe3c5daafff870d0a4c43ba3867012b2fd606d6
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Seconda pagina
+      - Scontrino dell'energia
+      - Ricalcoli
+    summary: Ricalcoli a debito o a credito quando arriva una lettura effettiva su
+      consumi stimati, quando i consumi cambiano per contatore guasto o errore di
+      lettura, o quando cambiano i prezzi applicati.
+  - content_hash: 74787275062e4a9fc6874560c42acb0c2b82ce79a9f27f362f2501ac5eb3a056
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Seconda pagina
+      - Scontrino dell'energia
+      - Altre partite
+    summary: 'Altre partite: importi addebitati o accreditati per costi diversi da
+      vendita, rete e oneri, come interessi di mora, deposito cauzionale, indennizzi
+      e contributi di allacciamento.'
+  - content_hash: 0aed5f87defbf2b4a754b307119efdc81bbd3c07cb3af3e0aff390ae63db56ed
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Seconda pagina
+      - Scontrino dell'energia
+      - Bonus sociale
+    summary: Importo accreditato alle famiglie in disagio economico per ridurre la
+      spesa elettrica; spetta anche per il disagio fisico con apparecchiature elettromedicali
+      ed è cumulabile.
+  - content_hash: c37208b2fd7b3518903747beae589cd7ee83ea7f37d6358d43d95a30706595b0
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Seconda pagina
+      - Scontrino dell'energia
+      - Importi collegati all'offerta
+    summary: 'Riga presente solo con offerte a importo fisso mensile o a consumo costante:
+      riporta la differenza tra la spesa stabilita nel contratto e quella risultante
+      dai consumi effettivi del periodo.'
+  - content_hash: 04053625ae8b8e99a65ce80ec8afc0472afb9246457cf2e040734ff03cdcc68f
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Seconda pagina
+      - Scontrino dell'energia
+      - Restituzione crediti / importi relativi a bollette precedenti
+    summary: Crediti non riconosciuti nelle bollette precedenti e importi della bolletta
+      corrente che verranno addebitati in quella successiva.
+  - content_hash: db1d428e23489430e2547fa761c0b13a4c2170a935167beffdcd532bb1c2779a
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Seconda pagina
+      - Scontrino dell'energia
+      - Totale imposte e IVA
+    summary: Voce che comprende accisa e IVA, con un riquadro di dettaglio che indica
+      i kWh a cui si applicano le singole aliquote e le basi imponibili dell’imposta
+      sul valore aggiunto.
+  - content_hash: d5f3531b364ee2e999489abc91b2bc9231f40ae2b0758a980e5e61ac3018075c
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Seconda pagina
+      - Scontrino dell'energia
+      - Totale bolletta
+    summary: Somma di tutte le voci dovute per la fornitura descritte nello scontrino
+      dell’energia, cioè il totale della bolletta.
+  - content_hash: 477ec71457f41c61f0d12278fd869d19ed2c5fb23fc8f8a6cd03b97a10d15291
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Seconda pagina
+      - Scontrino dell'energia
+      - Servizi e prodotti aggiuntivi
+    summary: Voce che raccoglie tutti i prodotti e i servizi aggiuntivi collegati
+      al contratto di fornitura ma non direttamente riferibili alla fornitura di energia
+      elettrica.
+  - content_hash: f12b968ce1b447e9b41d2a77673a4888fc746a5c8848e0830a50fa085ce2b30e
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Seconda pagina
+      - Scontrino dell'energia
+      - Credito rimanente / Importi che saranno addebitati nella prossima bolletta
+    summary: Quando il totale è a favore del cliente indica il saldo che sarà riconosciuto
+      nella bolletta successiva; se c’è un importo senza richiesta di pagamento, indica
+      quanto sarà addebitato dopo.
+  - content_hash: 1af6a8da484b756e2cc901963ae2eb68b711ce57be720898ecf18f085bc5609c
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Seconda pagina
+      - Scontrino dell'energia
+      - Totale da pagare
+    summary: Importo totale che il cliente è tenuto a pagare al venditore per non
+      incorrere nell’attivazione delle procedure di morosità.
+  - content_hash: fb0333d56438dbe9ad06eb1a271e2b3307ebc2b5603cefa132cf03e46249bbf8
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Seconda pagina
+      - Box dell'offerta
+    summary: 'Box dell’offerta: descrive l’offerta sottoscritta, le condizioni economiche
+      e gli altri elementi contrattuali applicati nel periodo; se ne arrivano di nuove,
+      un box distinto le espone.'
+  - content_hash: f6088aeea3820ff9b3dd0731fbcf19b2dcf73bb90ac1fdbb3f74baddd2d1356c
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Seconda pagina
+      - Box dell'offerta
+      - nome dell'offerta commerciale, o denominazione commerciale dell'offerta
+    summary: Nome e denominazione commerciale dell’offerta sottoscritta, uguali alla
+      voce corrispondente riportata nel Frontespizio unificato.
+  - content_hash: c628733064ff22ac143112b5ee564f53847600d4cfa47e93c948c68b4b231b52
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Seconda pagina
+      - Box dell'offerta
+      - codice offerta
+    summary: Codice alfanumerico che identifica l’offerta commerciale abbinata alla
+      fornitura nel RCU e corrisponde alle più recenti condizioni economiche applicate
+      al cliente.
+  - content_hash: 25774c1fa422406d5f367c71bd5b85b0a9f373d44ce371a01134f962e0b1e68d
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Seconda pagina
+      - Box dell'offerta
+      - tipologia di offerta
+    summary: Indica se l’offerta applicata in bolletta è a prezzo fisso, a prezzo
+      variabile o di altra tipologia, comprese quelle con struttura di prezzo non
+      convenzionale.
+  - content_hash: 5692186122415e712b07a1b2db8af1d9f7c36deb4b548ba94d07a9993b31ab1d
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Seconda pagina
+      - Box dell'offerta
+      - altre, eventuali, caratteristiche dell'offerta sotto il profilo economico
+    summary: Informazioni economiche dell’offerta non già indicate altrove, come prezzi
+      per fasce orarie, scaglioni di consumo o raggruppamenti di giorni; compila solo
+      con la voce Altre caratteristiche.
+  - content_hash: 5392bc752ce39fd05195fc9cc2984dd5c1b55b8122555f0e13ecf311af240df0
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Seconda pagina
+      - Box dell'offerta
+      - tipologia di prezzo
+    summary: Indica se l’offerta è a prezzo monorario, per fasce orarie di prezzo,
+      a prezzo orario o di altro tipo.
+  - content_hash: b78b7ca09a6b7c670bcd1866907721858ed53b9e7ea1444337f62e4caaf0862a
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Seconda pagina
+      - Box dell'offerta
+      - data di decorrenza dell'applicazione delle condizioni economiche
+    summary: Data da cui sono applicate le più recenti condizioni economiche dell’offerta
+      sottoscritta dal cliente.
+  - content_hash: d3f587329fa8eb8934d5d239e141dd995be4f0422faa5474e96abccb72f33029
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Seconda pagina
+      - Box dell'offerta
+      - data di scadenza delle condizioni economiche
+    summary: Data ultima in cui restano valide le condizioni economiche attualmente
+      applicate all’offerta del cliente.
+  - content_hash: d69d6cc9fe56b7f44734409aa2a3a0958ded3ca7f6a1500f58f54108449ebedc
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Seconda pagina
+      - Box dell'offerta
+      - data di scadenza del contratto, o indicazione che sia un contratto a tempo
+        indeterminato
+    summary: Eventuale data di scadenza del contratto o indicazione che la durata
+      è a tempo indeterminato, secondo il Codice di condotta commerciale.
+  - content_hash: 9aa0902d634e1f20c6ba78a342374af085a42b257e4309fc2fd8be75702fccf6
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Seconda pagina
+      - Box dell'offerta
+      - oneri di recesso anticipato
+    summary: Campo che segnala la presenza o meno di penali applicabili in caso di
+      recesso anticipato dal contratto.
+  - content_hash: ea683fe71fc4588766bdd43424e5b8f6553cff7089249b4620277ff563f8c51e
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Seconda pagina
+      - Box dell'offerta
+      - totale di spesa dovuto per l'offerta nel periodo fatturato, con la distinzione
+        tra la quota fissa e la quota per consumi
+    summary: Importo complessivo da pagare derivante dalle condizioni economiche dell’offerta
+      nel periodo, ripartito in quota fissa, quota consumi ed eventuale quota potenza.
+  - content_hash: ca5b451e8c8930e0b9a5a00b15cf6085f74db66472d411d687cb60231ac43760
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Seconda pagina
+      - Box dell'offerta
+      - formula prevista dall'offerta per il prezzo per la vendita di energia elettrica
+        per la "quota consumi" e i valori assunti da ciascun elemento della formula
+    summary: Formula di calcolo del prezzo per la vendita nella quota consumi con
+      i valori assunti da ogni elemento in €/kWh nel periodo; per le offerte variabili
+      indica indice di riferimento e periodicità di aggiornamento.
+  - content_hash: 97e9b1046973f9379802464d9734a5cda31cd73d5e1ac7ff62fea85de693e6b5
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Seconda pagina
+      - Box dell'offerta
+      - Informazioni relative alla voce di spesa per il servizio di vendita da inserire
+        a cura del venditore per ciascuna offerta sul mercato libero
+    summary: 'Spesa per il servizio di vendita a cura del venditore: corrispettivi
+      previsti dal contratto in quota fissa, quota consumi ed eventuale quota potenza,
+      con descrizione sintetica e link alla pagina dedicata.'
+  - content_hash: 74e5c5aa54556af3ff37bdc923566947ab10a6dbb3bd747aad5b3719a887ab23
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Elementi informativi essenziali
+    summary: Sezione con le informazioni tecniche, contrattuali e storiche della fornitura
+      e le comunicazioni ai clienti disposte dall’Autorità, raccolte in appositi riquadri.
+  - content_hash: 039870722b16f36fc021954012e4dcbf9ef431f72d6c6a1a8157fa9e4cb3c49b
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Elementi informativi essenziali
+      - Caratteristiche tecniche della fornitura
+      - 'Tipologia di cliente: Domestico residente/non residente'
+    summary: Contratto per utenza domestica di chi usa l’elettricità per la propria
+      abitazione, di residenza o meno, e le relative applicazioni.
+  - content_hash: 0e76d4809eb95e40c384c0280b4d9a47f80fd1f4045e0344fa0325f0c783af11
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Elementi informativi essenziali
+      - Caratteristiche tecniche della fornitura
+      - Domestico ricarica veicoli elettrici
+    summary: Utenza domestica per locali annessi all’abitazione e punti di ricarica
+      privata, con un solo POD e potenza non oltre 16,5 kW; la residenza cambia corrispettivi
+      e imposte.
+  - content_hash: 29bb2a0846c4c2d011b43abef5fa6520f938391168c21f7a18b7a963be37bf7b
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Elementi informativi essenziali
+      - Caratteristiche tecniche della fornitura
+      - Altri usi
+    summary: Utenza domestica che ha aderito alla sperimentazione per facilitare la
+      ricarica dei veicoli elettrici in luoghi non accessibili al pubblico nelle fasce
+      orarie notturne.
+  - content_hash: 220f7a01db92566a6e0902a026f47b0f42a67eeb467270e82de8734cff6df8ca
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Elementi informativi essenziali
+      - Caratteristiche tecniche della fornitura
+      - Altri usi, ricarica privata veicoli elettrici
+    summary: Cliente con usi diversi, come negozio o ufficio, in bassa tensione altri
+      usi, aderente alla sperimentazione 541/2020/R/eel per la ricarica dei veicoli
+      elettrici.
+  - content_hash: f898d84b6e221a9b58a4d8a10dc1f8dfee9053b45f41246ba1c0dd745bbae11a
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Elementi informativi essenziali
+      - Caratteristiche tecniche della fornitura
+      - Tensione di alimentazione
+    summary: Clienti di minori dimensioni allacciati in Bassa Tensione con tensione
+      nominale di 230 Volt monofase o 380 Volt trifase; le forniture domestiche sono
+      di norma a 230 Volt.
+  - content_hash: 0c6838e45a32e580b471bc60a23dfdf6a15d5e0eee832ca0778aaf56364f1509
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Elementi informativi essenziali
+      - Dati relativi alle letture e ai consumi
+      - Lettura rilevata
+    summary: Lettura effettiva del numero sul display del contatore a una certa data,
+      di norma l’ultimo giorno del mese, rilevata dal distributore spesso da remoto
+      e comunicata al venditore.
+  - content_hash: 064f7b456e8640a7bdea7676526f5dd15ae2370011657af421edfa69530d0f75
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Elementi informativi essenziali
+      - Dati relativi alle letture e ai consumi
+      - Autolettura
+    summary: Lettura del display del contatore fatta direttamente dal cliente finale
+      e comunicata al venditore, se questo ha previsto questa possibilità.
+  - content_hash: 5467d03b6631de637d6d23bfdb4d667eab9a252a28ae0e2ec54d27873d84a184
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Elementi informativi essenziali
+      - Dati relativi alle letture e ai consumi
+      - Lettura stimata
+    summary: In mancanza di letture rilevate o autoletture, la bolletta può indicare
+      una stima del numero che dovrebbe comparire sul display del contatore a una
+      certa data.
+  - content_hash: d332f8c1a54fb14db23740458d1c0a75e13549e1c0986a6e6efec748db5b1912
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Elementi informativi essenziali
+      - Dati relativi alle letture e ai consumi
+      - Lettura ricondotta
+    summary: Lettura riferita a un momento precedente a una lettura effettiva e stabilita
+      in base a quest’ultima.
+  - content_hash: 2c7c8501141a502910a053c45d6e5121728a72953097dd7344a71cd4ee9a4153
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Elementi informativi essenziali
+      - Dati relativi alle letture e ai consumi
+      - Consumi effettivi
+    summary: Kilowattora risultanti tra due letture rilevate, autoletture o letture
+      ricondotte del contatore.
+  - content_hash: b75d59b27b9058d8dc47a06f68ac766e6ec80a5bca40c92edb248f144eb7fed7
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Elementi informativi essenziali
+      - Dati relativi alle letture e ai consumi
+      - Consumi stimati
+    summary: Consumi attribuiti quando mancano letture rilevate o autoletture e in
+      bolletta compaiono letture stimate; di norma calcolati sui consumi storici del
+      cliente a disposizione del venditore.
+  - content_hash: 9e0719dabf58d8cbf78158fa7d83cd12204aaf75587da0cf369af727a36f456b
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Elementi informativi essenziali
+      - Dati relativi alle letture e ai consumi
+      - Consumi fatturati
+    summary: Kilowattora fatturati in bolletta per il periodo di competenza; possono
+      differire dai consumi effettivi perché vi si aggiungono consumi stimati.
+  - content_hash: 32d720b7808f76be65ffda172f85c20601feb71ea26fd89702fd04fc169b0928
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Elementi informativi essenziali
+      - Dati relativi alle letture e ai consumi
+      - Letture/consumi articolati per fascia oraria
+    summary: Dettaglio di letture e consumi distinto nelle diverse fasce orarie di
+      prezzo.
+  - content_hash: 23c136d2d1bcab181147c33ae89b7b6b0e4ee090db8431df6bd2e797616fd445
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Elementi informativi essenziali
+      - Dati relativi alle letture e ai consumi
+      - Energia reattiva
+    summary: Energia accessoria al funzionamento degli apparecchi elettrici che aumenta
+      corrente e perdite; in bolletta si indica quella immessa o prelevata oltre soglia,
+      misurata in kVARh.
+  - content_hash: c17797d8697b0f518bbac2207d7de7af16623cb2d1a073f9d352f2cd5353f81c
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Elementi informativi essenziali
+      - Ricalcoli
+    summary: Riquadro che segnala il ricalcolo di consumi o corrispettivi già fatturati
+      per letture effettive sopravvenute, ricostruzione dei consumi o modifica dei
+      prezzi, con periodo, motivo e importi.
+  - content_hash: 6d4cf90471930568d045547ee3dc94588d7350bd3bdec24d56254ffb1df2e9e5
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Elementi informativi essenziali
+      - Informazioni storiche
+      - consumo annuo aggiornato
+    summary: Dato identico a quello riportato nel Frontespizio unificato, cioè il
+      consumo annuo aggiornato della fornitura.
+  - content_hash: 40f688b6cbc5a69257c528032528ba9e36d356734050b0c096bf44c27700408a
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Elementi informativi essenziali
+      - Informazioni storiche
+      - spesa annua sostenuta
+    summary: Somma delle spese delle ultime bollette dell’ultima annualità, aggiornata
+      in ciascuna bolletta con il periodo di riferimento; esclusi canone TV e altre
+      partite come indennizzi e servizi a pagamento.
+  - content_hash: b6cdccb520198f05b1b8e16cd23000d74a03120bc751474d79b4c6116c6c1e96
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Elementi informativi essenziali
+      - Informazioni storiche
+      - dettaglio dei dati di consumo degli ultimi 18 mesi
+    summary: Dettaglio storico dei consumi degli ultimi 18 mesi, eventualmente diviso
+      per fasce orarie secondo il misuratore installato, con indicazione grafica per
+      monitorare i consumi.
+  - content_hash: 11866c026de2d4719a84df34d83614c30a5d2c557e6eeacc6884f5454db07529
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Elementi informativi essenziali
+      - Informazioni storiche
+      - dettaglio dei livelli massimi di potenza prelevata mensilmente negli ultimi
+        12 mesi
+    summary: Valore più alto di potenza prelevata ogni mese rilevato dal contatore,
+      espresso in kW insieme alla potenza impegnata, per scegliere la potenza contrattuale
+      ottimale.
+  - content_hash: 60516817be4b763f04b4efe589287ab52ba17da8916d90d68678da95119aa808
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Elementi informativi essenziali
+      - Informazioni relative ai pagamenti e rateizzazione
+      - modalità di pagamento
+    summary: Modalità di pagamento a disposizione del cliente secondo quanto previsto
+      dal contratto; per le offerte PLACET almeno una deve essere gratuita.
+  - content_hash: d9da42b188b37955f31ba5346a6a9f9a0b12796916e0e416ab30fb90ac5de5fa
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Elementi informativi essenziali
+      - Informazioni relative ai pagamenti e rateizzazione
+      - eventuale presenza di bollette che non risultino pagate dal cliente finale
+    summary: Segnala le bollette non pagate con gli importi insoluti, le procedure
+      contrattuali di morosità, i costi di sospensione e riattivazione e come chiedere
+      la rateizzazione.
+  - content_hash: b59eaf099c1a3e7a9c381ef40b1f40a960ee714ea4c9470777216dc8b8242f7a
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Elementi informativi essenziali
+      - Informazioni relative ai pagamenti e rateizzazione
+      - tasso di interesse
+    summary: Tasso applicato quando il pagamento avviene oltre il termine di scadenza,
+      con l’indicazione dei giorni di ritardo a cui si applica.
+  - content_hash: 7b92e80eb08a10804f13463205e7a5285257384d80836636559d29752899a4c0
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Elementi informativi essenziali
+      - Informazioni per il consumatore
+    summary: Modalità per attivare il Servizio Conciliazione dell’Autorità e gli altri
+      organismi di risoluzione extragiudiziale cui il venditore partecipa per il tentativo
+      obbligatorio, se la procedura è gratuita.
+  - content_hash: 201eec27cad4abfa14fffffb5ae79f28e4d9bd902597f927ce0b902b347621be
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Elementi informativi essenziali
+      - Informazioni per il consumatore
+      - www.arera.it/consumatori
+    summary: 'Pagina web dell’Autorità per i consumatori: Portale Offerte con le offerte
+      vigenti per case e piccole imprese, Portale Consumi con i dati storici e Sportello
+      Energia e Ambiente gestito da Acquirente Unico.'
+  - content_hash: 47901b5fb7a4d97576dbed05322df842c1a85741834f1739286036d2d3ae2771
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Elementi informativi essenziali
+      - Come trovare gli altri strumenti di trasparenza
+      - le modalità di messa a disposizione degli Elementi di dettaglio
+    summary: Indica come reperire o scaricare gli Elementi di dettaglio, non recapitati
+      obbligatoriamente a ogni fatturazione; un QR code o link si trovano nella seconda
+      pagina della bolletta sintetica.
+  - content_hash: de6bf5b83fb131c0fdf6437131020c9597c29ffd2a58dbd089f13ab67341badc
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Elementi informativi essenziali
+      - Come trovare gli altri strumenti di trasparenza
+      - le modalità di messa a disposizione degli ulteriori strumenti in tema di trasparenza
+    summary: Indica come reperire il Glossario della fornitura di energia elettrica
+      relativo all’offerta sottoscritta dal cliente finale.
+  - content_hash: 539f706c124578e2c0eb344aa28c90f6301eef309c163dfcbe309a3c85943b6f
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Elementi informativi essenziali
+      - Mix energetico e altre informazioni
+      - mix energetico di fonti, nonché informazioni sull'impatto ambientale
+    summary: Informazioni sul mix di fonti usato per produrre l’energia fornita nei
+      due anni precedenti e sull’impatto ambientale, secondo il decreto del Ministro
+      dell’Ambiente del 14 luglio 2023.
+  - content_hash: 443ad63cd13b80b1c957ceff259a878cf81e2be42ba2085aec4086cc6e253d74
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Elementi informativi essenziali
+      - Comunicazioni dell'Autorità di Regolazione per Energia Reti e Ambiente
+    summary: Comunicazioni dell’Autorità su temi ritenuti meritevoli, raccolte in
+      un riquadro della bolletta sintetica e pubblicate in un registro sul sito web
+      dell’Autorità.
+  - content_hash: 29d5e9d51b82cebb68a45ac54f5c1aa4b771adc13c71b770dbdbedad0ddb1f4f
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Elementi informativi essenziali
+      - Imposte
+    summary: Riquadro di dettaglio con accise e addizionali, aliquote, quantitativi
+      di energia cui si applicano e importo dovuto, le aliquote IVA con le basi imponibili
+      ed eventuali ricalcoli delle imposte.
+  - content_hash: 8de282940cf6678e92b80e4750ef842d1c1a9a308d941f6170d781667c3cb50d
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Elementi informativi essenziali
+      - Oneri Generali di Sistema
+    summary: Dettaglio degli importi a copertura degli Oneri Generali di Sistema,
+      suddivisi nelle componenti ASOS per rinnovabili e cogenerazione e ARIM per altri
+      oneri di interesse generale.
+  - content_hash: b4e2543c6c776bd2e8bd4006c9c00a1143114c3c94b4a310b49d25ba920bd857
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Bolletta sintetica
+      - Elementi informativi essenziali
+      - Ulteriori obblighi informativi in capo ai venditori
+    summary: Obblighi informativi definiti dall’Autorità su temi specifici, da inserire
+      in bolletta a cura del venditore e raccolti in un registro pubblicato sul sito
+      dell’Autorità.
+  - content_hash: 926743cc16e5011c3d23594e33f11e820f91b67120b1550b52b8d8e89ed1d138
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Eventuale spazio del Glossario personalizzabile dal venditore
+    summary: Sezione che il venditore può usare per indicare e descrivere ulteriori
+      voci presenti in bolletta.
+  - content_hash: d41eeedc9450318711875c6e28f9ae01d2310c5acd79e7268db7a4590f2ff0cc
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Elementi di dettaglio
+    summary: Parte della bolletta con i prezzi unitari e le quantità a cui si applicano,
+      con gli importi suddivisi in quota fissa, quota potenza e quota energia.
+  - content_hash: f04ae15aa59b6fd53af4f904b36b198458f175dfaf783544ae68d6759915fc02
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Elementi di dettaglio
+      - Informazioni necessarie per valorizzazione corrispettivi
+      - Fasce orarie
+    summary: 'Periodi del giorno con prezzi diversi dell’energia, definiti dall’Autorità
+      e rilevati dai contatori: fasce F1, F2 e F3, con la F23 che le somma per i domestici
+      in maggior tutela.'
+  - content_hash: 828c9d467a4d99cad289c5a252f83c4f496af6f21581968f1d406ba673ffdd46
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Elementi di dettaglio
+      - Informazioni necessarie per valorizzazione corrispettivi
+      - Prezzi unitari
+    summary: Prezzi che il cliente paga per ciascun kWh consumato, per ciascun kW
+      di potenza o per unità di tempo, cioè giorni, mese e anno.
+  - content_hash: d0f55517dbaf73db44e2aa6edd6a1accae51a8252e0c9f888d598ebdf72de992
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Elementi di dettaglio
+      - Informazioni necessarie per valorizzazione corrispettivi
+      - Quota per consumi
+    summary: 'Importi da pagare in proporzione al consumo di energia, espressi in
+      euro/kWh: il kilowattora è l’energia assorbita in un’ora da un apparecchio con
+      potenza di un kW.'
+  - content_hash: 5b41d819faf0dcefec16f2d4f3f684e45051758c0d5ee6ad4a26a9b1adef96e8
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Elementi di dettaglio
+      - Informazioni necessarie per valorizzazione corrispettivi
+      - Energia reattiva
+    summary: Consumi di energia reattiva prelevati e immessi misurati in kVARh e fatturati
+      in euro/kVARh.
+  - content_hash: 87c36b9b603cbdd209d6a24c92bdf0ad0cb3a436b2f21a792f00f1fa46ffb596
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Elementi di dettaglio
+      - Informazioni necessarie per valorizzazione corrispettivi
+      - Quota fissa
+    summary: Importi da pagare indipendentemente dai consumi, con unità di misura
+      generalmente in €/mese o, in casi specifici, in €/giorno.
+  - content_hash: b5940d14b7d3786c4d5502042ba03f487b9dad117c8890403869a3efb7a6b144
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Elementi di dettaglio
+      - Informazioni necessarie per valorizzazione corrispettivi
+      - Quota potenza
+    summary: Importo da pagare in proporzione alla potenza impegnata, pagato in euro/kW/mese;
+      con 3 kW impegnati e prezzo di 0,5500 euro/kW/mese si pagano 1,65 € al mese.
+  - content_hash: 4bc23f0656a199c22598a11d98510b72c360ddc699ef4586eff3c6ed9d5acd8c
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Elementi di dettaglio
+      - Dettaglio degli importi fatturati
+      - Spesa per la vendita di energia elettrica
+    summary: Dettaglio della spesa per la vendita con quota energia, quota fissa ed
+      eventuale quota potenza, scaglioni di consumo per i soli domestici residenti
+      e sconto per bolletta elettronica con addebito automatico.
+  - content_hash: e8a470aee92261a824f230576f4c86f1c61c2ceb5dd07d96610c669d10e8a4f1
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Elementi di dettaglio
+      - Dettaglio degli importi fatturati
+      - Informazioni relative alla voce di spesa per il servizio di vendita da inserire
+        a cura del venditore per ciascuna offerta
+    summary: Indicazione a cura del venditore dei corrispettivi contrattuali in quota
+      fissa, quota consumi ed eventuale quota potenza, con descrizione sintetica di
+      ciascuno e link alla pagina dedicata.
+  - content_hash: 1e5a8ef4c56cd0e27de4826541b28d6f5d758d7d6d1439bdd42e5882e6c3a1c3
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Elementi di dettaglio
+      - Dettaglio degli importi fatturati
+      - Spesa per la tariffa per l'uso della rete elettrica
+    summary: Importi per trasporto, distribuzione locale e misura con gestione del
+      contatore, decisi dall’Autorità con criteri uniformi e ripartiti in quota fissa,
+      potenza ed energia nella Tabella 1 della deliberazione 315/2024/R/com.
+  - content_hash: 6fef2ea2af967f8bb20e0cef2decb01c75ced071cfa1a6d70aeb403c04b6438b
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Elementi di dettaglio
+      - Dettaglio degli importi fatturati
+      - Spesa per oneri generali di sistema
+    summary: 'Dettaglio degli oneri generali di sistema: la componente ASOS finanzia
+      le rinnovabili, la ARIM gli altri oneri come ferrovie, ricerca, bonus elettrico,
+      imprese minori ed efficienza energetica.'
+  - content_hash: 30c47c5107415f5861955d49c88177f1e186bcaae3dc0a180376e885ba7f5c02
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Elementi di dettaglio
+      - Dettaglio degli importi fatturati
+      - Spesa per oneri generali di sistema
+    summary: La componente ASOS si applica in modo diverso alle imprese a forte consumo
+      di energia secondo la classe di agevolazione, la ARIM resta indifferenziata;
+      prezzi unitari nella Tabella 1 della deliberazione 315/2024/R/com.
+  - content_hash: 8472057b62b1a859d1ea33d83bd36c9dfb51bf29162c4ee002d6cbcd265de5f8
+    heading_path:
+      - GLOSSARIO DELLA BOLLETTA DEI CLIENTI FINALI PER LA FORNITURA DI ENERGIA ELETTRICA
+      - Elementi di dettaglio
+      - Altri specifici corrispettivi
+      - Corrispettivo $ C^{MOR} $
+    summary: Corrispettivo addebitato in bolletta nelle Altre partite a indennizzo
+      di un precedente venditore non pagato; per informazioni il numero verde 800
+      166 654 e il sito www.arera.it.

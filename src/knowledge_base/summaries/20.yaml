@@ -1,0 +1,1197 @@
+document: root.e_cer.d_20
+summaries:
+  - content_hash: 2d324ebd42a0030419917417dd0a65047d4975e24eaca7b2dbbdb66eacaec2cc
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE I - INQUADRAMENTO GENERALE
+      - 2. Tipologie di configurazioni ammesse
+    summary: 'Definizioni e tipologie di configurazione ammesse al servizio: autoconsumatore
+      a distanza, gruppo di autoconsumatori, CER, cliente attivo a distanza, gruppo
+      di clienti attivi, CEC e linea diretta.'
+  - content_hash: 8f02f69a9a31bd8306c39b999bde21aeabd33db62156e55e94188c45a2bb0d30
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE I - INQUADRAMENTO GENERALE
+      - 2. Tipologie di configurazioni ammesse
+    summary: Indirizzo PEC del GSE per le richieste della tipologia con linea diretta
+      e quali configurazioni accedono al contributo per l'energia autoconsumata, alla
+      tariffa incentivante del Decreto CACER e ai benefici del PNRR.
+  - content_hash: f07599453139255f133400d5f419c1e8c526b41387fa2614290c464e1067475a
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 1 Requisiti comuni per tutte le configurazioni
+      - 1.1.1 Referente
+    summary: Definizione di Referente, persona fisica o giuridica che gestisce la
+      parte tecnica e amministrativa della richiesta, responsabile del trattamento
+      dei dati e controparte del contratto con il GSE.
+  - content_hash: 3b347981ca8d83bbd34874ebeb4137adc0be205bcfbdaedc62e257d23480d2e8
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 1 Requisiti comuni per tutte le configurazioni
+      - 1.1.1 Referente
+    summary: Obbligo di mandato per il Referente nei casi previsti, anche per produttori
+      terzi e impianti in scambio sul posto; deve consentire al GSE l'accesso agli
+      impianti per verifiche e controlli.
+  - content_hash: cece7aac61b1706183d5bf29eae869729d04da8c3248c448eca981af16a89d53
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 1 Requisiti comuni per tutte le configurazioni
+      - 1.1.1 Referente
+    summary: Recuperi da verifiche e controlli comunicati al Referente, che informa
+      i membri; responsabilità anche penale per le dichiarazioni rese al GSE ai sensi
+      del D.P.R. 445/2000.
+  - content_hash: ddeea134b40b5db0752df50aabf273d1aaaea6bd218ba3c00ee12de6db3544aa
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 1 Requisiti comuni per tutte le configurazioni
+      - 1.1.2 Produttore
+    summary: Definizione di produttore, intestatario dell'officina elettrica o del
+      codice ditta e delle autorizzazioni, firmatario del regolamento di esercizio;
+      più produttori possono coesistere.
+  - content_hash: 489af1aa51ac2d5a03738bd1152321b7e81cefcdcbf098aa9c3f6a45e2a0eee0
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 1 Requisiti comuni per tutte le configurazioni
+      - 1.1.3 Clienti finali
+    summary: Definizione di cliente finale, titolare del punto di connessione e intestatario
+      della bolletta; la titolarità è verificata sul Registro Centrale Ufficiale RCU
+      del SII.
+  - content_hash: fba44bc932c9035487e670eb1bb0ed87a216cf70668205408253ff9f083fe1f8
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 1 Requisiti comuni per tutte le configurazioni
+      - 1.1.4 Punti di connessione
+    summary: Punti di connessione di clienti e impianti sotto la stessa cabina primaria,
+      aree pubblicate dal GSE. Esclusi i punti con Scambio sul Posto attivo e utenze
+      in più configurazioni.
+  - content_hash: cdcc02196defa9b3c785ba35f866ea01aefeb85028b8d8e63b1d740046b0a28f
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 1 Requisiti comuni per tutte le configurazioni
+      - 1.1.5 Accumuli e infrastrutture di ricarica elettrica
+    summary: 'Installazione di sistemi di accumulo secondo le norme CEI 0-16 e CEI
+      0-21 e le Regole GSE: con accumulo bidirezionale lato produzione serve il contatore
+      di produzione M2 bidirezionale.'
+  - content_hash: 49335433098430540f9c430850c1844bca5aac2abfbc46f53f34865c390b4ae5
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 1 Requisiti comuni per tutte le configurazioni
+      - 1.1.5 Accumuli e infrastrutture di ricarica elettrica
+    summary: Nella richiesta vanno indicate le informazioni tecniche dei sistemi di
+      accumulo, registrati su GAUDÌ di Terna; l'energia prelevata dalle infrastrutture
+      di ricarica concorre all'energia condivisa.
+  - content_hash: a345befa4b87fddf26b950845d2ce7812f02783948eb639091504f4b6f7aeacc
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 2 Requisiti delle configurazioni che accedono alla tariffa incentivante
+        e al contributo per la valorizzazione dell'energia elettrica autoconsumata
+      - 1.2.2 Comunità energetiche rinnovabili (CER)
+    summary: 'Requisiti della CER: almeno due membri soci, clienti o produttori, e
+      due punti di connessione distinti; la comunità deve controllare gli impianti
+      e può costituire più configurazioni.'
+  - content_hash: 4c8db4f9aa8700257a2e38c237bf95164aa1b59f8a4b1f297da2ebbf3167e457
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 2 Requisiti delle configurazioni che accedono alla tariffa incentivante
+        e al contributo per la valorizzazione dell'energia elettrica autoconsumata
+      - 1.2.2 Comunità energetiche rinnovabili (CER)
+      - 1.2.2.1 Referente della CER e mandato
+    summary: Il Referente della CER può essere la comunità, un produttore o un cliente
+      finale membri; negli altri casi serve un mandato senza rappresentanza, annuale
+      e revocabile.
+  - content_hash: 28cdb4f685cd0f3e72d080522c721f625181f4299e83d135cf76054c2f71593f
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 2 Requisiti delle configurazioni che accedono alla tariffa incentivante
+        e al contributo per la valorizzazione dell'energia elettrica autoconsumata
+      - 1.2.2 Comunità energetiche rinnovabili (CER)
+      - 1.2.2.2 Atto Costitutivo/Statuto della CER
+    summary: 'Elementi essenziali dello Statuto o atto costitutivo della CER: benefici
+      ambientali, economici o sociali per i membri e non profit, e quali soggetti
+      possono esserne soci.'
+  - content_hash: 80682828c74606ae655243d6a45995bee1d999fc019ccbfe9e701cedf88ab460
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 2 Requisiti delle configurazioni che accedono alla tariffa incentivante
+        e al contributo per la valorizzazione dell'energia elettrica autoconsumata
+      - 1.2.2 Comunità energetiche rinnovabili (CER)
+      - 1.2.2.2 Atto Costitutivo/Statuto della CER
+    summary: 'Statuto della CER: autonomia e partecipazione aperta e volontaria, diritti
+      di cliente finale mantenuti, soggetto delegato al riparto e destinazione della
+      tariffa premio eccedentaria.'
+  - content_hash: 2cab7629bbd61d2f260dadf57f63f277ae42bdc6def098e8285c46b2dae5e375
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 2 Requisiti delle configurazioni che accedono alla tariffa incentivante
+        e al contributo per la valorizzazione dell'energia elettrica autoconsumata
+      - 1.2.2 Comunità energetiche rinnovabili (CER)
+      - 1.2.2.2 Atto Costitutivo/Statuto della CER
+    summary: La CER va costituita prima della richiesta di accesso e la data va comprovata
+      con atto pubblico o registrazione; il GSE può chiedere elementi idonei.
+  - content_hash: c44da60122d9ef1e24d000f2cd9b2b8d9deb1758e53f3b38213a43422cab0136
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 2 Requisiti delle configurazioni che accedono alla tariffa incentivante
+        e al contributo per la valorizzazione dell'energia elettrica autoconsumata
+      - 1.2.2 Comunità energetiche rinnovabili (CER)
+      - 1.2.2.2 Atto Costitutivo/Statuto della CER
+    summary: 'Forme giuridiche più in linea con le CER: associazioni riconosciute
+      e non riconosciute ed enti del Terzo settore, come fondazione di partecipazione
+      e cooperativa sociale.'
+  - content_hash: 96dcfc39f0d968e9eaaf352cd6215c63222340dcf8f88224a93cb4e501663ed5
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 2 Requisiti delle configurazioni che accedono alla tariffa incentivante
+        e al contributo per la valorizzazione dell'energia elettrica autoconsumata
+      - 1.2.2 Comunità energetiche rinnovabili (CER)
+      - 1.2.2.3 Soci/membri della CER
+    summary: 'Requisiti dei soci della CER: persone fisiche, PMI, associazioni ed
+      enti; per le PMI la partecipazione non deve costituire l''attività commerciale
+      o industriale principale.'
+  - content_hash: 059b9b07a3d2e610ff4d12ad30fe3a7b4dbe00f95aec851c11c48e9f6283c893
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 2 Requisiti delle configurazioni che accedono alla tariffa incentivante
+        e al contributo per la valorizzazione dell'energia elettrica autoconsumata
+      - 1.2.2 Comunità energetiche rinnovabili (CER)
+      - 1.2.2.3 Soci/membri della CER
+    summary: Sono PMI anche le imprese con il 25 per cento del capitale o dei diritti
+      di voto detenuti da enti territoriali; le grandi imprese non possono essere
+      soci.
+  - content_hash: 4394c26186a0311a6562eed9d204a46b4ef627b64423f92add8537509d7b0458
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 2 Requisiti delle configurazioni che accedono alla tariffa incentivante
+        e al contributo per la valorizzazione dell'energia elettrica autoconsumata
+      - 1.2.2 Comunità energetiche rinnovabili (CER)
+      - 1.2.2.3 Soci/membri della CER
+    summary: 'Codice ATECO prevalente delle imprese private soci: deve essere diverso
+      dai codici 35.11.00, 35.12.00 e 35.15.00 se iscritte al Registro Imprese dopo
+      il 1 aprile 2025.'
+  - content_hash: 7b89d55194b4080434554da9cf5532d2f95b0d35b6cd85433f6b0fe6c195dfa0
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 2 Requisiti delle configurazioni che accedono alla tariffa incentivante
+        e al contributo per la valorizzazione dell'energia elettrica autoconsumata
+      - 1.2.2 Comunità energetiche rinnovabili (CER)
+      - 1.2.2.3 Soci/membri della CER
+    summary: Per il calcolo PMI contano anche i dati delle imprese collegate e associate,
+      secondo la Raccomandazione europea e il D.M. 18 aprile 2005; soci possono essere
+      anche soggetti fuori configurazione.
+  - content_hash: d481b9a26eba2b9a14e2aa650d74b31977c9a661f3af2a785bbd30d0c7436576
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 2 Requisiti delle configurazioni che accedono alla tariffa incentivante
+        e al contributo per la valorizzazione dell'energia elettrica autoconsumata
+      - 1.2.2 Comunità energetiche rinnovabili (CER)
+      - 1.2.2.3 Soci/membri della CER
+    summary: Lo statuto della CER va aggiornato solo se entrano nuovi membri delle
+      categorie introdotte dal decreto-legge 19/2025 o se cambiano i soggetti con
+      poteri di controllo.
+  - content_hash: 76492905b527b9e03a2f37c0ae0fdc05cc21f6b87b644f2c99e949b11ca86445
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 2 Requisiti delle configurazioni che accedono alla tariffa incentivante
+        e al contributo per la valorizzazione dell'energia elettrica autoconsumata
+      - 1.2.2 Comunità energetiche rinnovabili (CER)
+      - 1.2.2.4 Produttori non appartenenti alla CER ma che rilevano per la configurazione
+    summary: Produttori terzi non soci della CER possono dare mandato al Referente
+      perché l'energia immessa rilevi nella condivisione; possono avere la produzione
+      come attività commerciale principale.
+  - content_hash: 8e9e937eeef2c6f76494cfaa74517af995b8fc193e9d334d2fa44d5775cb3ad1
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 2 Requisiti delle configurazioni che accedono alla tariffa incentivante
+        e al contributo per la valorizzazione dell'energia elettrica autoconsumata
+      - 1.2.3 Gruppo di autoconsumatori che agiscono collettivamente
+    summary: Il gruppo di autoconsumatori richiede almeno due soggetti distinti, clienti
+      finali o produttori sottoscrittori del contratto di diritto privato, e due punti
+      di connessione distinti.
+  - content_hash: ec372abab0c56967533e0c0921e95c394cbf422dd7df49f8cef0989d06d8f06f
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 2 Requisiti delle configurazioni che accedono alla tariffa incentivante
+        e al contributo per la valorizzazione dell'energia elettrica autoconsumata
+      - 1.2.3 Gruppo di autoconsumatori che agiscono collettivamente
+      - 1.2.3.1 Referente del Gruppo di autoconsumatori e mandato
+    summary: Il Referente del gruppo può essere un autoconsumatore, l'amministratore
+      di condominio o il rappresentante legale dell'edificio, anche una ESCO certificata
+      UNI 11352 con mandato annuale revocabile.
+  - content_hash: e9889ed9798ca2e03f8d08b8bee4239b4378988ff6d060f8962e127d9890fb49
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 2 Requisiti delle configurazioni che accedono alla tariffa incentivante
+        e al contributo per la valorizzazione dell'energia elettrica autoconsumata
+      - 1.2.3 Gruppo di autoconsumatori che agiscono collettivamente
+      - 1.2.3.2 Clienti e produttori facenti parte del Gruppo di autoconsumatori
+    summary: 'Requisiti dei membri del gruppo di autoconsumatori: titolari di punti
+      di connessione nello stesso edificio o condominio, PMI private con attività
+      principale diversa; tra i clienti può esserci il condominio.'
+  - content_hash: bb7995a8cc9d7653473966cc5f57ba0a3e10e639528fcce3ea3d144a12c20f6d
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 2 Requisiti delle configurazioni che accedono alla tariffa incentivante
+        e al contributo per la valorizzazione dell'energia elettrica autoconsumata
+      - 1.2.3 Gruppo di autoconsumatori che agiscono collettivamente
+      - 1.2.3.2 Clienti e produttori facenti parte del Gruppo di autoconsumatori
+    summary: I rapporti del gruppo sono regolati da un contratto di diritto privato
+      che mantiene i diritti di cliente finale e individua un soggetto delegato al
+      riparto dell'energia condivisa.
+  - content_hash: f5f44081453e0fe518e8088fab86badaa10863c855ceffec1ae2105929c675a2
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 2 Requisiti delle configurazioni che accedono alla tariffa incentivante
+        e al contributo per la valorizzazione dell'energia elettrica autoconsumata
+      - 1.2.3 Gruppo di autoconsumatori che agiscono collettivamente
+      - 1.2.3.2 Clienti e produttori facenti parte del Gruppo di autoconsumatori
+    summary: Il contratto prevede il recesso in ogni momento e la destinazione della
+      tariffa premio eccedentaria; per i condomìni vale il verbale assembleare, da
+      perfezionare prima della richiesta.
+  - content_hash: 0644c4d72137ff261595bf88ae63cf9ab7b5d07bd5432b00a71c014d9b0144e9
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 2 Requisiti delle configurazioni che accedono alla tariffa incentivante
+        e al contributo per la valorizzazione dell'energia elettrica autoconsumata
+      - 1.2.3 Gruppo di autoconsumatori che agiscono collettivamente
+      - 1.2.3.3 Clienti e produttori non facenti parte del Gruppo di autoconsumatori
+        ma che rilevano per la configurazione
+    summary: Produttori terzi non firmatari del contratto danno mandato al Referente;
+      i clienti dello stesso edificio rilasciano al GSE una liberatoria per usare
+      i dati di misura.
+  - content_hash: ce2d1b7ea11a944fd6ebee9b5b7f444df2d2b665ff97a50f65eb40ef0d52044f
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 2 Requisiti delle configurazioni che accedono alla tariffa incentivante
+        e al contributo per la valorizzazione dell'energia elettrica autoconsumata
+      - 1.2.3 Gruppo di autoconsumatori che agiscono collettivamente
+      - 1.2.3.4 Ubicazione dei punti di connessione in prelievo e degli impianti di
+        produzione in un Gruppo di autoconsumatori
+    summary: Nel gruppo di autoconsumatori punti di connessione e impianti devono
+      trovarsi nello stesso edificio o condominio; per edificio si intende una costruzione
+      che delimita uno spazio di volume definito.
+  - content_hash: a7c3e79baebaefe725fe6f14d69a170733a3637336ef56b59e403bc77fadccc6
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 2 Requisiti delle configurazioni che accedono alla tariffa incentivante
+        e al contributo per la valorizzazione dell'energia elettrica autoconsumata
+      - 1.2.3 Gruppo di autoconsumatori che agiscono collettivamente
+      - 1.2.3.4 Ubicazione dei punti di connessione in prelievo e degli impianti di
+        produzione in un Gruppo di autoconsumatori
+    summary: 'Definizione di condominio: edificio con almeno due unità immobiliari
+      di proprietà esclusiva di soggetti diversi con parti comuni; le norme si estendono
+      a supercondomini e centri commerciali.'
+  - content_hash: d4e24490442e170d95342003915c6be9a93ad80c6a9098bc0ba1d913dd3257f0
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 2 Requisiti delle configurazioni che accedono alla tariffa incentivante
+        e al contributo per la valorizzazione dell'energia elettrica autoconsumata
+      - 1.2.3 Gruppo di autoconsumatori che agiscono collettivamente
+      - 1.2.3.4 Ubicazione dei punti di connessione in prelievo e degli impianti di
+        produzione in un Gruppo di autoconsumatori
+    summary: Per area afferente all'edificio o condominio si intende l'area occupata
+      dall'edificio e dalle pertinenze e spazi comuni; per le parti comuni si applicano
+      le norme sul condominio.
+  - content_hash: c43876b3e29256dc2c3540836a24b53858cea796df355c4cb8b516096f110282
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 2 Requisiti delle configurazioni che accedono alla tariffa incentivante
+        e al contributo per la valorizzazione dell'energia elettrica autoconsumata
+      - 1.2.4 L'autoconsumatore individuale a distanza che utilizza la rete di distribuzione
+    summary: L'autoconsumatore individuale a distanza richiede almeno due punti di
+      connessione, uno per il consumo e uno per la produzione; gli impianti di terzi
+      restano soggetti alle sue istruzioni.
+  - content_hash: 6fc3fc670e3036b4db60c5296cb0664b4aaf6c83a31898ef56f08c0e1798180c
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 2 Requisiti delle configurazioni che accedono alla tariffa incentivante
+        e al contributo per la valorizzazione dell'energia elettrica autoconsumata
+      - 1.2.4 L'autoconsumatore individuale a distanza che utilizza la rete di distribuzione
+      - 1.2.4.1 Referente dell'autoconsumatore a distanza e mandato
+    summary: Il Referente dell'autoconsumatore a distanza è il medesimo autoconsumatore
+      o, con mandato senza rappresentanza annuale e revocabile, un produttore ESCO
+      certificata UNI 11352.
+  - content_hash: ea91687204bde4391745096d559a3e19c81088716b35085f5191b308c0a553c1
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 2 Requisiti delle configurazioni che accedono alla tariffa incentivante
+        e al contributo per la valorizzazione dell'energia elettrica autoconsumata
+      - 1.2.4 L'autoconsumatore individuale a distanza che utilizza la rete di distribuzione
+      - 1.2.4.2 Unicità del cliente finale
+    summary: Nella configurazione di autoconsumatore individuale a distanza ci può
+      essere un solo cliente finale, a cui devono essere intestati tutti i punti di
+      prelievo e le aree degli impianti.
+  - content_hash: 36ac1054d97c1ada2e1b0c9c7d92ab62566426dbc75ac0b99a0c62ebd72b2916
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 2 Requisiti delle configurazioni che accedono alla tariffa incentivante
+        e al contributo per la valorizzazione dell'energia elettrica autoconsumata
+      - 1.2.4 L'autoconsumatore individuale a distanza che utilizza la rete di distribuzione
+      - 1.2.4.3 Produttori diversi dal cliente finale
+    summary: Nella configurazione possono esserci produttori terzi diversi dal cliente
+      finale, purché soggetti alle sue istruzioni e con mandato al Referente; per
+      loro la produzione può essere l'attività principale.
+  - content_hash: 6df919b66529bf74ad3e2e5101f7d33a564efa6fe1e8094ff6c14ef70fb3b5b3
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 2 Requisiti delle configurazioni che accedono alla tariffa incentivante
+        e al contributo per la valorizzazione dell'energia elettrica autoconsumata
+      - 1.2.4 L'autoconsumatore individuale a distanza che utilizza la rete di distribuzione
+      - 1.2.4.4 Ubicazione degli impianti di produzione
+    summary: Possono far parte della configurazione più impianti a fonte rinnovabile
+      ubicati in edifici o siti diversi da quelli dell'autoconsumatore, purché nella
+      sua piena disponibilità.
+  - content_hash: c58cc63e0a65239c06cdfc6947e9cfe5af501b920b3d68aec62663df657b6f26
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 3 Requisiti delle configurazioni che accedono al solo contributo per
+        la valorizzazione dell'energia elettrica autoconsumata
+    summary: Solo al contributo per la valorizzazione dell'energia autoconsumata accedono
+      il gruppo di clienti attivi, il cliente attivo a distanza e la CEC, senza vincoli
+      di fonte, data o potenza.
+  - content_hash: ab54a5d950fffe1085d2ae2fb69a4da7e58ca820d85813a4aaa045190b043b85
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 3 Requisiti delle configurazioni che accedono al solo contributo per
+        la valorizzazione dell'energia elettrica autoconsumata
+      - 1.3.1 Comunità energetiche dei cittadini (CEC)
+    summary: La CEC richiede almeno due membri soci e due punti di connessione distinti;
+      deve avere proprietà, disponibilità e controllo degli impianti e può costituire
+      più configurazioni.
+  - content_hash: 38b2b904e38597f00cc829586c51fcb1e6bd64a048b4ff38bf1ac98beea1cda9
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 3 Requisiti delle configurazioni che accedono al solo contributo per
+        la valorizzazione dell'energia elettrica autoconsumata
+      - 1.3.1 Comunità energetiche dei cittadini (CEC)
+      - 1.3.1.1 Referente delle CEC e mandato
+    summary: Il Referente della CEC è la comunità stessa tramite il rappresentante
+      legale, o un socio produttore o cliente; in alternativa una ESCO certificata
+      UNI 11352 con mandato senza rappresentanza.
+  - content_hash: 935c9a3100a3f510d64abcedfb5b7f1aa8abcfc7c5b5707704ceb4898d58ceea
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 3 Requisiti delle configurazioni che accedono al solo contributo per
+        la valorizzazione dell'energia elettrica autoconsumata
+      - 1.3.1 Comunità energetiche dei cittadini (CEC)
+      - 1.3.1.2 Atto Costitutivo/Statuto della CEC
+    summary: 'Elementi essenziali dello statuto della CEC: benefici ambientali, economici
+      o sociali, soggetti che possono esercitare poteri di controllo, partecipazione
+      aperta e volontaria e riparto dell''energia a carico della comunità.'
+  - content_hash: 28e6c5f348aacc71ef62a1478da2371c3fd33e4151e9142d21f4b50e8d789950
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 3 Requisiti delle configurazioni che accedono al solo contributo per
+        la valorizzazione dell'energia elettrica autoconsumata
+      - 1.3.1 Comunità energetiche dei cittadini (CEC)
+      - 1.3.1.3 Soci/membri della CEC
+    summary: 'Requisiti dei soci della CEC: appartenenza alla medesima comunità e,
+      per chi ha poteri di controllo, persone fisiche, piccole imprese, autorità locali,
+      enti religiosi e del terzo settore.'
+  - content_hash: b96b1252d5ac3da93f411ebcb6c82b6acc5a2ed86c88a393f692d1f4b89ed238
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 3 Requisiti delle configurazioni che accedono al solo contributo per
+        la valorizzazione dell'energia elettrica autoconsumata
+      - 1.3.1 Comunità energetiche dei cittadini (CEC)
+      - 1.3.1.3 Soci/membri della CEC
+    summary: Definizione di poteri di controllo per i soci della CEC e requisito del
+      codice ATECO prevalente per le imprese private iscritte al Registro Imprese
+      dopo il 1 aprile 2025.
+  - content_hash: ebb252875d6eb1b60df4e557c5a3d015b0baf27bac7252a6d556885386803817
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 3 Requisiti delle configurazioni che accedono al solo contributo per
+        la valorizzazione dell'energia elettrica autoconsumata
+      - 1.3.1 Comunità energetiche dei cittadini (CEC)
+      - 1.3.1.3 Soci/membri della CEC
+    summary: Per la dimensione delle imprese soci si considerano anche i dati di occupazione
+      e fatturato delle imprese collegate e associate, secondo la Raccomandazione
+      europea del 2003.
+  - content_hash: 3fb74d152f068faa9db920d50d7af550d0303ca8bcd3893562250e603507dc37
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 3 Requisiti delle configurazioni che accedono al solo contributo per
+        la valorizzazione dell'energia elettrica autoconsumata
+      - 1.3.1 Comunità energetiche dei cittadini (CEC)
+      - 1.3.1.3 Soci/membri della CEC
+    summary: Nei calcoli dimensionali delle imprese valgono i criteri del D.M. 18
+      aprile 2005; tra i punti di connessione possono esserci anche quelli della comunità.
+  - content_hash: 852207ef92ac2a186242d507f6d4896a69c639ec19307d9674534bf16e23c82c
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 3 Requisiti delle configurazioni che accedono al solo contributo per
+        la valorizzazione dell'energia elettrica autoconsumata
+      - 1.3.1 Comunità energetiche dei cittadini (CEC)
+      - 1.3.1.4 Produttori non appartenenti alla CEC ma che rilevano per la configurazione
+    summary: I produttori non soci della CEC possono dare mandato al Referente perché
+      l'energia immessa rilevi nella condivisione e possono fare della produzione
+      l'attività principale.
+  - content_hash: dc1c5009de781b3b7a62b9a2f1129e49a8d9802acc25fe724fc6a9918f429d79
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 3 Requisiti delle configurazioni che accedono al solo contributo per
+        la valorizzazione dell'energia elettrica autoconsumata
+      - 1.3.2 Gruppo di clienti attivi che agiscono collettivamente
+    summary: Il gruppo di clienti attivi richiede almeno due soggetti distinti, clienti
+      finali o produttori sottoscrittori del contratto di diritto privato, e due punti
+      di connessione distinti.
+  - content_hash: 913d8feb5bedf502d9ef5790b895da2b92456da18b6e8a246c2fc3da084c1c04
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 3 Requisiti delle configurazioni che accedono al solo contributo per
+        la valorizzazione dell'energia elettrica autoconsumata
+      - 1.3.2 Gruppo di clienti attivi che agiscono collettivamente
+      - 1.3.2.1 Referente del Gruppo dei clienti attivi e mandato
+    summary: Il Referente del gruppo di clienti attivi può essere un cliente scelto
+      dal gruppo, l'amministratore di condominio, un consorzio o una ESCO certificata
+      UNI 11352, con mandato annuale.
+  - content_hash: 804dfffae045859a7c58217dd3a67470a467181a53aa2e38c55ae8360c4543df
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 3 Requisiti delle configurazioni che accedono al solo contributo per
+        la valorizzazione dell'energia elettrica autoconsumata
+      - 1.3.2 Gruppo di clienti attivi che agiscono collettivamente
+      - 1.3.2.2 Clienti e produttori facenti parte del Gruppo dei clienti attivi
+    summary: 'Requisiti dei membri del gruppo di clienti attivi: titolari di punti
+      di connessione nello stesso edificio o condominio, imprese private con ATECO
+      ammesso e contratto di diritto privato.'
+  - content_hash: 523259fe98bcdf49451c309c5f28e30850000bcb03598fac8372156f7a0f44dc
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 3 Requisiti delle configurazioni che accedono al solo contributo per
+        la valorizzazione dell'energia elettrica autoconsumata
+      - 1.3.2 Gruppo di clienti attivi che agiscono collettivamente
+      - 1.3.2.2 Clienti e produttori facenti parte del Gruppo dei clienti attivi
+    summary: I rapporti del gruppo sono regolati da un contratto di diritto privato
+      che mantiene i diritti di cliente finale e individua un soggetto delegato al
+      riparto e ai pagamenti.
+  - content_hash: be1238ad8d904a07a3b88c86d5e5ceae499f6fcf7d2a83bcaa6e0c2039d13a62
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 3 Requisiti delle configurazioni che accedono al solo contributo per
+        la valorizzazione dell'energia elettrica autoconsumata
+      - 1.3.2 Gruppo di clienti attivi che agiscono collettivamente
+      - 1.3.2.2 Clienti e produttori facenti parte del Gruppo dei clienti attivi
+    summary: Il contratto deve consentire il recesso in ogni momento, con corrispettivi
+      equi e proporzionati, ed essere perfezionato prima della richiesta; per i condomìni
+      vale il verbale assembleare.
+  - content_hash: 24d20607fef5242900a2b807484abebd3bbd26a50dd19328d3479dfe129506a2
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 3 Requisiti delle configurazioni che accedono al solo contributo per
+        la valorizzazione dell'energia elettrica autoconsumata
+      - 1.3.2 Gruppo di clienti attivi che agiscono collettivamente
+      - 1.3.2.3 Clienti e produttori non facenti parte del Gruppo dei clienti attivi
+        ma che rilevano per la configurazione
+    summary: I produttori terzi del gruppo danno mandato al Referente; i clienti non
+      firmatari dello stesso edificio rilasciano al GSE una liberatoria per i dati
+      di misura.
+  - content_hash: 418e73d6b212cff66310df3e4b9e89a84a3686ee48b663785b288883e9085640
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 3 Requisiti delle configurazioni che accedono al solo contributo per
+        la valorizzazione dell'energia elettrica autoconsumata
+      - 1.3.2 Gruppo di clienti attivi che agiscono collettivamente
+      - 1.3.2.4 Ubicazione dei punti di connessione in prelievo e degli impianti del
+        Gruppo dei clienti attivi
+    summary: Nel gruppo di clienti attivi punti di connessione e impianti devono trovarsi
+      nello stesso edificio o condominio o in siti nella piena disponibilità dei clienti.
+  - content_hash: 4447c26e72b88a4fd06e16a3cef91da53c15c1a317111af2793321f10da975b9
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 3 Requisiti delle configurazioni che accedono al solo contributo per
+        la valorizzazione dell'energia elettrica autoconsumata
+      - 1.3.2 Gruppo di clienti attivi che agiscono collettivamente
+      - 1.3.2.4 Ubicazione dei punti di connessione in prelievo e degli impianti del
+        Gruppo dei clienti attivi
+    summary: Per condominio si intende un edificio con almeno due unità immobiliari
+      di proprietà esclusiva di soggetti diversi, comproprietari delle parti comuni;
+      le norme si applicano anche ai supercondomini.
+  - content_hash: 7190ab1103f053d8b77a249699bbc016c8390463860b12bceb4cc861aa23ede8
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 3 Requisiti delle configurazioni che accedono al solo contributo per
+        la valorizzazione dell'energia elettrica autoconsumata
+      - 1.3.2 Gruppo di clienti attivi che agiscono collettivamente
+      - 1.3.2.4 Ubicazione dei punti di connessione in prelievo e degli impianti del
+        Gruppo dei clienti attivi
+    summary: Per area afferente all'edificio o al condominio si intende l'area occupata
+      dall'edificio e dalle relative pertinenze e spazi comuni, salvo diversi accordi
+      privati di gestione.
+  - content_hash: 9a1eac380ac1b1fff8ee01961163ef215bc7b33b7e9cd294f179c6225c4b8322
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 3 Requisiti delle configurazioni che accedono al solo contributo per
+        la valorizzazione dell'energia elettrica autoconsumata
+      - 1.3.3 Il cliente attivo a distanza che utilizza la rete di distribuzione
+    summary: Il cliente attivo a distanza richiede due punti di connessione; i clienti
+      con codice ATECO 35.1 o 35.11.00 non possono costituire questa configurazione.
+  - content_hash: 4e9bc6ee44c74745bdcca5d923f0404c86855fb75bf0e4d9dffa0ec89509ee44
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 3 Requisiti delle configurazioni che accedono al solo contributo per
+        la valorizzazione dell'energia elettrica autoconsumata
+      - 1.3.3 Il cliente attivo a distanza che utilizza la rete di distribuzione
+      - 1.3.3.1 Referente del cliente attivo a distanza e mandato
+    summary: Il Referente del cliente attivo a distanza è il medesimo cliente attivo
+      o, con mandato senza rappresentanza annuale e revocabile, un produttore ESCO
+      certificata UNI 11352.
+  - content_hash: a046e9ba3493c50aedfdc23a78759e77d3eea0615a8982ddc4328219bd2adf9c
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 3 Requisiti delle configurazioni che accedono al solo contributo per
+        la valorizzazione dell'energia elettrica autoconsumata
+      - 1.3.3 Il cliente attivo a distanza che utilizza la rete di distribuzione
+      - 1.3.3.2 Unicità del cliente finale
+    summary: Nel cliente attivo a distanza ci può essere un solo cliente finale, che
+      deve avere la piena disponibilità degli edifici o siti dove sono gli impianti.
+  - content_hash: 5a809ad08caa2db6f756dfbf3569520753a414bcff7814f20e2875f59a9626d7
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 3 Requisiti delle configurazioni che accedono al solo contributo per
+        la valorizzazione dell'energia elettrica autoconsumata
+      - 1.3.3 Il cliente attivo a distanza che utilizza la rete di distribuzione
+      - 1.3.3.3 Produttori diversi dal cliente finale
+    summary: Nella configurazione del cliente attivo a distanza possono esserci produttori
+      terzi, soggetti alle sue istruzioni e con mandato al Referente; per loro la
+      produzione può essere attività principale.
+  - content_hash: d3a6b91df7823ab584f4425b42cdda1ab12acaabbe442b71bbc5bab04ddef280
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 1 REQUISITI DELLE CONFIGURAZIONI
+      - Sezione 3 Requisiti delle configurazioni che accedono al solo contributo per
+        la valorizzazione dell'energia elettrica autoconsumata
+      - 1.3.3 Il cliente attivo a distanza che utilizza la rete di distribuzione
+      - 1.3.3.4 Ubicazione degli impianti di produzione
+    summary: Possono essere presenti più impianti ubicati in edifici o siti diversi
+      da quelli del cliente attivo, purché nella sua piena disponibilità.
+  - content_hash: ee02af6cfaac8c6bc834e6cdef53ad9fa17bca26150f96f359a029905e146131
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 2 PROCEDURA PER L'ACCESSO AL SERVIZIO PER L'AUTOCONSUMO DIFFUSO
+      - Sezione 2 Accesso alla tariffa incentivante e/o al contributo per la valorizzazione
+        dell'energia elettrica autoconsumata
+      - 2.2.2 Contributi economici
+    summary: 'I contributi spettanti sono tre: incentivazione dell''energia condivisa,
+      valorizzazione dell''energia autoconsumata con restituzione delle componenti
+      tariffarie e ritiro dedicato; la tariffa premio dura 20 anni per ogni kWh.'
+  - content_hash: ea7deaba34cd55c1498ad020544d23f0bbec020cbee3ff5b58be7518f5178386
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 2 PROCEDURA PER L'ACCESSO AL SERVIZIO PER L'AUTOCONSUMO DIFFUSO
+      - Sezione 2 Accesso alla tariffa incentivante e/o al contributo per la valorizzazione
+        dell'energia elettrica autoconsumata
+      - 2.2.2 Contributi economici
+    summary: Per ogni kWh autoconsumato spetta un contributo di valorizzazione per
+      20 anni, non riconosciuto nei Sistemi di Distribuzione Chiusi; l'incentivazione
+      avviene con acconto mensile e conguaglio.
+  - content_hash: 59412f663d4ee20a958ba4f35d44856b2947f0c0bf6bf82444a5dcbb233db6bb
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 2 PROCEDURA PER L'ACCESSO AL SERVIZIO PER L'AUTOCONSUMO DIFFUSO
+      - Sezione 2 Accesso alla tariffa incentivante e/o al contributo per la valorizzazione
+        dell'energia elettrica autoconsumata
+      - 2.2.2 Contributi economici
+    summary: 'Il GSE pubblica sul portale il dettaglio mensile con granularità oraria:
+      energia immessa e prelevata per POD e UP, energia autoconsumata, energia condivisa
+      incentivabile e tariffa premio applicata.'
+  - content_hash: 647c9e498175dfd2975990ed7293094d1260d7378a7c57ef4f753ed236d1602a
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 2 PROCEDURA PER L'ACCESSO AL SERVIZIO PER L'AUTOCONSUMO DIFFUSO
+      - Sezione 2 Accesso alla tariffa incentivante e/o al contributo per la valorizzazione
+        dell'energia elettrica autoconsumata
+      - 2.2.2 Contributi economici
+    summary: Per i contributi erogati a conguaglio il GSE fornisce al Referente, su
+      base annuale, i dettagli dell'eventuale tariffa premio eccedentaria rispetto
+      al valore soglia dell'energia incentivata.
+  - content_hash: 46f016cada7ea50e6305bd515c04664c1f46ac334e5e6de1a719a19016067e8d
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 2 PROCEDURA PER L'ACCESSO AL SERVIZIO PER L'AUTOCONSUMO DIFFUSO
+      - Sezione 2 Accesso alla tariffa incentivante e/o al contributo per la valorizzazione
+        dell'energia elettrica autoconsumata
+      - 2.2.2 Contributi economici
+      - 2.2.2.1.1 Modalità di definizione della tariffa incentivante a titolo di acconto
+    summary: L'acconto dipende dalla fonte e dalla potenza degli impianti, moltiplicati
+      per il coefficiente di contemporaneità fissato dal GSE; la prima rata è pagata
+      nel mese successivo alla decorrenza.
+  - content_hash: 9e3cb8dcb24a1d04c2d24278f48a995e7f5da343712ea8b9bc64ccbcad92367a
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 2 PROCEDURA PER L'ACCESSO AL SERVIZIO PER L'AUTOCONSUMO DIFFUSO
+      - Sezione 2 Accesso alla tariffa incentivante e/o al contributo per la valorizzazione
+        dell'energia elettrica autoconsumata
+      - 2.2.2 Contributi economici
+      - 2.2.2.1.1 Modalità di definizione della tariffa incentivante a titolo di acconto
+    summary: 'L''acconto usa ore di immissione annue stimate: 900 per il fotovoltaico
+      al Nord, 1050 al Centro, 1100 al Sud, 1500 per eolico e idroelettrico, 500 per
+      gli altri.'
+  - content_hash: 0a4763c0b88e72c49f761d55b3c1627cce42fb0deca20ed6d2603ac3f6f8ef8a
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 2 PROCEDURA PER L'ACCESSO AL SERVIZIO PER L'AUTOCONSUMO DIFFUSO
+      - Sezione 2 Accesso alla tariffa incentivante e/o al contributo per la valorizzazione
+        dell'energia elettrica autoconsumata
+      - 2.2.2 Contributi economici
+      - 2.2.2.1.1 Modalità di definizione della tariffa incentivante a titolo di acconto
+    summary: La tariffa base d'acconto è di 60, 70 o 80 €/MWh in base alla potenza,
+      con coefficiente di contemporaneità 0,60 e parte variabile posta a 20 €/MWh.
+  - content_hash: c7527de83ad4ce1b69c8d6ca5bd2c2fa2ff77d39206d96483e1100c1a1191199
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 2 PROCEDURA PER L'ACCESSO AL SERVIZIO PER L'AUTOCONSUMO DIFFUSO
+      - Sezione 2 Accesso alla tariffa incentivante e/o al contributo per la valorizzazione
+        dell'energia elettrica autoconsumata
+      - 2.2.2 Contributi economici
+      - 2.2.2.1.1 Modalità di definizione della tariffa incentivante a titolo di acconto
+    summary: Il fattore di correzione zonale tiene conto dell'insolazione degli impianti
+      fotovoltaici; il parametro F arriva a 0,5 con contributo in conto capitale al
+      40 per cento dell'investimento.
+  - content_hash: 34fc69ece533349f3715d2adc93d127dad36c37fb0b47fbabc2cf15f4b117589
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 2 PROCEDURA PER L'ACCESSO AL SERVIZIO PER L'AUTOCONSUMO DIFFUSO
+      - Sezione 2 Accesso alla tariffa incentivante e/o al contributo per la valorizzazione
+        dell'energia elettrica autoconsumata
+      - 2.2.2 Contributi economici
+      - 2.2.2.1.1 Modalità di definizione della tariffa incentivante a titolo di acconto
+    summary: Le modalità di calcolo dell'acconto sono valide per il 2024 e fino all'erogazione
+      del conguaglio annuale; il GSE può aggiornarle dopo il monitoraggio dei dati
+      reali di condivisione.
+  - content_hash: 44278e3ea02d40c34efc9591730821cc8429ba3dfcbe13389e8963d6f6b51eb9
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 2 PROCEDURA PER L'ACCESSO AL SERVIZIO PER L'AUTOCONSUMO DIFFUSO
+      - Sezione 2 Accesso alla tariffa incentivante e/o al contributo per la valorizzazione
+        dell'energia elettrica autoconsumata
+      - 2.2.2 Contributi economici
+      - 2.2.2.1.2 Modalità di definizione della tariffa incentivante a titolo di conguaglio
+    summary: Il conguaglio è riconosciuto entro il 15 maggio dell'anno successivo
+      con calcolo completo, se tutte le misure sono validate, o parziale con il numero
+      minimo di misure.
+  - content_hash: 9d4f5d1e67ead4bed0c2f320cdf3933df9f7769d8a48ddbfbc7339e7417791f0
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 2 PROCEDURA PER L'ACCESSO AL SERVIZIO PER L'AUTOCONSUMO DIFFUSO
+      - Sezione 2 Accesso alla tariffa incentivante e/o al contributo per la valorizzazione
+        dell'energia elettrica autoconsumata
+      - 2.2.2 Contributi economici
+      - 2.2.2.1.2 Modalità di definizione della tariffa incentivante a titolo di conguaglio
+    summary: Il calcolo parziale è pubblicato solo se il valore supera l'acconto;
+      con misure validate dopo il 15 maggio il contributo esce entro il 25 del mese
+      successivo.
+  - content_hash: c796b0104d7112a5dc02ec427df31ee7c6d38bc9732e7ab56ac48b15b86b4c81
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 2 PROCEDURA PER L'ACCESSO AL SERVIZIO PER L'AUTOCONSUMO DIFFUSO
+      - Sezione 2 Accesso alla tariffa incentivante e/o al contributo per la valorizzazione
+        dell'energia elettrica autoconsumata
+      - 2.2.2 Contributi economici
+      - 2.2.2.1.2 Modalità di definizione della tariffa incentivante a titolo di conguaglio
+    summary: Le rettifiche delle misure dei gestori portano a un ricalcolo semestrale
+      entro giugno e dicembre; per il 2024 il contributo è rideterminato entro il
+      30 settembre.
+  - content_hash: 560eac8272fcbb277d72e870bd81547bcb12b84b3792adcda706e90dc19e6e13
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 2 PROCEDURA PER L'ACCESSO AL SERVIZIO PER L'AUTOCONSUMO DIFFUSO
+      - Sezione 2 Accesso alla tariffa incentivante e/o al contributo per la valorizzazione
+        dell'energia elettrica autoconsumata
+      - 2.2.2 Contributi economici
+      - 2.2.2.1.2 Modalità di definizione della tariffa incentivante a titolo di conguaglio
+    summary: Il contributo è erogato entro il mese successivo alla pubblicazione,
+      con bonifico bancario; l'energia condivisa incentivabile è il minimo tra immessa
+      e prelevata ora per ora.
+  - content_hash: 7c8a156c2b209530dbf8789201bd8c49f52065ec066ef72750fad2f57229016a
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 2 PROCEDURA PER L'ACCESSO AL SERVIZIO PER L'AUTOCONSUMO DIFFUSO
+      - Sezione 2 Accesso alla tariffa incentivante e/o al contributo per la valorizzazione
+        dell'energia elettrica autoconsumata
+      - 2.2.2 Contributi economici
+      - 2.2.2.1.2 Modalità di definizione della tariffa incentivante a titolo di conguaglio
+    summary: L'energia condivisa è la somma oraria di immissioni e prelievi dei punti
+      di connessione; la tariffa premio varia ogni ora perché dipende dai prezzi di
+      mercato.
+  - content_hash: fe5aca7398d0412faebd0a81195fa7e84858ac65ededd67493a10c4e2ddb6937
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 2 PROCEDURA PER L'ACCESSO AL SERVIZIO PER L'AUTOCONSUMO DIFFUSO
+      - Sezione 2 Accesso alla tariffa incentivante e/o al contributo per la valorizzazione
+        dell'energia elettrica autoconsumata
+      - 2.2.2 Contributi economici
+      - 2.2.2.1.2 Modalità di definizione della tariffa incentivante a titolo di conguaglio
+    summary: Il valore soglia CAP della tariffa è di 100, 110 o 120 €/MWh secondo
+      la potenza; la tariffa base è di 60, 70 o 80 €/MWh.
+  - content_hash: 4651b0342cbc7c4ae902ac184def4ec7588bb5b2b3dfc5ec69e910cb8880918b
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 2 PROCEDURA PER L'ACCESSO AL SERVIZIO PER L'AUTOCONSUMO DIFFUSO
+      - Sezione 2 Accesso alla tariffa incentivante e/o al contributo per la valorizzazione
+        dell'energia elettrica autoconsumata
+      - 2.2.2 Contributi economici
+      - 2.2.2.1.2 Modalità di definizione della tariffa incentivante a titolo di conguaglio
+    summary: Il fattore di correzione zonale vale 4 €/MWh per le regioni del centro
+      e 10 €/MWh per quelle del nord; F varia con il contributo in conto capitale.
+  - content_hash: b1464f222c55b4c6312ae512e0832bdc3a8ae9f21095ddc6470b977f8c70c8c2
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 2 PROCEDURA PER L'ACCESSO AL SERVIZIO PER L'AUTOCONSUMO DIFFUSO
+      - Sezione 2 Accesso alla tariffa incentivante e/o al contributo per la valorizzazione
+        dell'energia elettrica autoconsumata
+      - 2.2.2 Contributi economici
+      - 2.2.2.1.2 Modalità di definizione della tariffa incentivante a titolo di conguaglio
+    summary: Il fattore di riduzione non si applica all'energia condivisa dei punti
+      di enti territoriali, religiosi, del terzo settore e persone fisiche; l'energia
+      va allocata prioritariamente agli impianti sovvenzionati.
+  - content_hash: 5eaab6220606a52d4924cb6d724f88146db16407ac135aa1d3cf917084739780
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 2 PROCEDURA PER L'ACCESSO AL SERVIZIO PER L'AUTOCONSUMO DIFFUSO
+      - Sezione 2 Accesso alla tariffa incentivante e/o al contributo per la valorizzazione
+        dell'energia elettrica autoconsumata
+      - 2.2.2 Contributi economici
+      - 2.2.2.1.3 Modalità di regolazione dell'importo della tariffa premio eccedentaria
+    summary: I valori soglia dell'energia condivisa incentivabile sono 55 per cento
+      con la sola tariffa premio e 45 in cumulo con il contributo in conto capitale;
+      la verifica è annuale.
+  - content_hash: 325db949f9ab0d51d7f35681887c12a52b0ee47799b64bf3018fdd574fbea9da
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 2 PROCEDURA PER L'ACCESSO AL SERVIZIO PER L'AUTOCONSUMO DIFFUSO
+      - Sezione 2 Accesso alla tariffa incentivante e/o al contributo per la valorizzazione
+        dell'energia elettrica autoconsumata
+      - 2.2.2 Contributi economici
+      - 2.2.2.1.3 Modalità di regolazione dell'importo della tariffa premio eccedentaria
+    summary: La quota annuale di energia eccedentaria si calcola aggregando separatamente
+      gli impianti con la sola tariffa premio e quelli che cumulano il contributo
+      in conto capitale.
+  - content_hash: 57ca9faf8362ad36b703d51b32be8e821c23147deb8428bd41583569c030f8e5
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 2 PROCEDURA PER L'ACCESSO AL SERVIZIO PER L'AUTOCONSUMO DIFFUSO
+      - Sezione 2 Accesso alla tariffa incentivante e/o al contributo per la valorizzazione
+        dell'energia elettrica autoconsumata
+      - 2.2.2 Contributi economici
+      - 2.2.2.1.3 Modalità di regolazione dell'importo della tariffa premio eccedentaria
+    summary: Il Referente deve dare informativa preventiva ai consumatori finali e
+      presentare al GSE una rendicontazione annuale dei benefici, tenendo una contabilità
+      separata per ogni tipo di contribuzione.
+  - content_hash: 575d449da9a94d321f0ade25d8b95fca74925cca776f9715f2b9bd998540f016
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 2 PROCEDURA PER L'ACCESSO AL SERVIZIO PER L'AUTOCONSUMO DIFFUSO
+      - Sezione 2 Accesso alla tariffa incentivante e/o al contributo per la valorizzazione
+        dell'energia elettrica autoconsumata
+      - 2.2.2 Contributi economici
+      - 2.2.2.1.3 Modalità di regolazione dell'importo della tariffa premio eccedentaria
+    summary: 'Esempi di finalità sociali cui destinare la tariffa premio eccedentaria:
+      salvaguardia dell''ambiente, rigenerazione urbana, turismo sostenibile e beni
+      storico-culturali.'
+  - content_hash: c64a21a2d0fe80d3abeb27b03c2cb06e819bbcdf25f4b1380e13a4c8d4fa2077
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 2 PROCEDURA PER L'ACCESSO AL SERVIZIO PER L'AUTOCONSUMO DIFFUSO
+      - Sezione 2 Accesso alla tariffa incentivante e/o al contributo per la valorizzazione
+        dell'energia elettrica autoconsumata
+      - 2.2.2 Contributi economici
+      - 2.2.2.1.3 Modalità di regolazione dell'importo della tariffa premio eccedentaria
+    summary: 'Finalità sociali della tariffa premio eccedentaria: tutela dell''ambiente
+      e dei beni culturali, inclusione sociale, istruzione e formazione, cultura,
+      sport e ricerca scientifica di rilevanza sociale.'
+  - content_hash: 419db56f2f23fc2c7f63bd5e3a91260efccee6a262e82c09ea752fa2f98f8d4e
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 2 PROCEDURA PER L'ACCESSO AL SERVIZIO PER L'AUTOCONSUMO DIFFUSO
+      - Sezione 2 Accesso alla tariffa incentivante e/o al contributo per la valorizzazione
+        dell'energia elettrica autoconsumata
+      - 2.2.2 Contributi economici
+      - 2.2.2.1.3 Modalità di regolazione dell'importo della tariffa premio eccedentaria
+    summary: In attuazione dei principi ESG una quota della tariffa premio può servire
+      alla valutazione dell'impatto sociale, con eventi pubblici, comitati consultivi
+      locali e strumenti di misurazione come lo SROI.
+  - content_hash: 03b5160420688979abfac44b14d8b718453a008b9086dd01cbf38dc48b95ca10
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 2 PROCEDURA PER L'ACCESSO AL SERVIZIO PER L'AUTOCONSUMO DIFFUSO
+      - Sezione 2 Accesso alla tariffa incentivante e/o al contributo per la valorizzazione
+        dell'energia elettrica autoconsumata
+      - 2.2.2 Contributi economici
+      - 2.2.2.1.4 Tempistiche di erogazione della tariffa incentivante
+    summary: Il GSE eroga gli importi su base mensile al raggiungimento di una soglia
+      minima di 50 €, con pagamento l'ultimo giorno lavorativo del mese successivo
+      alla pubblicazione.
+  - content_hash: a5ba07a74d4a92c4da02be0e5f7fcaf2e7a250a4657df5f31a8c97ec02ab2ada
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 2 PROCEDURA PER L'ACCESSO AL SERVIZIO PER L'AUTOCONSUMO DIFFUSO
+      - Sezione 2 Accesso alla tariffa incentivante e/o al contributo per la valorizzazione
+        dell'energia elettrica autoconsumata
+      - 2.2.2 Contributi economici
+      - 2.2.2.2.1 Modalità di definizione del contributo per la valorizzazione dell'energia
+        elettrica autoconsumata a titolo di acconto e tempistiche di erogazione
+    summary: L'acconto del contributo di valorizzazione dipende da fonte e potenze
+      degli impianti; la prima rata è riconosciuta nel mese di attivazione del contratto
+      e poi con cadenza mensile.
+  - content_hash: 3401d06b8dd5c502f847abfadf358c7241c1f15756ca6484dc6c18b8e583d4d2
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 2 PROCEDURA PER L'ACCESSO AL SERVIZIO PER L'AUTOCONSUMO DIFFUSO
+      - Sezione 2 Accesso alla tariffa incentivante e/o al contributo per la valorizzazione
+        dell'energia elettrica autoconsumata
+      - 2.2.2 Contributi economici
+      - 2.2.2.2.1 Modalità di definizione del contributo per la valorizzazione dell'energia
+        elettrica autoconsumata a titolo di acconto e tempistiche di erogazione
+    summary: 'Per il contributo di valorizzazione l''acconto usa ore annue stimate:
+      900 per il fotovoltaico al Nord, 1050 al Centro, 1100 al Sud, 1500 per eolico
+      e idroelettrico.'
+  - content_hash: 0f24c089541deacbd9b82e42de2f449fe31c21583632a46f990a7a914eeed467
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 2 PROCEDURA PER L'ACCESSO AL SERVIZIO PER L'AUTOCONSUMO DIFFUSO
+      - Sezione 2 Accesso alla tariffa incentivante e/o al contributo per la valorizzazione
+        dell'energia elettrica autoconsumata
+      - 2.2.2 Contributi economici
+      - 2.2.2.2.1 Modalità di definizione del contributo per la valorizzazione dell'energia
+        elettrica autoconsumata a titolo di acconto e tempistiche di erogazione
+    summary: Il coefficiente di contemporaneità è 0,60 e valgono le medesime modalità
+      e tempistiche di erogazione della tariffa incentivante, valide per il 2024 fino
+      al conguaglio annuale.
+  - content_hash: 38de826c2953a23ccc1167a800e9813624536c2128e785b06d2df911424e6cd2
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 2 PROCEDURA PER L'ACCESSO AL SERVIZIO PER L'AUTOCONSUMO DIFFUSO
+      - Sezione 2 Accesso alla tariffa incentivante e/o al contributo per la valorizzazione
+        dell'energia elettrica autoconsumata
+      - 2.2.2 Contributi economici
+      - 2.2.2.2.2 Modalità di definizione del contributo per la valorizzazione dell'energia
+        elettrica autoconsumata a titolo di conguaglio e tempistiche di erogazione
+    summary: Il GSE calcola l'energia autoconsumata oraria e mensile di ogni configurazione;
+      per i gruppi considera solo gli impianti dell'edificio o condominio cui appartengono
+      le unità di consumo.
+  - content_hash: 9f9582f72156705ce4af84670fba388ad79c0d0aea6a1e6b7f35d3fae053775b
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 2 PROCEDURA PER L'ACCESSO AL SERVIZIO PER L'AUTOCONSUMO DIFFUSO
+      - Sezione 2 Accesso alla tariffa incentivante e/o al contributo per la valorizzazione
+        dell'energia elettrica autoconsumata
+      - 2.2.2 Contributi economici
+      - 2.2.2.2.2 Modalità di definizione del contributo per la valorizzazione dell'energia
+        elettrica autoconsumata a titolo di conguaglio e tempistiche di erogazione
+    summary: Il contributo mensile è la somma dei prodotti tra l'energia autoconsumata
+      e i corrispettivi unitari forfettari, pari alla parte variabile della tariffa
+      di trasmissione per utenze in bassa tensione.
+  - content_hash: ad43bd3d78da2119f2168e7c88fb348a41f6020dcbe5e7ec77d23d9bfc9906ec
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 2 PROCEDURA PER L'ACCESSO AL SERVIZIO PER L'AUTOCONSUMO DIFFUSO
+      - Sezione 2 Accesso alla tariffa incentivante e/o al contributo per la valorizzazione
+        dell'energia elettrica autoconsumata
+      - 2.2.2 Contributi economici
+      - 2.2.2.2.2 Modalità di definizione del contributo per la valorizzazione dell'energia
+        elettrica autoconsumata a titolo di conguaglio e tempistiche di erogazione
+    summary: Il contributo comprende anche i prodotti tra l'energia autoconsumata
+      per livello di tensione, il coefficiente delle perdite evitate e il prezzo zonale
+      orario.
+  - content_hash: bfffb131c6c25cddc84ac7d51d646e7370bd0448c7ecbaefecea0ffb866eb98d
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 2 PROCEDURA PER L'ACCESSO AL SERVIZIO PER L'AUTOCONSUMO DIFFUSO
+      - Sezione 2 Accesso alla tariffa incentivante e/o al contributo per la valorizzazione
+        dell'energia elettrica autoconsumata
+      - 2.2.2 Contributi economici
+      - 2.2.2.2.2 Modalità di definizione del contributo per la valorizzazione dell'energia
+        elettrica autoconsumata a titolo di conguaglio e tempistiche di erogazione
+    summary: Per CER, CEC, autoconsumatori e clienti attivi a distanza il contributo
+      mensile è il prodotto tra energia autoconsumata e corrispettivo forfettario
+      pari alla tariffa di trasmissione in bassa tensione.
+  - content_hash: 429067713e290d1ff847fe182c3a7769428b9dff30d4f34c68feb2c6e2324bff
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 2 PROCEDURA PER L'ACCESSO AL SERVIZIO PER L'AUTOCONSUMO DIFFUSO
+      - Sezione 2 Accesso alla tariffa incentivante e/o al contributo per la valorizzazione
+        dell'energia elettrica autoconsumata
+      - 2.2.2 Contributi economici
+      - 2.2.2.2.2 Modalità di definizione del contributo per la valorizzazione dell'energia
+        elettrica autoconsumata a titolo di conguaglio e tempistiche di erogazione
+    summary: Il corrispettivo unitario forfettario mensile per l'autoconsumo è pari
+      alla parte variabile della tariffa di trasmissione per utenze in bassa tensione,
+      o al valore BTAU più elevato.
+  - content_hash: 174491286c37cdd021984ec3f5c64494e82e4f53c0dc0b91ff1de3925ac067cb
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 2 PROCEDURA PER L'ACCESSO AL SERVIZIO PER L'AUTOCONSUMO DIFFUSO
+      - Sezione 2 Accesso alla tariffa incentivante e/o al contributo per la valorizzazione
+        dell'energia elettrica autoconsumata
+      - 2.2.2 Contributi economici
+      - 2.2.2.2.2 Modalità di definizione del contributo per la valorizzazione dell'energia
+        elettrica autoconsumata a titolo di conguaglio e tempistiche di erogazione
+    summary: Il coefficiente di perdite evitate è del 2,6 per cento in bassa tensione;
+      il corrispettivo è determinato mensilmente con le modalità e le tempistiche
+      previste per la tariffa incentivante.
+  - content_hash: 953dde6e52c02549c5400f8733efc55dfa95ce7a587007b11fe3a2cab183ef4c
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 2 PROCEDURA PER L'ACCESSO AL SERVIZIO PER L'AUTOCONSUMO DIFFUSO
+      - Sezione 2 Accesso alla tariffa incentivante e/o al contributo per la valorizzazione
+        dell'energia elettrica autoconsumata
+      - 2.2.2 Contributi economici
+      - 2.2.2.3 Determinazione del corrispettivo per il ritiro dell'energia elettrica
+        immessa in rete
+    summary: Se il Referente chiede il ritiro dell'energia immessa per tutti gli impianti
+      della configurazione, il GSE ne regola le condizioni economiche secondo l'Allegato
+      A della deliberazione ARERA 280/07.
+  - content_hash: 0d3e12bb2b29a0407a33463e1543613d52f366c0dfbc6fe3f50760e9180f61bc
+    heading_path:
+      - DECRETO CACER e TIAD – Regole operative per l'accesso al servizio per l'autoconsumo
+        diffuso e al contributo PNRR
+      - PARTE II – CONTRIBUTI IN CONTO ESERCIZIO
+      - CAPITOLO 2 PROCEDURA PER L'ACCESSO AL SERVIZIO PER L'AUTOCONSUMO DIFFUSO
+      - Sezione 2 Accesso alla tariffa incentivante e/o al contributo per la valorizzazione
+        dell'energia elettrica autoconsumata
+      - 2.2.2 Contributi economici
+      - 2.2.2.2.3 Tempistiche di erogazione del corrispettivo per il ritiro dell'energia
+        elettrica immessa in rete
+    summary: Il corrispettivo di ritiro è pubblicato entro il 25 del mese e erogato
+      nel mese successivo; la prima erogazione dell'anno è al netto dei costi GSE.

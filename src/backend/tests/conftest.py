@@ -5,6 +5,17 @@ from config import TestConfig
 from extensions import db
 
 
+def pytest_configure(config):
+    """Register the markers of the tests, so `-m` can select them without warnings.
+
+    Args:
+        config: The pytest configuration.
+    """
+    config.addinivalue_line(
+        "markers", "postgres: integration test on a real PostgreSQL (TEST_DATABASE_URL)"
+    )
+
+
 @pytest.fixture
 def app():
     return create_app(TestConfig)
