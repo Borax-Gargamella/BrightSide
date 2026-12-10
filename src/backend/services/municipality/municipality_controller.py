@@ -1,7 +1,8 @@
 """Facade of the Municipality Management subsystem.
 
-Campaign creation (RF_GCO_1), the campaigns of a municipality and their enrollments
-(RF_GCO_4), and the lots formed from those enrollments (RF_GCO_6).
+Campaign creation (RF_GCO_1), editing (RF_GCO_2) and cancellation (RF_GCO_3), the campaigns
+of a municipality and their enrollments, as a list, as map points and as counts by status
+and package (RF_GCO_4), and the lots formed from those enrollments (RF_GCO_6).
 """
 
 from __future__ import annotations
@@ -13,6 +14,7 @@ from typing import TYPE_CHECKING
 from dao.citizen_dao import CitizenDAO
 from dao.municipality_dao import MunicipalityDAO
 from dao.municipality_dao_interface import (
+    CAMPAIGN_NOT_EDITABLE_MESSAGE,
     ENROLLMENT_IN_ANOTHER_LOT_MESSAGE,
     LOT_CLOSED_MESSAGE,
     LOT_HAS_OFFERS_MESSAGE,
@@ -20,13 +22,32 @@ from dao.municipality_dao_interface import (
 )
 from dao.region_dao import RegionDAO
 from dao.user_dao import UserDAO
-from errors import ConflictError, DataPersistenceError, ForbiddenError, InvalidDataError
+from errors import (
+    BrightSideError,
+    ConflictError,
+    DataPersistenceError,
+    ExternalServiceError,
+    ForbiddenError,
+    InconsistentDatesError,
+    InvalidDataError,
+)
+from external.email_client import EmailClient
+from external.email_client_interface import EmailClientInterface
 from models.campaign import Campaign, CampaignStatus
+from models.citizen import IseeBand
 from models.enrollment import EnrollmentStatus
 from models.lot import Lot, LotStatus
-from services.municipality.campaign_creation_service import CampaignCreationService
+from services.municipality.campaign_creation_service import (
+    SAVE_ERROR_MESSAGE,
+    CampaignCreationService,
+)
 from services.municipality.campaign_status_manager import CampaignStatusManager
-from services.municipality.campaign_validator import parse_date
+from services.municipality.campaign_validator import (
+    CLOSING_BEFORE_OPENING_MESSAGE,
+    CLOSING_DATE_MESSAGE,
+    PACKAGE_INVALID_MESSAGE,
+    parse_date,
+)
 from services.municipality.clock import Clock, today_in_rome
 from services.region.region_controller import RegionController
 from services.user.user_controller import UserController
@@ -40,6 +61,24 @@ CREATED_MESSAGE = "Campagna creata con successo"
 
 CAMPAIGN_NOT_OWNED_MESSAGE = "Campagna non disponibile per il tuo Comune"
 """A campaign that does not exist or belongs to another municipality (issue #40)."""
+
+# Campaign editing (RF_GCO_2, issue #75; docs/conventions.md 4.2).
+UPDATED_MESSAGE = "Campagna modificata con successo"
+CLOSING_BEFORE_TODAY_MESSAGE = (
+    "Date di validità non coerenti. La Data di Chiusura non può precedere la data odierna."
+)
+"""The new closing date of an open campaign is before today (RAD wording TODO)."""
+
+# Campaign cancellation (RF_GCO_3, issue #75; docs/conventions.md 4.2).
+CANCELLATION_MESSAGE = "Campagna annullata con successo"
+CAMPAIGN_NOT_CANCELLABLE_MESSAGE = "La campagna non può essere annullata"
+"""Only a scheduled or open campaign can be cancelled (RAD wording TODO)."""
+NOTIFICATION_SENT = "SENT"
+NOTIFICATION_NOT_SENT = "NOT_SENT"
+NOTIFICATION_NO_MEMBERS = "NO_MEMBERS"
+"""Outcomes of `notify_cancellation`: e-mails sent, not sent, or no member to notify."""
+CANCELLATION_SUBJECT = "Campagna {name} annullata"
+"""Subject of the e-mail to the members of a cancelled campaign; `name` is the campaign's."""
 
 # Lot management (RF_GCO_6, issue #46; docs/conventions.md 4.2).
 LOT_CREATED_MESSAGE = "Lotto creato con successo"
@@ -92,6 +131,7 @@ class MunicipalityController:
             Management (SDD 3.2.2); built on first use when not given (issue #46).
         region_controller: The `RegionController` that owns the municipalities.
         clock: Returns the date of today in Europe/Rome.
+        email_client: Sends the e-mails to the members of a cancelled campaign (RF_GCO_3).
     """
 
     def __init__(
@@ -101,6 +141,7 @@ class MunicipalityController:
         clock: Clock = today_in_rome,
         citizen_controller: CitizenController | None = None,
         installer_controller: InstallerController | None = None,
+        email_client: EmailClientInterface | None = None,
     ) -> None:
         """Create the controller.
 
@@ -114,6 +155,8 @@ class MunicipalityController:
             installer_controller: The facade of Installer Management; one on the database of
                 the request, that uses this controller, when None. It is built on first use,
                 because `InstallerController` imports this module.
+            email_client: The e-mail connector; `EmailClient`, configured from the
+                environment, when None.
         """
         self.dao = dao
         self.creation_service = CampaignCreationService(dao, region_controller, clock)
@@ -122,6 +165,7 @@ class MunicipalityController:
         self.installer_controller = installer_controller
         self.region_controller = region_controller
         self.clock = clock
+        self.email_client = email_client if email_client is not None else EmailClient()
 
     @classmethod
     def default(cls, clock: Clock = today_in_rome) -> MunicipalityController:
@@ -155,6 +199,170 @@ class MunicipalityController:
             "status": campaign.status.name,
             "message": CREATED_MESSAGE,
         }
+
+    def update_campaign(self, municipality_id: int, campaign_id: int, campaign_data: dict) -> dict:
+        """Change a campaign of the municipality according to its status (RF_GCO_2, SCD_GCO_1).
+
+        The statuses are brought up to date first; a campaign whose stored status is out of
+        date counts with the status of today. A `SCHEDULED` campaign changes every field,
+        checked as at creation, and gets its status again from the opening date
+        (`update_campaign()` of the statechart). An `OPEN` campaign changes only the closing
+        date, not before today nor before the opening date (`update_closing_date()`); the
+        other keys are ignored. A `CANCELLED` or `CLOSED` campaign does not change.
+
+        Args:
+            municipality_id: The `user_id` of the access token.
+            campaign_id: The campaign chosen from the dashboard.
+            campaign_data: The fields of the form, as for `create_campaign`.
+
+        Returns:
+            The campaign as one item of `list_campaigns`, with `"message"`.
+
+        Raises:
+            ForbiddenError: The campaign does not exist or belongs to another municipality.
+            ConflictError: The campaign is cancelled or closed, also when this happened
+                after the checks.
+            InvalidDataError: Missing or invalid fields, or a package that is not among the
+                available ones (`fields == ["package_ids"]`); for an open campaign, a
+                missing or invalid closing date.
+            InconsistentDatesError: Dates not consistent with today or with each other;
+                for an open campaign `fields == ["closing_date"]`.
+            DataPersistenceError: The database refused the writes; nothing is saved.
+            DatabaseConnectionError: The database cannot be read.
+        """
+        self.update_status()
+        campaign = self._own_campaign(municipality_id, campaign_id)
+        today = self.clock()
+        status = _current_status(campaign, today)
+        if status in (CampaignStatus.CANCELLED, CampaignStatus.CLOSED):
+            raise ConflictError(CAMPAIGN_NOT_EDITABLE_MESSAGE)
+        if status is CampaignStatus.SCHEDULED:
+            # Every check and read first: the new values are set after the last query.
+            self.creation_service.validator.validate_campaign_data(campaign_data)
+            available = {package.id for package in self.dao.get_available_packages()}
+            if not set(campaign_data["package_ids"]) <= available:
+                raise InvalidDataError(PACKAGE_INVALID_MESSAGE, fields=["package_ids"])
+            opening_date = parse_date(campaign_data["opening_date"])
+            campaign.name = campaign_data["name"].strip()
+            campaign.opening_date = opening_date
+            campaign.closing_date = parse_date(campaign_data["closing_date"])
+            campaign.min_enrollments = campaign_data["min_enrollments"]
+            campaign.status = self.creation_service.determine_initial_status(opening_date)
+            package_ids = list(campaign_data["package_ids"])
+        else:
+            closing_date = parse_date(campaign_data.get("closing_date"))
+            fields = ["closing_date"]
+            if closing_date is None:
+                raise InvalidDataError(CLOSING_DATE_MESSAGE, fields=fields)
+            if closing_date < today:
+                raise InconsistentDatesError(CLOSING_BEFORE_TODAY_MESSAGE, fields=fields)
+            if closing_date < campaign.opening_date:
+                raise InconsistentDatesError(CLOSING_BEFORE_OPENING_MESSAGE, fields=fields)
+            campaign.closing_date = closing_date
+            campaign.status = status
+            package_ids = None
+        try:
+            campaign = self.dao.update_campaign(campaign, package_ids)
+        except DataPersistenceError as error:
+            logger.exception("Campaign %s not updated", campaign_id)
+            raise DataPersistenceError(SAVE_ERROR_MESSAGE) from error
+        logger.info("Campaign %s updated as %s", campaign_id, campaign.status.name)
+        return _describe(campaign) | {"message": UPDATED_MESSAGE}
+
+    def cancel_campaign(self, municipality_id: int, campaign_id: int) -> dict:
+        """Cancel a scheduled or open campaign of the municipality (RF_GCO_3, SCD_GCO_1).
+
+        The statuses are brought up to date first; a campaign whose stored status is out of
+        date counts with the status of today (`cancel_campaign()` of the statechart). After
+        the save the members are notified (`notify_cancellation()`). The lots, enrollments
+        and offers of the campaign do not change.
+
+        Args:
+            municipality_id: The `user_id` of the access token.
+            campaign_id: The campaign chosen from the dashboard.
+
+        Returns:
+            `{"campaign_id", "status", "notification", "message"}`; `status` is
+            `"CANCELLED"`, `notification` one of `NOTIFICATION_SENT`,
+            `NOTIFICATION_NOT_SENT` and `NOTIFICATION_NO_MEMBERS`.
+
+        Raises:
+            ForbiddenError: The campaign does not exist or belongs to another municipality.
+            ConflictError: The campaign is cancelled or closed, also when this happened
+                after the checks (`CAMPAIGN_NOT_CANCELLABLE_MESSAGE`).
+            DataPersistenceError: The database refused the write; nothing is saved.
+            DatabaseConnectionError: The database cannot be read.
+        """
+        self.update_status()
+        campaign = self._own_campaign(municipality_id, campaign_id)
+        status = _current_status(campaign, self.clock())
+        if status not in (CampaignStatus.SCHEDULED, CampaignStatus.OPEN):
+            raise ConflictError(CAMPAIGN_NOT_CANCELLABLE_MESSAGE)
+        # No query after this line before the save: it would autoflush the new status.
+        campaign.status = CampaignStatus.CANCELLED
+        try:
+            campaign = self.dao.update_campaign(campaign, None)
+        except ConflictError as error:
+            # Cancelled or closed by another request after the checks.
+            raise ConflictError(CAMPAIGN_NOT_CANCELLABLE_MESSAGE) from error
+        except DataPersistenceError as error:
+            logger.exception("Campaign %s not cancelled", campaign_id)
+            raise DataPersistenceError(SAVE_ERROR_MESSAGE) from error
+        logger.info("Campaign %s cancelled", campaign_id)
+        notification = self.notify_cancellation(campaign)
+        return {
+            "campaign_id": campaign.id,
+            "status": campaign.status.name,
+            "notification": notification,
+            "message": CANCELLATION_MESSAGE,
+        }
+
+    def notify_cancellation(self, campaign: Campaign) -> str:
+        """Tell the members of a cancelled campaign that it was cancelled (RF_GCO_3).
+
+        The members are the citizens with an active enrollment, read through the
+        `CitizenController`. Each one gets an e-mail of their own, with the campaign and its
+        municipality; no member sees the others. A failure is logged and does not undo the
+        cancellation. The logs hold only the id of the campaign and the number of members.
+
+        Args:
+            campaign: The campaign, already saved as `CANCELLED`.
+
+        Returns:
+            `NOTIFICATION_SENT` when the e-mails were sent, `NOTIFICATION_NO_MEMBERS` when
+            the campaign has no member, `NOTIFICATION_NOT_SENT` when the members or the
+            municipality cannot be read or the e-mail service fails (some members may have
+            been sent theirs).
+        """
+        try:
+            emails = self._citizen().list_campaign_member_emails(campaign.id)
+            if not emails:
+                logger.info("Campaign %s cancelled: no members to notify", campaign.id)
+                return NOTIFICATION_NO_MEMBERS
+            municipality = self.region_controller.get_municipality(campaign.municipality_id)
+        except BrightSideError as error:
+            logger.warning(
+                "Campaign %s cancelled: members not notified, not read (%s)",
+                campaign.id,
+                type(error).__name__,
+            )
+            return NOTIFICATION_NOT_SENT
+        municipality_name = municipality.name if municipality is not None else None
+        try:
+            self.email_client.send(
+                emails,
+                CANCELLATION_SUBJECT.format(name=campaign.name),
+                _cancellation_text(campaign, municipality_name),
+            )
+        except ExternalServiceError:
+            logger.warning(
+                "Campaign %s cancelled: members not notified, e-mail failed (%s members)",
+                campaign.id,
+                len(emails),
+            )
+            return NOTIFICATION_NOT_SENT
+        logger.info("Campaign %s cancelled: %s members notified", campaign.id, len(emails))
+        return NOTIFICATION_SENT
 
     def list_campaigns(self, municipality_id: int) -> list[dict]:
         """Return the campaigns of the municipality, with their status brought up to date.
@@ -198,6 +406,94 @@ class MunicipalityController:
         if campaign is None or campaign.municipality_id != municipality_id:
             raise ForbiddenError(CAMPAIGN_NOT_OWNED_MESSAGE)
         return self._citizen().list_campaign_enrollments(campaign_id)
+
+    def get_enrollment_map(self, municipality_id: int, campaign_id: int) -> dict:
+        """Return the map points of the enrollments of a campaign of the municipality (RF_GCO_4).
+
+        The statuses of the campaigns are not brought up to date first, and no address is
+        geocoded: only the coordinates saved with the properties are used.
+
+        Args:
+            municipality_id: The `user_id` of the access token.
+            campaign_id: The campaign chosen from the dashboard.
+
+        Returns:
+            `{"points": [{"latitude", "longitude", "package", "status"}],
+            "without_location"}`: one point per enrollment of any status, the latest first,
+            without personal data; `without_location` counts the enrollments whose property
+            has no latitude or no longitude, or that have no energy sheet.
+
+        Raises:
+            ForbiddenError: The campaign does not exist or belongs to another municipality;
+                the enrollments are not read.
+            DatabaseConnectionError: The database cannot be read.
+        """
+        self._own_campaign(municipality_id, campaign_id)
+        points = []
+        without_location = 0
+        for item in self._citizen().list_campaign_enrollment_details(campaign_id):
+            if item["latitude"] is None or item["longitude"] is None:
+                without_location += 1
+                continue
+            points.append(
+                {
+                    "latitude": item["latitude"],
+                    "longitude": item["longitude"],
+                    "package": item["package"],
+                    "status": item["status"],
+                }
+            )
+        return {"points": points, "without_location": without_location}
+
+    def enrollment_statistics(self, municipality_id: int, campaign_id: int) -> dict:
+        """Return the enrollments of a campaign of the municipality counted (RF_GCO_4).
+
+        The statuses of the campaigns are not brought up to date first: they do not change
+        the counts.
+
+        Args:
+            municipality_id: The `user_id` of the access token.
+            campaign_id: The campaign chosen from the dashboard.
+
+        Returns:
+            `{"by_status": {status: count}, "by_package": {package: count},
+            "low_isee_share", "active_enrollments", "min_enrollments", "threshold_reached"}`.
+            `by_status` counts the enrollments of any status, with every `EnrollmentStatus`
+            name in order; `by_package` counts only the active enrollments, with the name of
+            every package admitted by the campaign (by id), then any other package found on an
+            active enrollment. Counts are 0 when nothing matches. `low_isee_share` is the share
+            of the active enrollments whose citizen is in `IseeBand.LOW`, a float from 0 to 1
+            with two decimals, 0.0 without active enrollments; a citizen without an ISEE band
+            is not low. `active_enrollments` is `by_status["ACTIVE"]`, `min_enrollments` that
+            of the campaign, and `threshold_reached` tells whether the active enrollments are
+            at least `min_enrollments` (issue #42).
+
+        Raises:
+            ForbiddenError: The campaign does not exist or belongs to another municipality;
+                the enrollments are not read.
+            DatabaseConnectionError: The database cannot be read.
+        """
+        campaign = self._own_campaign(municipality_id, campaign_id)
+        by_status = dict.fromkeys((status.name for status in EnrollmentStatus), 0)
+        by_package = dict.fromkeys(
+            (package.name for package in sorted(campaign.packages, key=_package_id)), 0
+        )
+        low_isee = 0
+        for enrollment in self._citizen().list_campaign_enrollments(campaign_id):
+            by_status[enrollment["status"]] = by_status.get(enrollment["status"], 0) + 1
+            if enrollment["status"] == EnrollmentStatus.ACTIVE.name:
+                by_package[enrollment["package"]] = by_package.get(enrollment["package"], 0) + 1
+                if enrollment["isee_band"] == IseeBand.LOW.name:
+                    low_isee += 1
+        active = by_status[EnrollmentStatus.ACTIVE.name]
+        return {
+            "by_status": by_status,
+            "by_package": by_package,
+            "low_isee_share": round(low_isee / active, 2) if active else 0.0,
+            "active_enrollments": active,
+            "min_enrollments": campaign.min_enrollments,
+            "threshold_reached": active >= campaign.min_enrollments,
+        }
 
     def _citizen(self) -> CitizenController:
         """Return the `CitizenController`, built on the database of the request on first use.
@@ -583,6 +879,45 @@ class MunicipalityController:
         return sorted(
             campaigns, key=lambda campaign: (campaign.closing_date, campaign.name, campaign.id)
         )
+
+
+def _current_status(campaign: Campaign, today: datetime.date) -> CampaignStatus:
+    """Return the status the campaign has today (SCD_GCO_1).
+
+    `update_status` only logs a failure, so the stored status may be out of date: a
+    `SCHEDULED` or `OPEN` campaign after its closing date is `CLOSED`, a `SCHEDULED` one
+    from its opening date is `OPEN`. `CANCELLED` and `CLOSED` never change.
+    """
+    if campaign.status in (CampaignStatus.CANCELLED, CampaignStatus.CLOSED):
+        return campaign.status
+    if campaign.closing_date < today:
+        return CampaignStatus.CLOSED
+    if campaign.status is CampaignStatus.SCHEDULED and campaign.opening_date <= today:
+        return CampaignStatus.OPEN
+    return campaign.status
+
+
+def _cancellation_text(campaign: Campaign, municipality_name: str | None) -> str:
+    """Return the text of the e-mail to the members of a cancelled campaign (RF_GCO_3).
+
+    Args:
+        campaign: The cancelled campaign.
+        municipality_name: The name of its municipality; None when it cannot be read.
+
+    Returns:
+        Italian plain text (RAD wording TODO, `docs/conventions.md` 4.2).
+    """
+    municipality = f"Il Comune di {municipality_name}" if municipality_name else "Il Comune"
+    opening = campaign.opening_date.strftime("%d/%m/%Y")
+    closing = campaign.closing_date.strftime("%d/%m/%Y")
+    return (
+        "Gentile aderente,\n\n"
+        f"{municipality} ha annullato la campagna di acquisto di gruppo "
+        f"«{campaign.name}» (dal {opening} al {closing}), a cui avevi aderito.\n"
+        "La tua adesione non sarà più usata per questa campagna.\n\n"
+        "Per informazioni rivolgiti al tuo Comune.\n\n"
+        "Il team BrightSide\n"
+    )
 
 
 def _describe(campaign: Campaign) -> dict:

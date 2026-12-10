@@ -1,8 +1,9 @@
 """Endpoints of the Citizen Management subsystem.
 
-Registration and ISEE band (RF_GCI_12, RF_GCI_3), properties (RF_GCI_1), yearly
-consumption (RF_GCI_2), campaigns of the citizen's municipalities (RF_GCI_4) and the
-enrollments in them (RF_GCI_5).
+Registration and ISEE band (RF_GCI_12, RF_GCI_3), profile and credentials (RF_GCI_13,
+RF_GCI_11), properties (RF_GCI_1), yearly consumption (RF_GCI_2), size of the photovoltaic
+system (RF_GCI_7), energy sheet generation (UC_GCI_15), campaigns of the citizen's
+municipalities (RF_GCI_4) and the enrollments in them (RF_GCI_5).
 """
 
 from collections.abc import Callable
@@ -16,6 +17,7 @@ from dao.user_dao import UserDAO
 from errors import BrightSideError, InvalidDataError
 from models.credentials import Role
 from services.citizen.citizen_controller import CitizenController
+from services.citizen.energy_sheet_generation_service import EnergySheetGenerationService
 from services.region.region_controller import RegionController
 from services.user.user_controller import UserController
 
@@ -45,7 +47,15 @@ _CAMEL_CASE = {
     "generation_date": "generationDate",
     "system_size": "systemSize",
     "rec_zone": "recZone",
+    "battery_benefit": "batteryBenefit",
+    "property_data": "propertyData",
     "property_id": "propertyId",
+    "annual_yield": "annualYield",
+    "estimated_production": "estimatedProduction",
+    "limited_by": "limitedBy",
+    "current_password": "currentPassword",
+    "new_password": "newPassword",
+    "new_email": "newEmail",
 }
 
 _PROPERTY_FIELDS = (
@@ -62,6 +72,11 @@ _PROPERTY_FIELDS = (
 def citizen_controller() -> CitizenController:
     """Return a `CitizenController` on the database of the request."""
     return CitizenController(CitizenDAO(), UserController(UserDAO()))
+
+
+def energy_sheet_service() -> EnergySheetGenerationService:
+    """Return an `EnergySheetGenerationService` for the citizen of the token (UC_GCI_15)."""
+    return EnergySheetGenerationService(CitizenDAO(), g.user["user_id"])
 
 
 @citizen_blueprint.get("/campaigns")
@@ -191,6 +206,67 @@ def update_isee_band() -> Response:
     return jsonify(result)
 
 
+@citizen_blueprint.get("/profile")
+@role_required(Role.CITIZEN)
+def get_profile() -> Response:
+    """Return the profile of the logged-in citizen (RF_GCI_13, issue #49).
+
+    Returns:
+        Status 200 with `{"firstName", "lastName", "email", "iseeBand"}`; `iseeBand` is the
+        name of an `IseeBand` or null.
+    """
+    result = _in_camel_case(lambda: citizen_controller().get_profile(g.user["user_id"]))
+    return jsonify(result)
+
+
+@citizen_blueprint.put("/profile")
+@role_required(Role.CITIZEN)
+def update_profile() -> Response:
+    """Change the first and last name of the logged-in citizen (RF_GCI_13, issue #49).
+
+    Request body: `{"firstName", "lastName"}`, both required. Other keys are ignored: the
+    e-mail and the password change with `PUT /credentials`, the ISEE band with
+    `PUT /profile/isee-band`.
+
+    Returns:
+        Status 200 with the profile, as `GET /profile`, and `"message"`. 400 `INVALID_DATA`
+        with `fields`.
+    """
+    body = _body()
+    result = _in_camel_case(
+        lambda: citizen_controller().update_profile(
+            g.user["user_id"], body.get("firstName"), body.get("lastName")
+        )
+    )
+    return jsonify(result)
+
+
+@citizen_blueprint.put("/credentials")
+@role_required(Role.CITIZEN)
+def update_credentials() -> Response:
+    """Change the e-mail, the password or both of the logged-in citizen (RF_GCI_11, #49).
+
+    Request body: `{"currentPassword", "newPassword", "newEmail"}`; `currentPassword` is
+    required, a new value that does not change is null or missing. The new e-mail is also
+    the new username. The token of the request stays valid.
+
+    Returns:
+        Status 200 with `{"email", "message"}`. 400 `INVALID_DATA` on `currentPassword`
+        (also when it is wrong), `newPassword` or `newEmail`; 409 `CONFLICT` "Indirizzo
+        e-mail già registrato" on `newEmail`; 500 `DATA_PERSISTENCE_ERROR`.
+    """
+    body = _body()
+    result = _in_camel_case(
+        lambda: citizen_controller().update_credentials(
+            g.user["user_id"],
+            body.get("currentPassword"),
+            body.get("newPassword"),
+            body.get("newEmail"),
+        )
+    )
+    return jsonify(result)
+
+
 @citizen_blueprint.get("/properties")
 @role_required(Role.CITIZEN)
 def list_properties() -> Response:
@@ -258,6 +334,70 @@ def update_consumption(property_id: int) -> Response:
     result = _in_camel_case(
         lambda: citizen_controller().update_consumption(g.user["user_id"], property_id, value)
     )
+    return jsonify(result)
+
+
+@citizen_blueprint.get("/properties/<int:property_id>/plant")
+@role_required(Role.CITIZEN)
+def calculate_plant(property_id: int) -> Response:
+    """Return the suggested photovoltaic system of a property (RF_GCI_7).
+
+    Returns:
+        Status 200 with `{"systemSize", "annualYield", "estimatedProduction", "limitedBy",
+        "note"}`. 400 with the missing data in `fields`, 403 for a property of another
+        citizen, 404 for an unknown id, 503 when PVGIS does not answer.
+    """
+    result = _in_camel_case(
+        lambda: citizen_controller().calculate_plant(g.user["user_id"], property_id)
+    )
+    return jsonify(result)
+
+
+@citizen_blueprint.get("/properties/<int:property_id>/energy-sheet/summary")
+@role_required(Role.CITIZEN)
+def start_sheet_generation(property_id: int) -> Response:
+    """Return the summary of the data of a property before its energy sheet (UC_GCI_15).
+
+    Returns:
+        Status 200 with `{"propertyData": {"id", "address", "roofType", "roofOrientation",
+        "availableArea", "contractedPower", "annualConsumption"}}`. 400 `INVALID_DATA` with
+        the missing data in `fields` (flow 2.a1), 403 for a property of another citizen,
+        404 for an unknown id.
+    """
+    result = _in_camel_case(lambda: energy_sheet_service().start_sheet_generation(property_id))
+    return jsonify(result)
+
+
+@citizen_blueprint.post("/properties/<int:property_id>/energy-sheet")
+@role_required(Role.CITIZEN)
+def generate_energy_sheet(property_id: int) -> tuple[Response, int]:
+    """Generate and save the energy sheet of a property of the citizen (UC_GCI_15, step 4).
+
+    The body is ignored: the data are read again from the database.
+
+    Returns:
+        Status 201 with `{"energySheetId", "message": "Scheda energetica salvata con
+        successo"}`. 400 `INVALID_DATA` with the missing data in `fields`, 403 for a property
+        of another citizen, 404 for an unknown id, 500 `DATA_PERSISTENCE_ERROR` "Errore di
+        sistema, riprovare più tardi" (flow 4.b1), 503 when PVGIS does not answer.
+    """
+    result = _in_camel_case(
+        lambda: energy_sheet_service().generate_energy_sheet({"id": property_id})
+    )
+    return jsonify(result), 201
+
+
+@citizen_blueprint.get("/energy-sheets/<int:energy_sheet_id>")
+@role_required(Role.CITIZEN)
+def get_energy_sheet(energy_sheet_id: int) -> Response:
+    """Return an energy sheet of the citizen (UC_GCI_15, issue #48).
+
+    Returns:
+        Status 200 with `{"id", "generationDate", "systemSize", "batteryBenefit",
+        "incentives", "recZone", "propertyId", "address"}`; the empty data are null. 403 for
+        a sheet of another citizen, 404 for an unknown id.
+    """
+    result = _in_camel_case(lambda: energy_sheet_service().get_energy_sheet(energy_sheet_id))
     return jsonify(result)
 
 

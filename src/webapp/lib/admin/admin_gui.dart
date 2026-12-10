@@ -1,5 +1,5 @@
 /// Calls of the Admin Management subsystem: the accounts of the regions
-/// (RF_GA_1).
+/// (RF_GA_1, RF_GA_2).
 library;
 
 import 'package:brightside_core/brightside_core.dart';
@@ -23,7 +23,7 @@ class RegionSummary {
   final String email;
 }
 
-/// Data of the form that creates a region.
+/// Data of the form that creates or changes a region.
 class RegionData {
   /// Creates the data of a new region.
   const RegionData({required this.name, required this.email});
@@ -34,14 +34,16 @@ class RegionData {
   /// E-mail.
   final String email;
 
-  /// JSON body of `POST /api/admin/regions`.
+  /// JSON body of `POST /api/admin/regions` and
+  /// `PUT /api/admin/regions/<id>`.
   Map<String, Object?> toJson() => <String, Object?>{
     'name': name,
     'email': email,
   };
 }
 
-/// Outcome of a created region: its credentials, shown only once.
+/// Outcome of a created region, or of new credentials of a region: the
+/// credentials, shown only once.
 class RegionRegistered {
   /// Creates the outcome.
   const RegionRegistered({
@@ -60,11 +62,12 @@ class RegionRegistered {
   /// Generated password, in clear text: the server does not keep it.
   final String password;
 
-  /// "Regione registrata con successo".
+  /// "Regione registrata con successo" or "Nuove credenziali generate con
+  /// successo".
   final String message;
 }
 
-/// Creates and lists the regions through the REST API.
+/// Creates, lists and changes the regions through the REST API.
 class AdminGUI {
   /// Creates the component on [api], the same client of `UserGUI`, so that
   /// the calls carry the token of the logged-in admin.
@@ -83,6 +86,42 @@ class AdminGUI {
   /// the database cannot be reached.
   Future<RegionRegistered> createRegion(RegionData data) async {
     final dynamic body = await api.post(regionsPath, data.toJson());
+    return _registered(body);
+  }
+
+  /// Changes the name and the e-mail of the region [regionId] and returns
+  /// the message of the backend, "Regione aggiornata con successo" (RF_GA_2).
+  ///
+  /// The e-mail is also the new username of the region.
+  ///
+  /// Throws [ApiException]: `INVALID_DATA` with the invalid `fields`,
+  /// `NOT_FOUND` for a region that no longer exists, `CONFLICT` for an e-mail
+  /// used by another account, `DATABASE_CONNECTION_ERROR` when the database
+  /// cannot be reached.
+  Future<String> updateRegion(int regionId, RegionData data) async {
+    final dynamic body = await api.put('$regionsPath/$regionId', data.toJson());
+    final dynamic message = body is Map ? body['message'] : null;
+    if (message is! String) {
+      throw _badResponse;
+    }
+    return message;
+  }
+
+  /// Generates a new password for the region [regionId] and returns its
+  /// credentials, shown only once (RF_GA_2, RF_GU_2). The old password stops
+  /// working.
+  ///
+  /// Throws [ApiException]: `NOT_FOUND` for a region that no longer exists,
+  /// `DATABASE_CONNECTION_ERROR` when the database cannot be reached.
+  Future<RegionRegistered> regenerateRegionCredentials(int regionId) async {
+    final dynamic body = await api.post(
+      '$regionsPath/$regionId/credentials',
+      const <String, Object?>{},
+    );
+    return _registered(body);
+  }
+
+  static RegionRegistered _registered(dynamic body) {
     final dynamic id = body is Map ? body['regionId'] : null;
     final dynamic username = body is Map ? body['username'] : null;
     final dynamic password = body is Map ? body['password'] : null;

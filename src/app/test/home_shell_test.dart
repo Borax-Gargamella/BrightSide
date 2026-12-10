@@ -95,19 +95,23 @@ void main() {
   ) async {
     await tester.pumpWidget(const BrightSideApp());
 
-    final Map<String, String> buttons = <String, String>{
-      'Immobili': '+ Aggiungi il tuo primo immobile',
-      'Campagne': 'Prepara la tua scheda energetica',
-    };
-    for (final MapEntry<String, String> entry in buttons.entries) {
-      await tester.tap(tab(entry.key));
-      await tester.pumpAndSettle();
+    await tester.tap(tab('Immobili'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.widgetWithText(FilledButton, '+ Aggiungi il tuo primo immobile'),
+    );
+    await tester.pump();
+    expect(find.widgetWithText(SnackBar, 'In arrivo'), findsOneWidget);
 
-      await tester.tap(find.widgetWithText(FilledButton, entry.value));
-      await tester.pump();
-
-      expect(find.widgetWithText(SnackBar, 'In arrivo'), findsOneWidget);
-    }
+    // Issue #48 (UC_GCI_15): the energy sheet starts from "I miei immobili".
+    await tester.tap(tab('Campagne'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.widgetWithText(FilledButton, 'Prepara la tua scheda energetica'),
+    );
+    await tester.pumpAndSettle();
+    expect(appBarTitle('Gestione Immobile'), findsOneWidget);
+    expectSelectedTab(tester, 'Immobili');
   });
 
   testWidgets('each tab route opens the shell on its tab', (

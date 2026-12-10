@@ -17,6 +17,9 @@ LOT_CLOSED_MESSAGE = "Lotto non modificabile: le offerte sono chiuse"
 LOT_HAS_OFFERS_MESSAGE = "Lotto non modificabile: ha già ricevuto offerte"
 """A lot that has received an offer cannot be changed or deleted (RF_GCO_6, issue #46)."""
 
+CAMPAIGN_NOT_EDITABLE_MESSAGE = "La campagna non può più essere modificata"
+"""A cancelled or closed campaign cannot be changed (RF_GCO_2, issue #75; RAD wording TODO)."""
+
 
 class MunicipalityDAOInterface(ABC):
     """Operations of `MunicipalityController` on its entities.
@@ -45,6 +48,31 @@ class MunicipalityDAOInterface(ABC):
             The saved campaign, with its id.
 
         Raises:
+            DataPersistenceError: The database refused the writes, or a package id is no
+                longer in the database; nothing is saved.
+        """
+
+    @abstractmethod
+    def update_campaign(self, campaign: Campaign, package_ids: list[int] | None) -> Campaign:
+        """Save the changed values of a campaign in one transaction (RF_GCO_2, issue #75).
+
+        The campaign row is locked first, and its stored status must still be `SCHEDULED`
+        or `OPEN` before anything is written: a campaign cancelled or closed after the
+        caller's checks is not changed.
+
+        Args:
+            campaign: The campaign, read with `get_campaign`, with its new values already
+                set and checked. The caller sets them after its last query: a query in
+                between would autoflush them before the check.
+            package_ids: The ids of the admitted packages after the change; None keeps the
+                packages the campaign has.
+
+        Returns:
+            The saved campaign.
+
+        Raises:
+            ConflictError: The stored status is `CANCELLED` or `CLOSED`
+                (`CAMPAIGN_NOT_EDITABLE_MESSAGE`); nothing is saved.
             DataPersistenceError: The database refused the writes, or a package id is no
                 longer in the database; nothing is saved.
         """

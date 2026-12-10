@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session, joinedload, scoped_session, selectinload
 
 from dao.base import reading, transaction
 from dao.municipality_dao_interface import (
+    CAMPAIGN_NOT_EDITABLE_MESSAGE,
     ENROLLMENT_IN_ANOTHER_LOT_MESSAGE,
     LOT_CLOSED_MESSAGE,
     LOT_HAS_OFFERS_MESSAGE,
@@ -28,7 +29,8 @@ class MunicipalityDAO(MunicipalityDAOInterface):
     Entities (SDD 3.2.2): `Campaign`, `Lot`, `Package`. `save_lot` and `delete_lot` also
     write `Enrollment.lot_id`, so that a lot and its members change in one transaction, and
     count the offers of a saved lot under a lock on its row (issue #46,
-    `docs/conventions.md` 1.1).
+    `docs/conventions.md` 1.1). `update_campaign` locks the campaign row in the same way
+    before it checks the stored status (issue #75).
 
     Attributes:
         session: The SQLAlchemy session used for every query.
@@ -69,6 +71,30 @@ class MunicipalityDAO(MunicipalityDAOInterface):
                 municipality=municipality,
                 packages=packages,
             )
+            session.add(campaign)
+        return campaign
+
+    def update_campaign(self, campaign: Campaign, package_ids: list[int] | None) -> Campaign:
+        """Lock the campaign row, check its stored status, then save the changes."""
+        with transaction(self.session) as session:
+            with session.no_autoflush:
+                # Autoflush off: the changed values are not written before the check.
+                status = session.scalar(
+                    select(Campaign.status).where(Campaign.id == campaign.id).with_for_update()
+                )
+                if status in (CampaignStatus.CANCELLED, CampaignStatus.CLOSED):
+                    raise ConflictError(CAMPAIGN_NOT_EDITABLE_MESSAGE)
+                if package_ids is not None:
+                    ids = set(package_ids)
+                    packages = list(
+                        session.scalars(
+                            select(Package).where(Package.id.in_(ids)).order_by(Package.id)
+                        )
+                    )
+                    if len(packages) != len(ids):
+                        # A package was removed after the caller checked it: save nothing.
+                        raise DataPersistenceError()
+                    campaign.packages = packages
             session.add(campaign)
         return campaign
 

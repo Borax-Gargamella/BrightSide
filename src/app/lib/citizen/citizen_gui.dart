@@ -1,7 +1,9 @@
 /// Calls of the Citizen Management subsystem: registration and ISEE band
-/// (RF_GCI_12, RF_GCI_3), properties (RF_GCI_1), yearly consumption
-/// (RF_GCI_2), campaigns of the citizen's municipalities and the enrollments
-/// in them (RF_GCI_4, RF_GCI_5).
+/// (RF_GCI_12, RF_GCI_3), profile and credentials (RF_GCI_13, RF_GCI_11),
+/// properties (RF_GCI_1), yearly consumption
+/// (RF_GCI_2), size of the photovoltaic system (RF_GCI_7), energy sheet
+/// generation (UC_GCI_15), campaigns of the citizen's municipalities and the
+/// enrollments in them (RF_GCI_4, RF_GCI_5).
 library;
 
 import 'package:brightside_core/brightside_core.dart';
@@ -114,6 +116,59 @@ class PropertyData {
 
   /// Longitude found by the map service; null as [latitude].
   final double? longitude;
+}
+
+/// The photovoltaic system suggested for a property, as
+/// `GET /api/citizen/properties/<id>/plant` returns it (issue #51).
+class PlantResult {
+  const PlantResult({
+    required this.systemSize,
+    required this.annualYield,
+    required this.estimatedProduction,
+    required this.limitedBy,
+    this.note,
+  });
+
+  /// Reads the answer of the API, or returns null when [json] is not one.
+  static PlantResult? fromJson(Object? json) {
+    if (json is! Map) {
+      return null;
+    }
+    final Object? size = json['systemSize'];
+    final Object? yieldPerKwp = json['annualYield'];
+    final Object? production = json['estimatedProduction'];
+    final Object? limitedBy = json['limitedBy'];
+    final Object? note = json['note'];
+    if (size is! num ||
+        yieldPerKwp is! num ||
+        production is! num ||
+        (limitedBy != 'consumption' && limitedBy != 'roof') ||
+        (note != null && note is! String)) {
+      return null;
+    }
+    return PlantResult(
+      systemSize: size.toDouble(),
+      annualYield: yieldPerKwp.toDouble(),
+      estimatedProduction: production.toDouble(),
+      limitedBy: limitedBy! as String,
+      note: note as String?,
+    );
+  }
+
+  /// Size of the system, in kWp.
+  final double systemSize;
+
+  /// Yearly production of 1 kWp on this roof, in kWh.
+  final double annualYield;
+
+  /// Yearly production of the suggested system, in kWh.
+  final double estimatedProduction;
+
+  /// `consumption` or `roof`: what decided the size.
+  final String limitedBy;
+
+  /// "La potenza impegnata potrebbe dover essere aumentata", or null.
+  final String? note;
 }
 
 /// Allowed values of the roof of a property, the same as the backend
@@ -353,6 +408,7 @@ class EnergySheetSummary {
     required this.generationDate,
     required this.systemSize,
     required this.address,
+    this.propertyId,
     this.annualConsumption,
     this.municipalityId,
     this.municipality,
@@ -383,6 +439,7 @@ class EnergySheetSummary {
       generationDate: _date(map['generationDate']),
       systemSize: _number(map['systemSize']),
       address: _string(map['address']),
+      propertyId: map['propertyId']! as int,
       annualConsumption: (consumption as num?)?.toDouble(),
       municipalityId: municipalityId as int?,
       municipality: municipality as String?,
@@ -401,6 +458,11 @@ class EnergySheetSummary {
 
   /// Address of the property.
   final String address;
+
+  /// Id of the property of the sheet (issue #48: the sheets of a property in
+  /// its details). Always set by [EnergySheetSummary.fromJson]; null only for
+  /// a summary built without the API.
+  final int? propertyId;
 
   /// Annual consumption of the property, in kWh; null when not filled in.
   final double? annualConsumption;
@@ -434,14 +496,157 @@ class EnrollmentOutcome {
   final String message;
 }
 
+/// Summary of the data of a property before its energy sheet is generated
+/// (UC_GCI_15, step 2), as
+/// `GET /api/citizen/properties/<id>/energy-sheet/summary` returns it.
+class SheetGenerationSummary {
+  /// Creates the summary.
+  const SheetGenerationSummary({required this.propertyData});
+
+  /// Reads `{"propertyData": {...}}`, or returns null when [json] is not one.
+  static SheetGenerationSummary? fromJson(Object? json) {
+    if (json is! Map) {
+      return null;
+    }
+    final PropertyData? data = PropertyData.fromJson(json['propertyData']);
+    return data == null ? null : SheetGenerationSummary(propertyData: data);
+  }
+
+  /// Address, roof type and orientation, available area, contracted power
+  /// and annual consumption of the property, all filled in.
+  final PropertyData propertyData;
+}
+
+/// Outcome of `POST /api/citizen/properties/<id>/energy-sheet` (UC_GCI_15,
+/// step 4).
+class EnergySheetSaved {
+  /// Creates the outcome.
+  const EnergySheetSaved({required this.energySheetId, required this.message});
+
+  /// Id of the new energy sheet.
+  final int energySheetId;
+
+  /// "Scheda energetica salvata con successo".
+  final String message;
+}
+
+/// An energy sheet of the citizen, as `GET /api/citizen/energy-sheets/<id>`
+/// returns it (issue #48).
+class EnergySheetDetails {
+  /// Creates the sheet.
+  const EnergySheetDetails({
+    required this.id,
+    required this.generationDate,
+    required this.systemSize,
+    required this.propertyId,
+    required this.address,
+    this.batteryBenefit,
+    this.incentives,
+    this.recZone,
+  });
+
+  /// Reads a sheet of the API; every key is checked.
+  factory EnergySheetDetails.fromJson(Object? json) {
+    final Map<String, Object?> map = _map(json);
+    final List<Object?> texts = <Object?>[
+      map['batteryBenefit'],
+      map['incentives'],
+      map['recZone'],
+    ];
+    if (texts.any((Object? value) => value != null && value is! String)) {
+      throw _invalidResponse;
+    }
+    return EnergySheetDetails(
+      id: _int(map['id']),
+      generationDate: _date(map['generationDate']),
+      systemSize: _number(map['systemSize']),
+      propertyId: _int(map['propertyId']),
+      address: _string(map['address']),
+      batteryBenefit: texts[0] as String?,
+      incentives: texts[1] as String?,
+      recZone: texts[2] as String?,
+    );
+  }
+
+  /// Id of the sheet.
+  final int id;
+
+  /// Day the sheet was generated.
+  final DateTime generationDate;
+
+  /// Recommended size of the system, in kWp.
+  final double systemSize;
+
+  /// Id of the property of the sheet.
+  final int propertyId;
+
+  /// Address of the property.
+  final String address;
+
+  /// Benefit of a battery; null when not available.
+  final String? batteryBenefit;
+
+  /// Incentives the citizen can ask for; null when not available.
+  final String? incentives;
+
+  /// Zone of the renewable energy community; null when not available.
+  final String? recZone;
+}
+
+/// The profile of the citizen, as `GET /api/citizen/profile` returns it
+/// (RF_GCI_13, issue #49).
+class CitizenProfile {
+  /// Creates the profile.
+  const CitizenProfile({
+    required this.firstName,
+    required this.lastName,
+    required this.email,
+    this.iseeBand,
+  });
+
+  /// Reads the profile of the API, or returns null when [json] is not one.
+  static CitizenProfile? fromJson(Map<dynamic, dynamic> json) {
+    final Object? firstName = json['firstName'];
+    final Object? lastName = json['lastName'];
+    final Object? email = json['email'];
+    final Object? iseeBand = json['iseeBand'];
+    if (firstName is! String ||
+        lastName is! String ||
+        email is! String ||
+        (iseeBand != null && iseeBand is! String)) {
+      return null;
+    }
+    return CitizenProfile(
+      firstName: firstName,
+      lastName: lastName,
+      email: email,
+      iseeBand: iseeBand as String?,
+    );
+  }
+
+  /// First name.
+  final String firstName;
+
+  /// Last name.
+  final String lastName;
+
+  /// E-mail, which is also the username.
+  final String email;
+
+  /// Name of the `IseeBand`, such as `LOW`; null when the citizen prefers not
+  /// to say.
+  final String? iseeBand;
+}
+
 /// Date as the citizen reads it: `GG/MM/AAAA` (`docs/conventions.md` 3.3).
 String formatDate(DateTime date) =>
     '${date.day.toString().padLeft(2, '0')}/'
     '${date.month.toString().padLeft(2, '0')}/'
     '${date.year}';
 
-/// Registers citizens, changes their ISEE band, keeps their properties and
-/// joins them to the campaigns of their municipalities through the REST API.
+/// Registers citizens, changes their ISEE band, profile and credentials,
+/// keeps their properties and joins them to the campaigns of their
+/// municipalities through the REST API.
 class CitizenGUI {
   /// Creates the component on [api], the same client of `UserGUI`, so that
   /// the calls after the login carry the token.
@@ -452,6 +657,12 @@ class CitizenGUI {
 
   /// Path of the endpoint that changes the ISEE band.
   static const String iseeBandPath = '/api/citizen/profile/isee-band';
+
+  /// Path of the profile of the logged-in citizen (RF_GCI_13, issue #49).
+  static const String profilePath = '/api/citizen/profile';
+
+  /// Path of the endpoint that changes e-mail and password (RF_GCI_11).
+  static const String credentialsPath = '/api/citizen/credentials';
 
   /// Path of the properties of the logged-in citizen (issue #15).
   static const String propertiesPath = '/api/citizen/properties';
@@ -516,6 +727,55 @@ class CitizenGUI {
       );
     }
     return saved as String?;
+  }
+
+  /// Returns the profile of the logged-in citizen (RF_GCI_13).
+  ///
+  /// Throws [ApiException] with the message to show.
+  Future<CitizenProfile> getProfile() async {
+    final dynamic body = await api.get(profilePath);
+    final CitizenProfile? profile = body is Map
+        ? CitizenProfile.fromJson(body)
+        : null;
+    if (profile == null) {
+      throw _invalidResponse;
+    }
+    return profile;
+  }
+
+  /// Changes the first and last name of the logged-in citizen and returns
+  /// the message to show (RF_GCI_13).
+  ///
+  /// Throws [ApiException]: `INVALID_DATA` with the invalid `fields`.
+  Future<String> updateProfile({
+    required String firstName,
+    required String lastName,
+  }) async {
+    final dynamic body = await api.put(profilePath, <String, Object?>{
+      'firstName': firstName,
+      'lastName': lastName,
+    });
+    return _message(body);
+  }
+
+  /// Changes the e-mail, the password or both of the logged-in citizen and
+  /// returns the message to show (RF_GCI_11).
+  ///
+  /// [newPassword] and [newEmail] are null when they do not change. Throws
+  /// [ApiException]: `INVALID_DATA` on `currentPassword` (also when it is
+  /// wrong), `newPassword` or `newEmail`; `CONFLICT` on `newEmail` when the
+  /// e-mail is already registered.
+  Future<String> updateCredentials({
+    required String currentPassword,
+    String? newPassword,
+    String? newEmail,
+  }) async {
+    final dynamic body = await api.put(credentialsPath, <String, Object?>{
+      'currentPassword': currentPassword,
+      'newPassword': newPassword,
+      'newEmail': newEmail,
+    });
+    return _message(body);
   }
 
   /// Returns the properties of the logged-in citizen, in the order they were
@@ -588,6 +848,80 @@ class CitizenGUI {
       );
     }
     return property;
+  }
+
+  /// Path of the photovoltaic system of the property [propertyId] (issue #51).
+  static String plantPath(int propertyId) =>
+      '$propertiesPath/$propertyId/plant';
+
+  /// Returns the photovoltaic system suggested for a property (RF_GCI_7).
+  ///
+  /// Throws [ApiException]: `INVALID_DATA` with the missing data in `fields`
+  /// (camelCase), `EXTERNAL_SERVICE_ERROR` when PVGIS does not answer.
+  Future<PlantResult> calculatePlant(int propertyId) async {
+    final PlantResult? result = PlantResult.fromJson(
+      await api.get(plantPath(propertyId)),
+    );
+    if (result == null) {
+      throw const ApiException(
+        ApiClient.internalErrorCode,
+        ApiClient.systemErrorMessage,
+      );
+    }
+    return result;
+  }
+
+  /// Path of the summary before the energy sheet of the property
+  /// [propertyId] (issue #48).
+  static String sheetSummaryPath(int propertyId) =>
+      '$propertiesPath/$propertyId/energy-sheet/summary';
+
+  /// Path that generates the energy sheet of the property [propertyId].
+  static String sheetGenerationPath(int propertyId) =>
+      '$propertiesPath/$propertyId/energy-sheet';
+
+  /// Returns the data of a property before its energy sheet is generated
+  /// (UC_GCI_15, steps 1-2).
+  ///
+  /// Throws [ApiException]: `INVALID_DATA` with the missing data in `fields`
+  /// (camelCase, flow 2.a1), `FORBIDDEN` or `NOT_FOUND` for a property the
+  /// citizen cannot use.
+  Future<SheetGenerationSummary> startSheetGeneration(int propertyId) async {
+    final SheetGenerationSummary? summary = SheetGenerationSummary.fromJson(
+      await api.get(sheetSummaryPath(propertyId)),
+    );
+    if (summary == null) {
+      throw _invalidResponse;
+    }
+    return summary;
+  }
+
+  /// Generates and saves the energy sheet of a property (UC_GCI_15, step 4).
+  ///
+  /// Throws [ApiException]: `INVALID_DATA` with the missing data in `fields`,
+  /// `DATA_PERSISTENCE_ERROR` (flow 4.b1), `EXTERNAL_SERVICE_ERROR` when
+  /// PVGIS does not answer.
+  Future<EnergySheetSaved> generateEnergySheet(int propertyId) async {
+    final dynamic body = await api.post(
+      sheetGenerationPath(propertyId),
+      <String, Object?>{},
+    );
+    return _parse(() {
+      final Map<String, Object?> map = _map(body);
+      return EnergySheetSaved(
+        energySheetId: _int(map['energySheetId']),
+        message: _string(map['message']),
+      );
+    });
+  }
+
+  /// Returns the energy sheet [id] of the citizen (issue #48).
+  ///
+  /// Throws [ApiException]: `FORBIDDEN` or `NOT_FOUND` for a sheet the
+  /// citizen cannot read.
+  Future<EnergySheetDetails> getEnergySheet(int id) async {
+    final dynamic body = await api.get('$energySheetsPath/$id');
+    return _parse(() => EnergySheetDetails.fromJson(body));
   }
 
   /// Returns the municipalities a citizen can choose for a property.
@@ -685,6 +1019,15 @@ T _parse<T>(T Function() read) {
   } on Object {
     throw _invalidResponse;
   }
+}
+
+/// Reads the `message` of an answer.
+String _message(Object? body) {
+  final Object? message = body is Map ? body['message'] : null;
+  if (message is! String) {
+    throw _invalidResponse;
+  }
+  return message;
 }
 
 /// Reads a JSON array with [read].

@@ -4,7 +4,7 @@ import contextlib
 
 from sqlalchemy import func, select
 from sqlalchemy.exc import InterfaceError, OperationalError, SQLAlchemyError
-from sqlalchemy.orm import Session, scoped_session
+from sqlalchemy.orm import Session, joinedload, scoped_session
 
 from dao.admin_dao_interface import AdminDAOInterface
 from dao.base import transaction
@@ -65,6 +65,18 @@ class AdminDAO(AdminDAOInterface):
         query = select(Region).order_by(func.lower(Region.name), Region.id)
         try:
             return list(self.session.scalars(query))
+        except _CONNECTION_ERRORS as error:
+            self._rollback_quietly()
+            raise DatabaseConnectionError() from error
+
+    def get_region(self, region_id: int) -> Region | None:
+        """Return the region with this id and its credentials, or None.
+
+        The credentials are loaded in the same query, so the callers that read them
+        cannot start a second query outside the connection-error handling.
+        """
+        try:
+            return self.session.get(Region, region_id, options=[joinedload(Region.credentials)])
         except _CONNECTION_ERRORS as error:
             self._rollback_quietly()
             raise DatabaseConnectionError() from error

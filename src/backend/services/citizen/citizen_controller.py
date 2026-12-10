@@ -1,8 +1,9 @@
 """Facade of the Citizen Management subsystem.
 
-Registration and ISEE band (RF_GCI_12, RF_GCI_3), properties (RF_GCI_1), yearly
-consumption (RF_GCI_2), campaigns of the citizen's municipalities (RF_GCI_4) and the
-enrollments in them (RF_GCI_5), read by the municipality too (RF_GCO_4, RF_GCO_6).
+Registration and ISEE band (RF_GCI_12, RF_GCI_3), profile and credentials (RF_GCI_13,
+RF_GCI_11), properties (RF_GCI_1), yearly consumption (RF_GCI_2), size of the photovoltaic
+system (RF_GCI_7), campaigns of the citizen's municipalities (RF_GCI_4) and the enrollments
+in them (RF_GCI_5), read by the municipality too (RF_GCO_4, RF_GCO_6).
 """
 
 import math
@@ -19,16 +20,18 @@ from errors import (
 )
 from external.map_service_client import MapServiceClient
 from external.map_service_client_interface import MapServiceClientInterface
+from external.pvgis_client import PvgisClient
 from models.campaign import Campaign, CampaignStatus
-from models.citizen import IseeBand
+from models.citizen import Citizen, IseeBand
 from models.credentials import Role
 from models.energy_sheet import EnergySheet
 from models.enrollment import Enrollment, EnrollmentStatus
 from models.property import Property
+from services.citizen.plant_calculation_service import PlantCalculationService
 from services.municipality.clock import Clock, today_in_rome
 from services.municipality.municipality_controller import MunicipalityController
 from services.region.region_controller import RegionController
-from services.user.user_controller import UserController
+from services.user.user_controller import WRONG_PASSWORD_MESSAGE, UserController
 
 DUPLICATE_EMAIL_MESSAGE = "Indirizzo e-mail già registrato"
 PASSWORD_MESSAGE = "La password deve avere da 8 a 128 caratteri, con almeno una lettera e una cifra"
@@ -38,6 +41,18 @@ PASSWORD_MAX_LENGTH = 128
 """Longest password accepted: hashing a longer one would only cost CPU (PR #53 review)."""
 MAX_LENGTH = 255
 """Longest name or e-mail the database accepts (`String(255)`)."""
+
+PROFILE_UPDATED_MESSAGE = "Dati personali aggiornati con successo"
+"""Success message of RF_GCI_13 (issue #49)."""
+
+CREDENTIALS_UPDATED_MESSAGE = "Credenziali aggiornate con successo"
+"""Success message of RF_GCI_11 (issue #49)."""
+
+CURRENT_PASSWORD_MESSAGE = "Inserire la password attuale"
+"""Message when the current password is the only invalid field (issue #49)."""
+
+NOTHING_TO_CHANGE_MESSAGE = "Inserire una nuova email o una nuova password"
+"""Credentials sent with neither a new password nor a different e-mail (issue #49)."""
 MAX_CONSUMPTION = 100_000
 """Highest yearly consumption accepted, in kWh (issue #16)."""
 
@@ -114,6 +129,7 @@ class CitizenController:
         municipality_controller: Reads the campaigns, which belong to Municipality
             Management (SDD 3.2.2), and brings their statuses up to date.
         clock: Returns the date of today in Europe/Rome.
+        plant_service: Sizes the photovoltaic system of a property.
     """
 
     def __init__(
@@ -124,6 +140,7 @@ class CitizenController:
         map_service: MapServiceClientInterface | None = None,
         municipality_controller: MunicipalityController | None = None,
         clock: Clock = today_in_rome,
+        plant_service: PlantCalculationService | None = None,
     ) -> None:
         """Create the controller.
 
@@ -136,6 +153,7 @@ class CitizenController:
             municipality_controller: The facade of Municipality Management; one on the
                 database of the request, with `clock`, when None.
             clock: Returns the date of today; the tests pass one with a fixed date.
+            plant_service: The calculation of RF_GCI_7; when None, one on `PvgisClient`.
         """
         self.dao = dao
         self.user_controller = user_controller
@@ -147,6 +165,7 @@ class CitizenController:
             else MunicipalityController.default(clock)
         )
         self.clock = clock
+        self.plant_service = plant_service or PlantCalculationService(PvgisClient())
 
     def register(
         self,
@@ -242,6 +261,144 @@ class CitizenController:
         if not self.dao.update_isee_band(citizen_id, band):
             raise UnauthorizedError()
         return {"isee_band": band.value if band is not None else None}
+
+    def get_profile(self, citizen_id: int) -> dict:
+        """Return the profile data of a citizen (RF_GCI_13, issue #49).
+
+        Args:
+            citizen_id: The id of the logged-in citizen.
+
+        Returns:
+            `{"first_name", "last_name", "email", "isee_band"}`; `isee_band` is the name of
+            the band, or None when the citizen prefers not to say.
+
+        Raises:
+            UnauthorizedError: No citizen has this id any more.
+            DatabaseConnectionError: The database cannot be read.
+        """
+        return _profile(self._authenticated_citizen(citizen_id))
+
+    def update_profile(self, citizen_id: int, first_name: object, last_name: object) -> dict:
+        """Change the first and last name of a citizen (RF_GCI_13, issue #49).
+
+        The names are checked as in `register` and saved without the spaces around them.
+        The e-mail, the ISEE band and the credentials are not changed.
+
+        Args:
+            citizen_id: The id of the logged-in citizen.
+            first_name: Required, at most 255 characters.
+            last_name: Required, at most 255 characters.
+
+        Returns:
+            The saved profile, as `get_profile`, and `"message"`.
+
+        Raises:
+            UnauthorizedError: No citizen has this id any more.
+            InvalidDataError: Missing or too long names, listed in `fields`; nothing is
+                saved.
+            DataPersistenceError: The database refused the write.
+        """
+        citizen = self._authenticated_citizen(citizen_id)
+        first_name, last_name = _clean(first_name), _clean(last_name)
+        invalid = [
+            name
+            for name, value in (("first_name", first_name), ("last_name", last_name))
+            if not value or len(value) > MAX_LENGTH
+        ]
+        if invalid:
+            raise InvalidDataError(fields=invalid)
+
+        citizen.first_name = first_name
+        citizen.last_name = last_name
+        saved = self.dao.save_citizen(citizen)
+        return _profile(saved) | {"message": PROFILE_UPDATED_MESSAGE}
+
+    def update_credentials(
+        self,
+        citizen_id: int,
+        current_password: object,
+        new_password: object | None,
+        new_email: object | None,
+    ) -> dict:
+        """Change the e-mail, the password or both of a citizen (RF_GCI_11, issue #49).
+
+        The current password is always required. The new e-mail is saved without the spaces
+        around it and in lower case, and the username follows it. The checks run in this
+        order, and nothing is changed until they all pass: the formats of every field
+        together, the e-mail used by another account, the current password. Citizen and
+        credentials are then saved in one transaction.
+
+        Args:
+            citizen_id: The id of the logged-in citizen.
+            current_password: Required, the password the citizen uses now.
+            new_password: None to keep the password; else 8 to 128 characters with a letter
+                and a digit.
+            new_email: None to keep the e-mail; else a valid e-mail of at most 255 characters
+                not used by any other account.
+
+        Returns:
+            `{"email", "message"}`, with the saved e-mail.
+
+        Raises:
+            UnauthorizedError: No citizen has this id any more.
+            InvalidDataError: Invalid fields, listed in `fields`; nothing to change (on
+                `new_password` and `new_email`); a wrong current password (on
+                `current_password`). Nothing is saved.
+            ConflictError: The new e-mail is already registered (`fields == ["new_email"]`).
+            DataPersistenceError: The database refused the writes.
+        """
+        citizen = self._authenticated_citizen(citizen_id)
+
+        invalid = []
+        if not isinstance(current_password, str) or current_password == "":
+            invalid.append("current_password")
+        if new_password is not None and not _is_strong(new_password):
+            invalid.append("new_password")
+        email = None
+        if new_email is not None:
+            email = _clean(new_email)
+            email = email.lower() if email is not None else None
+            if not email or len(email) > MAX_LENGTH or not _EMAIL.fullmatch(email):
+                invalid.append("new_email")
+        if invalid == ["current_password"]:
+            raise InvalidDataError(CURRENT_PASSWORD_MESSAGE, fields=invalid)
+        if invalid == ["new_password"]:
+            raise InvalidDataError(PASSWORD_MESSAGE, fields=invalid)
+        if invalid:
+            raise InvalidDataError(fields=invalid)
+
+        email_changed = email is not None and email != citizen.email.lower()
+        if new_password is None and not email_changed:
+            raise InvalidDataError(NOTHING_TO_CHANGE_MESSAGE, fields=["new_password", "new_email"])
+
+        if email_changed and self._email_used(email):
+            raise ConflictError(DUPLICATE_EMAIL_MESSAGE, fields=["new_email"])
+
+        if new_password is not None:
+            self.user_controller.change_password(
+                citizen.credentials, current_password, new_password
+            )
+        elif not self.user_controller.check_password(citizen.credentials, current_password):
+            raise InvalidDataError(WRONG_PASSWORD_MESSAGE, fields=["current_password"])
+
+        if email_changed:
+            citizen.email = email
+            self.user_controller.change_username(citizen.credentials, email)
+        try:
+            saved = self.dao.save_citizen(citizen)
+        except DataPersistenceError as error:
+            # Another request saved the same e-mail between the check and the write.
+            if email_changed and self._email_used(email):
+                raise ConflictError(DUPLICATE_EMAIL_MESSAGE, fields=["new_email"]) from error
+            raise
+        return {"email": saved.email, "message": CREDENTIALS_UPDATED_MESSAGE}
+
+    def _authenticated_citizen(self, citizen_id: int) -> Citizen:
+        """Return the logged-in citizen; `UnauthorizedError` when it does not exist any more."""
+        citizen = self.dao.get_authenticated_citizen(citizen_id)
+        if citizen is None:
+            raise UnauthorizedError()
+        return citizen
 
     def count_lot_enrollments(self, lot_ids: list[int]) -> dict[int, dict[str, int]]:
         """Count the active enrollments of each lot by package (UC_GI_1, step 4).
@@ -361,6 +518,25 @@ class CitizenController:
             raise InvalidDataError(fields=["annual_consumption"])
         item.annual_consumption = value
         return _property_data(self.dao.save_property(item))
+
+    def calculate_plant(self, citizen_id: int, property_id: int) -> dict:
+        """Return the suggested photovoltaic system of a property of the citizen (RF_GCI_7).
+
+        Args:
+            citizen_id: The id of the logged-in citizen.
+            property_id: The id of the property.
+
+        Returns:
+            The result of `PlantCalculationService.calculate_plant`: `{"system_size",
+            "annual_yield", "estimated_production", "limited_by", "note"}`.
+
+        Raises:
+            NotFoundError: No property has this id.
+            ForbiddenError: The property belongs to another citizen.
+            InvalidDataError: Data of the property missing or not valid, listed in `fields`.
+            ExternalServiceError: PVGIS fails or does not answer in time.
+        """
+        return self.plant_service.calculate_plant(self._own_property(citizen_id, property_id))
 
     def _own_property(self, citizen_id: int, property_id: int) -> Property:
         """Return the property, if it belongs to the citizen.
@@ -578,6 +754,30 @@ class CitizenController:
             _describe_campaign_enrollment(enrollment)
             for enrollment in self.dao.list_campaign_enrollments(campaign_id)
         ]
+
+    def list_campaign_member_emails(self, campaign_id: int) -> list[str]:
+        """Return the e-mails of the members of a campaign, to notify them (RF_GCO_3).
+
+        The members are the citizens with an active enrollment in the campaign. The caller
+        checks that the campaign belongs to the municipality.
+
+        Args:
+            campaign_id: The campaign.
+
+        Returns:
+            The distinct e-mails, in the order of `list_campaign_enrollments`; empty when
+            the campaign has no active enrollment.
+
+        Raises:
+            DatabaseConnectionError: The database cannot be read.
+        """
+        return list(
+            dict.fromkeys(
+                enrollment.citizen.email
+                for enrollment in self.dao.list_campaign_enrollments(campaign_id)
+                if enrollment.status is EnrollmentStatus.ACTIVE
+            )
+        )
 
     def list_campaign_enrollment_details(self, campaign_id: int) -> list[dict]:
         """Return every enrollment of a campaign with what lot management needs (RF_GCO_6).
@@ -838,6 +1038,16 @@ def _describe_campaign(campaign: Campaign, enrollment_count: int) -> dict:
             {"id": package.id, "name": package.name, "description": package.description}
             for package in sorted(campaign.packages, key=lambda package: package.id)
         ],
+    }
+
+
+def _profile(citizen: Citizen) -> dict:
+    """Return the profile data of a citizen, as `get_profile` (issue #49)."""
+    return {
+        "first_name": citizen.first_name,
+        "last_name": citizen.last_name,
+        "email": citizen.email,
+        "isee_band": citizen.isee_band.value if citizen.isee_band is not None else None,
     }
 
 

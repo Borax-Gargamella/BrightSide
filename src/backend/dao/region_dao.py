@@ -42,14 +42,61 @@ class RegionDAO(RegionDAOInterface):
         """Return the municipality with this id, or None."""
         return self.session.get(Municipality, municipality_id)
 
-    def list_municipalities(self) -> list[Municipality]:
-        """Return every municipality, by name (ignoring case), then by id."""
-        query = select(Municipality).order_by(func.lower(Municipality.name), Municipality.id)
+    def list_municipalities(self, region_id: int | None = None) -> list[Municipality]:
+        """Return the municipalities (of the region, if given), by name ignoring case, then id."""
+        query = select(Municipality)
+        if region_id is not None:
+            query = query.where(Municipality.region_id == region_id)
+        query = query.order_by(func.lower(Municipality.name), Municipality.id)
         try:
             return list(self.session.scalars(query))
         except _CONNECTION_ERRORS as error:
             self._rollback_quietly()
             raise DatabaseConnectionError() from error
+
+    def municipality_exists(self, name: str, province: str) -> bool:
+        """Tell whether a municipality has this name (ignoring case) and province."""
+        query = (
+            select(Municipality.id)
+            .where(
+                func.lower(Municipality.name) == func.lower(name),
+                Municipality.province == province,
+            )
+            .limit(1)
+        )
+        try:
+            return self.session.scalar(query) is not None
+        except _CONNECTION_ERRORS as error:
+            self._rollback_quietly()
+            raise DatabaseConnectionError() from error
+
+    def save_municipality(self, municipality: Municipality) -> Municipality:
+        """Save the municipality and its credentials in one transaction and return it."""
+        try:
+            with transaction(self.session) as session:
+                session.add(municipality)
+        except DataPersistenceError as error:
+            if isinstance(error.__cause__, _CONNECTION_ERRORS):
+                raise DatabaseConnectionError() from error.__cause__
+            raise
+        except _CONNECTION_ERRORS as error:
+            # The rollback of `transaction()` failed too: the connection is gone.
+            raise DatabaseConnectionError() from error
+        return municipality
+
+    def update_municipality(self, municipality: Municipality) -> Municipality:
+        """Save the changes of the municipality and its credentials in one transaction."""
+        try:
+            with transaction(self.session) as session:
+                session.add(municipality)
+        except DataPersistenceError as error:
+            if isinstance(error.__cause__, _CONNECTION_ERRORS):
+                raise DatabaseConnectionError() from error.__cause__
+            raise
+        except _CONNECTION_ERRORS as error:
+            # The rollback of `transaction()` failed too: the connection is gone.
+            raise DatabaseConnectionError() from error
+        return municipality
 
     def vat_number_exists(self, vat_number: str) -> bool:
         """Tell whether an installer already has this VAT number."""

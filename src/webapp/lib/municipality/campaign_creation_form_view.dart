@@ -1,4 +1,5 @@
-/// "Modulo creazione nuova campagna" (UC_GCO_1, web UI spec pages 3 to 6).
+/// "Modulo creazione nuova campagna" (UC_GCO_1, web UI spec pages 3 to 6),
+/// also used to edit a campaign (RF_GCO_2).
 library;
 
 import 'package:brightside_core/brightside_core.dart';
@@ -17,7 +18,8 @@ DateTime _today() {
 
 final RegExp _digits = RegExp(r'^[0-9]+$');
 
-/// Form that creates a campaign of the municipality.
+/// Form that creates a campaign of the municipality, or edits one when
+/// [CampaignCreationFormView.campaign] is given (RF_GCO_2).
 ///
 /// Errors of the fields or of the dates are shown once, in the "ATTENZIONE!"
 /// block under the threshold, and the fields named by the API get a red
@@ -26,10 +28,11 @@ final RegExp _digits = RegExp(r'^[0-9]+$');
 class CampaignCreationFormView extends StatefulWidget {
   /// Creates the form on [gui].
   ///
-  /// [onCreated] gets the message of the created campaign; [onCancel] closes
-  /// the form without saving (flow 3.a2); [onNewCampaign] opens an empty
-  /// form again; [onSessionExpired] gets the message of a 401 and opens the
-  /// login page.
+  /// [onCreated] gets the message of the created or changed campaign;
+  /// [onCancel] closes the form without saving (flow 3.a2); [onNewCampaign]
+  /// opens an empty form again; [onSessionExpired] gets the message of a 401
+  /// and opens the login page. With [campaign] the form is filled in with it
+  /// and saves the changes (edit mode, RF_GCO_2).
   const CampaignCreationFormView({
     required this.gui,
     required this.onCreated,
@@ -37,6 +40,7 @@ class CampaignCreationFormView extends StatefulWidget {
     required this.onSessionExpired,
     this.onNewCampaign,
     this.today = _today,
+    this.campaign,
     super.key,
   });
 
@@ -59,8 +63,22 @@ class CampaignCreationFormView extends StatefulWidget {
   /// Date of today, the first date of the pickers.
   final Today today;
 
+  /// The campaign to edit; null for a new campaign. When it is `OPEN`, only
+  /// the closing date can change (RF_GCO_2).
+  final CampaignSummary? campaign;
+
   /// Title of the page.
   static const String title = 'Modulo creazione nuova campagna';
+
+  /// Title of the page in edit mode (RF_GCO_2).
+  static const String editTitle = 'Modifica campagna';
+
+  /// Label of the confirm button in edit mode (RF_GCO_2).
+  static const String saveLabel = 'Salva modifiche';
+
+  /// Notice of an open campaign in edit mode (RF_GCO_2).
+  static const String openNotice =
+      'La campagna è aperta: si può modificare solo la data di chiusura.';
 
   /// Labels of the fields, without the asterisk.
   static const String nameLabel = 'Nome Campagna';
@@ -139,17 +157,46 @@ class CampaignCreationFormViewState extends State<CampaignCreationFormView> {
   String? _warning;
   String? _systemError;
   bool _sending = false;
+  bool _packagesTicked = false;
+
+  /// Whether the form edits [CampaignCreationFormView.campaign].
+  bool get _editing => widget.campaign != null;
+
+  /// Whether only the closing date can change: an open campaign.
+  bool get _closingDateOnly => widget.campaign?.status == 'OPEN';
 
   @override
   void initState() {
     super.initState();
+    final CampaignSummary? campaign = widget.campaign;
+    if (campaign != null) {
+      _name.text = campaign.name;
+      _openingDate = campaign.openingDate;
+      _openingText.text = italianDate(campaign.openingDate);
+      _closingDate = campaign.closingDate;
+      _closingText.text = italianDate(campaign.closingDate);
+      _minEnrollments.text = '${campaign.minEnrollments}';
+    }
     _packagesFuture = _loadPackages();
   }
 
-  /// Reads the packages; a 401 sends the user back to the login page.
+  /// Reads the packages; a 401 sends the user back to the login page. In
+  /// edit mode the packages of the campaign are ticked, by name, the first
+  /// time they are read.
   Future<List<PackageOption>> _loadPackages() async {
     try {
-      return await widget.gui.getAvailablePackages();
+      final List<PackageOption> packages = await widget.gui
+          .getAvailablePackages();
+      final CampaignSummary? campaign = widget.campaign;
+      if (campaign != null && !_packagesTicked) {
+        _packagesTicked = true;
+        _packageIds.addAll(
+          packages
+              .where((package) => campaign.packages.contains(package.name))
+              .map((package) => package.id),
+        );
+      }
+      return packages;
     } on ApiException catch (error) {
       if (error.code == ApiClient.unauthorizedCode) {
         widget.onSessionExpired(error.message);
@@ -201,9 +248,12 @@ class CampaignCreationFormViewState extends State<CampaignCreationFormView> {
       _invalidFields = <String>{};
     });
     try {
-      final CampaignCreated created = await widget.gui.createCampaign(data);
+      final CampaignSummary? campaign = widget.campaign;
+      final String message = campaign != null
+          ? await widget.gui.updateCampaign(campaign.id, data)
+          : (await widget.gui.createCampaign(data)).message;
       if (mounted) {
-        showMessage(created.message);
+        showMessage(message);
       }
     } on ApiException catch (error) {
       if (!mounted) {
@@ -248,7 +298,8 @@ class CampaignCreationFormViewState extends State<CampaignCreationFormView> {
     setState(() => _systemError = message);
   }
 
-  /// Confirms the saved campaign and returns to the dashboard (step 5.6).
+  /// Confirms the saved or changed campaign and returns to the dashboard
+  /// (step 5.6).
   void showMessage(String message) => widget.onCreated(message);
 
   /// Closes the form without saving (flow 3.a1).
@@ -309,6 +360,7 @@ class CampaignCreationFormViewState extends State<CampaignCreationFormView> {
           controller: _openingText,
           invalid: _invalidFields.contains('openingDate'),
           onTap: () => _pickDate(true),
+          locked: _closingDateOnly,
         ),
       ],
     );
@@ -344,23 +396,39 @@ class CampaignCreationFormViewState extends State<CampaignCreationFormView> {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(
-                CampaignCreationFormView.title,
+                _editing
+                    ? CampaignCreationFormView.editTitle
+                    : CampaignCreationFormView.title,
                 style: TextStyle(
                   color: brightSideAmber,
                   fontSize: narrow ? 22 : 30,
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              if (widget.onNewCampaign != null)
+              if (widget.onNewCampaign != null && !_editing)
                 NewCampaignButton(onPressed: widget.onNewCampaign!),
             ],
           ),
+          if (_closingDateOnly) ...[
+            const SizedBox(height: 12),
+            Padding(
+              padding: const EdgeInsets.only(left: 7),
+              child: Text(
+                CampaignCreationFormView.openNotice,
+                style: TextStyle(
+                  color: BrightSideColors.of(context).textPrimary,
+                  fontSize: 15,
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: 16),
           _label(context, CampaignCreationFormView.nameLabel),
           _field(
             key: CampaignCreationFormView.nameKey,
             controller: _name,
             invalid: _invalidFields.contains('name'),
+            locked: _closingDateOnly,
           ),
           const SizedBox(height: 16),
           if (narrow) ...[
@@ -383,6 +451,7 @@ class CampaignCreationFormViewState extends State<CampaignCreationFormView> {
             controller: _minEnrollments,
             invalid: _invalidFields.contains('minEnrollments'),
             keyboardType: TextInputType.number,
+            locked: _closingDateOnly,
           ),
           const SizedBox(height: 12),
           if (_warning != null)
@@ -418,7 +487,11 @@ class CampaignCreationFormViewState extends State<CampaignCreationFormView> {
                         dimension: 22,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Text(CampaignCreationFormView.confirmLabel),
+                    : Text(
+                        _editing
+                            ? CampaignCreationFormView.saveLabel
+                            : CampaignCreationFormView.confirmLabel,
+                      ),
               ),
               OutlinedButton(
                 key: CampaignCreationFormView.cancelKey,
@@ -484,7 +557,7 @@ class CampaignCreationFormViewState extends State<CampaignCreationFormView> {
                       color: invalid ? brightSideError : brightSideAmber,
                       width: 2,
                     ),
-                    onChanged: _sending
+                    onChanged: _sending || _closingDateOnly
                         ? null
                         : (checked) => setState(() {
                             if (checked ?? false) {
@@ -561,11 +634,12 @@ class CampaignCreationFormViewState extends State<CampaignCreationFormView> {
     required TextEditingController controller,
     required bool invalid,
     TextInputType? keyboardType,
+    bool locked = false,
   }) {
     return TextField(
       key: key,
       controller: controller,
-      enabled: !_sending,
+      enabled: !_sending && !locked,
       keyboardType: keyboardType,
       decoration: _decoration(invalid),
     );
@@ -576,12 +650,13 @@ class CampaignCreationFormViewState extends State<CampaignCreationFormView> {
     required TextEditingController controller,
     required bool invalid,
     required VoidCallback onTap,
+    bool locked = false,
   }) {
     return TextField(
       key: key,
       controller: controller,
       readOnly: true,
-      enabled: !_sending,
+      enabled: !_sending && !locked,
       onTap: onTap,
       decoration: _decoration(
         invalid,

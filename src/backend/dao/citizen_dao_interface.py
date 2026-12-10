@@ -63,6 +63,25 @@ class CitizenDAOInterface(ABC):
         """
 
     @abstractmethod
+    def save_citizen(self, citizen: Citizen) -> Citizen:
+        """Save the changes of a citizen and of its credentials in one transaction (issue #49).
+
+        Either both are saved or neither is, so the username always follows the e-mail
+        (RF_GCI_11, RF_GCI_13).
+
+        Args:
+            citizen: A citizen read with `get_authenticated_citizen`, changed by the caller,
+                with its `credentials` (username and password hash).
+
+        Returns:
+            The saved citizen.
+
+        Raises:
+            DataPersistenceError: The database refused the writes, for example because the
+                e-mail or the username is already used; nothing is saved.
+        """
+
+    @abstractmethod
     def count_lot_enrollments(self, lot_ids: list[int]) -> dict[int, dict[str, int]]:
         """Count the active enrollments of each lot by package (UC_GI_1, step 4).
 
@@ -97,6 +116,66 @@ class CitizenDAOInterface(ABC):
 
         Returns:
             The property, or None when no property has this id.
+        """
+
+    @abstractmethod
+    def get_property_data(self, property_id: int) -> Property | None:
+        """Return the property whose energy sheet is generated (UC_GCI_15, step 2).
+
+        Name of SD_GCI_15; the same read as `get_property` (issue #48).
+
+        Args:
+            property_id: The id of the property.
+
+        Returns:
+            The property, whoever owns it, or None when no property has this id.
+        """
+
+    @abstractmethod
+    def get_authenticated_citizen(self, citizen_id: int) -> Citizen | None:
+        """Return the logged-in citizen (UC_GCI_15, step 4.1).
+
+        Args:
+            citizen_id: The `user_id` of the access token, which SD_GCI_15 does not show.
+
+        Returns:
+            The citizen, or None when no citizen has this id.
+
+        Raises:
+            DatabaseConnectionError: The database cannot be read.
+        """
+
+    @abstractmethod
+    def save_energy_sheet(
+        self, property_data: dict, property: Property, citizen: Citizen
+    ) -> EnergySheet:
+        """Save a new energy sheet of a property and a citizen in one transaction (step 4.4).
+
+        Args:
+            property_data: `{"generation_date", "system_size"}` and the data of the property;
+                `battery_benefit`, `incentives` and `rec_zone` are saved empty.
+            property: The property of the sheet.
+            citizen: The citizen of the sheet.
+
+        Returns:
+            The saved energy sheet, with its id.
+
+        Raises:
+            DataPersistenceError: The database refused the write; nothing is saved (4.b1).
+        """
+
+    @abstractmethod
+    def get_energy_sheet(self, energy_sheet_id: int) -> EnergySheet | None:
+        """Return an energy sheet with its property loaded, whoever owns it (issue #48).
+
+        Args:
+            energy_sheet_id: The id of the energy sheet.
+
+        Returns:
+            The energy sheet, or None when no sheet has this id.
+
+        Raises:
+            DatabaseConnectionError: The database cannot be read.
         """
 
     @abstractmethod

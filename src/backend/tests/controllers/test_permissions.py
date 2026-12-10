@@ -12,8 +12,9 @@ from collections.abc import Callable
 
 import pytest
 
-from models import Campaign, Lot, LotStatus, Property
+from models import Campaign, Credentials, EnergySheet, Lot, LotStatus, Municipality, Property
 from models.credentials import Role
+from models.region import Region
 from seed import SEED_PASSWORD, seed_database
 from services.citizen.citizen_controller import CAMPAIGN_NOT_AVAILABLE_MESSAGE
 from services.installer.campaign_lot_view_service import CAMPAIGN_OUTSIDE_AREA_MESSAGE
@@ -22,6 +23,7 @@ from services.municipality.municipality_controller import (
     CAMPAIGN_NOT_OWNED_MESSAGE,
     LOT_NOT_OWNED_MESSAGE,
 )
+from services.region.region_controller import MUNICIPALITY_NOT_AVAILABLE_MESSAGE
 
 PUBLIC = "PUBLIC"
 """Value of `ROUTES` for a route called with no token."""
@@ -59,17 +61,28 @@ ROUTES: dict[tuple[str, str], str | frozenset[Role]] = {
     ("GET", "/api/citizen/energy-sheets"): CITIZEN,
     ("POST", "/api/citizen/registration"): PUBLIC,
     ("PUT", "/api/citizen/profile/isee-band"): CITIZEN,
+    ("GET", "/api/citizen/profile"): CITIZEN,
+    ("PUT", "/api/citizen/profile"): CITIZEN,
+    ("PUT", "/api/citizen/credentials"): CITIZEN,
     ("GET", "/api/citizen/properties"): CITIZEN,
     ("POST", "/api/citizen/properties"): CITIZEN,
     ("PUT", "/api/citizen/properties/<int:property_id>"): CITIZEN,
     ("DELETE", "/api/citizen/properties/<int:property_id>"): CITIZEN,
     ("PUT", "/api/citizen/properties/<int:property_id>/consumption"): CITIZEN,
+    ("GET", "/api/citizen/properties/<int:property_id>/plant"): CITIZEN,
+    ("GET", "/api/citizen/properties/<int:property_id>/energy-sheet/summary"): CITIZEN,
+    ("POST", "/api/citizen/properties/<int:property_id>/energy-sheet"): CITIZEN,
+    ("GET", "/api/citizen/energy-sheets/<int:energy_sheet_id>"): CITIZEN,
     ("GET", "/api/citizen/municipalities"): CITIZEN,
     # municipality
     ("GET", "/api/municipality/packages"): MUNICIPALITY,
     ("POST", "/api/municipality/campaigns"): MUNICIPALITY,
     ("GET", "/api/municipality/campaigns"): MUNICIPALITY,
+    ("PUT", "/api/municipality/campaigns/<int:campaign_id>"): MUNICIPALITY,
+    ("POST", "/api/municipality/campaigns/<int:campaign_id>/cancellation"): MUNICIPALITY,
     ("GET", "/api/municipality/campaigns/<int:campaign_id>/enrollments"): MUNICIPALITY,
+    ("GET", "/api/municipality/campaigns/<int:campaign_id>/map"): MUNICIPALITY,
+    ("GET", "/api/municipality/campaigns/<int:campaign_id>/statistics"): MUNICIPALITY,
     ("GET", "/api/municipality/campaigns/<int:campaign_id>/lots"): MUNICIPALITY,
     ("POST", "/api/municipality/campaigns/<int:campaign_id>/lots"): MUNICIPALITY,
     ("PUT", "/api/municipality/lots/<int:lot_id>"): MUNICIPALITY,
@@ -85,9 +98,17 @@ ROUTES: dict[tuple[str, str], str | frozenset[Role]] = {
     # region
     ("POST", "/api/region/installers"): REGION,
     ("GET", "/api/region/installers"): REGION,
+    ("POST", "/api/region/municipalities"): REGION,
+    ("GET", "/api/region/municipalities"): REGION,
+    ("PUT", "/api/region/municipalities/<int:municipality_id>"): REGION,
+    ("POST", "/api/region/municipalities/<int:municipality_id>/credentials"): REGION,
+    ("POST", "/api/region/municipalities/<int:municipality_id>/disable"): REGION,
+    ("POST", "/api/region/municipalities/<int:municipality_id>/enable"): REGION,
     # admin
     ("POST", "/api/admin/regions"): ADMIN,
     ("GET", "/api/admin/regions"): ADMIN,
+    ("PUT", "/api/admin/regions/<int:region_id>"): ADMIN,
+    ("POST", "/api/admin/regions/<int:region_id>/credentials"): ADMIN,
 }
 """Every route of the app, `(method, rule)`, with the roles allowed to call it."""
 
@@ -117,6 +138,15 @@ def _lot_id(session, name: str) -> int:
 
 def _giulia_home_id(session) -> int:
     return session.query(Property).filter(Property.citizen.has(email="giulia@example.com")).one().id
+
+
+def _giulia_sheet_id(session) -> int:
+    return (
+        session.query(EnergySheet)
+        .filter(EnergySheet.citizen.has(email="giulia@example.com"))
+        .one()
+        .id
+    )
 
 
 def _cicciano_solare(session) -> int:
@@ -162,6 +192,44 @@ def _lot_in_battipaglia(session) -> int:
 # only come from the ownership check.
 PROPERTY_NOT_OWNED_MESSAGE = FORBIDDEN_BODY["message"]
 
+
+def _regione_campania(session) -> int:
+    return session.query(Region).filter_by(name="Regione Campania").one().id
+
+
+def _municipality_of_another_region(session) -> int:
+    """Add "Regione Lazio" with the municipality "Anzio" and return the id of Anzio.
+
+    Every municipality of the seed belongs to Regione Campania, so the test adds a second
+    region with one municipality (RF_GR_1, issue #74). Only this test's database changes,
+    not the seed.
+    """
+    lazio = Region(
+        name="Regione Lazio",
+        email="regione.lazio@example.com",
+        credentials=Credentials(
+            username="regione.lazio@example.com", password_hash="hash", role=Role.REGION
+        ),
+    )
+    anzio = Municipality(
+        name="Anzio",
+        province="NA",
+        email="comune.anzio@pec.it",
+        region=lazio,
+        credentials=Credentials(
+            username="comune.anzio@pec.it", password_hash="hash", role=Role.MUNICIPALITY
+        ),
+    )
+    session.add_all([lazio, anzio])
+    session.commit()
+    return anzio.id
+
+
+# The routes of the admin on a region (RF_GA_2, issue #38) have no owner but the admin, who
+# may change every region: the 403 a region gets on its own row comes from the role check,
+# with the default message, as for the properties above.
+REGION_NOT_OWNED_MESSAGE = FORBIDDEN_BODY["message"]
+
 OWNERSHIP: dict[tuple[str, str], tuple[str, Callable, str]] = {
     ("GET", "/api/citizen/campaigns/<int:campaign_id>"): (
         "giulia@example.com",
@@ -183,7 +251,47 @@ OWNERSHIP: dict[tuple[str, str], tuple[str, Callable, str]] = {
         _giulia_home_id,
         PROPERTY_NOT_OWNED_MESSAGE,
     ),
+    ("GET", "/api/citizen/properties/<int:property_id>/plant"): (
+        "aderente27@example.com",
+        _giulia_home_id,
+        PROPERTY_NOT_OWNED_MESSAGE,
+    ),
+    ("GET", "/api/citizen/properties/<int:property_id>/energy-sheet/summary"): (
+        "aderente27@example.com",
+        _giulia_home_id,
+        PROPERTY_NOT_OWNED_MESSAGE,
+    ),
+    ("POST", "/api/citizen/properties/<int:property_id>/energy-sheet"): (
+        "aderente27@example.com",
+        _giulia_home_id,
+        PROPERTY_NOT_OWNED_MESSAGE,
+    ),
+    ("GET", "/api/citizen/energy-sheets/<int:energy_sheet_id>"): (
+        "aderente27@example.com",
+        _giulia_sheet_id,
+        PROPERTY_NOT_OWNED_MESSAGE,
+    ),
+    ("PUT", "/api/municipality/campaigns/<int:campaign_id>"): (
+        "comune.ottaviano@example.com",
+        _cicciano_solare,
+        CAMPAIGN_NOT_OWNED_MESSAGE,
+    ),
+    ("POST", "/api/municipality/campaigns/<int:campaign_id>/cancellation"): (
+        "comune.ottaviano@example.com",
+        _cicciano_solare,
+        CAMPAIGN_NOT_OWNED_MESSAGE,
+    ),
     ("GET", "/api/municipality/campaigns/<int:campaign_id>/enrollments"): (
+        "comune.ottaviano@example.com",
+        _cicciano_solare,
+        CAMPAIGN_NOT_OWNED_MESSAGE,
+    ),
+    ("GET", "/api/municipality/campaigns/<int:campaign_id>/map"): (
+        "comune.ottaviano@example.com",
+        _cicciano_solare,
+        CAMPAIGN_NOT_OWNED_MESSAGE,
+    ),
+    ("GET", "/api/municipality/campaigns/<int:campaign_id>/statistics"): (
         "comune.ottaviano@example.com",
         _cicciano_solare,
         CAMPAIGN_NOT_OWNED_MESSAGE,
@@ -232,6 +340,36 @@ OWNERSHIP: dict[tuple[str, str], tuple[str, Callable, str]] = {
         "vesuviana@example.com",
         _lot_in_battipaglia,
         LOT_OUTSIDE_AREA_MESSAGE,
+    ),
+    ("PUT", "/api/region/municipalities/<int:municipality_id>"): (
+        "regione.campania@example.com",
+        _municipality_of_another_region,
+        MUNICIPALITY_NOT_AVAILABLE_MESSAGE,
+    ),
+    ("POST", "/api/region/municipalities/<int:municipality_id>/credentials"): (
+        "regione.campania@example.com",
+        _municipality_of_another_region,
+        MUNICIPALITY_NOT_AVAILABLE_MESSAGE,
+    ),
+    ("POST", "/api/region/municipalities/<int:municipality_id>/disable"): (
+        "regione.campania@example.com",
+        _municipality_of_another_region,
+        MUNICIPALITY_NOT_AVAILABLE_MESSAGE,
+    ),
+    ("POST", "/api/region/municipalities/<int:municipality_id>/enable"): (
+        "regione.campania@example.com",
+        _municipality_of_another_region,
+        MUNICIPALITY_NOT_AVAILABLE_MESSAGE,
+    ),
+    ("PUT", "/api/admin/regions/<int:region_id>"): (
+        "regione.campania@example.com",
+        _regione_campania,
+        REGION_NOT_OWNED_MESSAGE,
+    ),
+    ("POST", "/api/admin/regions/<int:region_id>/credentials"): (
+        "regione.campania@example.com",
+        _regione_campania,
+        REGION_NOT_OWNED_MESSAGE,
     ),
 }
 """Every route with an id in the path: an account, a resolver of the id of a resource of

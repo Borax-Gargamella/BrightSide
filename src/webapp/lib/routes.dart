@@ -16,6 +16,7 @@ import 'municipality/municipality_dashboard_view.dart';
 import 'municipality/municipality_gui.dart';
 import 'region/installer_management_view.dart';
 import 'region/installer_registration_form_view.dart';
+import 'region/municipality_management_view.dart';
 import 'region/region_gui.dart';
 import 'shell/app_shell.dart';
 import 'shell/empty_page.dart';
@@ -51,6 +52,14 @@ abstract final class Routes {
     'Nuova campagna',
   );
 
+  /// Municipality: the creation form in edit mode, opened by "Modifica" with
+  /// the [CampaignSummary] as the argument (RF_GCO_2): the same path as
+  /// [newCampaign], with the title "Modifica campagna" in the top bar.
+  static const _editCampaign = AppRoute(
+    '/municipality/new-campaign',
+    CampaignCreationFormView.editTitle,
+  );
+
   /// Municipality: monitoring of the enrollments (`EnrollmentMonitoringView`,
   /// RF_GCO_4), opened from a campaign of the dashboard.
   static const enrollmentMonitoring = AppRoute(
@@ -63,7 +72,8 @@ abstract final class Routes {
   /// not a menu item.
   static const lotManagement = AppRoute('/municipality/lots', 'Gestione Lotti');
 
-  /// Region: management of the municipalities.
+  /// Region: the municipalities it registered and the creation of their
+  /// accounts (`MunicipalityManagementView`, RF_GR_5).
   static const municipalities = AppRoute(
     '/region/municipalities',
     'Gestione Comuni',
@@ -200,11 +210,16 @@ abstract final class Routes {
       return _loginRoute(session, userGui);
     }
     final current = requested ?? forRole(session.role).firstOrNull;
+    // The creation form with a campaign edits it (RF_GCO_2).
+    final shown =
+        current == newCampaign && settings.arguments is CampaignSummary
+        ? _editCampaign
+        : current;
     return MaterialPageRoute<void>(
       settings: settings,
       builder: (context) => AppShell(
         session: session,
-        current: current,
+        current: shown,
         highlighted: menuItemOf(current),
         menuTitle: menuTitleFor(session.role),
         page: current == null
@@ -282,6 +297,9 @@ abstract final class Routes {
     ).pushReplacementNamed(municipalityDashboard.path, arguments: confirmation);
     void openForm() =>
         Navigator.of(context).pushReplacementNamed(newCampaign.path);
+    void openEdit(CampaignSummary campaign) =>
+        Navigator.of(context)
+            .pushReplacementNamed(newCampaign.path, arguments: campaign);
     void openMonitoring(CampaignSummary campaign) => Navigator.of(context)
         .pushReplacementNamed(enrollmentMonitoring.path, arguments: campaign);
     void openLotManagement(CampaignSummary campaign) =>
@@ -318,6 +336,7 @@ abstract final class Routes {
         confirmation: arguments is String ? arguments : null,
         onOpenCampaign: openMonitoring,
         onManageLots: openLotManagement,
+        onEditCampaign: openEdit,
       ),
       '/municipality/new-campaign' => CampaignCreationFormView(
         gui: municipalityGui,
@@ -325,6 +344,7 @@ abstract final class Routes {
         onCancel: openDashboard,
         onSessionExpired: backToLogin,
         onNewCampaign: openForm,
+        campaign: arguments is CampaignSummary ? arguments : null,
       ),
       '/municipality/enrollments' => EnrollmentMonitoringView(
         gui: municipalityGui,
@@ -335,6 +355,10 @@ abstract final class Routes {
         gui: municipalityGui,
         campaign: arguments is CampaignSummary ? arguments : null,
         onBack: openDashboard,
+        onSessionExpired: backToLogin,
+      ),
+      '/region/municipalities' => MunicipalityManagementView(
+        gui: regionGui,
         onSessionExpired: backToLogin,
       ),
       '/region/installers' => InstallerManagementView(
